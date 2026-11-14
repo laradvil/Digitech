@@ -1,0 +1,10 @@
+{
+  "name": "posisu-ui-receipt",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/posisu/ui/receipt/src",
+  "prefix": "pos",
+  "projectType": "library",
+  "tags": ["scope:posisu", "type:ui", "platform:web"],
+  "// targets": "to see all targets run: nx show project posisu-ui-receipt --web",
+  "targets": {}
+}

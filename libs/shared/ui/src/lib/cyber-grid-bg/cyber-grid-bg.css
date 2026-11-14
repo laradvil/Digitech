@@ -1,0 +1,87 @@
+:host {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+:host([data-colorscheme='light']) .grid-plane,
+:host([data-colorscheme='light']) .grid-horizon {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--grid-line-color) 58%, #183653) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--grid-line-color) 58%, #183653) 1px,
+      transparent 1px
+    );
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--grid-glow-color) 66%, #45245f));
+}
+:host([data-colorscheme='light']) .cyber-grid-bg {
+  opacity: max(var(--grid-opacity, 0.35), 0.78);
+}
+:host([data-colorscheme='light']) .grid-plane {
+  opacity: 0.42;
+}
+:host([data-colorscheme='light']) .grid-horizon {
+  opacity: 0.82;
+}
+:host([data-colorscheme='light']) .grid-glow {
+  mix-blend-mode: multiply;
+}
+
+.cyber-grid-bg,
+.grid-plane,
+.grid-horizon,
+.grid-glow {
+  position: absolute;
+  inset: 0;
+}
+
+.cyber-grid-bg {
+  overflow: hidden;
+  opacity: var(--grid-opacity, 0.35);
+  mask-image: linear-gradient(180deg, transparent 4%, #000 27%, #000 78%, transparent);
+}
+
+.grid-plane,
+.grid-horizon {
+  background-image:
+    linear-gradient(to right, var(--grid-line-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line-color) 1px, transparent 1px);
+  background-size: var(--grid-size, 52px) var(--grid-size, 52px);
+  filter: drop-shadow(0 0 5px var(--grid-glow-color));
+}
+
+.grid-plane {
+  opacity: 0.24;
+  mask-image: radial-gradient(ellipse at 54% 62%, #000 5%, transparent 76%);
+  transform: scale(1.22);
+}
+
+.grid-horizon {
+  inset: 40% -28% -50%;
+  opacity: 0.58;
+  mask-image: linear-gradient(180deg, #000 0%, transparent 84%);
+  transform: perspective(var(--grid-perspective, 520px)) rotateX(61deg);
+  transform-origin: center top;
+}
+
+.grid-glow {
+  background:
+    radial-gradient(
+      ellipse at 50% 72%,
+      color-mix(in srgb, var(--grid-glow-color) 20%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(
+      180deg,
+      transparent 38%,
+      color-mix(in srgb, var(--grid-glow-color) 8%, transparent)
+    );
+  mix-blend-mode: screen;
+}

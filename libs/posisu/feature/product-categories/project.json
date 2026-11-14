@@ -1,0 +1,10 @@
+{
+  "name": "posisu-feature-product-categories",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/posisu/feature/product-categories/src",
+  "prefix": "pos",
+  "projectType": "library",
+  "tags": ["scope:posisu", "type:feature", "platform:web", "surface:posisu"],
+  "// targets": "to see all targets run: nx show project posisu-feature-product-categories --web",
+  "targets": {}
+}

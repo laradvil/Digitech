@@ -1,0 +1,10 @@
+{
+  "name": "landing-feature-about",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/landing/feature/about/src",
+  "prefix": "pos",
+  "projectType": "library",
+  "tags": ["scope:landing", "type:feature", "platform:web"],
+  "// targets": "to see all targets run: nx show project landing-feature-about --web",
+  "targets": {}
+}

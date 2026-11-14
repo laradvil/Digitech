@@ -1,0 +1,37 @@
+{
+  "nav": {
+    "home": "Beranda",
+    "components": "Komponen",
+    "settings": "Pengaturan",
+    "orders": "Pesanan",
+    "catalog": "Katalog produk",
+    "toggle": "Tampilkan navigasi"
+  },
+  "lockScreen": "Layar kunci",
+  "switchLight": "Beralih ke tema terang",
+  "switchDark": "Beralih ke tema gelap",
+  "orders": {
+    "walkIn": "Pelanggan langsung"
+  },
+  "lockscreen": {
+    "caption": "Hari yang baik dimulai dengan secangkir kopi.",
+    "unlock": "Kembali ke kasir",
+    "opening": "Membuka kasir…",
+    "connected": "Terhubung",
+    "queue": "ANTRIAN PESANAN",
+    "active": "AKTIF",
+    "lockScreenLabel": "layar kunci",
+    "keyboardHint": "TEKAN ENTER ATAU KETUK UNTUK LANJUT",
+    "localTime": "WAKTU LOKAL",
+    "shift": "SHIFT SAYA",
+    "shiftSalesToday": "Penjualan hari ini",
+    "paidOrders": "pesanan lunas",
+    "averageTicket": "rata-rata transaksi",
+    "awaitingPayment": "Menunggu pembayaran",
+    "inProgress": "Sedang diproses",
+    "queueItems": "{{count}} item",
+    "queueItem": "{{count}} item",
+    "queueEmpty": "Semua sudah ditangani",
+    "queueEmptyDescription": "Tidak ada pesanan aktif saat ini"
+  }
+}

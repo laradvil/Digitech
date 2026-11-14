@@ -1,0 +1,37 @@
+{
+  "nav": {
+    "home": "Home",
+    "components": "Components",
+    "settings": "Settings",
+    "orders": "Orders",
+    "catalog": "Product catalog",
+    "toggle": "Toggle navigation"
+  },
+  "lockScreen": "Lock screen",
+  "switchLight": "Switch to light theme",
+  "switchDark": "Switch to dark theme",
+  "orders": {
+    "walkIn": "Walk-in Customer"
+  },
+  "lockscreen": {
+    "caption": "A good day starts with a good cup.",
+    "unlock": "Return to register",
+    "opening": "Opening register…",
+    "connected": "Connected",
+    "queue": "IN THE QUEUE",
+    "active": "ACTIVE",
+    "lockScreenLabel": "lock screen",
+    "keyboardHint": "PRESS ENTER OR TAP TO CONTINUE",
+    "localTime": "LOCAL TIME",
+    "shift": "MY SHIFT",
+    "shiftSalesToday": "Sales today",
+    "paidOrders": "paid orders",
+    "averageTicket": "average ticket",
+    "awaitingPayment": "Awaiting payment",
+    "inProgress": "In progress",
+    "queueItems": "{{count}} items",
+    "queueItem": "{{count}} item",
+    "queueEmpty": "All caught up",
+    "queueEmptyDescription": "No active orders right now"
+  }
+}

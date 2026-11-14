@@ -1,0 +1,524 @@
+.lockscreen {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  isolation: isolate;
+  color: #f7f8ff;
+  background:
+    radial-gradient(
+      ellipse at 18% 18%,
+      rgba(63, 124, 245, 0.27),
+      transparent 39%
+    ),
+    radial-gradient(
+      ellipse at 84% 78%,
+      rgba(124, 68, 222, 0.28),
+      transparent 40%
+    ),
+    linear-gradient(135deg, #101729 0%, #111827 44%, #171326 100%);
+  animation: lockscreen-enter 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.lockscreen-background-stack,
+.static-background-layer,
+.projected-background-layer,
+.background-color,
+.background-image,
+.background-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lockscreen-background-stack {
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.static-background-layer,
+.projected-background-layer {
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.globe-loading {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 70% 50%,
+    rgba(42, 121, 217, 0.2),
+    transparent 37%
+  );
+  pointer-events: none;
+}
+
+.background-image {
+  object-fit: cover;
+}
+
+.background-overlay {
+  pointer-events: none;
+}
+
+.lockscreen.is-unlocking .lockscreen-status,
+.lockscreen.is-unlocking .lockscreen-content,
+.lockscreen.is-unlocking .lockscreen-footer {
+  opacity: 0;
+  filter: blur(6px);
+  pointer-events: none;
+  transform: translateY(12px) scale(0.98);
+  transition:
+    opacity 650ms ease,
+    filter 800ms ease,
+    transform 850ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.lockscreen.are-widgets-fading .lock-widget {
+  opacity: 0;
+  filter: blur(8px);
+  pointer-events: none;
+  transform: translateY(12px) scale(0.98);
+  transition:
+    opacity 500ms ease,
+    filter 800ms ease,
+    transform 850ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.lockscreen::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.22) 0.6px,
+    transparent 0.6px
+  );
+  background-size: 5px 5px;
+  content: '';
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+.globe-loading {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 70% 50%,
+    rgba(42, 121, 217, 0.2),
+    transparent 37%
+  );
+  pointer-events: none;
+}
+
+.lockscreen-glow {
+  position: absolute;
+  z-index: 1;
+  width: 34rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+.lockscreen-glow-one {
+  top: -22rem;
+  left: 8%;
+  background: #4388ff;
+}
+
+.lockscreen-glow-two {
+  right: -15rem;
+  bottom: -24rem;
+  background: #a65aff;
+}
+
+.lockscreen-status,
+.lockscreen-content,
+.lockscreen-footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem clamp(1.25rem, 5vw, 4rem);
+  color: rgba(244, 246, 255, 0.88);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+}
+
+.lockscreen-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: #fff;
+  font-size: 0.82rem;
+  letter-spacing: 0.22em;
+}
+
+.brand-mark {
+  color: #81c7ff;
+  font-size: 1.3rem;
+}
+
+.status-pill,
+.lockscreen-footer span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.status-pill {
+  padding: 0.55rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.055);
+  backdrop-filter: blur(14px);
+  font-size: 0.62rem;
+}
+
+.status-dot,
+.live-dot,
+.ticker-status {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #73e5b2;
+  box-shadow: 0 0 12px rgba(115, 229, 178, 0.75);
+}
+
+.lockscreen-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: min(100% - 2.5rem, 58rem);
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  padding: 1rem 0 2rem;
+}
+
+.clock-panel {
+  margin-bottom: clamp(2rem, 6vh, 4rem);
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0;
+  color: rgba(226, 233, 249, 0.82);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.lockscreen-clock {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  margin: 0.15em auto 0;
+  padding: 0 0.07em 0.12em;
+  background: linear-gradient(145deg, #fff 15%, #cde8ff 55%, #c4b8ff 100%);
+  background-clip: text;
+  color: transparent;
+  font-size: clamp(5rem, 16vw, 10.5rem);
+  font-weight: 250;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+  font-variant-numeric: tabular-nums;
+  filter: drop-shadow(0 10px 45px rgba(88, 151, 255, 0.17));
+}
+
+.lockscreen-caption {
+  margin: 1.15rem 0 0;
+  color: rgba(245, 247, 255, 0.9);
+  font-size: clamp(0.85rem, 2vw, 1rem);
+  font-weight: 350;
+  letter-spacing: 0.035em;
+}
+
+.widget-grid {
+  display: grid;
+  width: min(100%, 47rem);
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+}
+
+.widget-grid.has-shift-summary {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.shift-summary-widget {
+  align-self: stretch;
+}
+.shift-sales {
+  margin-top: 0.9rem;
+  font-size: clamp(1rem, 2.4vw, 1.35rem);
+}
+.shift-summary-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.1rem;
+  margin-top: 0.8rem;
+  color: rgba(220, 226, 243, 0.8);
+  font-size: 0.66rem;
+}
+.shift-summary-stats strong {
+  color: inherit;
+  font-size: 0.72rem;
+}
+
+.lock-widget {
+  min-width: 0;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 1.2rem;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.105),
+    rgba(255, 255, 255, 0.045)
+  );
+  box-shadow: 0 18px 48px rgba(4, 8, 20, 0.18);
+  backdrop-filter: blur(24px) saturate(135%);
+}
+
+.widget-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.widget-icon {
+  display: grid;
+  width: 2.2rem;
+  height: 2.2rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 0.75rem;
+  background: rgba(150, 198, 255, 0.12);
+  color: #acd5ff;
+}
+
+.widget-icon {
+}
+
+.widget-icon mat-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  font-size: 1.15rem;
+}
+
+.order-count {
+  margin-left: auto;
+  color: #a8e7cc;
+  font-size: 0.58rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.widget-value {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 1rem 0 0.3rem;
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 560;
+  letter-spacing: -0.025em;
+}
+
+.widget-footnote {
+  margin: 0;
+  color: rgba(226, 232, 247, 0.78);
+  font-size: 0.72rem;
+}
+
+.live-dot {
+  width: 0.42rem;
+  height: 0.42rem;
+}
+
+.ticker-window {
+  overflow: hidden;
+  margin: 0.95rem -1.2rem -1.1rem;
+  padding: 0.75rem 0 1.05rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 5%,
+    #000 95%,
+    transparent
+  );
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  animation: order-ticker 34s linear infinite;
+}
+
+.ticker-window:hover .ticker-track {
+  animation-play-state: paused;
+}
+
+.ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0 0.9rem;
+  color: rgba(246, 247, 255, 0.88);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.ticker-status {
+  width: 0.38rem;
+  height: 0.38rem;
+  background: #79b9ff;
+  box-shadow: 0 0 10px rgba(121, 185, 255, 0.75);
+}
+
+.ticker-separator,
+.ticker-spacer {
+  color: rgba(214, 222, 241, 0.72);
+}
+
+.ticker-spacer {
+  padding: 0 0.7rem;
+  color: #a9cfff;
+  font-size: 0.62rem;
+}
+
+.empty-orders {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.unlock-button {
+  min-width: 15rem;
+  margin-top: clamp(1.5rem, 4vh, 2.6rem);
+  box-shadow: 0 10px 35px rgba(97, 155, 255, 0.24);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.unlock-button mat-icon {
+  margin-right: 0.15rem;
+}
+
+.unlock-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 40px rgba(97, 155, 255, 0.35);
+}
+
+.unlock-arrow {
+  margin-left: 0.8rem;
+  font-size: 1.1rem;
+}
+
+.lockscreen-footer mat-icon {
+  width: 1rem;
+  height: 1rem;
+  font-size: 1rem;
+}
+
+.unlock-hint {
+  margin: 0.9rem 0 0;
+  color: rgba(226, 233, 249, 0.72);
+  font-size: 0.57rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.unlock-hint span {
+  padding: 0 0.4rem;
+  color: #91c7ff;
+}
+
+.lockscreen-footer {
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+}
+
+@keyframes order-ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes lockscreen-enter {
+  from {
+    opacity: 0;
+    transform: scale(1.015);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 640px) {
+  .lockscreen-status,
+  .lockscreen-footer {
+    padding: 1.1rem 1.1rem;
+  }
+
+  .lockscreen-content {
+    width: min(100% - 2rem, 30rem);
+  }
+
+  .clock-panel {
+    margin-bottom: 2rem;
+  }
+
+  .widget-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .widget-grid.has-shift-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .lock-widget {
+    padding: 0.95rem 1rem;
+  }
+
+  .ticker-window {
+    margin-right: -1rem;
+    margin-left: -1rem;
+  }
+
+  .lockscreen-caption {
+    margin-top: 0.75rem;
+  }
+
+  .unlock-button {
+    margin-top: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lockscreen,
+  .ticker-track {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

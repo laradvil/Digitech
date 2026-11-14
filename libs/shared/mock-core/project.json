@@ -1,0 +1,10 @@
+{
+  "name": "shared-mock-core",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/mock-core/src",
+  "prefix": "pos",
+  "projectType": "library",
+  "tags": ["scope:shared", "type:mock", "platform:web"],
+  "// targets": "to see all targets run: nx show project shared-mock-core --web",
+  "targets": {}
+}

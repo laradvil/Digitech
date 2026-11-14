@@ -1,0 +1,63 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "rootDir": ".",
+    "sourceMap": true,
+    "declaration": false,
+    "moduleResolution": "bundler",
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "es2015",
+    "module": "esnext",
+    "lib": ["es2020", "dom"],
+    "skipLibCheck": true,
+    "skipDefaultLibCheck": true,
+    "strict": false,
+    "paths": {
+      "@lib/shared-utils": ["./libs/shared/utils/src/index.ts"],
+      "@lib/shared-domain": ["./libs/shared/domain/src/index.ts"],
+      "@lib/shared-mock-core": ["./libs/shared/mock-core/src/index.ts"],
+      "@lib/shared-ui": ["./libs/shared/ui/src/index.ts"],
+      "@lib/posisu-domain": ["./libs/posisu/domain/src/index.ts"],
+      "@lib/posisu-core": ["./libs/posisu/core/src/index.ts"],
+      "@lib/posisu-data-access": ["./libs/posisu/data-access/src/index.ts"],
+      "@lib/posisu-mock-data": ["./libs/posisu/mock-data/src/index.ts"],
+      "@lib/posisu-ui-tabs": ["./libs/posisu/ui/tabs/src/index.ts"],
+      "@lib/posisu-ui-receipt": ["./libs/posisu/ui/receipt/src/index.ts"],
+      "@lib/posisu-ui-lockscreen": ["./libs/posisu/ui/lockscreen/src/index.ts"],
+      "@lib/posisu-feature-orders": [
+        "./libs/posisu/feature/orders/src/index.ts"
+      ],
+      "@lib/posisu-feature-new-order": [
+        "./libs/posisu/feature/new-order/src/index.ts"
+      ],
+      "@lib/posisu-feature-product-catalog": [
+        "./libs/posisu/feature/product-catalog/src/index.ts"
+      ],
+      "@lib/posisu-feature-product-categories": [
+        "./libs/posisu/feature/product-categories/src/index.ts"
+      ],
+      "@lib/posisu-feature-user-profile": [
+        "./libs/posisu/feature/user-profile/src/index.ts"
+      ],
+      "@lib/posisu-feature-dashboard": [
+        "./libs/posisu/feature/dashboard/src/index.ts"
+      ],
+      "@lib/posisu-feature-inventory": [
+        "./libs/posisu/feature/inventory/src/index.ts"
+      ],
+      "@lib/posisu-feature-settings": [
+        "./libs/posisu/feature/settings/src/index.ts"
+      ],
+      "@lib/landing-data-access": ["./libs/landing/data-access/src/index.ts"],
+      "@lib/landing-ui": ["./libs/landing/ui/src/index.ts"],
+      "@lib/landing-feature-home": ["./libs/landing/feature/home/src/index.ts"],
+      "@lib/landing-feature-about": [
+        "./libs/landing/feature/about/src/index.ts"
+      ],
+      "@lib/posisu-feature-shell": ["./libs/posisu/feature/shell/src/index.ts"]
+    }
+  },
+  "exclude": ["node_modules", "tmp"]
+}

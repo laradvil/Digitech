@@ -1,0 +1,161 @@
+<section
+  class="lockscreen"
+  aria-label="{{ config().brand }} {{ config().lockScreenLabel }}"
+  [class.is-unlocking]="fading()"
+  [class.are-widgets-fading]="widgetsFading()"
+  [attr.data-appearance]="config().appearance ?? 'dark'"
+>
+  <div class="lockscreen-background-stack" aria-hidden="true">
+    @for (layer of config().backgrounds; track layer.id) {
+    <div class="static-background-layer" [style.z-index]="layer.order">
+      @switch (layer.kind) { @case ('image') {
+      <img
+        class="background-image"
+        [src]="layer.src"
+        [alt]="layer.alt ?? ''"
+        [style.object-position]="layer.position ?? 'center'"
+      />
+      <div
+        class="background-overlay"
+        [style.background]="layer.overlay ?? 'rgba(8, 12, 25, .46)'"
+      ></div>
+      } @case ('gradient') {
+      <div
+        class="background-color"
+        [style.background]="layer.css ?? null"
+      ></div>
+      } @case ('color') {
+      <div class="background-color" [style.background]="layer.color"></div>
+      } @default {} }
+    </div>
+    }
+    <div
+      class="projected-background-layer"
+      [style.z-index]="config().projectedBackgroundOrder ?? 10"
+    >
+      <ng-content />
+    </div>
+  </div>
+  <div class="lockscreen-glow lockscreen-glow-one"></div>
+  <div class="lockscreen-glow lockscreen-glow-two"></div>
+
+  <header class="lockscreen-status">
+    <span class="lockscreen-brand">
+      <span class="brand-mark">✦</span>{{ config().brand }}
+    </span>
+  </header>
+
+  <main class="lockscreen-content">
+    <div class="clock-panel">
+      <p class="eyebrow">
+        {{ now() | date: 'EEEE, d MMMM' : undefined : config().locale }}
+      </p>
+      <time class="lockscreen-clock"
+        >{{ now() | date: 'HH:mm' : undefined : config().locale }}</time
+      >
+      <p class="lockscreen-caption">{{ config().caption }}</p>
+    </div>
+
+    <div
+      class="widget-grid"
+      [class.has-shift-summary]="
+        !!config().shiftSummary &&
+        (config().showShiftSummaryWidget ?? true) &&
+        (config().showQueueWidget ?? true)
+      "
+    >
+      @if (config().showQueueWidget ?? true) { @if (config().queueItems.length >
+      0) {
+      <article class="lock-widget orders-widget">
+        <div class="widget-heading">
+          <span class="widget-icon"><mat-icon>receipt_long</mat-icon></span>
+          <span class="eyebrow">{{ config().queueTitle }}</span>
+          <span class="order-count">
+            {{ config().queueItems.length }} {{ config().queueActiveLabel }}
+          </span>
+        </div>
+        <div class="ticker-window" aria-label="{{ config().queueTitle }}">
+          <div class="ticker-track">
+            @for (item of config().queueItems; track item.id) {
+            <span class="ticker-item">
+              <span class="ticker-status"></span>
+              {{ item.title }}
+              <span class="ticker-separator">·</span>
+              {{ item.detail }} @if (item.status) {
+              <span class="ticker-separator">·</span>{{ item.status }} }
+            </span>
+            <span class="ticker-spacer" aria-hidden="true">✦</span>
+            } @for (item of config().queueItems; track item.id + '-repeat') {
+            <span class="ticker-item" aria-hidden="true">
+              <span class="ticker-status"></span>
+              {{ item.title }}
+              <span class="ticker-separator">·</span>
+              {{ item.detail }} @if (item.status) {
+              <span class="ticker-separator">·</span>{{ item.status }} }
+            </span>
+            <span class="ticker-spacer" aria-hidden="true">✦</span>
+            }
+          </div>
+        </div>
+      </article>
+      } @else {
+      <article class="lock-widget orders-widget empty-orders">
+        <div class="widget-heading">
+          <span class="widget-icon"><mat-icon>receipt_long</mat-icon></span>
+          <span class="eyebrow">{{ config().queueTitle }}</span>
+        </div>
+        <p class="widget-value">{{ config().queueEmptyTitle }}</p>
+        <p class="widget-footnote">{{ config().queueEmptyDescription }}</p>
+      </article>
+      } } @if (config().shiftSummary; as shift) { @if
+      (config().showShiftSummaryWidget ?? true) {
+      <article class="lock-widget shift-summary-widget">
+        <div class="widget-heading">
+          <span class="widget-icon"><mat-icon>query_stats</mat-icon></span>
+          <span class="eyebrow">{{ config().shiftLabel }}</span>
+          <span class="order-count">{{ shift.cashierName }}</span>
+        </div>
+        <p class="widget-value shift-sales">
+          {{ shift.sales | currency: 'IDR' : 'symbol' : '1.0-0' :
+          config().locale }}
+        </p>
+        <p class="widget-footnote">{{ config().shiftSalesToday }}</p>
+        <div class="shift-summary-stats">
+          <span
+            ><strong>{{ shift.completedOrders }}</strong> {{
+            config().paidOrdersLabel }}</span
+          >
+          <span
+            ><strong
+              >{{ shift.averageTicket | currency: 'IDR' : 'symbol' : '1.0-0' :
+              config().locale }}</strong
+            >
+            {{ config().averageTicketLabel }}</span
+          >
+        </div>
+      </article>
+      } }
+    </div>
+
+    <button
+      matButton="filled"
+      class="unlock-button"
+      type="button"
+      [disabled]="busy() || fading()"
+      (click)="requestUnlock()"
+    >
+      <mat-icon>lock_open</mat-icon>
+      {{ busy() ? config().busyLabel : config().unlockLabel }}
+      <span class="unlock-arrow">↗</span>
+    </button>
+    <p class="unlock-hint">{{ config().keyboardHint }}</p>
+  </main>
+
+  <footer class="lockscreen-footer">
+    <span><mat-icon>wifi</mat-icon>{{ config().connectedLabel }}</span>
+    <span>
+      {{ now() | date: 'h:mm:ss a' : undefined : config().locale }} {{
+      config().localTimeLabel }}</span
+    >
+  </footer>
+</section>

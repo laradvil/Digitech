@@ -1,0 +1,35 @@
+// Angular Material (M3) theme.
+//
+// Colors use CSS light-dark() driven by `color-scheme`, so one set of tokens
+// serves both modes. ThemeService toggles the `dark` class on <html>, which
+// flips `color-scheme`; Tailwind's `dark:` variant keys off the same class.
+//
+// To change the brand colors, swap the palettes below (azure, blue, cyan,
+// violet, magenta, rose, red, orange, yellow, chartreuse, green, spring-green)
+// or generate a custom one: `bunx ng generate @angular/material:theme-color`.
+@use "@angular/material" as mat;
+
+html {
+  @include mat.theme(
+    (
+      color: (
+        "theme-type": color-scheme,
+        "primary": mat.$azure-palette,
+        "tertiary": mat.$cyan-palette,
+      ),
+      typography: Roboto,
+      // Material only supports 0 and negative (denser) values. The "big
+      // screen" sizing comes from the overrides in styles.css instead.
+      density: 0,
+    )
+  );
+}
+
+// Declared after the mixin so they win over anything it emits.
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
