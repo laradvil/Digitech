@@ -1,4 +1,4 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT } from "@angular/common";
 import {
   AfterViewInit,
   Component,
@@ -11,7 +11,7 @@ import {
   QueryList,
   ViewChild,
   ViewChildren,
-} from '@angular/core';
+} from "@angular/core";
 import {
   AdditiveBlending,
   BufferAttribute,
@@ -30,7 +30,7 @@ import {
   TubeGeometry,
   Vector3,
   WebGLRenderer,
-} from 'three';
+} from "three";
 
 export interface GlobeLocation {
   readonly name: string;
@@ -40,9 +40,9 @@ export interface GlobeLocation {
 }
 
 export interface CyberGlobeConfig {
-  readonly colorscheme?: 'dark' | 'light';
+  readonly colorscheme?: "dark" | "light";
   readonly locations: readonly GlobeLocation[];
-  readonly routeMode?: 'loop' | 'ping-pong';
+  readonly routeMode?: "loop" | "ping-pong";
   readonly routeSpeed?: number;
   readonly maximumRouteSpeed?: number;
   readonly layerOrder?: number;
@@ -65,11 +65,11 @@ export interface CyberGlobeConfig {
 }
 
 @Component({
-  selector: 'pos-cyber-globe',
-  styleUrl: './cyber-globe.css',
+  selector: "pos-shared-ui-cyber-globe",
+  styleUrl: "./cyber-globe.css",
   host: {
-    '[style.z-index]': 'config().layerOrder ?? 1',
-    '[attr.data-colorscheme]': 'config().colorscheme ?? "dark"',
+    "[style.z-index]": "config().layerOrder ?? 1",
+    "[attr.data-colorscheme]": 'config().colorscheme ?? "dark"',
   },
   template: `
     <canvas #surface class="globe-canvas" aria-hidden="true"></canvas>
@@ -87,10 +87,10 @@ export interface CyberGlobeConfig {
   `,
 })
 export class CyberGlobe implements AfterViewInit, OnDestroy {
-  @ViewChild('surface', { static: true })
+  @ViewChild("surface", { static: true })
   private readonly surface!: ElementRef<HTMLCanvasElement>;
 
-  @ViewChildren('locationLabel')
+  @ViewChildren("locationLabel")
   private readonly labels!: QueryList<ElementRef<HTMLSpanElement>>;
 
   readonly config = input.required<CyberGlobeConfig>();
@@ -109,7 +109,7 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
     wheel: this.config().controls?.wheel ?? true,
     keyboard: this.config().controls?.keyboard ?? true,
   }));
-  private readonly routeMode = computed(() => this.config().routeMode ?? 'loop');
+  private readonly routeMode = computed(() => this.config().routeMode ?? "loop");
   private readonly baseRouteSpeed = computed(() => this.config().routeSpeed ?? 0.18);
   private readonly maximumRouteSpeed = computed(() => this.config().maximumRouteSpeed ?? 1.8);
 
@@ -117,7 +117,7 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
   private renderer?: WebGLRenderer;
   private globeSurfaceMaterial?: MeshBasicMaterial;
   private readonly dotMaterials: ShaderMaterial[] = [];
-  private lastcolorscheme: 'dark' | 'light' | undefined;
+  private lastcolorscheme: "dark" | "light" | undefined;
   private unlockWidgetsFadeTriggered = false;
   private camera?: PerspectiveCamera;
   private scene?: Scene;
@@ -187,13 +187,13 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
     this.dragPointerId = event.pointerId;
     this.lastDragX = event.clientX;
     this.lastDragY = event.clientY;
-    this.surface.nativeElement.classList.add('is-dragging');
+    this.surface.nativeElement.classList.add("is-dragging");
     this.surface.nativeElement.setPointerCapture(event.pointerId);
   };
   private readonly onPointerUp = (event: PointerEvent): void => {
     if (event.pointerId !== this.dragPointerId) return;
     this.dragPointerId = null;
-    this.surface.nativeElement.classList.remove('is-dragging');
+    this.surface.nativeElement.classList.remove("is-dragging");
     if (this.surface.nativeElement.hasPointerCapture(event.pointerId)) {
       this.surface.nativeElement.releasePointerCapture(event.pointerId);
     }
@@ -219,16 +219,16 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
   };
   private readonly onArrowKeyDown = (event: KeyboardEvent): void => {
     if (!this.active() || !this.controlsConfig().keyboard || this.unlockAnimation) return;
-    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
       return;
     }
     event.preventDefault();
     this.heldArrowKeys.add(event.key);
-    if (event.key === 'ArrowLeft') {
+    if (event.key === "ArrowLeft") {
       this.routeDirection = -1;
       this.autoFollowRouteDot = true;
     }
-    if (event.key === 'ArrowRight') {
+    if (event.key === "ArrowRight") {
       this.routeDirection = 1;
       this.autoFollowRouteDot = true;
     }
@@ -244,17 +244,17 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
     try {
       this.createGlobe(view);
       const canvas = this.surface.nativeElement;
-      canvas.addEventListener('pointerdown', this.onPointerDown);
-      canvas.addEventListener('pointermove', this.onPointerMove);
-      canvas.addEventListener('pointerup', this.onPointerUp);
-      canvas.addEventListener('pointercancel', this.onPointerUp);
-      canvas.addEventListener('lostpointercapture', this.onPointerUp);
+      canvas.addEventListener("pointerdown", this.onPointerDown);
+      canvas.addEventListener("pointermove", this.onPointerMove);
+      canvas.addEventListener("pointerup", this.onPointerUp);
+      canvas.addEventListener("pointercancel", this.onPointerUp);
+      canvas.addEventListener("lostpointercapture", this.onPointerUp);
       // Listen on the window so scrolling over the lock-screen UI still zooms the globe.
-      view.addEventListener('wheel', this.onWheel, { passive: false });
-      view.addEventListener('pointerdown', this.onOutsidePointerDown, true);
-      view.addEventListener('blur', this.onWindowBlur);
-      view.addEventListener('keydown', this.onArrowKeyDown);
-      view.addEventListener('keyup', this.onArrowKeyUp);
+      view.addEventListener("wheel", this.onWheel, { passive: false });
+      view.addEventListener("pointerdown", this.onOutsidePointerDown, true);
+      view.addEventListener("blur", this.onWindowBlur);
+      view.addEventListener("keydown", this.onArrowKeyDown);
+      view.addEventListener("keyup", this.onArrowKeyUp);
       this.resizeObserver = new ResizeObserver(() => this.resize());
 
       const parent = this.surface.nativeElement.parentElement;
@@ -277,16 +277,16 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
       view.cancelAnimationFrame(this.animationFrame);
     }
     const canvas = this.surface.nativeElement;
-    canvas.removeEventListener('pointerdown', this.onPointerDown);
-    canvas.removeEventListener('pointermove', this.onPointerMove);
-    canvas.removeEventListener('pointerup', this.onPointerUp);
-    canvas.removeEventListener('pointercancel', this.onPointerUp);
-    canvas.removeEventListener('lostpointercapture', this.onPointerUp);
-    view?.removeEventListener('wheel', this.onWheel);
-    view?.removeEventListener('pointerdown', this.onOutsidePointerDown, true);
-    view?.removeEventListener('blur', this.onWindowBlur);
-    view?.removeEventListener('keydown', this.onArrowKeyDown);
-    view?.removeEventListener('keyup', this.onArrowKeyUp);
+    canvas.removeEventListener("pointerdown", this.onPointerDown);
+    canvas.removeEventListener("pointermove", this.onPointerMove);
+    canvas.removeEventListener("pointerup", this.onPointerUp);
+    canvas.removeEventListener("pointercancel", this.onPointerUp);
+    canvas.removeEventListener("lostpointercapture", this.onPointerUp);
+    view?.removeEventListener("wheel", this.onWheel);
+    view?.removeEventListener("pointerdown", this.onOutsidePointerDown, true);
+    view?.removeEventListener("blur", this.onWindowBlur);
+    view?.removeEventListener("keydown", this.onArrowKeyDown);
+    view?.removeEventListener("keyup", this.onArrowKeyUp);
     this.resizeObserver?.disconnect();
     this.scene?.traverse((object) => {
       if (object instanceof Mesh || object instanceof Points) {
@@ -308,8 +308,8 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
 
     this.autoFollowRouteDot = false;
     this.dragPointerId = null;
-    this.surface.nativeElement.classList.remove('is-dragging');
-    this.surface.nativeElement.classList.add('is-unlocking');
+    this.surface.nativeElement.classList.remove("is-dragging");
+    this.surface.nativeElement.classList.add("is-unlocking");
 
     if (this.config().unlockAnimation?.enabled === false) return Promise.resolve();
     const endCameraZ = this.cameraConfig().unlockDistance;
@@ -317,7 +317,7 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
     const routeStart = this.routeDot?.position.clone();
     if (!routeStart || !this.routeDot) return Promise.resolve();
     const { curve: routeCurve, distanceKm } = this.createReturnRouteCurve(routeStart);
-    const reducedMotion = view.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reducedMotion = view.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const pauseDuration = reducedMotion ? 0 : 120;
     const recenterDuration = reducedMotion ? 180 : 520;
     const routeDuration =
@@ -346,7 +346,7 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
 
   private createGlobe(view: Window): void {
     if (this.locations().length < 2) {
-      throw new Error('CyberGlobeConfig requires at least two locations.');
+      throw new Error("CyberGlobeConfig requires at least two locations.");
     }
     this.routeSpeed = this.baseRouteSpeed();
     const canvas = this.surface.nativeElement;
@@ -387,7 +387,7 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
       });
     }
 
-    const isLoop = this.routeMode() === 'loop';
+    const isLoop = this.routeMode() === "loop";
     const routeSegmentCount = isLoop ? this.locations().length : this.locations().length - 1;
     for (let from = 0; from < routeSegmentCount; from++) {
       this.routeCurves.push(
@@ -402,9 +402,9 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
     this.addRouteDot(this.earthRoot);
     scene.add(this.createStarfield());
 
-    void fetch(this.config().landDotsAssetUrl ?? '/3d-assets/earth-land-dots.bin')
+    void fetch(this.config().landDotsAssetUrl ?? "/3d-assets/earth-land-dots.bin")
       .then((response) => {
-        if (!response.ok) throw new Error('Land dot data unavailable');
+        if (!response.ok) throw new Error("Land dot data unavailable");
         return response.arrayBuffer();
       })
       .then((buffer) => {
@@ -412,7 +412,7 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
           this.addLandDots(this.earthRoot, radius, buffer);
         }
       })
-      .catch(() => canvas.classList.add('land-dots-unavailable'));
+      .catch(() => canvas.classList.add("land-dots-unavailable"));
 
     const frame = (time: number): void => {
       if (this.destroyed || !this.renderer || !this.camera || !this.earthRoot) {
@@ -422,7 +422,7 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
       const delta = Math.min((time - this.lastFrameTime) / 1000, 0.05);
       this.updateColorscheme();
       this.lastFrameTime = time;
-      const reducedMotion = view.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const reducedMotion = view.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!reducedMotion && !this.unlockAnimation) this.updateRouteDot(delta);
       if (this.unlockAnimation) {
         this.updateUnlockAnimation(time);
@@ -461,7 +461,9 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
     this.animate = frame;
   }
 
-  private animate: FrameRequestCallback = () => {};
+  private animate: FrameRequestCallback = () => {
+    console.log("skip...");
+  };
 
   private updateUnlockAnimation(time: number): void {
     const animation = this.unlockAnimation;
@@ -510,7 +512,7 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
       dotPosition.copy(animation.routeCurve.getPoint(1, new Vector3()));
       this.routeDot?.position.copy(dotPosition);
       this.routeDotGlow?.position.copy(dotPosition);
-      const kendariColor = this.locations()[0]?.color ?? '#ffffff';
+      const kendariColor = this.locations()[0]?.color ?? "#ffffff";
       (this.routeDot?.material as MeshBasicMaterial | undefined)?.color.set(kendariColor);
       (this.routeDotGlow?.material as MeshBasicMaterial | undefined)?.color.set(kendariColor);
       this.routeGlowStrength = 1;
@@ -547,7 +549,7 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
       time - animation.arrivalAt >= 700
     ) {
       this.unlockAnimation = undefined;
-      this.surface.nativeElement.classList.remove('is-unlocking');
+      this.surface.nativeElement.classList.remove("is-unlocking");
       animation.resolve();
     }
   }
@@ -611,10 +613,10 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
       if (points.length < 2) {
         points.push(points[0].clone().add(new Vector3(0.001, 0, 0)));
       }
-      return new CatmullRomCurve3(points, false, 'centripetal');
+      return new CatmullRomCurve3(points, false, "centripetal");
     };
     const backwardCurve = makeCurve(backwardPoints);
-    if (this.routeMode() === 'ping-pong') {
+    if (this.routeMode() === "ping-pong") {
       const distanceKm = (backwardCurve.getLength() / 2.3) * 6371;
       return { curve: backwardCurve, distanceKm };
     }
@@ -773,7 +775,7 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
       const parabolaHeight = 0.32 * 4 * t * (1 - t);
       points.push(surfaceNormal.multiplyScalar(radius * 1.006 + parabolaHeight));
     }
-    const curve = new CatmullRomCurve3(points, false, 'centripetal');
+    const curve = new CatmullRomCurve3(points, false, "centripetal");
     parent.add(
       new Mesh(
         new TubeGeometry(curve, segments, 0.004, 6, false),
@@ -791,7 +793,7 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
   }
 
   private addRouteDot(parent: Group): void {
-    const initialColor = this.locations()[1]?.color ?? this.locations()[0]?.color ?? '#ffffff';
+    const initialColor = this.locations()[1]?.color ?? this.locations()[0]?.color ?? "#ffffff";
     this.routeDotGlow = new Mesh(
       new SphereGeometry(0.052, 16, 16),
       new MeshBasicMaterial({
@@ -822,16 +824,16 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
   private updateRouteDot(delta: number): void {
     if (!this.routeDot || this.routeCurves.length === 0) return;
     const routeEnd = this.routeCurves.length;
-    const movingForward = this.heldArrowKeys.has('ArrowRight');
-    const movingBackward = this.heldArrowKeys.has('ArrowLeft');
+    const movingForward = this.heldArrowKeys.has("ArrowRight");
+    const movingBackward = this.heldArrowKeys.has("ArrowLeft");
     if (movingForward !== movingBackward) {
       this.routeDirection = movingForward ? 1 : -1;
       this.routeSpeed = Math.min(this.maximumRouteSpeed(), this.routeSpeed + delta * 2.2);
     } else {
       this.routeSpeed += (this.baseRouteSpeed() - this.routeSpeed) * (1 - Math.exp(-delta * 3));
     }
-    const zoomingIn = this.heldArrowKeys.has('ArrowUp');
-    const zoomingOut = this.heldArrowKeys.has('ArrowDown');
+    const zoomingIn = this.heldArrowKeys.has("ArrowUp");
+    const zoomingOut = this.heldArrowKeys.has("ArrowDown");
     if (zoomingIn !== zoomingOut) {
       this.targetCameraZ += (zoomingIn ? -1 : 1) * delta * 2.4;
       this.targetCameraZ = Math.max(
@@ -841,7 +843,7 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
     }
     const previousProgress = this.routeProgress;
     const nextProgress = this.routeProgress + delta * this.routeSpeed * this.routeDirection;
-    if (this.routeMode() === 'loop') {
+    if (this.routeMode() === "loop") {
       this.routeProgress = (nextProgress + routeEnd) % routeEnd;
     } else if (nextProgress >= routeEnd) {
       this.routeProgress = routeEnd;
@@ -885,7 +887,7 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
 
   private createPointGeometry(positions: number[]): BufferGeometry {
     const geometry = new BufferGeometry();
-    geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
+    geometry.setAttribute("position", new BufferAttribute(new Float32Array(positions), 3));
     return geometry;
   }
 
@@ -928,25 +930,25 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
       depthTest: true,
       depthWrite: false,
     });
-    material.userData['darkColor'] = new Color(color);
-    material.userData['lightColor'] = new Color(lightColor);
-    material.userData['darkOpacity'] = opacity;
+    material.userData["darkColor"] = new Color(color);
+    material.userData["lightColor"] = new Color(lightColor);
+    material.userData["darkOpacity"] = opacity;
     this.dotMaterials.push(material);
     return material;
   }
 
   private updateColorscheme(): void {
-    const colorscheme = this.config().colorscheme ?? 'dark';
+    const colorscheme = this.config().colorscheme ?? "dark";
     if (colorscheme === this.lastcolorscheme) return;
     this.lastcolorscheme = colorscheme;
-    const isLight = colorscheme === 'light';
+    const isLight = colorscheme === "light";
     this.globeSurfaceMaterial?.color.set(isLight ? 0xcbd9e9 : 0x030711);
     for (const material of this.dotMaterials) {
-      const baseColor = material.userData['darkColor'] as Color | undefined;
-      const lightColor = material.userData['lightColor'] as Color | undefined;
+      const baseColor = material.userData["darkColor"] as Color | undefined;
+      const lightColor = material.userData["lightColor"] as Color | undefined;
       if (baseColor && lightColor) {
-        (material.uniforms['dotColor'].value as Color).copy(isLight ? lightColor : baseColor);
-        material.uniforms['dotOpacity'].value = isLight ? 0.78 : material.userData['darkOpacity'];
+        (material.uniforms["dotColor"].value as Color).copy(isLight ? lightColor : baseColor);
+        material.uniforms["dotOpacity"].value = isLight ? 0.78 : material.userData["darkOpacity"];
       }
     }
   }
@@ -977,7 +979,7 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
       positions[i + 2] = Math.sin(angle) * ring - 7;
     }
     const geometry = new BufferGeometry();
-    geometry.setAttribute('position', new BufferAttribute(positions, 3));
+    geometry.setAttribute("position", new BufferAttribute(positions, 3));
     const material = new ShaderMaterial({
       uniforms: {
         dotColor: { value: new Color(0xb8d6ff) },
@@ -985,9 +987,9 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
         dotSize: { value: 1.4 },
       },
       vertexShader:
-        'uniform float dotSize; void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_PointSize = dotSize; }',
+        "uniform float dotSize; void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_PointSize = dotSize; }",
       fragmentShader:
-        'uniform vec3 dotColor; uniform float dotOpacity; void main() { if (length(gl_PointCoord - vec2(0.5)) > 0.5) discard; gl_FragColor = vec4(dotColor, dotOpacity); }',
+        "uniform vec3 dotColor; uniform float dotOpacity; void main() { if (length(gl_PointCoord - vec2(0.5)) > 0.5) discard; gl_FragColor = vec4(dotColor, dotOpacity); }",
       transparent: true,
       depthWrite: false,
     });
@@ -1016,7 +1018,7 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
           .normalize()
           .dot(toCamera.clone().normalize()) > 0.08;
       if (!facingCamera) {
-        label.style.opacity = '0';
+        label.style.opacity = "0";
         return;
       }
 
@@ -1025,7 +1027,7 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
       const verticalOffset = index === 0 ? 16 : -16;
       label.style.left = `${((this.projectedPosition.x + 1) / 2) * this.width + labelOffset}px`;
       label.style.top = `${((1 - this.projectedPosition.y) / 2) * this.height + verticalOffset}px`;
-      label.style.opacity = '1';
+      label.style.opacity = "1";
     });
   }
 

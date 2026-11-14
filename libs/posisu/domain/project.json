@@ -1,9 +1,0 @@
-{
-  "name": "posisu-domain",
-  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/posisu/domain/src",
-  "projectType": "library",
-  "tags": ["scope:posisu", "type:domain", "platform:agnostic"],
-  "// targets": "to see all targets run: nx show project posisu-domain --web",
-  "targets": {}
-}

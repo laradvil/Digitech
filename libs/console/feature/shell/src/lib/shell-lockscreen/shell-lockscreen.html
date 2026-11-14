@@ -1,0 +1,23 @@
+<ng-container *transloco="let t; scope: 'shell'">
+  <pos-console-ui-lockscreen
+    [config]="lockscreenConfig()"
+    [busy]="unlocking()"
+    [fading]="unlockFading()"
+    [widgetsFading]="unlockWidgetsFading()"
+    (unlockRequested)="unlockScreen()"
+  >
+    @if (true) {
+    <pos-shared-ui-cyber-grid-bg
+      lockscreen-background-layer
+      [config]="gridConfig()"
+    />
+    } @if (true) {
+    <pos-shared-ui-cyber-globe
+      lockscreen-background
+      [config]="globeConfig()"
+      [active]="true"
+      (unlockWidgetsFadeStarted)="beginUnlockWidgetsFade()"
+    />
+    }
+  </pos-console-ui-lockscreen>
+</ng-container>

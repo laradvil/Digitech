@@ -1,0 +1,114 @@
+import { Component, computed, inject, output, signal, viewChild } from "@angular/core";
+import { provideTranslocoScope, TranslocoDirective } from "@jsverse/transloco";
+import { LocalizationService, ThemeService } from "@lib/console-core";
+import { Lockscreen, LockscreenConfig } from "@lib/console-ui-lockscreen";
+import { CyberGlobe, CyberGlobeConfig, CyberGridBg, CyberGridBgConfig } from "@lib/shared-ui";
+
+export const LOCKSCREEN_LOCATIONS = [
+  { name: "Kendari", latitude: -3.9985, longitude: 122.5129, color: "#00e5ff" },
+  {
+    name: "Melbourne",
+    latitude: -37.8136,
+    longitude: 144.9631,
+    color: "#ff6b6b",
+  },
+  { name: "Tokyo", latitude: 35.6762, longitude: 139.6503, color: "#7c9cff" },
+  { name: "Seoul", latitude: 37.5665, longitude: 126.978, color: "#ff4fd8" },
+  { name: "Detroit", latitude: 42.3314, longitude: -83.0458, color: "#9cff57" },
+  { name: "Moscow", latitude: 55.7558, longitude: 37.6173, color: "#a78bfa" },
+  { name: "Dubai", latitude: 25.2048, longitude: 55.2708, color: "#ffb000" },
+  {
+    name: "Cape Town",
+    latitude: -33.9249,
+    longitude: 18.4241,
+    color: "#43f29c",
+  },
+  {
+    name: "Buenos Aires",
+    latitude: -34.6037,
+    longitude: -58.3816,
+    color: "#ff4f81",
+  },
+] as const satisfies CyberGlobeConfig["locations"];
+
+@Component({
+  selector: "pos-console-feature-shell-lockscreen",
+  templateUrl: "./shell-lockscreen.html",
+  providers: [provideTranslocoScope("shell")],
+  imports: [CyberGlobe, CyberGridBg, Lockscreen, TranslocoDirective],
+})
+export class ShellLockscreen {
+  protected readonly i18n = inject(LocalizationService);
+  protected readonly theme = inject(ThemeService);
+
+  protected readonly unlocking = signal(false);
+  protected readonly unlockFading = signal(false);
+  protected readonly unlockWidgetsFading = signal(false);
+  readonly unlockedDone = output<void>();
+
+  protected readonly activeOrders = computed(() => []);
+  protected readonly lockscreenConfig = computed<LockscreenConfig>(() => ({
+    brand: "POSISU",
+    locale: this.i18n.locale(),
+    lockScreenLabel: this.i18n.t("shell.lockscreen.lockScreenLabel"),
+    caption: this.i18n.t("shell.lockscreen.caption"),
+    unlockLabel: this.i18n.t("shell.lockscreen.unlock"),
+    busyLabel: this.i18n.t("shell.lockscreen.opening"),
+    connectedLabel: this.i18n.t("shell.lockscreen.connected"),
+    queueTitle: this.i18n.t("shell.lockscreen.queue"),
+    queueActiveLabel: this.i18n.t("shell.lockscreen.active"),
+    keyboardHint: this.i18n.t("shell.lockscreen.keyboardHint"),
+    localTimeLabel: this.i18n.t("shell.lockscreen.localTime"),
+    shiftLabel: this.i18n.t("shell.lockscreen.shift"),
+    shiftSalesToday: this.i18n.t("shell.lockscreen.shiftSalesToday"),
+    paidOrdersLabel: this.i18n.t("shell.lockscreen.paidOrders"),
+    averageTicketLabel: this.i18n.t("shell.lockscreen.averageTicket"),
+    queueItems: [],
+    queueEmptyTitle: this.i18n.t("shell.lockscreen.queueEmpty"),
+    queueEmptyDescription: this.i18n.t("shell.lockscreen.queueEmptyDescription"),
+    backgrounds: [],
+    projectedBackgroundOrder: 10,
+
+    appearance: this.theme.resolved(),
+    showQueueWidget: true,
+    showShiftSummaryWidget: true,
+    // shiftSummary: {}
+  }));
+
+  protected readonly gridConfig = computed<CyberGridBgConfig>(() => ({
+    colorscheme: "dark",
+    lineColor: "#00e5ff",
+    glowColor: "#ff3bd4",
+    opacity: 0.42,
+    cellSize: 54,
+    perspective: 540,
+    layerOrder: 0,
+    appearance: this.theme.resolved(),
+  }));
+
+  protected readonly globeConfig = computed<CyberGlobeConfig>(() => ({
+    colorscheme: "dark",
+    locations: LOCKSCREEN_LOCATIONS,
+    routeMode: "loop",
+    controls: { pointer: true, wheel: true, keyboard: true },
+    layerOrder: 1,
+    appearance: this.theme.resolved(),
+  }));
+
+  private readonly cyberGlobe = viewChild(CyberGlobe);
+
+  protected async unlockScreen(): Promise<void> {
+    this.unlocking.set(true);
+    await this.cyberGlobe()?.playUnlockAnimation();
+    this.unlockFading.set(true);
+    await new Promise<void>((resolve) => setTimeout(resolve, 800));
+    this.unlocking.set(false);
+    this.unlockFading.set(false);
+    this.unlockWidgetsFading.set(false);
+    this.unlockedDone.emit();
+  }
+
+  beginUnlockWidgetsFade(): void {
+    console.log("TODO: // unlock process");
+  }
+}

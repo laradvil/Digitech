@@ -11,7 +11,7 @@ export interface CyberGridBgConfig {
 }
 
 @Component({
-  selector: 'pos-cyber-grid-bg',
+  selector: 'pos-shared-ui-cyber-grid-bg',
   styleUrl: './cyber-grid-bg.css',
   host: {
     '[attr.data-colorscheme]': 'config().colorscheme ?? "dark"',
