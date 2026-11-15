@@ -1,3 +1,5 @@
+import { InjectionToken } from "@angular/core";
+
 import { parseOrThrow, RepositoryError } from "@lib/shared-data-access";
 import type {
   Id,
@@ -17,6 +19,8 @@ import {
 } from "@lib/shared-domain";
 import { ObjectUtil, TimeUtil } from "@lib/shared-utils";
 import { Seed } from "./seeds";
+
+export const MOCK_DB = new InjectionToken<MockDatabase>("MOCK_DB");
 
 export class MockDatabase {
   readonly users: User[];
@@ -121,14 +125,14 @@ export class MockDatabase {
     return ObjectUtil.copy(this.must(this.productCategories, id, "ProductCategory"));
   }
 
-  addProductCategory(raw: ProductCategoryInput, actor: User) {
+  addProductCategory(raw: ProductCategoryInput, actor: User | null): ProductCategory {
     const input = parseOrThrow(ProductCategoryInputSchema, raw);
     const resolved = this.resolveCategory(input, this.requireUser(actor));
     this.productCategories.push(resolved);
-    return { productCategory: ObjectUtil.copy(resolved) };
+    return ObjectUtil.copy(resolved);
   }
 
-  updateProductCategory(id: Id, patch: ProductCategoryInput, actor: User | null) {
+  updateProductCategory(id: Id, patch: ProductCategoryInput, actor: User | null): ProductCategory {
     const user = this.requireUser(actor);
     if (!this.isOwner(user)) {
       throw new RepositoryError("FORBIDDEN", "You're now allowed for such action!");
@@ -139,14 +143,14 @@ export class MockDatabase {
     if (index !== -1) {
       this.productCategories[index] = category;
     }
-    return { productCategory: ObjectUtil.copy(category) };
+    return ObjectUtil.copy(category);
   }
 
-  removeProductCategory(id: string, actor: User | null) {
+  removeProductCategory(id: string, actor: User | null): ProductCategory {
     this.requireOwner(actor);
     const hasItems = !!this.products.find((p) => p.categoryId === id);
     if (hasItems) {
-      throw new RepositoryError("VALIDATION", "This category has products assigned to it", [
+      throw new RepositoryError("CONFLICT", "This category has products assigned to it", [
         "Remove or change all product assigned to such category and retry this!",
       ]);
     }
@@ -154,11 +158,9 @@ export class MockDatabase {
     if (index !== -1) {
       const copied = ObjectUtil.copy(this.productCategories[index]);
       delete this.productCategories[index];
-      return {
-        productCategory: copied,
-      };
+      return copied;
     } else {
-      throw new RepositoryError("VALIDATION", "This category doesn't exist!");
+      throw new RepositoryError("NOT_FOUND", "This category doesn't exist!");
     }
   }
 }

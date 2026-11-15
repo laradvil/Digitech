@@ -13,5 +13,4 @@ Status: accepted
 
 ## Consequences
 - Import paths must be valid npm names (one slash), so folders nest deeper than import paths.
-- Mocks (`type:mock`) are imported only by apps' dev configuration.
 - Server code is added later as `platform:node` libs; shared business logics.

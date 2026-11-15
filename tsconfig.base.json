@@ -21,7 +21,6 @@
       "@lib/console-domain": ["./libs/console/domain/src/index.ts"],
       "@lib/console-core": ["./libs/console/core/src/index.ts"],
       "@lib/console-data-access": ["./libs/console/data-access/src/index.ts"],
-      "@lib/console-mock": ["./libs/console/mock/src/index.ts"],
       "@lib/console-ui-tabs": ["./libs/console/ui/tabs/src/index.ts"],
       "@lib/console-ui-receipt": ["./libs/console/ui/receipt/src/index.ts"],
       "@lib/console-ui-lockscreen": [

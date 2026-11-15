@@ -56,17 +56,6 @@ export const depConstraints = [
       "type:util",
     ],
   },
-  // mocks are imported by apps (dev config) only
-  {
-    sourceTag: "type:mock",
-    onlyDependOnLibsWithTags: [
-      "type:mock",
-      "type:data-access",
-      "type:content",
-      "type:domain",
-      "type:util",
-    ],
-  },
   // platform: what a lib may import from npm and from other libs
   {
     sourceTag: "platform:agnostic",
