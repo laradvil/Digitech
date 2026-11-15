@@ -186,21 +186,6 @@
   color: #f43f5e !important;
 }
 
-.nexus-icon-btn {
-  color: var(--mat-sys-on-surface-variant) !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-.nexus-icon-btn:hover {
-  color: var(--mat-sys-primary) !important;
-  background-color: color-mix(
-    in srgb,
-    var(--mat-sys-primary) 12%,
-    transparent
-  ) !important;
-}
-
 /* Card Image Hover & Procedural Cyber Mesh */
 .nexus-category-card:hover .card-cover-img {
   transform: scale(1.05);
@@ -281,91 +266,6 @@
 .preview-dot-hidden {
   background-color: #94a3b8;
   box-shadow: 0 0 0 4px rgba(148, 163, 184, 0.2);
-}
-
-/* ========================================================================
-       ANGULAR MATERIAL FORM FIELDS, SELECTS & SLIDE TOGGLE OVERRIDES
-       ======================================================================== */
-.nexus-form-field {
-  width: 100% !important;
-  --mdc-outlined-text-field-container-shape: 14px;
-  --mdc-outlined-text-field-outline-color: var(--mat-sys-outline-variant);
-  --mdc-outlined-text-field-hover-outline-color: var(--mat-sys-primary);
-  --mdc-outlined-text-field-focus-outline-color: var(--mat-sys-primary);
-  --mdc-outlined-text-field-label-text-color: var(--mat-sys-on-surface-variant);
-  --mdc-outlined-text-field-hover-label-text-color: var(--mat-sys-on-surface);
-  --mdc-outlined-text-field-focus-label-text-color: var(--mat-sys-primary);
-  --mdc-outlined-text-field-input-text-color: var(--mat-sys-on-surface);
-  --mdc-outlined-text-field-input-text-placeholder-color: var(
-    --mat-sys-on-surface-variant
-  );
-  --mdc-outlined-text-field-caret-color: var(--mat-sys-primary);
-  --mat-select-enabled-trigger-text-color: var(--mat-sys-on-surface);
-  --mat-select-enabled-arrow-color: var(--mat-sys-on-surface-variant);
-  --mat-select-focused-arrow-color: var(--mat-sys-primary);
-}
-.nexus-form-field .mat-mdc-text-field-wrapper {
-  background-color: var(--mat-sys-surface-container-high) !important;
-  border-radius: 14px !important;
-  transition: background-color 0.2s ease;
-  padding-left: 4px !important;
-  padding-right: 4px !important;
-}
-.nexus-form-field .mat-mdc-form-field-flex {
-  align-items: center !important;
-}
-.nexus-form-field .mat-mdc-form-field-infix {
-  min-height: 48px !important;
-  padding-top: 10px !important;
-  padding-bottom: 10px !important;
-  display: flex !important;
-  align-items: center !important;
-}
-.nexus-form-field input.mat-mdc-input-element,
-.nexus-form-field .mat-mdc-select-value {
-  color: var(--mat-sys-on-surface) !important;
-  font-size: 13.5px !important;
-}
-.nexus-form-field .mat-mdc-floating-label {
-  color: var(--mat-sys-on-surface-variant) !important;
-  font-family: 'Plus Jakarta Sans', sans-serif !important;
-  font-size: 13px !important;
-}
-.nexus-form-field.mat-focused .mat-mdc-floating-label {
-  color: var(--mat-sys-primary) !important;
-}
-.nexus-form-field .mdc-notched-outline__leading,
-.nexus-form-field .mdc-notched-outline__notch,
-.nexus-form-field .mdc-notched-outline__trailing {
-  border-color: var(--mat-sys-outline-variant) !important;
-  border-width: 1px !important;
-}
-.nexus-form-field:hover .mdc-notched-outline__leading,
-.nexus-form-field:hover .mdc-notched-outline__notch,
-.nexus-form-field:hover .mdc-notched-outline__trailing,
-.nexus-form-field.mat-focused .mdc-notched-outline__leading,
-.nexus-form-field.mat-focused .mdc-notched-outline__notch,
-.nexus-form-field.mat-focused .mdc-notched-outline__trailing {
-  border-color: var(--mat-sys-primary) !important;
-  border-width: 2px !important;
-}
-.nexus-form-field .mdc-notched-outline span {
-  border-color: inherit !important;
-}
-/* Explicitly clear MDC vertical separator line overlays */
-.nexus-form-field .mdc-line-ripple,
-.nexus-form-field .mat-md-form-field-ripple,
-.nexus-form-field .mat-mdc-form-field-focus-overlay {
-  display: none !important;
-}
-.nexus-form-field .mat-mdc-select-arrow {
-  color: var(--mat-sys-on-surface-variant) !important;
-}
-.nexus-form-field.mat-focused .mat-mdc-select-arrow {
-  color: var(--mat-sys-primary) !important;
-}
-.nexus-search-field {
-  max-width: 100% !important;
 }
 
 /* MatSelect Dropdown Overlay Panel (Opaque Surface & Solid Background) */

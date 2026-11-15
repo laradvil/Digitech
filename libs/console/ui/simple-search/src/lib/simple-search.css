@@ -1,0 +1,26 @@
+pos-console-ui-simple-search {
+  display: block;
+  width: 100%;
+
+  --mat-icon-button-state-layer-size: 2rem;
+}
+
+.pos-search-field {
+  max-width: 100% !important;
+}
+
+.pos-icon-btn {
+  color: var(--mat-sys-on-surface-variant) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.pos-icon-btn:hover {
+  color: var(--mat-sys-primary) !important;
+  background-color: color-mix(
+    in srgb,
+    var(--mat-sys-primary) 12%,
+    transparent
+  ) !important;
+}

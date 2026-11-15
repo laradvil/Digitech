@@ -1,20 +1,23 @@
-:host {
+pos-console-ui-filter-pill {
   display: block;
-}
 
-/* Filter Chips */
-.filter-chip-active {
-  background-color: color-mix(in srgb, var(--mat-sys-primary) 16%, transparent);
-  color: var(--mat-sys-primary);
-  border-color: var(--mat-sys-primary);
-}
+  .filter-chip-active {
+    background-color: color-mix(
+      in srgb,
+      var(--mat-sys-primary) 16%,
+      transparent
+    );
+    color: var(--mat-sys-primary);
+    border-color: var(--mat-sys-primary);
+  }
 
-.filter-chip-idle {
-  background-color: var(--mat-sys-surface-container-high);
-  color: var(--mat-sys-on-surface-variant);
-  border-color: var(--mat-sys-outline-variant);
-}
+  .filter-chip-idle {
+    background-color: var(--mat-sys-surface-container-high);
+    color: var(--mat-sys-on-surface-variant);
+    border-color: var(--mat-sys-outline-variant);
+  }
 
-.filter-chip-idle:hover {
-  color: var(--mat-sys-on-surface);
+  .filter-chip-idle:hover {
+    color: var(--mat-sys-on-surface);
+  }
 }

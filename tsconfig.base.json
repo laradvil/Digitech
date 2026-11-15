@@ -21,7 +21,9 @@
       "@lib/console-domain": ["./libs/console/domain/src/index.ts"],
       "@lib/console-core": ["./libs/console/core/src/index.ts"],
       "@lib/console-data-access": ["./libs/console/data-access/src/index.ts"],
-      "@lib/console-ui-simple-tabs": ["./libs/console/ui/simple-tabs/src/index.ts"],
+      "@lib/console-ui-simple-tabs": [
+        "./libs/console/ui/simple-tabs/src/index.ts"
+      ],
       "@lib/console-ui-receipt": ["./libs/console/ui/receipt/src/index.ts"],
       "@lib/console-ui-lockscreen": [
         "./libs/console/ui/lockscreen/src/index.ts"
@@ -65,6 +67,9 @@
       "@lib/shared-data-access": ["./libs/shared/data-access/src/index.ts"],
       "@lib/console-ui-filter-pill": [
         "./libs/console/ui/filter-pill/src/index.ts"
+      ],
+      "@lib/console-ui-simple-search": [
+        "./libs/console/ui/simple-search/src/index.ts"
       ]
     }
   },

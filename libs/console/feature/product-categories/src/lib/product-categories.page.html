@@ -11,37 +11,13 @@
       <div
         class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3"
       >
-        <!-- Angular Material Search Input -->
-        <mat-form-field
-          appearance="outline"
-          subscriptSizing="dynamic"
-          class="flex-1 nexus-form-field nexus-search-field"
-        >
-          <mat-icon matPrefix class="text-(--mat-sys-on-surface-variant)"
-            >search</mat-icon
-          >
-          <input
-            matInput
-            type="text"
-            [value]="searchQuery()"
-            (input)="onSearchInput($event)"
-            placeholder="Filter by category name, POS code, or printer route..."
-          />
-          @if (searchQuery()) {
-            <button
-              mat-icon-button
-              matSuffix
-              type="button"
-              aria-label="Clear search"
-              (click)="clearSearch()"
-              class="nexus-icon-btn"
-            >
-              <mat-icon>close</mat-icon>
-            </button>
-          }
-        </mat-form-field>
+        <pos-console-ui-simple-search
+          iconName="search"
+          placeholder="Filter by category name, POS code, or printer route..."
+          [(searchQuery)]="searchQuery"
+          (clear)="clearSearch()"
+       />
 
-        <!-- Angular Material Segmented Button Toggle (Cards vs Table) -->
         <pos-console-ui-simple-tabs
           ariaLabel="Category View Mode"
           size="medium"
@@ -50,7 +26,6 @@
         />
       </div>
 
-      <!-- Filter Pills & Result Counter -->
       <div class="border-t border-outline-variant">
         <pos-console-ui-filter-pill
           class="mt-4"

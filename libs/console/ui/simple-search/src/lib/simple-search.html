@@ -1,0 +1,28 @@
+<mat-form-field
+  appearance="outline"
+  subscriptSizing="dynamic"
+  class="flex-1 pos-form-field pos-search-field"
+>
+  <mat-icon matPrefix class="text-on-surface-variant">
+    {{ iconName() }}
+  </mat-icon>
+  <input
+    matInput
+    type="text"
+    [value]="searchQuery()"
+    (input)="searchQuery.set($event.target.value)"
+    [placeholder]="placeholder()"
+  />
+  @if (searchQuery()) {
+    <button
+      matSuffix
+      type="button"
+      mat-icon-button
+      class="pos-icon-btn"
+      aria-label="Clear search"
+      (click)="clear.emit()"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+  }
+</mat-form-field>

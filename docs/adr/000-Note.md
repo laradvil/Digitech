@@ -17,9 +17,9 @@ nx g @nx/js:library \
 
 ```bash
 nx g @nx/angular:library \
-      --name="console-ui-filter-pill" \
-      --directory="libs/console/ui/filter-pill" \
-      --importPath="@lib/console-ui-filter-pill" \
+      --name="console-ui-simple-search" \
+      --directory="libs/console/ui/simple-search" \
+      --importPath="@lib/console-ui-simple-search" \
       --unitTestRunner="none" \
       --publishable=false \
       --buildable=false \
@@ -33,4 +33,3 @@ nx g @nx/angular:library \
 ## TODO
 
 - [ ] How to restart Language Server on Neovim?
-

@@ -16,6 +16,7 @@ import { MatTooltipModule } from "@angular/material/tooltip";
 
 import { FilterPill } from "@lib/console-ui-filter-pill";
 import { SimpleTabs, TabOptions } from "@lib/console-ui-simple-tabs";
+import { SimpleSearch } from "@lib/console-ui-simple-search";
 
 export interface ProductCategory {
   id: string;
@@ -55,6 +56,7 @@ export type AsideMode = "edit" | "create";
 
     FilterPill,
     SimpleTabs,
+    SimpleSearch,
   ],
 })
 export class ProductCategoriesPage {
