@@ -1,0 +1,9 @@
+{
+  "name": "console-mock",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/console/mock/src",
+  "projectType": "library",
+  "tags": ["type:mock", "scope:console", "platform:web"],
+  "// targets": "to see all targets run: nx show project console-mock --web",
+  "targets": {}
+}

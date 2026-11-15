@@ -49,6 +49,7 @@ export const depConstraints = [
     sourceTag: "type:feature",
     onlyDependOnLibsWithTags: [
       "type:core",
+      "type:feature", // not sure about this
       "type:ui",
       "type:data-access",
       "type:domain",

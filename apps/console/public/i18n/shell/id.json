@@ -1,10 +1,10 @@
 {
   "nav": {
     "home": "Beranda",
-    "components": "Komponen",
     "settings": "Pengaturan",
     "orders": "Pesanan",
-    "catalog": "Katalog produk",
+    "product-catalog": "Produk",
+    "product-categories": "Kategori",
     "toggle": "Tampilkan navigasi"
   },
   "lockScreen": "Layar kunci",

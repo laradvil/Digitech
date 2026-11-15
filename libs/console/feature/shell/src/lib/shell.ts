@@ -47,29 +47,29 @@ export class Shell {
   protected readonly sidenav = viewChild.required(MatSidenav);
   protected readonly navItems = computed<readonly NavItem[]>(() => [
     {
-      path: "/examples/playground/home",
+      path: "/terminal/home",
       labelKey: "shell.nav.home",
       icon: "home",
     },
     {
-      path: "/examples/playground/components",
-      labelKey: "shell.nav.components",
-      icon: "widgets",
-    },
-    {
-      path: "/examples/playground/settings",
-      labelKey: "shell.nav.settings",
-      icon: "settings",
-    },
-    {
-      path: "/pos/orders",
+      path: "/terminal/orders",
       labelKey: "shell.nav.orders",
       icon: "point_of_sale",
     },
     {
-      path: "/pos/catalog",
-      labelKey: "shell.nav.catalog",
+      path: "/terminal/product-catalog",
+      labelKey: "shell.nav.product-catalog",
       icon: "inventory_2",
+    },
+    {
+      path: "/terminal/product-categories",
+      labelKey: "shell.nav.product-categories",
+      icon: "category",
+    },
+    {
+      path: "/terminal/settings",
+      labelKey: "shell.nav.settings",
+      icon: "settings",
     },
   ]);
 

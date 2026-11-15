@@ -17,9 +17,7 @@ html {
         "primary": mat.$azure-palette,
         "tertiary": mat.$cyan-palette,
       ),
-      typography: Roboto,
-      // Material only supports 0 and negative (denser) values. The "big
-      // screen" sizing comes from the overrides in styles.css instead.
+      typography: "Google Sans",
       density: 0,
     )
   );

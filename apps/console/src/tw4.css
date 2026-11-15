@@ -1,8 +1,8 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @source ".";
-@source "../../../packages/pos";
-@source "../../../packages/shared/ui";
+@source "../../../libs/console";
+@source "../../../libs/shared";
 
 /* `dark:` follows the same `.dark` class on <html> that drives Material's color-scheme. */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -91,3 +91,4 @@
   font: var(--mat-sys-label-large);
   letter-spacing: var(--mat-sys-label-large-tracking);
 }
+

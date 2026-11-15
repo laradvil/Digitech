@@ -1,1 +1,1 @@
-export * from './lib/console-feature-settings';
+export * from './lib/settings.routes';

@@ -1,10 +1,10 @@
 {
   "nav": {
     "home": "Home",
-    "components": "Components",
     "settings": "Settings",
     "orders": "Orders",
-    "catalog": "Product catalog",
+    "product-catalog": "Products",
+    "product-categories": "Categories",
     "toggle": "Toggle navigation"
   },
   "lockScreen": "Lock screen",
