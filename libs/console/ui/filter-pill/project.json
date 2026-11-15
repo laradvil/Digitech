@@ -1,0 +1,10 @@
+{
+  "name": "console-ui-filter-pill",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/console/ui/filter-pill/src",
+  "prefix": "pos",
+  "projectType": "library",
+  "tags": ["type:ui", "scope:console", "platform:web", "surface:console"],
+  "// targets": "to see all targets run: nx show project console-ui-filter-pill --web",
+  "targets": {}
+}

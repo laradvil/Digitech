@@ -7,6 +7,14 @@ export const consoleFeatureShellRoutes: Routes = [
     loadComponent: async () => (await import("./shell")).Shell,
     children: [
       {
+        path: "product-categories",
+        title: "Product Categories",
+        loadChildren: async () => {
+          const mod = await import("@lib/console-feature-product-categories");
+          return mod.consoleFeatureProductCategoriesRoutes;
+        },
+      },
+      {
         path: "settings",
         title: "Settings",
         loadChildren: async () => {

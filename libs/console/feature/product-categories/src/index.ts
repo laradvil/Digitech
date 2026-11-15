@@ -1,1 +1,2 @@
-export * from './lib/console-feature-product-categories';
+export * from "./lib/product-categories.page";
+export * from "./lib/product-categories.routes";
