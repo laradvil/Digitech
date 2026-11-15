@@ -15,6 +15,7 @@ import { MatToolbarModule } from "@angular/material/toolbar";
 import { MatTooltipModule } from "@angular/material/tooltip";
 
 import { FilterPill } from "@lib/console-ui-filter-pill";
+import { SimpleTabs, TabOptions } from "@lib/console-ui-simple-tabs";
 
 export interface ProductCategory {
   id: string;
@@ -53,6 +54,7 @@ export type AsideMode = "edit" | "create";
     MatSnackBarModule,
 
     FilterPill,
+    SimpleTabs,
   ],
 })
 export class ProductCategoriesPage {
@@ -120,6 +122,11 @@ export class ProductCategoriesPage {
     "RETAIL_DESK • TAX 11%",
     "PHARMA_SAFE • TAX 0%",
     "ARCADE_NODE • TAX 15%",
+  ];
+
+  readonly tabOptions: TabOptions = [
+    { label: "Cards", value: "cards", icon: "grid_view" },
+    { label: "Table", value: "table", icon: "table_rows" },
   ];
 
   readonly filterOptions: readonly { label: string; value: FilterType }[] = [

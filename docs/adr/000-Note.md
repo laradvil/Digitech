@@ -29,3 +29,8 @@ nx g @nx/angular:library \
       --skipTests \
       --flat
 ```
+
+## TODO
+
+- [ ] How to restart Language Server on Neovim?
+

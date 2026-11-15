@@ -1,0 +1,95 @@
+:host {
+  display: block;
+}
+
+/* Segmented View Toggle Overrides */
+.pos-button-toggle-group {
+  display: inline-flex !important;
+  align-items: center !important;
+  border-radius: 9999px !important;
+  border: 1px solid var(--mat-sys-outline-variant) !important;
+  background-color: var(--mat-sys-surface-container-high) !important;
+  padding: 4px !important;
+  gap: 4px !important;
+  overflow: visible !important;
+  --mat-standard-button-toggle-divider-color: transparent;
+  --mat-standard-button-toggle-state-layer-color: transparent;
+  --mat-standard-button-toggle-hover-state-layer-opacity: 0;
+  --mat-standard-button-toggle-focus-state-layer-opacity: 0;
+
+  [data-size="small"] {
+    padding-inline: 0 !important;
+    padding-block: 0 !important;
+  }
+
+  [data-size="medium"] {
+    padding-inline: 0.5rem !important;
+    padding-block: 0.25rem !important;
+  }
+
+  [data-size="large"] {
+    padding-inline: 1rem !important;
+    padding-block: 0.5rem !important;
+  }
+
+  .mat-button-toggle:not(.mat-button-toggle-checked):hover {
+    background-color: color-mix(
+      in srgb,
+      var(--mat-sys-primary) 12%,
+      transparent
+    ) !important;
+    color: var(--mat-sys-on-surface) !important;
+  }
+
+  .mat-button-toggle-checked {
+    background-color: var(--mat-sys-primary) !important;
+    color: var(--mat-sys-on-primary) !important;
+    box-shadow: var(--cyber-glow) !important;
+  }
+
+  .mat-button-toggle-checked:hover {
+    background-color: var(--mat-sys-primary) !important;
+    color: var(--mat-sys-on-primary) !important;
+    filter: brightness(1.06);
+  }
+
+  .mat-button-toggle-button {
+    height: 36px !important;
+    min-width: 96px !important;
+    padding: 0 16px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .mat-button-toggle-label-content {
+    padding: 0 !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .toggle-inner-content {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .toggle-inner-content mat-icon {
+    width: 18px !important;
+    height: 18px !important;
+    font-size: 18px !important;
+    line-height: 18px !important;
+  }
+
+  .mat-button-toggle-focus-overlay,
+  .mat-ripple {
+    display: none !important;
+  }
+}

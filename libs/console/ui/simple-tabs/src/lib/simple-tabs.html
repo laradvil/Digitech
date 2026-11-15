@@ -1,0 +1,20 @@
+<mat-button-toggle-group
+  [value]="active()"
+  (change)="active.set($event.value)"
+  [hideSingleSelectionIndicator]="true"
+  [aria-label]="ariaLabel()"
+  class="pos-button-toggle-group self-start sm:self-auto"
+>
+  @for (tab of options(); track tab.value) {
+    <mat-button-toggle
+      [value]="tab.value"
+      [attr.data-size]="size()"
+      class="rounded-full border-l-0!"
+    >
+      <span class="toggle-inner-content">
+        <mat-icon>{{ tab.icon }}</mat-icon>
+        <span>{{ tab.label }}</span>
+      </span>
+    </mat-button-toggle>
+  }
+</mat-button-toggle-group>
