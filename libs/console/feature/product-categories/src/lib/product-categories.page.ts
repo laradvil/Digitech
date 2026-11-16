@@ -14,15 +14,15 @@ import { MatTableModule } from "@angular/material/table";
 import { MatToolbarModule } from "@angular/material/toolbar";
 import { MatTooltipModule } from "@angular/material/tooltip";
 
+import { NgTemplateOutlet } from "@angular/common";
 import { BreakpointService } from "@lib/console-core";
 import { FilterPill } from "@lib/console-ui-filter-pill";
-import { SimpleTabs, TabOptions } from "@lib/console-ui-simple-tabs";
 import { SimpleSearch } from "@lib/console-ui-simple-search";
-import { NgTemplateOutlet } from "@angular/common";
-import { AsideMode, CategoriesGrid, ProductCategory } from "./categories-grid/categories-grid";
+import { SimpleTabs, TabOptions } from "@lib/console-ui-simple-tabs";
 
-export type ViewMode = "cards" | "table";
-export type FilterType = "all" | "active" | "with-image" | "no-image";
+import { CategoriesGrid } from "./categories-grid/categories-grid";
+import { CategoriesTable } from "./categories-table/categories-table";
+import { AsideMode, FilterType, ProductCategory, ViewMode } from "./helper.type";
 
 @Component({
   selector: "pos-console-feature-product-categories-page",
@@ -49,6 +49,7 @@ export type FilterType = "all" | "active" | "with-image" | "no-image";
     SimpleTabs,
     SimpleSearch,
     CategoriesGrid,
+    CategoriesTable,
   ],
 })
 export class ProductCategoriesPage {
@@ -135,7 +136,7 @@ export class ProductCategoriesPage {
 
   // Core Application Signals
   readonly isDarkMode = signal<boolean>(true);
-  readonly viewMode = signal<ViewMode>("cards");
+  readonly viewMode = signal<ViewMode>("table");
   readonly activeFilter = signal<FilterType>("all");
   readonly searchQuery = signal<string>("");
   readonly asideMode = signal<AsideMode>("edit");

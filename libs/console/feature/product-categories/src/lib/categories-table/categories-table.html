@@ -1,0 +1,151 @@
+@let selected = selectedId();
+@let onEdit = !!(mode() === 'edit');
+
+<div class="m3-card-surface rounded-3xl overflow-hidden">
+  <div class="overflow-x-auto">
+    <mat-table [dataSource]="categories()" class="pos-mat-table">
+      <ng-container matColumnDef="category">
+        <mat-header-cell mat-header-cell *matHeaderCellDef>
+          Category
+        </mat-header-cell>
+        <mat-cell mat-cell *matCellDef="let cat">
+          <div class="flex items-center gap-3 py-1">
+            <span
+              class="w-1.5 h-8 rounded-full shrink-0"
+              [style.background-color]="cat.color"
+            ></span>
+            @if (cat.image) {
+              <img
+                [src]="cat.image"
+                [alt]="cat.name"
+                class="w-9 h-9 rounded-xl object-cover border border-white/15 shrink-0"
+              />
+            } @else {
+              <div
+                class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border border-outline-variant"
+                [style.background-color]="hexToRgba(cat.color, 0.16)"
+                [style.color]="cat.color"
+              >
+                <mat-icon class="text-[19px]!">{{ cat.icon }}</mat-icon>
+              </div>
+            }
+            <div class="min-w-0">
+              <div
+                class="font-display font-bold text-sm text-on-surface flex items-center gap-2"
+              >
+                <span class="truncate">{{ cat.name }}</span>
+                @if (selected === cat.id && onEdit) {
+                  <span
+                    class="badge text-[10px] font-mono px-1.5 py-0.5 rounded bg-primary text-on-primary"
+                  >
+                    EDITING
+                  </span>
+                }
+              </div>
+              <div
+                class="text-[11px] font-mono text-on-surface-variant sm:hidden"
+              >
+                {{ cat.code }} • {{ cat.itemCount }} SKUs
+              </div>
+            </div>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="code">
+        <mat-header-cell
+          mat-header-cell
+          *matHeaderCellDef
+          class="hidden sm:table-cell"
+        >
+          Code
+        </mat-header-cell>
+        <mat-cell mat-cell *matCellDef="let cat" class="hidden sm:table-cell">
+          <span
+            class="px-2.5 py-1 rounded-lg text-xs font-mono bg-surface-container-high text-on-surface-variant whitespace-nowrap"
+          >
+            {{ cat.code }}
+          </span>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="routing">
+        <mat-header-cell
+          mat-header-cell
+          *matHeaderCellDef
+          class="hidden xl:table-cell"
+        >
+          POS Routing
+        </mat-header-cell>
+        <mat-cell mat-cell *matCellDef="let cat" class="hidden xl:table-cell">
+          <span class="text-xs font-mono text-(--mat-sys-on-surface-variant)">
+            {{ cat.routing }}
+          </span>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="visual">
+        <mat-header-cell
+          mat-header-cell
+          *matHeaderCellDef
+          class="hidden md:table-cell"
+        >
+          Visual Mode
+        </mat-header-cell>
+        <mat-cell mat-cell *matCellDef="let cat" class="hidden md:table-cell">
+          <div
+            class="flex items-center gap-1.5 text-xs font-mono text-on-surface-variant"
+          >
+            <mat-icon class="text-[18px]!" [style.color]="cat.color">
+              {{ cat.icon }}
+            </mat-icon>
+            <span>{{ cat.image ? 'IMG + ICON' : 'ICON ONLY' }}</span>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="skus">
+        <mat-header-cell mat-header-cell *matHeaderCellDef class="text-right!">
+          SKUs
+        </mat-header-cell>
+        <mat-cell
+          mat-cell
+          *matCellDef="let cat"
+          class="text-right! font-mono text-xs font-bold text-on-surface"
+        >
+          {{ cat.itemCount }}
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <mat-header-cell mat-header-cell *matHeaderCellDef>
+          Status
+        </mat-header-cell>
+        <mat-cell mat-cell *matCellDef="let cat">
+          @if (cat.active) {
+            <span
+              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-500"
+            >
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              ACTIVE
+            </span>
+          } @else {
+            <span
+              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-500/15 text-on-surface-variant"
+            >
+              HIDDEN
+            </span>
+          }
+        </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+      <mat-row
+        *matRowDef="let row; columns: displayedColumns"
+        [class.selected-table-row]="selected === row.id && onEdit"
+        (click)="selectedId.set(row.id)"
+        class="cursor-pointer transition-colors"
+      ></mat-row>
+    </mat-table>
+  </div>
+</div>

@@ -63,7 +63,7 @@
   <!--================================================================
       PANE 1: PRODUCT CATEGORY LIST (CARDS OR MATERIAL TABLE)
     ================================================================-->
-  <section class="w-full lg:flex-1 min-w-0 flex flex-col gap-5">
+  <section class="w-full lg:flex-1 min-w-0 flex flex-col">
     <ng-template [ngTemplateOutlet]="filterPanel" />
     @if (filteredCategories().length === 0) {
       <ng-template [ngTemplateOutlet]="emptyState" />
@@ -74,167 +74,166 @@
         [(mode)]="asideMode"
       />
     } @else {
+      <pos-console-product-categories-table
+        [categories]="filteredCategories()"
+        [(selectedId)]="selectedCategoryId"
+        [(mode)]="asideMode"
+      />
       <!-- ============================================================
                    VIEW B: ANGULAR MATERIAL DATA TABLE
                    ============================================================ -->
-      <div class="m3-card-surface rounded-3xl overflow-hidden">
-        <div class="overflow-x-auto">
-          <table
-            mat-table
-            [dataSource]="filteredCategories()"
-            class="w-full nexus-mat-table"
-          >
-            <!-- Category Column -->
-            <ng-container matColumnDef="category">
-              <th mat-header-cell *matHeaderCellDef>Category</th>
-              <td mat-cell *matCellDef="let cat">
-                <div class="flex items-center gap-3 py-1">
-                  <span
-                    class="w-1.5 h-8 rounded-full shrink-0"
-                    [style.background-color]="cat.color"
-                  ></span>
-                  @if (cat.image) {
-                    <img
-                      [src]="cat.image"
-                      [alt]="cat.name"
-                      class="w-9 h-9 rounded-xl object-cover border border-white/15 shrink-0"
-                    />
-                  } @else {
-                    <div
-                      class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border border-(--mat-sys-outline-variant)"
-                      [style.background-color]="hexToRgba(cat.color, 0.16)"
-                      [style.color]="cat.color"
-                    >
-                      <mat-icon class="text-[19px]!">{{ cat.icon }}</mat-icon>
-                    </div>
-                  }
-                  <div class="min-w-0">
-                    <div
-                      class="font-display font-bold text-sm text-(--mat-sys-on-surface) flex items-center gap-2"
-                    >
-                      <span class="truncate">{{ cat.name }}</span>
-                      @if (isCategorySelected(cat.id)) {
-                        <span
-                          class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-(--mat-sys-primary) text-(--mat-sys-on-primary)"
-                        >
-                          EDITING
-                        </span>
-                      }
-                    </div>
-                    <div
-                      class="text-[11px] font-mono text-(--mat-sys-on-surface-variant) sm:hidden"
-                    >
-                      {{ cat.code }} • {{ cat.itemCount }} SKUs
-                    </div>
-                  </div>
-                </div>
-              </td>
-            </ng-container>
-
-            <!-- Code Column -->
-            <ng-container matColumnDef="code">
-              <th
-                mat-header-cell
-                *matHeaderCellDef
-                class="hidden sm:table-cell"
-              >
-                Code
-              </th>
-              <td mat-cell *matCellDef="let cat" class="hidden sm:table-cell">
-                <span
-                  class="px-2.5 py-1 rounded-lg text-xs font-mono bg-(--mat-sys-surface-container-high) text-(--mat-sys-on-surface-variant)"
-                >
-                  {{ cat.code }}
-                </span>
-              </td>
-            </ng-container>
-
-            <!-- Visual Mode Column -->
-            <ng-container matColumnDef="visual">
-              <th
-                mat-header-cell
-                *matHeaderCellDef
-                class="hidden md:table-cell"
-              >
-                Visual Mode
-              </th>
-              <td mat-cell *matCellDef="let cat" class="hidden md:table-cell">
-                <div
-                  class="flex items-center gap-1.5 text-xs font-mono text-(--mat-sys-on-surface-variant)"
-                >
-                  <mat-icon class="text-[18px]!" [style.color]="cat.color">{{
-                    cat.icon
-                  }}</mat-icon>
-                  <span>{{ cat.image ? 'IMG + ICON' : 'ICON ONLY' }}</span>
-                </div>
-              </td>
-            </ng-container>
-
-            <!-- Routing Column -->
-            <ng-container matColumnDef="routing">
-              <th
-                mat-header-cell
-                *matHeaderCellDef
-                class="hidden xl:table-cell"
-              >
-                POS Routing
-              </th>
-              <td mat-cell *matCellDef="let cat" class="hidden xl:table-cell">
-                <span
-                  class="text-xs font-mono text-(--mat-sys-on-surface-variant)"
-                  >{{ cat.routing }}</span
-                >
-              </td>
-            </ng-container>
-
-            <!-- SKUs Column -->
-            <ng-container matColumnDef="skus">
-              <th mat-header-cell *matHeaderCellDef class="text-right!">
-                SKUs
-              </th>
-              <td
-                mat-cell
-                *matCellDef="let cat"
-                class="text-right! font-mono text-xs font-bold text-(--mat-sys-on-surface)"
-              >
-                {{ cat.itemCount }}
-              </td>
-            </ng-container>
-
-            <!-- Status Column -->
-            <ng-container matColumnDef="status">
-              <th mat-header-cell *matHeaderCellDef>Status</th>
-              <td mat-cell *matCellDef="let cat">
-                @if (cat.active) {
-                  <span
-                    class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-500"
-                  >
-                    <span
-                      class="w-1.5 h-1.5 rounded-full bg-emerald-500"
-                    ></span>
-                    ACTIVE
-                  </span>
-                } @else {
-                  <span
-                    class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-500/15 text-(--mat-sys-on-surface-variant)"
-                  >
-                    HIDDEN
-                  </span>
-                }
-              </td>
-            </ng-container>
-
-            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-            <tr
-              mat-row
-              *matRowDef="let row; columns: displayedColumns"
-              (click)="selectCategory(row)"
-              class="cursor-pointer transition-colors"
-              [class.selected-table-row]="isCategorySelected(row.id)"
-            ></tr>
-          </table>
-        </div>
-      </div>
+      <!-- <div class="m3-card-surface rounded-3xl overflow-hidden"> -->
+      <!--   <div class="overflow-x-auto"> -->
+      <!--     <table -->
+      <!--       mat-table -->
+      <!--       [dataSource]="filteredCategories()" -->
+      <!--       class="w-full nexus-mat-table" -->
+      <!--     > -->
+      <!--       <ng-container matColumnDef="category"> -->
+      <!--         <th mat-header-cell *matHeaderCellDef>Category</th> -->
+      <!--         <td mat-cell *matCellDef="let cat"> -->
+      <!--           <div class="flex items-center gap-3 py-1"> -->
+      <!--             <span -->
+      <!--               class="w-1.5 h-8 rounded-full shrink-0" -->
+      <!--               [style.background-color]="cat.color" -->
+      <!--             ></span> -->
+      <!--             @if (cat.image) { -->
+      <!--               <img -->
+      <!--                 [src]="cat.image" -->
+      <!--                 [alt]="cat.name" -->
+      <!--                 class="w-9 h-9 rounded-xl object-cover border border-white/15 shrink-0" -->
+      <!--               /> -->
+      <!--             } @else { -->
+      <!--               <div -->
+      <!--                 class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border border-(--mat-sys-outline-variant)" -->
+      <!--                 [style.background-color]="hexToRgba(cat.color, 0.16)" -->
+      <!--                 [style.color]="cat.color" -->
+      <!--               > -->
+      <!--                 <mat-icon class="text-[19px]!">{{ cat.icon }}</mat-icon> -->
+      <!--               </div> -->
+      <!--             } -->
+      <!--             <div class="min-w-0"> -->
+      <!--               <div -->
+      <!--                 class="font-display font-bold text-sm text-(--mat-sys-on-surface) flex items-center gap-2" -->
+      <!--               > -->
+      <!--                 <span class="truncate">{{ cat.name }}</span> -->
+      <!--                 @if (isCategorySelected(cat.id)) { -->
+      <!--                   <span -->
+      <!--                     class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-(--mat-sys-primary) text-(--mat-sys-on-primary)" -->
+      <!--                   > -->
+      <!--                     EDITING -->
+      <!--                   </span> -->
+      <!--                 } -->
+      <!--               </div> -->
+      <!--               <div -->
+      <!--                 class="text-[11px] font-mono text-(--mat-sys-on-surface-variant) sm:hidden" -->
+      <!--               > -->
+      <!--                 {{ cat.code }} • {{ cat.itemCount }} SKUs -->
+      <!--               </div> -->
+      <!--             </div> -->
+      <!--           </div> -->
+      <!--         </td> -->
+      <!--       </ng-container> -->
+      <!---->
+      <!--       <ng-container matColumnDef="code"> -->
+      <!--         <th -->
+      <!--           mat-header-cell -->
+      <!--           *matHeaderCellDef -->
+      <!--           class="hidden sm:table-cell" -->
+      <!--         > -->
+      <!--           Code -->
+      <!--         </th> -->
+      <!--         <td mat-cell *matCellDef="let cat" class="hidden sm:table-cell"> -->
+      <!--           <span -->
+      <!--             class="px-2.5 py-1 rounded-lg text-xs font-mono bg-(--mat-sys-surface-container-high) text-(--mat-sys-on-surface-variant)" -->
+      <!--           > -->
+      <!--             {{ cat.code }} -->
+      <!--           </span> -->
+      <!--         </td> -->
+      <!--       </ng-container> -->
+      <!---->
+      <!--       <ng-container matColumnDef="visual"> -->
+      <!--         <th -->
+      <!--           mat-header-cell -->
+      <!--           *matHeaderCellDef -->
+      <!--           class="hidden md:table-cell" -->
+      <!--         > -->
+      <!--           Visual Mode -->
+      <!--         </th> -->
+      <!--         <td mat-cell *matCellDef="let cat" class="hidden md:table-cell"> -->
+      <!--           <div -->
+      <!--             class="flex items-center gap-1.5 text-xs font-mono text-(--mat-sys-on-surface-variant)" -->
+      <!--           > -->
+      <!--             <mat-icon class="text-[18px]!" [style.color]="cat.color">{{ -->
+      <!--               cat.icon -->
+      <!--             }}</mat-icon> -->
+      <!--             <span>{{ cat.image ? 'IMG + ICON' : 'ICON ONLY' }}</span> -->
+      <!--           </div> -->
+      <!--         </td> -->
+      <!--       </ng-container> -->
+      <!---->
+      <!--       <ng-container matColumnDef="routing"> -->
+      <!--         <th -->
+      <!--           mat-header-cell -->
+      <!--           *matHeaderCellDef -->
+      <!--           class="hidden xl:table-cell" -->
+      <!--         > -->
+      <!--           POS Routing -->
+      <!--         </th> -->
+      <!--         <td mat-cell *matCellDef="let cat" class="hidden xl:table-cell"> -->
+      <!--           <span -->
+      <!--             class="text-xs font-mono text-(--mat-sys-on-surface-variant)" -->
+      <!--             >{{ cat.routing }}</span -->
+      <!--           > -->
+      <!--         </td> -->
+      <!--       </ng-container> -->
+      <!---->
+      <!--       <ng-container matColumnDef="skus"> -->
+      <!--         <th mat-header-cell *matHeaderCellDef class="text-right!"> -->
+      <!--           SKUs -->
+      <!--         </th> -->
+      <!--         <td -->
+      <!--           mat-cell -->
+      <!--           *matCellDef="let cat" -->
+      <!--           class="text-right! font-mono text-xs font-bold text-(--mat-sys-on-surface)" -->
+      <!--         > -->
+      <!--           {{ cat.itemCount }} -->
+      <!--         </td> -->
+      <!--       </ng-container> -->
+      <!---->
+      <!--       <ng-container matColumnDef="status"> -->
+      <!--         <th mat-header-cell *matHeaderCellDef>Status</th> -->
+      <!--         <td mat-cell *matCellDef="let cat"> -->
+      <!--           @if (cat.active) { -->
+      <!--             <span -->
+      <!--               class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-500" -->
+      <!--             > -->
+      <!--               <span -->
+      <!--                 class="w-1.5 h-1.5 rounded-full bg-emerald-500" -->
+      <!--               ></span> -->
+      <!--               ACTIVE -->
+      <!--             </span> -->
+      <!--           } @else { -->
+      <!--             <span -->
+      <!--               class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-500/15 text-(--mat-sys-on-surface-variant)" -->
+      <!--             > -->
+      <!--               HIDDEN -->
+      <!--             </span> -->
+      <!--           } -->
+      <!--         </td> -->
+      <!--       </ng-container> -->
+      <!---->
+      <!--       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr> -->
+      <!--       <tr -->
+      <!--         mat-row -->
+      <!--         *matRowDef="let row; columns: displayedColumns" -->
+      <!--         (click)="selectCategory(row)" -->
+      <!--         class="cursor-pointer transition-colors" -->
+      <!--         [class.selected-table-row]="isCategorySelected(row.id)" -->
+      <!--       ></tr> -->
+      <!--     </table> -->
+      <!--   </div> -->
+      <!-- </div> -->
     }
   </section>
 
