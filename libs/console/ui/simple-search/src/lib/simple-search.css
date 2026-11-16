@@ -1,8 +1,9 @@
 pos-console-ui-simple-search {
+  --mat-icon-button-state-layer-size: 2rem;
+  --mat-form-field-outlined-container-shape: 2rem;
+
   display: block;
   width: 100%;
-
-  --mat-icon-button-state-layer-size: 2rem;
 
   .pos-search-field {
     max-width: 100% !important;
