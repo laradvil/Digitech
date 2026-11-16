@@ -33,3 +33,4 @@ nx g @nx/angular:library \
 ## TODO
 
 - [ ] How to restart Language Server on Neovim?
+- [ ] Save as `Ctrl+S`, but should leave insert mode!

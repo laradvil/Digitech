@@ -1,4 +1,10 @@
-import { Component, input, model, ViewEncapsulation } from "@angular/core";
+import {
+    booleanAttribute,
+    Component,
+    input,
+    model,
+    ViewEncapsulation
+} from "@angular/core";
 import { MatButtonToggleModule } from "@angular/material/button-toggle";
 import { MatIcon } from "@angular/material/icon";
 
@@ -24,4 +30,5 @@ export class SimpleTabs {
   readonly options = input.required<TabOptions>();
   readonly size = input<Size>("medium");
   readonly ariaLabel = input("Tabs");
+  readonly iconOnly = input(false, { transform: booleanAttribute });
 }
