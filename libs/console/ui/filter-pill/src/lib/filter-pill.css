@@ -1,4 +1,6 @@
 pos-console-ui-filter-pill {
+  --mat-form-field-outlined-container-shape: 1.8rem;
+
   display: block;
 
   .filter-chip-active {
