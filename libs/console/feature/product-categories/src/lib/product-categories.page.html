@@ -60,6 +60,7 @@
 </ng-template>
 
 <div class="flex flex-col lg:flex-row gap-6 items-start">
+  <!-- main area -->
   <section class="w-full lg:flex-1 min-w-0 flex flex-col">
     <ng-template [ngTemplateOutlet]="filterPanel" />
     @if (filteredCategories().length === 0) {

@@ -271,3 +271,17 @@ body {
   border: 1px solid var(--mat-sys-outline-variant) !important;
   color: var(--mat-sys-on-surface) !important;
 }
+
+.cyber-grid-bg {
+  /* --grid-color: rgba(0, 87, 255, 0.045); */
+  --grid-color: var(--mat-sys-surface-container-high);
+
+  background-image:
+    linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* html.dark .cyber-grid-bg { */
+/*   --grid-color: rgba(0, 240, 255, 0.04); */
+/* } */
