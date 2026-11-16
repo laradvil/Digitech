@@ -99,7 +99,7 @@
             <mat-icon class="text-[18px]!" [style.color]="cat.color">
               {{ cat.icon }}
             </mat-icon>
-            <span>{{ cat.image ? 'IMG + ICON' : 'ICON ONLY' }}</span>
+            <span class="text-nowrap">{{ cat.image ? 'IMG + ICON' : 'ICON ONLY' }}</span>
           </div>
         </mat-cell>
       </ng-container>
@@ -139,13 +139,14 @@
         </mat-cell>
       </ng-container>
 
-      <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+      <mat-header-row *matHeaderRowDef="displayedColumns" />
       <mat-row
+        matRipple
+        (click)="selectedId.set(row.id)"
         *matRowDef="let row; columns: displayedColumns"
         [class.selected-table-row]="selected === row.id && onEdit"
-        (click)="selectedId.set(row.id)"
         class="cursor-pointer transition-colors"
-      ></mat-row>
+      />
     </mat-table>
   </div>
 </div>

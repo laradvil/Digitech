@@ -52,14 +52,25 @@ pos-console-product-categories-table {
       ) !important;
     }
 
-    /* .mat-column-category { */
-    /*   min-width: unset; */
-    /*   width: 300px; */
-    /* } */
+    .mat-column-category {
+      /* min-width: 320px; */
+      min-width: 20rem;
+    }
+
+    .mat-column-code {
+      max-width: 10rem;
+    }
 
     .mat-column-skus {
-      min-width: unset;
-      width: 100px;
+      max-width: 4rem;
+    }
+
+    .mat-column-visual {
+      min-width: 10rem;
+    }
+
+    .mat-column-status {
+      max-width: 8rem;
     }
   }
 }
