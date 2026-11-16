@@ -1,6 +1,4 @@
-import { BreakpointObserver, Breakpoints } from "@angular/cdk/layout";
 import { Component, computed, inject, signal, viewChild } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
 import { MatButtonModule } from "@angular/material/button";
 import { MatIconModule } from "@angular/material/icon";
 import { MatListModule } from "@angular/material/list";
@@ -8,8 +6,8 @@ import { MatSidenav, MatSidenavModule } from "@angular/material/sidenav";
 import { MatToolbarModule } from "@angular/material/toolbar";
 import { RouterLink, RouterLinkActive, RouterOutlet } from "@angular/router";
 import { provideTranslocoScope, TranslocoDirective } from "@jsverse/transloco";
-import { map } from "rxjs";
 
+import { BreakpointService } from "@lib/console-core";
 import { ShellLockscreen } from "./shell-lockscreen/shell-lockscreen";
 import { ShellTopBar } from "./shell-top-bar/shell-top-bar";
 
@@ -39,11 +37,8 @@ interface NavItem {
   ],
 })
 export class Shell {
-  protected readonly breakpoints = inject(BreakpointObserver);
+  protected breakpoint = inject(BreakpointService);
   protected readonly isLocked = signal(false);
-  protected readonly isWide = toSignal(
-    this.breakpoints.observe([Breakpoints.Large, Breakpoints.XLarge]).pipe(map((x) => x.matches)),
-  );
   protected readonly sidenav = viewChild.required(MatSidenav);
   protected readonly navItems = computed<readonly NavItem[]>(() => [
     {
@@ -74,7 +69,7 @@ export class Shell {
   ]);
 
   protected onNavigate(): void {
-    if (!this.isWide()) {
+    if (!this.breakpoint.lg) {
       this.sidenav().close();
     }
   }

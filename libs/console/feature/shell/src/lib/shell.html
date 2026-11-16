@@ -10,8 +10,8 @@
   <mat-sidenav-container class="h-full">
     <mat-sidenav
       [autoFocus]="false"
-      [opened]="isWide()"
-      [mode]="isWide() ? 'side' : 'over'"
+      [opened]="breakpoint.lg()"
+      [mode]="breakpoint.lg() ? 'side' : 'over'"
     >
       <mat-nav-list>
         @for (item of navItems(); track item.path) {

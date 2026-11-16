@@ -16,7 +16,7 @@
           placeholder="Filter by category name, POS code, or printer route..."
           [(searchQuery)]="searchQuery"
           (clear)="clearSearch()"
-       />
+        />
 
         <pos-console-ui-simple-tabs
           size="medium"
@@ -26,19 +26,22 @@
         />
       </div>
 
-      <div class="border-t border-outline-variant">
+      <div class="pt-4 border-t border-outline-variant flex items-center">
         <pos-console-ui-filter-pill
-          class="mt-4"
+          class="w-full"
+          inputLabel="Select category"
+          [displayStyle]="bp.lg() ? 'capsule' : 'dropdown'"
           [(active)]="activeFilter"
           [options]="filterOptions"
         >
-          <div id="filter-pill-text">
-            <span class="text-xs font-mono text-on-surface-variant">
-              {{ filteredCategories().length }} of
-              {{ categories().length }}
-            </span>
-          </div>
         </pos-console-ui-filter-pill>
+
+        <div class="ml-4">
+          <span class="text-xs font-mono text-on-surface-variant whitespace-nowrap">
+            {{ filteredCategories().length }} of
+            {{ categories().length }}
+          </span>
+        </div>
       </div>
     </div>
 

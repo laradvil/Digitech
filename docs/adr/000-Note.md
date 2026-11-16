@@ -34,3 +34,4 @@ nx g @nx/angular:library \
 
 - [ ] How to restart Language Server on Neovim?
 - [ ] Save as `Ctrl+S`, but should leave insert mode!
+- [ ] Make a neovim plugin to quickly navigate Angular html/ts/(scss|css).

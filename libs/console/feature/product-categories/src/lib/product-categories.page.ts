@@ -14,6 +14,7 @@ import { MatTableModule } from "@angular/material/table";
 import { MatToolbarModule } from "@angular/material/toolbar";
 import { MatTooltipModule } from "@angular/material/tooltip";
 
+import { BreakpointService } from "@lib/console-core";
 import { FilterPill } from "@lib/console-ui-filter-pill";
 import { SimpleTabs, TabOptions } from "@lib/console-ui-simple-tabs";
 import { SimpleSearch } from "@lib/console-ui-simple-search";
@@ -60,6 +61,7 @@ export type AsideMode = "edit" | "create";
   ],
 })
 export class ProductCategoriesPage {
+  protected readonly bp = inject(BreakpointService);
   private readonly fb = inject(FormBuilder);
   private readonly snackBar = inject(MatSnackBar);
 
