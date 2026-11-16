@@ -1,0 +1,21 @@
+pos-console-product-categories-grid {
+  .pos-category-card:hover .card-cover-img {
+    transform: scale(1.05);
+  }
+
+  .no-image-cyber-mesh {
+    background-image:
+      radial-gradient(
+        circle at 85% 20%,
+        var(--cat-color-alpha) 0%,
+        transparent 55%
+      ),
+      repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 8px,
+        var(--cat-color-faint) 8px,
+        var(--cat-color-faint) 9px
+      );
+  }
+}

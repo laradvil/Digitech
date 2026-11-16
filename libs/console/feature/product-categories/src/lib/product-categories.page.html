@@ -1,191 +1,78 @@
-<!--====================================================================
-    MAIN TWO-COLUMN WORKSPACE (LIST AREA + ASIDE INSPECTOR/FORM)
-====================================================================-->
+<ng-template #emptyState>
+  <div
+    class="m3-card-surface rounded-3xl p-12 text-center flex flex-col items-center justify-center gap-3"
+  >
+    <div
+      class="w-14 h-14 rounded-full bg-(--mat-sys-surface-container-high) flex items-center justify-center text-(--mat-sys-on-surface-variant)"
+    >
+      <mat-icon class="text-[28px]!">search_off</mat-icon>
+    </div>
+    <h3 class="font-display font-bold text-base text-(--mat-sys-on-surface)">
+      No matching category nodes
+    </h3>
+    <p class="text-xs text-(--mat-sys-on-surface-variant) max-w-xs">
+      Clear your search query or click "Add Category" in the aside inspector to
+      register a new POS node.
+    </p>
+  </div>
+</ng-template>
+
+<ng-template #filterPanel>
+  <div class="m3-card-surface rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
+    <div
+      class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3"
+    >
+      <pos-console-ui-simple-search
+        iconName="search"
+        placeholder="Filter by category name, POS code, or printer route..."
+        [(searchQuery)]="searchQuery"
+        (clear)="clearSearch()"
+      />
+
+      <pos-console-ui-simple-tabs
+        size="medium"
+        ariaLabel="Category View Mode"
+        [(active)]="viewMode"
+        [options]="tabOptions"
+      />
+    </div>
+
+    <div class="flex items-center">
+      <pos-console-ui-filter-pill
+        class="w-full"
+        inputLabel="Select category"
+        [displayStyle]="bp.lg() ? 'capsule' : 'dropdown'"
+        [(active)]="activeFilter"
+        [options]="filterOptions"
+      >
+      </pos-console-ui-filter-pill>
+
+      <div class="ml-4">
+        <span
+          class="text-xs font-mono text-on-surface-variant whitespace-nowrap"
+        >
+          {{ filteredCategories().length }} of
+          {{ categories().length }}
+        </span>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
 <div class="flex flex-col lg:flex-row gap-6 items-start">
   <!--================================================================
       PANE 1: PRODUCT CATEGORY LIST (CARDS OR MATERIAL TABLE)
     ================================================================-->
   <section class="w-full lg:flex-1 min-w-0 flex flex-col gap-5">
-    <!-- M3 Control Surface: Search + View Mode Button Toggle + Filters -->
-    <div class="m3-card-surface rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
-      <div
-        class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3"
-      >
-        <pos-console-ui-simple-search
-          iconName="search"
-          placeholder="Filter by category name, POS code, or printer route..."
-          [(searchQuery)]="searchQuery"
-          (clear)="clearSearch()"
-        />
-
-        <pos-console-ui-simple-tabs
-          size="medium"
-          ariaLabel="Category View Mode"
-          [(active)]="viewMode"
-          [options]="tabOptions"
-        />
-      </div>
-
-      <div class="pt-4 border-t border-outline-variant flex items-center">
-        <pos-console-ui-filter-pill
-          class="w-full"
-          inputLabel="Select category"
-          [displayStyle]="bp.lg() ? 'capsule' : 'dropdown'"
-          [(active)]="activeFilter"
-          [options]="filterOptions"
-        >
-        </pos-console-ui-filter-pill>
-
-        <div class="ml-4">
-          <span class="text-xs font-mono text-on-surface-variant whitespace-nowrap">
-            {{ filteredCategories().length }} of
-            {{ categories().length }}
-          </span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Empty Search State -->
+    <ng-template [ngTemplateOutlet]="filterPanel" />
     @if (filteredCategories().length === 0) {
-      <div
-        class="m3-card-surface rounded-3xl p-12 text-center flex flex-col items-center justify-center gap-3"
-      >
-        <div
-          class="w-14 h-14 rounded-full bg-(--mat-sys-surface-container-high) flex items-center justify-center text-(--mat-sys-on-surface-variant)"
-        >
-          <mat-icon class="text-[28px]!">search_off</mat-icon>
-        </div>
-        <h3
-          class="font-display font-bold text-base text-(--mat-sys-on-surface)"
-        >
-          No matching category nodes
-        </h3>
-        <p class="text-xs text-(--mat-sys-on-surface-variant) max-w-xs">
-          Clear your search query or click "Add Category" in the aside inspector
-          to register a new POS node.
-        </p>
-      </div>
+      <ng-template [ngTemplateOutlet]="emptyState" />
     } @else if (viewMode() === 'cards') {
-      <!-- ============================================================
-                   VIEW A: MATERIAL 3 + CYBERPUNK CARDS GRID
-                   ============================================================ -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-        @for (cat of filteredCategories(); track cat.id) {
-          <mat-card
-            (click)="selectCategory(cat)"
-            [style.border-color]="isCategorySelected(cat.id) ? cat.color : null"
-            [style.box-shadow]="
-              isCategorySelected(cat.id)
-                ? '0 0 0 2px ' +
-                  hexToRgba(cat.color, 0.35) +
-                  ', 0 12px 24px -8px ' +
-                  hexToRgba(cat.color, 0.25)
-                : null
-            "
-            class="nexus-category-card m3-card-surface rounded-3xl! overflow-hidden cursor-pointer flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5"
-          >
-            <!-- Top Neon Accent Strip -->
-            <div
-              class="h-1 w-full shrink-0"
-              [style.background-color]="cat.color"
-            ></div>
-
-            <!-- Optional Cover Image OR Cyber Mesh Placeholder -->
-            @if (cat.image) {
-              <div class="relative h-28 w-full overflow-hidden bg-slate-950">
-                <img
-                  [src]="cat.image"
-                  [alt]="cat.name"
-                  class="w-full h-full object-cover opacity-85 transition-transform duration-500 card-cover-img"
-                />
-                <div
-                  class="absolute inset-0 bg-linear-to-t from-black/80 via-black/25 to-transparent"
-                ></div>
-                <span
-                  class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold backdrop-blur-md bg-black/60 text-white border border-white/15"
-                >
-                  {{ cat.code }}
-                </span>
-              </div>
-            } @else {
-              <div
-                class="relative h-28 w-full overflow-hidden no-image-cyber-mesh flex items-center justify-between px-5"
-                [style.--cat-color-alpha]="hexToRgba(cat.color, 0.26)"
-                [style.--cat-color-faint]="hexToRgba(cat.color, 0.08)"
-                [style.background-color]="hexToRgba(cat.color, 0.07)"
-              >
-                <div
-                  class="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider opacity-80"
-                  [style.color]="cat.color"
-                >
-                  <mat-icon class="text-[16px]!">deployed_code</mat-icon>
-                  <span>ICON_TILE</span>
-                </div>
-                <span
-                  class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-(--mat-sys-surface-container-high) text-(--mat-sys-on-surface-variant) border border-(--mat-sys-outline-variant)"
-                >
-                  {{ cat.code }}
-                </span>
-              </div>
-            }
-
-            <!-- Card Content -->
-            <div class="p-4 pt-3.5 flex-1 flex flex-col justify-between gap-3">
-              <div class="flex items-start gap-3">
-                <div
-                  class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 -mt-8 relative z-10 shadow-md border border-white/20"
-                  [style.background-color]="cat.color"
-                  style="color: #07090f"
-                >
-                  <mat-icon class="text-[23px]!">{{ cat.icon }}</mat-icon>
-                </div>
-
-                <div class="min-w-0 flex-1">
-                  <h3
-                    class="font-display font-bold text-base text-(--mat-sys-on-surface) truncate"
-                  >
-                    {{ cat.name }}
-                  </h3>
-                  <p
-                    class="text-[11px] font-mono text-(--mat-sys-on-surface-variant) truncate mt-0.5"
-                  >
-                    {{ cat.routing }}
-                  </p>
-                </div>
-              </div>
-
-              <!-- Card Footer -->
-              <div
-                class="flex items-center justify-between pt-2.5 border-t border-(--mat-sys-outline-variant)"
-              >
-                <span
-                  class="text-xs font-mono font-semibold text-(--mat-sys-on-surface-variant)"
-                >
-                  {{ cat.itemCount }} SKUs
-                </span>
-
-                @if (cat.active) {
-                  <span
-                    class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-500"
-                  >
-                    <span
-                      class="w-1.5 h-1.5 rounded-full bg-emerald-500"
-                    ></span>
-                    ACTIVE
-                  </span>
-                } @else {
-                  <span
-                    class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-500/15 text-(--mat-sys-on-surface-variant)"
-                  >
-                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                    HIDDEN
-                  </span>
-                }
-              </div>
-            </div>
-          </mat-card>
-        }
-      </div>
+      <pos-console-product-categories-grid
+        [categories]="filteredCategories()"
+        [(selectedId)]="selectedCategoryId"
+        [(mode)]="asideMode"
+      />
     } @else {
       <!-- ============================================================
                    VIEW B: ANGULAR MATERIAL DATA TABLE

@@ -18,22 +18,11 @@ import { BreakpointService } from "@lib/console-core";
 import { FilterPill } from "@lib/console-ui-filter-pill";
 import { SimpleTabs, TabOptions } from "@lib/console-ui-simple-tabs";
 import { SimpleSearch } from "@lib/console-ui-simple-search";
-
-export interface ProductCategory {
-  id: string;
-  code: string;
-  name: string;
-  icon: string;
-  color: string;
-  image: string;
-  itemCount: number;
-  routing: string;
-  active: boolean;
-}
+import { NgTemplateOutlet } from "@angular/common";
+import { AsideMode, CategoriesGrid, ProductCategory } from "./categories-grid/categories-grid";
 
 export type ViewMode = "cards" | "table";
 export type FilterType = "all" | "active" | "with-image" | "no-image";
-export type AsideMode = "edit" | "create";
 
 @Component({
   selector: "pos-console-feature-product-categories-page",
@@ -41,6 +30,7 @@ export type AsideMode = "edit" | "create";
   styleUrl: "./product-categories.page.css",
   encapsulation: ViewEncapsulation.None,
   imports: [
+    NgTemplateOutlet,
     ReactiveFormsModule,
     MatToolbarModule,
     MatButtonModule,
@@ -58,6 +48,7 @@ export type AsideMode = "edit" | "create";
     FilterPill,
     SimpleTabs,
     SimpleSearch,
+    CategoriesGrid,
   ],
 })
 export class ProductCategoriesPage {
