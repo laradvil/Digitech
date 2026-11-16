@@ -36,3 +36,4 @@ nx g @nx/angular:library \
 - [ ] Save as `Ctrl+S`, but should leave insert mode!
 - [ ] Make a neovim plugin to quickly navigate Angular html/ts/(scss|css).
 - [ ] Neovim Config -> Review Devaslife's latest video!
+- [ ] Update swap lines keymap to `]e` or `[e` (ref: zed IDE)

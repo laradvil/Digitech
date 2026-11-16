@@ -1,7 +1,7 @@
 @let selected = selectedId();
 @let onEdit = !!(mode() === 'edit');
 
-<div class="m3-card-surface rounded-3xl overflow-hidden">
+<div class="pos-card-surface rounded-3xl overflow-hidden">
   <div class="overflow-x-auto">
     <mat-table [dataSource]="categories()" class="pos-mat-table">
       <ng-container matColumnDef="category">

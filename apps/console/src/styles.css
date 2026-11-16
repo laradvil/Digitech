@@ -265,3 +265,9 @@ body {
     align-items: center;
   }
 }
+
+.pos-card-surface {
+  background-color: var(--mat-sys-surface-container) !important;
+  border: 1px solid var(--mat-sys-outline-variant) !important;
+  color: var(--mat-sys-on-surface) !important;
+}
