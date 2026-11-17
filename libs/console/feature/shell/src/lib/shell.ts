@@ -10,6 +10,7 @@ import { provideTranslocoScope, TranslocoDirective } from "@jsverse/transloco";
 import { BreakpointService } from "@lib/console-core";
 import { ShellLockscreen } from "./shell-lockscreen/shell-lockscreen";
 import { ShellTopBar } from "./shell-top-bar/shell-top-bar";
+import { log } from "three";
 
 interface NavItem {
   readonly path: string;
@@ -69,7 +70,7 @@ export class Shell {
   ]);
 
   protected onNavigate(): void {
-    if (!this.breakpoint.lg) {
+    if (!this.breakpoint.lg()) {
       this.sidenav().close();
     }
   }

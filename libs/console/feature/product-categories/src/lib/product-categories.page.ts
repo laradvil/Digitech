@@ -23,6 +23,7 @@ import { SimpleTabs, TabOptions } from "@lib/console-ui-simple-tabs";
 import { CategoriesGrid } from "./categories-grid/categories-grid";
 import { CategoriesTable } from "./categories-table/categories-table";
 import { AsideMode, FilterType, ProductCategory, ViewMode } from "./helper.type";
+import { CategoryForm } from "./category-form/category-form";
 
 @Component({
   selector: "pos-console-feature-product-categories-page",
@@ -50,6 +51,7 @@ import { AsideMode, FilterType, ProductCategory, ViewMode } from "./helper.type"
     SimpleSearch,
     CategoriesGrid,
     CategoriesTable,
+    CategoryForm,
   ],
 })
 export class ProductCategoriesPage {

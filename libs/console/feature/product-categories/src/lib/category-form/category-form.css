@@ -1,0 +1,72 @@
+pos-console-feature-product-category-form {
+  .pos-select-panel {
+    background-color: var(--mat-sys-surface-container-highest) !important;
+    border: 1px solid var(--cyber-border-tech) !important;
+    border-radius: 16px !important;
+    padding: 6px !important;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.65) !important;
+    opacity: 1 !important;
+
+    .cdk-overlay-pane:has(.pos-select-panel) {
+      background: transparent !important;
+    }
+
+    .mat-mdc-option {
+      color: var(--mat-sys-on-surface) !important;
+      font-family: 'JetBrains Mono', monospace !important;
+      font-size: 12px !important;
+      border-radius: 10px !important;
+      min-height: 40px !important;
+      margin-bottom: 2px !important;
+      background-color: transparent !important;
+    }
+    .mat-mdc-option:hover,
+    .mat-mdc-option.mdc-list-item--selected {
+      background-color: color-mix(
+        in srgb,
+        var(--mat-sys-primary) 18%,
+        transparent
+      ) !important;
+      color: var(--mat-sys-primary) !important;
+    }
+  }
+
+  .pos-slide-toggle {
+    --mdc-switch-selected-track-color: var(--mat-sys-primary);
+    --mdc-switch-selected-hover-track-color: var(--mat-sys-primary);
+    --mdc-switch-selected-focus-track-color: var(--mat-sys-primary);
+    --mdc-switch-selected-pressed-track-color: var(--mat-sys-primary);
+    --mdc-switch-selected-handle-color: var(--mat-sys-on-primary);
+    --mdc-switch-selected-hover-handle-color: var(--mat-sys-on-primary);
+    --mdc-switch-selected-focus-handle-color: var(--mat-sys-on-primary);
+    --mdc-switch-selected-icon-color: var(--mat-sys-primary);
+    --mdc-switch-unselected-track-color: var(
+      --mat-sys-surface-container-highest
+    );
+    --mdc-switch-unselected-hover-track-color: var(
+      --mat-sys-surface-container-highest
+    );
+    --mdc-switch-unselected-handle-color: var(--mat-sys-on-surface-variant);
+    --mdc-switch-unselected-hover-handle-color: var(--mat-sys-on-surface);
+    --mdc-switch-state-layer-size: 38px;
+
+    .mdc-switch--selected .mdc-switch__handle::after {
+      background-color: var(--mat-sys-on-primary) !important;
+    }
+  }
+
+  .pos-danger-btn {
+    min-width: 44px !important;
+    width: 44px !important;
+    padding: 0 !important;
+    background-color: var(--mat-sys-surface-container-high) !important;
+    color: var(--mat-sys-on-surface-variant) !important;
+    border: 1px solid var(--mat-sys-outline-variant) !important;
+
+    &:hover {
+      border-color: #f43f5e !important;
+      background-color: rgba(244, 63, 94, 0.14) !important;
+      color: #f43f5e !important;
+    }
+  }
+}

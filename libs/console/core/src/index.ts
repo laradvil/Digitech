@@ -3,3 +3,5 @@ export * from "./lib/localization.service";
 export * from "./lib/lockscreen.service";
 export * from "./lib/theme.service";
 export * from "./lib/transloco-loader";
+
+export * from "./lib/pipes/hex-to-rgba.pipe";

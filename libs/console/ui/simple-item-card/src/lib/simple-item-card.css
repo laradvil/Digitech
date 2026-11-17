@@ -1,0 +1,13 @@
+pos-console-ui-simple-item-card {
+  display: block;
+
+  .status-success {
+    background-color: #34d399;
+    box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.25);
+  }
+
+  .status-mute {
+    background-color: #94a3b8;
+    box-shadow: 0 0 0 4px rgba(148, 163, 184, 0.2);
+  }
+}

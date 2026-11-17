@@ -2,10 +2,11 @@ import { Component, input, model, ViewEncapsulation } from "@angular/core";
 import { MatRipple } from "@angular/material/core";
 import { MatIcon } from "@angular/material/icon";
 import { MatTableModule } from "@angular/material/table";
-import { AsideMode, hexToRgba, ProductCategory } from "../helper.type";
+import { StringUtil } from "@lib/shared-utils";
+import { AsideMode, ProductCategory } from "../helper.type";
 
 @Component({
-  selector: "pos-console-product-categories-table",
+  selector: "pos-console-feature-product-categories-table",
   styleUrl: "./categories-table.css",
   templateUrl: "./categories-table.html",
   encapsulation: ViewEncapsulation.None,
@@ -20,6 +21,6 @@ export class CategoriesTable {
   readonly displayedColumns = ["category", "code", "visual", "skus", "status"];
 
   hexToRgba(hex: string, alpha: number) {
-    return hexToRgba(hex, alpha);
+    return StringUtil.hexToRgba(hex, alpha);
   }
 }

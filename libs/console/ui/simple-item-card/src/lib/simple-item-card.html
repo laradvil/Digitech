@@ -1,0 +1,55 @@
+@let cat = config();
+
+<div
+  class="relative rounded-3xl overflow-hidden border transition-all duration-300 h-32 flex flex-col justify-between p-4 select-none shadow-md"
+  [style.border-color]="cat.hexColor | hexToRgba: 0.6"
+>
+  @if (cat.imageUrl) {
+    <img
+      [src]="cat.imageUrl"
+      alt="POS Tile Cover"
+      class="absolute inset-0 w-full h-full object-cover opacity-40"
+    />
+  }
+  <div
+    class="absolute inset-0 pointer-events-none"
+    [style.background]="scrimBackground()"
+  ></div>
+
+  <!-- top row -->
+  <div class="relative z-10 flex items-start justify-between">
+    <div
+      class="w-11 h-11 rounded-2xl flex items-center justify-center shadow-sm"
+      [style.background-color]="cat.hexColor"
+      style="color: #07090f"
+    >
+      <mat-icon class="text-[24px]!">{{ cat.iconName }}</mat-icon>
+    </div>
+    @if (cat.badgeLabel) {
+      <span
+        class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold backdrop-blur-md bg-black/45 text-white border border-white/15"
+      >
+        {{ cat.badgeLabel }}
+      </span>
+    }
+  </div>
+
+  <!-- bottom row -->
+  <div class="relative z-10 flex items-end justify-between gap-2">
+    <div class="min-w-0">
+      <h3
+        class="font-display font-bold text-base truncate text-white drop-shadow-sm"
+      >
+        {{ cat.title }}
+      </h3>
+      <p class="text-[11px] font-mono text-white/80 truncate">
+        {{ cat.subtitle }}
+      </p>
+    </div>
+    <span
+      class="w-2.5 h-2.5 rounded-full shrink-0 mb-1 status-{{
+        cat.status ?? 'success'
+      }}"
+    ></span>
+  </div>
+</div>

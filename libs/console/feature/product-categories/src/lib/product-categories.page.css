@@ -1,3 +1,9 @@
+.pos-console-feature-product-categories-page {
+  /* aside buttons */
+  --mat-button-filled-container-height: 3rem;
+  --mat-button-tonal-container-height: 3rem;
+}
+
 /* ========================================================================
        MATERIAL 3 SYSTEM TOKENS + CYBERPUNK DUAL THEME VARIABLES
        ======================================================================== */
@@ -165,21 +171,6 @@
   color: var(--mat-sys-primary) !important;
 }
 
-/* Delete / Danger Icon Button */
-.nexus-danger-btn {
-  min-width: 44px !important;
-  width: 44px !important;
-  padding: 0 !important;
-  background-color: var(--mat-sys-surface-container-high) !important;
-  color: var(--mat-sys-on-surface-variant) !important;
-  border: 1px solid var(--mat-sys-outline-variant) !important;
-}
-.nexus-danger-btn:hover {
-  border-color: #f43f5e !important;
-  background-color: rgba(244, 63, 94, 0.14) !important;
-  color: #f43f5e !important;
-}
-
 /* Icon Picker Buttons */
 .selected-icon-btn {
   background-color: var(--mat-sys-primary);
@@ -192,69 +183,6 @@
 .idle-icon-btn:hover {
   background-color: var(--mat-sys-surface-container-highest);
   color: var(--mat-sys-on-surface);
-}
-
-/* Live Preview Status Dot */
-.preview-dot-active {
-  background-color: #34d399;
-  box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.25);
-}
-.preview-dot-hidden {
-  background-color: #94a3b8;
-  box-shadow: 0 0 0 4px rgba(148, 163, 184, 0.2);
-}
-
-/* MatSelect Dropdown Overlay Panel (Opaque Surface & Solid Background) */
-.nexus-select-panel {
-  background-color: var(--mat-sys-surface-container-highest) !important;
-  border: 1px solid var(--cyber-border-tech) !important;
-  border-radius: 16px !important;
-  padding: 6px !important;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.65) !important;
-  opacity: 1 !important;
-}
-.cdk-overlay-pane:has(.nexus-select-panel) {
-  background: transparent !important;
-}
-.nexus-select-panel .mat-mdc-option {
-  color: var(--mat-sys-on-surface) !important;
-  font-family: 'JetBrains Mono', monospace !important;
-  font-size: 12px !important;
-  border-radius: 10px !important;
-  min-height: 40px !important;
-  margin-bottom: 2px !important;
-  background-color: transparent !important;
-}
-.nexus-select-panel .mat-mdc-option:hover,
-.nexus-select-panel .mat-mdc-option.mdc-list-item--selected {
-  background-color: color-mix(
-    in srgb,
-    var(--mat-sys-primary) 18%,
-    transparent
-  ) !important;
-  color: var(--mat-sys-primary) !important;
-}
-
-/* Material Slide Toggle Overrides (Cyber Glow & Clean Track) */
-.nexus-slide-toggle {
-  --mdc-switch-selected-track-color: var(--mat-sys-primary);
-  --mdc-switch-selected-hover-track-color: var(--mat-sys-primary);
-  --mdc-switch-selected-focus-track-color: var(--mat-sys-primary);
-  --mdc-switch-selected-pressed-track-color: var(--mat-sys-primary);
-  --mdc-switch-selected-handle-color: var(--mat-sys-on-primary);
-  --mdc-switch-selected-hover-handle-color: var(--mat-sys-on-primary);
-  --mdc-switch-selected-focus-handle-color: var(--mat-sys-on-primary);
-  --mdc-switch-selected-icon-color: var(--mat-sys-primary);
-  --mdc-switch-unselected-track-color: var(--mat-sys-surface-container-highest);
-  --mdc-switch-unselected-hover-track-color: var(
-    --mat-sys-surface-container-highest
-  );
-  --mdc-switch-unselected-handle-color: var(--mat-sys-on-surface-variant);
-  --mdc-switch-unselected-hover-handle-color: var(--mat-sys-on-surface);
-  --mdc-switch-state-layer-size: 38px;
-}
-.nexus-slide-toggle .mdc-switch--selected .mdc-switch__handle::after {
-  background-color: var(--mat-sys-on-primary) !important;
 }
 
 @keyframes pulse-dot {

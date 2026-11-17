@@ -1,10 +1,11 @@
 import { Component, input, model, ViewEncapsulation } from "@angular/core";
 import { MatCard } from "@angular/material/card";
 import { MatIcon } from "@angular/material/icon";
-import { hexToRgba, type AsideMode, type ProductCategory } from "../helper.type";
+import { StringUtil } from "@lib/shared-utils";
+import { type AsideMode, type ProductCategory } from "../helper.type";
 
 @Component({
-  selector: "pos-console-product-categories-grid",
+  selector: "pos-console-feature-product-categories-grid",
   styleUrl: "./categories-grid.css",
   templateUrl: "./categories-grid.html",
   encapsulation: ViewEncapsulation.None,
@@ -16,6 +17,6 @@ export class CategoriesGrid {
   readonly mode = model<AsideMode>();
 
   hexToRgba(hex: string, alpha: number) {
-    return hexToRgba(hex, alpha);
+    return StringUtil.hexToRgba(hex, alpha);
   }
 }

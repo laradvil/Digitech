@@ -21,56 +21,31 @@
       "@lib/console-domain": ["./libs/console/domain/src/index.ts"],
       "@lib/console-core": ["./libs/console/core/src/index.ts"],
       "@lib/console-data-access": ["./libs/console/data-access/src/index.ts"],
-      "@lib/console-ui-simple-tabs": [
-        "./libs/console/ui/simple-tabs/src/index.ts"
-      ],
+      "@lib/console-ui-simple-tabs": ["./libs/console/ui/simple-tabs/src/index.ts"],
       "@lib/console-ui-receipt": ["./libs/console/ui/receipt/src/index.ts"],
-      "@lib/console-ui-lockscreen": [
-        "./libs/console/ui/lockscreen/src/index.ts"
-      ],
-      "@lib/console-feature-orders": [
-        "./libs/console/feature/orders/src/index.ts"
-      ],
-      "@lib/console-feature-new-order": [
-        "./libs/console/feature/new-order/src/index.ts"
-      ],
+      "@lib/console-ui-lockscreen": ["./libs/console/ui/lockscreen/src/index.ts"],
+      "@lib/console-feature-orders": ["./libs/console/feature/orders/src/index.ts"],
+      "@lib/console-feature-new-order": ["./libs/console/feature/new-order/src/index.ts"],
       "@lib/console-feature-product-catalog": [
         "./libs/console/feature/product-catalog/src/index.ts"
       ],
       "@lib/console-feature-product-categories": [
         "./libs/console/feature/product-categories/src/index.ts"
       ],
-      "@lib/console-feature-user-profile": [
-        "./libs/console/feature/user-profile/src/index.ts"
-      ],
-      "@lib/console-feature-dashboard": [
-        "./libs/console/feature/dashboard/src/index.ts"
-      ],
-      "@lib/console-feature-inventory": [
-        "./libs/console/feature/inventory/src/index.ts"
-      ],
-      "@lib/console-feature-settings": [
-        "./libs/console/feature/settings/src/index.ts"
-      ],
+      "@lib/console-feature-user-profile": ["./libs/console/feature/user-profile/src/index.ts"],
+      "@lib/console-feature-dashboard": ["./libs/console/feature/dashboard/src/index.ts"],
+      "@lib/console-feature-inventory": ["./libs/console/feature/inventory/src/index.ts"],
+      "@lib/console-feature-settings": ["./libs/console/feature/settings/src/index.ts"],
       "@lib/landing-data-access": ["./libs/landing/data-access/src/index.ts"],
       "@lib/landing-ui": ["./libs/landing/ui/src/index.ts"],
       "@lib/landing-feature-home": ["./libs/landing/feature/home/src/index.ts"],
-      "@lib/landing-feature-about": [
-        "./libs/landing/feature/about/src/index.ts"
-      ],
-      "@lib/console-feature-shell": [
-        "./libs/console/feature/shell/src/index.ts"
-      ],
-      "@lib/console-feature-examples": [
-        "./libs/console/feature/examples/src/index.ts"
-      ],
+      "@lib/landing-feature-about": ["./libs/landing/feature/about/src/index.ts"],
+      "@lib/console-feature-shell": ["./libs/console/feature/shell/src/index.ts"],
+      "@lib/console-feature-examples": ["./libs/console/feature/examples/src/index.ts"],
       "@lib/shared-data-access": ["./libs/shared/data-access/src/index.ts"],
-      "@lib/console-ui-filter-pill": [
-        "./libs/console/ui/filter-pill/src/index.ts"
-      ],
-      "@lib/console-ui-simple-search": [
-        "./libs/console/ui/simple-search/src/index.ts"
-      ]
+      "@lib/console-ui-filter-pill": ["./libs/console/ui/filter-pill/src/index.ts"],
+      "@lib/console-ui-simple-search": ["./libs/console/ui/simple-search/src/index.ts"],
+      "@lib/console-ui-simple-item-card": ["./libs/console/ui/simple-item-card/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

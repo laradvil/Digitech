@@ -17,9 +17,9 @@ nx g @nx/js:library \
 
 ```bash
 nx g @nx/angular:library \
-      --name="console-ui-simple-search" \
-      --directory="libs/console/ui/simple-search" \
-      --importPath="@lib/console-ui-simple-search" \
+      --name="console-ui-product-category-card" \
+      --directory="libs/console/ui/product-category-card" \
+      --importPath="@lib/console-ui-product-category-card" \
       --unitTestRunner="none" \
       --publishable=false \
       --buildable=false \
@@ -30,10 +30,6 @@ nx g @nx/angular:library \
       --flat
 ```
 
-## TODO
+# TODO
 
-- [ ] How to restart Language Server on Neovim?
-- [ ] Save as `Ctrl+S`, but should leave insert mode!
-- [ ] Make a neovim plugin to quickly navigate Angular html/ts/(scss|css).
-- [ ] Neovim Config -> Review Devaslife's latest video!
-- [ ] Update swap lines keymap to `]e` or `[e` (ref: zed IDE)
+- [ ] Unify breakpoints to match both tailwind and M3
