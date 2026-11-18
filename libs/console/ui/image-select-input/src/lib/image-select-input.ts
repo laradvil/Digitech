@@ -1,9 +1,11 @@
+import { Clipboard } from "@angular/cdk/clipboard";
 import { Component, inject, model, output, ViewEncapsulation } from "@angular/core";
-import { MatButton } from "@angular/material/button";
+import { MatButton, MatIconButton } from "@angular/material/button";
 import { MatDialog } from "@angular/material/dialog";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatIcon } from "@angular/material/icon";
 import { MatInputModule } from "@angular/material/input";
+import { MatSnackBar } from "@angular/material/snack-bar";
 import { MatTooltip } from "@angular/material/tooltip";
 import { ConfirmationDialog, ConfirmDialogData } from "@lib/console-ui-confirmation-dialog";
 import { SingleInputDialog, SingleInputDialogData } from "@lib/console-ui-single-input-dialog";
@@ -14,9 +16,19 @@ import { ImagePreset } from "@lib/shared-domain";
   templateUrl: "./image-select-input.html",
   styleUrl: "./image-select-input.css",
   encapsulation: ViewEncapsulation.None,
-  imports: [MatButton, MatIcon, MatTooltip, MatFormFieldModule, MatInputModule],
+  imports: [
+    MatButton,
+    MatIcon,
+    MatIconButton,
+    MatTooltip,
+    MatFormFieldModule,
+    MatInputModule,
+    MatTooltip,
+  ],
 })
 export class ImageSelectInput {
+  protected readonly snackbar = inject(MatSnackBar);
+  protected readonly clipboard = inject(Clipboard);
   protected readonly dialog = inject(MatDialog);
   readonly options = model.required<ImagePreset[]>();
   readonly selectedUrl = model<string>("");
@@ -64,29 +76,43 @@ export class ImageSelectInput {
   }
 
   onRemove(url: string): void {
+    const data: ConfirmDialogData = {
+      title: "Confirm Removal",
+      subtitle: "PRODUCT CATEGORY IMAGE",
+      message:
+        "Are you sure to remove this product category's image? This action can't be undone, proceed with caution.",
+      confirmText: "Yes, absolutely!",
+      cancelText: "Nah, Abort!",
+      icon: "delete",
+      tone: "danger",
+      telemetryCode: "Admin/Owner required",
+    };
     const ref = this.dialog.open<ConfirmationDialog, ConfirmDialogData, boolean>(
       ConfirmationDialog,
       {
-        width: "440px",
-        maxWidth: "94vw",
+        width: "480px",
+        maxWidth: "96vw",
         panelClass: "pos-cyber-dialog",
-        data: {
-          title: "Confirm Removal",
-          subtitle: "PRODUCT CATEGORY IMAGE",
-          message:
-            "Are you sure to remove this product category's image? This action can't be undone, proceed with caution.",
-          confirmText: "Yes, absolutely!",
-          cancelText: "Nah, Abort!",
-          icon: "delete",
-          tone: "danger",
-          telemetryCode: "Admin/Owner required",
-        },
+        data,
       },
     );
     ref.afterClosed().subscribe((confirmed) => {
       if (confirmed) {
         this.onConfirmRemoval(url);
       }
+    });
+  }
+
+  copyUrl(url: string): void {
+    this.clipboard.copy(url);
+    this.notify("URL Copied");
+  }
+
+  private notify(message: string): void {
+    this.snackbar.open(message, "OK", {
+      duration: 2600,
+      horizontalPosition: "center",
+      verticalPosition: "bottom",
     });
   }
 

@@ -67,12 +67,26 @@
     subscriptSizing="dynamic"
     class="w-full pos-form-field"
   >
-    <mat-label>Cover Image URL (Optional)</mat-label>
+    @let url = selectedUrl();
+    <mat-label>Image URL (Click to copy)</mat-label>
     <input
       matInput
-      [value]="selectedUrl()"
+      readonly
+      [value]="url"
       class="font-mono! text-xs!"
-      placeholder="Leave empty for icon-only tile..."
+      placeholder="No image selected."
     />
+    <button
+      matSuffix
+      matIconButton
+      type="button"
+      aria-label="Clear input"
+      style="--mat-icon-button-container-shape: 10px"
+      matTooltip="Copy image's URL"
+      [disabled]="!url"
+      (click)="copyUrl(url)"
+    >
+      <mat-icon>content_copy</mat-icon>
+    </button>
   </mat-form-field>
 </div>
