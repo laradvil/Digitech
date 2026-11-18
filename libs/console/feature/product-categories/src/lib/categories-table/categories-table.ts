@@ -2,8 +2,9 @@ import { Component, input, model, ViewEncapsulation } from "@angular/core";
 import { MatRipple } from "@angular/material/core";
 import { MatIcon } from "@angular/material/icon";
 import { MatTableModule } from "@angular/material/table";
+import { ProductCategory } from "@lib/shared-domain";
 import { StringUtil } from "@lib/shared-utils";
-import { AsideMode, ProductCategory } from "../helper.type";
+import { AsideMode } from "../helper.type";
 
 @Component({
   selector: "pos-console-feature-product-categories-table",

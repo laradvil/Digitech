@@ -1,3 +1,5 @@
+@let categories = store.categories;
+
 <ng-template #emptyState>
   <div
     class="pos-card-surface rounded-3xl p-12 text-center flex flex-col items-center justify-center gap-3"
@@ -26,7 +28,7 @@
         iconName="search"
         placeholder="Filter by category name, POS code, or printer route..."
         [(searchQuery)]="searchQuery"
-        (clear)="clearSearch()"
+        (clear)="this.searchQuery.set('')"
       />
 
       <pos-console-ui-simple-tabs
@@ -60,7 +62,6 @@
 </ng-template>
 
 <div class="flex flex-col lg:flex-row gap-6 items-start">
-  <!-- main area -->
   <section class="w-full lg:flex-1 min-w-0 flex flex-col">
     <ng-template [ngTemplateOutlet]="filterPanel" />
     @if (filteredCategories().length === 0) {
@@ -80,84 +81,76 @@
     }
   </section>
 
-  <!--================================================================
-      PANE 2: ASIDE INSPECTOR, LIVE POS TILE PREVIEW & REACTIVE FORM
-    ================================================================-->
-  @if (true) {
-    <aside
-      class="w-full lg:w-[420px] xl:w-[440px] shrink-0 lg:sticky lg:top-[84px]"
+  <aside
+    class="w-full lg:w-[420px] xl:w-[440px] shrink-0 lg:sticky lg:top-[84px]"
+  >
+    <div
+      class="pos-card-surface relative rounded-[28px] p-4 sm:p-6 shadow-xl flex flex-col gap-4"
     >
       <div
-        class="pos-card-surface relative rounded-[28px] p-4 sm:p-6 shadow-xl flex flex-col gap-4"
+        class="flex items-center justify-between gap-4 pb-4 border-b border-outline-variant"
       >
-        <!-- Aside Header + "Add Category" Mode Switcher Button -->
-        <div
-          class="flex items-center justify-between gap-4 pb-4 border-b border-outline-variant"
-        >
-          <div>
-            <span
-              class="inline-block font-mono text-[10px] font-bold tracking-widest uppercase px-2 py-0.5 rounded bg-surface-container-high text-primary border border-(--cyber-border-tech) mb-1"
-            >
-              {{
-                asideMode() === 'create'
-                  ? 'NEW NODE // CREATE'
-                  : 'INSPECTOR // EDIT'
-              }}
-            </span>
-            <h2
-              class="font-display font-bold text-lg text-on-surface mt-2 ml-1 leading-tight"
-            >
-              {{
-                asideMode() === 'create' ? 'Add New Category' : 'Edit Category'
-              }}
-            </h2>
-          </div>
-
-          @if (asideMode() === 'edit') {
-            <button
-              type="button"
-              matButton="filled"
-              (click)="enterCreateMode()"
-              class="font-semibold! text-xs! sm:text-sm!"
-            >
-              <mat-icon matTextPrefix>add</mat-icon>
-              <span>Add Category</span>
-            </button>
-          } @else {
-            <button
-              type="button"
-              matButton="tonal"
-              (click)="cancelCreateMode()"
-              class="font-semibold! text-xs!"
-            >
-              <mat-icon matTextPrefix>close</mat-icon>
-              <span>Cancel</span>
-            </button>
-          }
-        </div>
-
-        <!-- LIVE POS CASHIER TERMINAL TILE PREVIEW -->
-        <div class="flex items-center justify-between">
+        <div>
           <span
-            class="text-xs font-mono uppercase tracking-wider text-on-surface-variant flex items-center gap-1.5"
+            class="inline-block font-mono text-[10px] font-bold tracking-widest uppercase px-2 py-0.5 rounded bg-surface-container-high text-primary border border-(--cyber-border-tech) mb-1"
           >
-            <mat-icon class="text-[15px]! w-min! h-min! text-primary">
-              visibility
-            </mat-icon>
-            <span>Product category preview</span>
+            {{
+              asideMode() === 'create'
+                ? 'NEW NODE // CREATE'
+                : 'INSPECTOR // EDIT'
+            }}
           </span>
-          <span class="text-xs font-mono text-on-surface-variant">
-            {{ previewCode() }}
-          </span>
+          <h2
+            class="font-display font-bold text-lg text-on-surface mt-2 ml-1 leading-tight"
+          >
+            {{
+              asideMode() === 'create' ? 'Add New Category' : 'Edit Category'
+            }}
+          </h2>
         </div>
 
-        <!-- <pos-console-ui-product-category-card [category]="$any(formValues())" /> -->
-
-        <pos-console-feature-product-category-form
-          [category]="selectedCategory()"
-          [editMode]="asideMode() === 'edit'"
-        />
+        @if (asideMode() === 'edit') {
+          <button
+            type="button"
+            matButton="filled"
+            (click)="enterCreateMode()"
+            class="font-semibold! text-xs! sm:text-sm!"
+          >
+            <mat-icon matTextPrefix>add</mat-icon>
+            <span>Add Category</span>
+          </button>
+        } @else {
+          <button
+            type="button"
+            matButton="tonal"
+            (click)="cancelCreateMode()"
+            class="font-semibold! text-xs!"
+          >
+            <mat-icon matTextPrefix>close</mat-icon>
+            <span>Cancel</span>
+          </button>
+        }
       </div>
-    </aside>
-  }
+
+      <!-- TODO: possibly move this to form instead? -->
+      <div class="flex items-center justify-between">
+        <span
+          class="text-xs font-mono uppercase tracking-wider text-on-surface-variant flex items-center gap-1.5"
+        >
+          <mat-icon class="text-[15px]! w-min! h-min! text-primary">
+            visibility
+          </mat-icon>
+          <span>Product category preview</span>
+        </span>
+        <span class="text-xs font-mono text-on-surface-variant">
+          {{ selectedCategory()?.code }}
+        </span>
+      </div>
+
+      <pos-console-feature-product-category-form
+        [category]="selectedCategory()"
+        [editMode]="asideMode() === 'edit'"
+      />
+    </div>
+  </aside>
 </div>

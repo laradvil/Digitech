@@ -17,17 +17,15 @@
       "
       class="pos-category-card pos-card-surface rounded-3xl! overflow-hidden cursor-pointer flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5"
     >
-      <!-- Top Neon Accent Strip -->
       <div
         class="h-1 w-full shrink-0"
         [style.background-color]="cat.color"
       ></div>
 
-      <!-- Optional Cover Image OR Cyber Mesh Placeholder -->
-      @if (cat.image) {
+      @if (cat.imageUrl) {
         <div class="relative h-28 w-full overflow-hidden bg-slate-950">
           <img
-            [src]="cat.image"
+            [src]="cat.imageUrl"
             [alt]="cat.name"
             class="w-full h-full object-cover opacity-85 transition-transform duration-500 card-cover-img"
           />
@@ -81,7 +79,7 @@
             <p
               class="text-[11px] font-mono text-on-surface-variant truncate mt-0.5"
             >
-              {{ cat.routing }}
+              "ROUTING"
             </p>
           </div>
         </div>
@@ -91,7 +89,7 @@
           class="flex items-center justify-between pt-2.5 border-t border-outline-variant"
         >
           <span class="text-xs font-mono font-semibold text-on-surface-variant">
-            {{ cat.itemCount }} SKUs
+            999 SKUs
           </span>
 
           @if (cat.active) {

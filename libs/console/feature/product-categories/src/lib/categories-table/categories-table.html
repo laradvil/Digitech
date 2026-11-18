@@ -14,9 +14,9 @@
               class="w-1.5 h-8 rounded-full shrink-0"
               [style.background-color]="cat.color"
             ></span>
-            @if (cat.image) {
+            @if (cat.imageUrl) {
               <img
-                [src]="cat.image"
+                [src]="cat.imageUrl"
                 [alt]="cat.name"
                 class="w-9 h-9 rounded-xl object-cover border border-white/15 shrink-0"
               />
@@ -26,7 +26,9 @@
                 [style.background-color]="hexToRgba(cat.color, 0.16)"
                 [style.color]="cat.color"
               >
-                <mat-icon class="text-[18px]! h-min! w-min!">{{ cat.icon }}</mat-icon>
+                <mat-icon class="text-[18px]! h-min! w-min!">{{
+                  cat.icon
+                }}</mat-icon>
               </div>
             }
             <div class="min-w-0">
@@ -96,10 +98,15 @@
           <div
             class="flex items-center gap-1.5 text-xs font-mono text-on-surface-variant"
           >
-            <mat-icon class="text-[16px]! w-min! h-min!" [style.color]="cat.color">
+            <mat-icon
+              class="text-[16px]! w-min! h-min!"
+              [style.color]="cat.color"
+            >
               {{ cat.icon }}
             </mat-icon>
-            <span class="text-nowrap">{{ cat.image ? 'IMG + ICON' : 'ICON ONLY' }}</span>
+            <span class="text-nowrap">{{
+              cat.imageUrl ? 'IMG + ICON' : 'ICON ONLY'
+            }}</span>
           </div>
         </mat-cell>
       </ng-container>

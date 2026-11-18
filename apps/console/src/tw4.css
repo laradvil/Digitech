@@ -94,4 +94,6 @@
   font: var(--mat-sys-label-large);
   letter-spacing: var(--mat-sys-label-large-tracking);
 }
-
+@utility rounded-inherit {
+  border-radius: inherit;
+}

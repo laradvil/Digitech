@@ -2,49 +2,34 @@ import {
   booleanAttribute,
   Component,
   computed,
+  DestroyRef,
   effect,
+  inject,
   input,
-  output,
   signal,
   ViewEncapsulation,
 } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { form, FormField } from "@angular/forms/signals";
 import { MatButtonModule } from "@angular/material/button";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatIcon } from "@angular/material/icon";
+import { MatInputModule } from "@angular/material/input";
+import { MatProgressSpinner } from "@angular/material/progress-spinner";
 import { MatSlideToggleModule } from "@angular/material/slide-toggle";
 import { MatTooltipModule } from "@angular/material/tooltip";
-import { MatInputModule } from "@angular/material/input";
+import { ProductCategoriesStore, ProductCategoryRepo } from "@lib/console-data-access";
+import { ImageSelectInput } from "@lib/console-ui-image-select-input";
 import { SimpleItemCard, SimpleItemCardConfig } from "@lib/console-ui-simple-item-card";
-import type { ProductCategory } from "../helper.type";
+import {
+  AddProductCategory,
+  PRODUCT_CATEGORY_COLOR_PRESETS,
+  ProductCategory,
+} from "@lib/shared-domain";
+import { ObjectUtil } from "@lib/shared-utils";
+import { finalize } from "rxjs";
 
-type FormValue = Omit<ProductCategory, "id">;
-type Color = { name: string; hex: string };
-
-// cyberpunk + m3 color swatches
-const colors: Color[] = [
-  { name: "Cyber Cyan", hex: "#00F0FF" },
-  { name: "Neon Magenta", hex: "#FF0055" },
-  { name: "Acid Lime", hex: "#A3E635" },
-  { name: "Electric Violet", hex: "#A855F7" },
-  { name: "Solar Amber", hex: "#F59E0B" },
-  { name: "Cobalt Pulse", hex: "#3B82F6" },
-  { name: "Emerald Matrix", hex: "#10B981" },
-  { name: "Coral Blaze", hex: "#F43F5E" },
-];
-
-const randomSwatch = colors[Math.floor(Math.random() * colors.length)].hex;
-
-const defaultValue: FormValue = {
-  name: "",
-  code: `CAT-${Math.floor(100 + Math.random() * 899)}`,
-  routing: "RETAIL_DESK • TAX 11%",
-  icon: "bolt",
-  color: randomSwatch,
-  image: "",
-  itemCount: 0,
-  active: true,
-};
+type FormValue = AddProductCategory;
 
 @Component({
   selector: "pos-console-feature-product-category-form",
@@ -57,16 +42,22 @@ const defaultValue: FormValue = {
     MatButtonModule,
     MatTooltipModule,
     MatSlideToggleModule,
+    MatProgressSpinner,
     MatIcon,
     FormField,
     SimpleItemCard,
+    ImageSelectInput,
   ],
 })
 export class CategoryForm {
-  readonly delete = output<void>();
+  #dref = inject(DestroyRef);
+  readonly repo = inject(ProductCategoryRepo);
+  readonly store = inject(ProductCategoriesStore);
+
   readonly category = input.required<ProductCategory | null>();
   readonly editMode = input<boolean>(false, { transform: booleanAttribute });
-  readonly formModel = signal<FormValue>(defaultValue);
+  readonly formModel = signal<FormValue>(this.#getDefaultValue());
+  readonly isSubmitting = signal(false);
 
   readonly form = form(this.formModel);
 
@@ -74,65 +65,112 @@ export class CategoryForm {
     const item = this.formModel();
     return {
       title: item.name,
-      subtitle: item.routing,
+      subtitle: item.code,
       iconName: item.icon,
       hexColor: item.color,
-      badgeLabel: `${item.itemCount} ITEMS`,
+      badgeLabel: `${999} ITEMS`,
       status: item.active ? "success" : "mute",
-      imageUrl: item.image,
+      imageUrl: item.imageUrl,
     };
   });
+
+  protected submit(e: Event): void {
+    e.preventDefault();
+    const id = this.category()?.id;
+    this.isSubmitting.set(true);
+    if (this.editMode() && id) {
+      this.repo
+        .updateProductCategory(id, this.form().value())
+        .pipe(
+          finalize(() => this.isSubmitting.set(false)),
+          takeUntilDestroyed(this.#dref),
+        )
+        .subscribe((resp) => {
+          this.store.updateCategory(id, resp);
+        });
+    } else {
+      this.repo
+        .addProductCategory(this.form().value())
+        .pipe(
+          finalize(() => this.isSubmitting.set(false)),
+          takeUntilDestroyed(this.#dref),
+        )
+        .subscribe((resp) => {
+          this.store.addCategory(resp);
+          this.#setDefaultValue();
+        });
+    }
+  }
+
+  protected removeCategory(): void {
+    const id = this.category()?.id;
+    if (!id) return;
+    this.isSubmitting.set(true);
+    this.repo
+      .removeProductCategory(id)
+      .pipe(
+        finalize(() => this.isSubmitting.set(false)),
+        takeUntilDestroyed(this.#dref),
+      )
+      .subscribe(() => {
+        this.store.removeCategory(id);
+      });
+  }
+
+  protected addColor(hex: string): void {
+    this.repo
+      .addColorPreset({ name: "test", hex })
+      .pipe(takeUntilDestroyed(this.#dref))
+      .subscribe(() => {
+        this.form.color().value.set(hex);
+      });
+  }
+
+  #setDefaultValue(): void {
+    this.formModel.set(this.#getDefaultValue());
+  }
+
+  #getDefaultValue(): FormValue {
+    return <FormValue>{
+      name: "",
+      code: `CAT-${Math.floor(100 + Math.random() * 899)}`,
+      icon: "add_box",
+      color: ObjectUtil.randomFrom(PRODUCT_CATEGORY_COLOR_PRESETS).hex,
+      imageUrl: "",
+      active: true,
+    };
+  }
 
   protected readonly syncForm = effect(() => {
     const category = this.category();
     if (this.editMode() && category) {
       this.formModel.set(category);
+    } else {
+      this.#setDefaultValue();
     }
   });
 
-  readonly cyberColors = colors;
-  readonly routingOptions: readonly string[] = [
-    "BARISTA_BAR • TAX 10%",
-    "KITCHEN_01 • TAX 10%",
-    "RETAIL_DESK • TAX 11%",
-    "PHARMA_SAFE • TAX 0%",
-    "ARCADE_NODE • TAX 15%",
-  ];
+  constructor() {
+    this.#setDefaultValue();
 
-  readonly posIcons: readonly string[] = [
-    "add_box",
-    "bakery_dining",
-    "cake",
-    "coffee",
-    "cookie",
-    "emoji_food_beverage",
-    "fastfood",
-    "icecream",
-    "local_bar",
-    "local_cafe",
-    "lunch_dining",
-    "ramen_dining",
-    "restaurant",
-    "set_meal",
-  ];
-
-  readonly imagePresets: readonly { label: string; url: string }[] = [
-    { label: "None", url: "" },
-    {
-      label: "Neon Coffee",
-      url: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80",
-    },
-    {
-      label: "Cyber Ramen",
-      url: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=600&q=80",
-    },
-    {
-      label: "Hardware",
-      url: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80",
-    },
-    {
-      label: "Streetwear",
-      url: "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=600&q=80",
-    },
-  ];
+    // TODO: do this in app init after logged in.
+    this.repo
+      .getColorPresets()
+      .pipe(takeUntilDestroyed())
+      .subscribe((resp) => {
+        this.store.setColors(resp);
+      });
+    this.repo
+      .getImagePresets()
+      .pipe(takeUntilDestroyed())
+      .subscribe((resp) => {
+        this.store.setImages(resp);
+      });
+    this.repo
+      .getIconPresets()
+      .pipe(takeUntilDestroyed())
+      .subscribe((resp) => {
+        this.store.setIcons(resp);
+      });
+  }
 }

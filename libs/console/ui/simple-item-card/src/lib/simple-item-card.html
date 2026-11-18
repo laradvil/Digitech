@@ -1,22 +1,28 @@
 @let cat = config();
 
 <div
-  class="relative rounded-3xl overflow-hidden border transition-all duration-300 h-32 flex flex-col justify-between p-4 select-none shadow-md"
+  class="relative rounded-3xl overflow-hidden border transition-all duration-300 h-40 flex flex-col justify-between p-4 select-none shadow-md"
   [style.border-color]="cat.hexColor | hexToRgba: 0.6"
 >
   @if (cat.imageUrl) {
     <img
       [src]="cat.imageUrl"
       alt="POS Tile Cover"
-      class="absolute inset-0 w-full h-full object-cover opacity-40"
+      class="absolute inset-0 w-full h-full object-cover opacity-90"
     />
+  } @else {
+    <div
+      class="no-image-cyber-mesh"
+      [style.--cat-color-alpha]="cat.hexColor | hexToRgba: 0.26"
+      [style.--cat-color-faint]="cat.hexColor | hexToRgba: 0.08"
+      [style.background-color]="cat.hexColor | hexToRgba: 0.07"
+    ></div>
   }
   <div
     class="absolute inset-0 pointer-events-none"
     [style.background]="scrimBackground()"
   ></div>
 
-  <!-- top row -->
   <div class="relative z-10 flex items-start justify-between">
     <div
       class="w-11 h-11 rounded-2xl flex items-center justify-center shadow-sm"
@@ -34,7 +40,6 @@
     }
   </div>
 
-  <!-- bottom row -->
   <div class="relative z-10 flex items-end justify-between gap-2">
     <div class="min-w-0">
       <h3

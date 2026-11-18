@@ -17,9 +17,9 @@ nx g @nx/js:library \
 
 ```bash
 nx g @nx/angular:library \
-      --name="console-ui-product-category-card" \
-      --directory="libs/console/ui/product-category-card" \
-      --importPath="@lib/console-ui-product-category-card" \
+      --name="console-ui-image-select-input" \
+      --directory="libs/console/ui/image-select-input" \
+      --importPath="@lib/console-ui-image-select-input" \
       --unitTestRunner="none" \
       --publishable=false \
       --buildable=false \
@@ -30,6 +30,6 @@ nx g @nx/angular:library \
       --flat
 ```
 
-# TODO
+## TODO
 
 - [ ] Unify breakpoints to match both tailwind and M3

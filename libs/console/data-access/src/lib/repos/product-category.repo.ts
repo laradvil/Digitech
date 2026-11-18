@@ -1,14 +1,30 @@
-import type { Id, ProductCategory, ProductCategoryInput } from "@lib/shared-domain";
+import type {
+  AddProductCategory,
+  ColorPreset,
+  Id,
+  ImagePreset,
+  PatchProductCategory,
+  PosIcon,
+  ProductCategory,
+} from "@lib/shared-domain";
 import { Observable } from "rxjs";
 
-/** Reference data. Small and rarely changing: cache it in a store at app start. */
+/** gotta cache this in a store at app start. */
 export abstract class ProductCategoryRepo {
   abstract getProductCategories(): Observable<ProductCategory[]>;
   abstract getProductCategory(categoryId: Id): Observable<ProductCategory>;
-  abstract addProductCategory(input: ProductCategoryInput): Observable<ProductCategory>;
+  abstract addProductCategory(input: AddProductCategory): Observable<ProductCategory>;
   abstract updateProductCategory(
     categoryId: Id,
-    patch: ProductCategoryInput,
+    patch: PatchProductCategory,
   ): Observable<ProductCategory>;
   abstract removeProductCategory(categoryId: Id): Observable<ProductCategory>;
+
+  abstract getIconPresets(): Observable<PosIcon[]>;
+  abstract getImagePresets(): Observable<ImagePreset[]>;
+  abstract addImagePreset(input: ImagePreset): Observable<ImagePreset>;
+  abstract removeImagePreset(input: string): Observable<ImagePreset>;
+  abstract getColorPresets(): Observable<ColorPreset[]>;
+  abstract addColorPreset(input: ColorPreset): Observable<ColorPreset>;
+  abstract removeColorPreset(input: string): Observable<ColorPreset>;
 }

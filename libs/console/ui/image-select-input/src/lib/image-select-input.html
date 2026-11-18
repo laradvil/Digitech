@@ -1,0 +1,78 @@
+<div>
+  @let image = selectedUrl;
+
+  <div class="flex items-center justify-between mb-2">
+    <span class="text-sm font-semibold">
+      Cover Image
+      <span class="opacity-70 font-normal">(Optional)</span>
+    </span>
+    <button
+      type="button"
+      matButton="text"
+      class="text-sm font-mono text-secondary cursor-pointer pos-button-text"
+      [class.invisible]="!image()"
+      (click)="removeSelected(image())"
+    >
+      Remove
+    </button>
+  </div>
+
+  <div
+    class="grid grid-cols-5 gap-1.5 mb-6 max-h-48 overflow-y-auto p-2 bg-surface-container-high rounded-2xl"
+  >
+    @let preview = image().trim();
+    @for (preset of options(); track preset.label) {
+      @if (!preset.url) {
+        <button
+          type="button"
+          (click)="image.set('')"
+          class="h-12 w-16 border border-surface-container-highest rounded-md flex items-center justify-center cursor-pointer transition-colors"
+          [class.border-primary]="!preview"
+          [class.text-primary]="!preview"
+        >
+          <mat-icon>hide_image</mat-icon>
+        </button>
+      } @else {
+        @let isSelected = preview === preset.url.trim();
+        <button
+          type="button"
+          (click)="image.set(preset.url)"
+          [matTooltip]="preset.label"
+          class="h-12 w-16 rounded-md overflow-hidden border-2 transition-all cursor-pointer"
+          [class.border-transparent]="!isSelected"
+          [class.border-primary]="isSelected"
+          [class.scale-105]="isSelected"
+        >
+          <img
+            [src]="preset.url"
+            [alt]="preset.label"
+            class="w-full h-full object-cover"
+          />
+        </button>
+      }
+    }
+
+    <button
+      type="button"
+      matButton="tonal"
+      class="w-16 pos-button-tonal"
+      (click)="addImage()"
+    >
+      <mat-icon matIconPrefix>add</mat-icon>
+    </button>
+  </div>
+
+  <mat-form-field
+    appearance="outline"
+    subscriptSizing="dynamic"
+    class="w-full pos-form-field"
+  >
+    <mat-label>Cover Image URL (Optional)</mat-label>
+    <input
+      matInput
+      [formField]="urlFormFiend"
+      class="font-mono! text-xs!"
+      placeholder="Leave empty for icon-only tile..."
+    />
+  </mat-form-field>
+</div>

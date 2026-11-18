@@ -1,5 +1,6 @@
 pos-console-ui-simple-item-card {
   display: block;
+  width: 100%;
 
   .status-success {
     background-color: #34d399;
@@ -9,5 +10,30 @@ pos-console-ui-simple-item-card {
   .status-mute {
     background-color: #94a3b8;
     box-shadow: 0 0 0 4px rgba(148, 163, 184, 0.2);
+  }
+
+  .no-image-cyber-mesh {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 1.25rem;
+    background-image:
+      radial-gradient(
+        circle at 85% 20%,
+        var(--cat-color-alpha) 0%,
+        transparent 50%
+      ),
+      repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 8px,
+        var(--cat-color-faint) 8px,
+        var(--cat-color-faint) 9px
+      );
   }
 }

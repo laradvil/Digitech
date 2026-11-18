@@ -2,10 +2,12 @@ import { z } from "zod";
 
 import { ProductCategorySchema } from "./product-category";
 
-export const ProductCategoryInputSchema = z.object({
-  name: z.string().trim().min(1).max(60),
-  color: ProductCategorySchema.shape.color,
-  icon: ProductCategorySchema.shape.icon,
+export const AddProductCategorySchema = ProductCategorySchema.omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
 });
+export const PatchProductCategorySchema = AddProductCategorySchema.optional();
 
-export type ProductCategoryInput = z.infer<typeof ProductCategoryInputSchema>;
+export type AddProductCategory = z.infer<typeof AddProductCategorySchema>;
+export type PatchProductCategory = z.infer<typeof PatchProductCategorySchema>;

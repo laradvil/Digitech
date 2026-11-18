@@ -2,8 +2,11 @@ import { InjectionToken } from "@angular/core";
 
 import { parseOrThrow, RepositoryError } from "@lib/shared-data-access";
 import type {
+  AddProductCategory,
+  PosIcon,
   Id,
   Order,
+  PatchProductCategory,
   Payment,
   Product,
   ProductCategory,
@@ -11,10 +14,12 @@ import type {
   Transaction,
   TransactionHistory,
   User,
+  ImagePreset,
+  ColorPreset,
 } from "@lib/shared-domain";
 import {
-  ProductCategoryInput,
-  ProductCategoryInputSchema,
+  AddProductCategorySchema,
+  PatchProductCategorySchema,
   ProductCategorySchema,
 } from "@lib/shared-domain";
 import { ObjectUtil, TimeUtil } from "@lib/shared-utils";
@@ -30,7 +35,10 @@ export class MockDatabase {
   readonly orders: Order[];
   readonly transactions: Transaction[];
   readonly receipts: Receipt[];
-  readonly transactionsHistory: TransactionHistory;
+  readonly transactionsHistory: TransactionHistory[];
+  readonly posIcons: PosIcon[];
+  readonly images: ImagePreset[];
+  readonly colors: ColorPreset[];
   private seq = 1000;
 
   constructor(
@@ -45,6 +53,9 @@ export class MockDatabase {
     this.transactions = ObjectUtil.copy(seed.transactions);
     this.receipts = ObjectUtil.copy(seed.receipts);
     this.transactionsHistory = ObjectUtil.copy(seed.transactionsHistory);
+    this.posIcons = ObjectUtil.copy(seed.posIcons);
+    this.colors = ObjectUtil.copy(seed.colors);
+    this.images = ObjectUtil.copy(seed.images);
   }
 
   // ===========================================================================
@@ -109,14 +120,16 @@ export class MockDatabase {
   // Product Categories
   // ===========================================================================
 
-  private resolveCategory(input: ProductCategoryInput, actor: User): ProductCategory {
+  private resolveCategory(input: AddProductCategory, actor: User): ProductCategory {
     this.requireOwner(actor);
     const exists = this.productCategories.find((x) => x.name === input.name);
     if (exists) {
       throw new RepositoryError("CONFLICT", "This name already exists!");
     }
-    return parseOrThrow(ProductCategorySchema, {
+    return parseOrThrow(ProductCategorySchema, <ProductCategory>{
       id: this.nextId("category"),
+      createdAt: TimeUtil.toUTCNoMs(new Date()),
+      updatedAt: TimeUtil.toUTCNoMs(new Date()),
       ...input,
     });
   }
@@ -125,20 +138,20 @@ export class MockDatabase {
     return ObjectUtil.copy(this.must(this.productCategories, id, "ProductCategory"));
   }
 
-  addProductCategory(raw: ProductCategoryInput, actor: User | null): ProductCategory {
-    const input = parseOrThrow(ProductCategoryInputSchema, raw);
+  addProductCategory(raw: AddProductCategory, actor: User | null): ProductCategory {
+    const input = parseOrThrow(AddProductCategorySchema, raw);
     const resolved = this.resolveCategory(input, this.requireUser(actor));
     this.productCategories.push(resolved);
     return ObjectUtil.copy(resolved);
   }
 
-  updateProductCategory(id: Id, patch: ProductCategoryInput, actor: User | null): ProductCategory {
+  updateProductCategory(id: Id, raw: PatchProductCategory, actor: User | null): ProductCategory {
     const user = this.requireUser(actor);
     if (!this.isOwner(user)) {
       throw new RepositoryError("FORBIDDEN", "You're now allowed for such action!");
     }
     const category = this.must(this.productCategories, id, "ProductCategory");
-    Object.assign(category, parseOrThrow(ProductCategorySchema, { ...patch }));
+    Object.assign(category, parseOrThrow(PatchProductCategorySchema, { ...raw }));
     const index = this.productCategories.findIndex((x) => x.id === category.id);
     if (index !== -1) {
       this.productCategories[index] = category;
@@ -162,5 +175,45 @@ export class MockDatabase {
     } else {
       throw new RepositoryError("NOT_FOUND", "This category doesn't exist!");
     }
+  }
+
+  addProductCategoryImage(input: ImagePreset, actor: User | null): ImagePreset {
+    this.requireOwner(actor);
+    const found = !!this.images.find((x) => x.url?.trim() === input.url?.trim());
+    if (found) {
+      throw new RepositoryError("CONFLICT", "This image has been available");
+    }
+    this.images.push(input);
+    return input;
+  }
+
+  removeProductCategoryImage(url: string, actor: User | null): ImagePreset {
+    this.requireOwner(actor);
+    const index = this.images.findIndex((x) => x.url?.trim() === url.trim());
+    if (index === -1) {
+      throw new RepositoryError("NOT_FOUND", "This image doesn't exist!");
+    }
+    const copied = ObjectUtil.copy(this.images[index]);
+    return copied;
+  }
+
+  addProductCategoryColor(input: ColorPreset, actor: User | null): ColorPreset {
+    this.requireOwner(actor);
+    const found = !!this.colors.find((x) => x.hex.trim() === input.hex.trim());
+    if (found) {
+      throw new RepositoryError("CONFLICT", "This color has already available");
+    }
+    this.colors.push(input);
+    return input;
+  }
+
+  removeProductCategoryColor(hex: string, actor: User | null): ColorPreset {
+    this.requireOwner(actor);
+    const index = this.colors.findIndex((x) => x.hex.trim() === hex.trim());
+    if (index === -1) {
+      throw new RepositoryError("NOT_FOUND", "This color doesn't exist!");
+    }
+    const copied = ObjectUtil.copy(this.colors[index]);
+    return copied;
   }
 }

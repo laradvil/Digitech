@@ -10,7 +10,7 @@ import { provideTranslocoScope, TranslocoDirective } from "@jsverse/transloco";
 import { BreakpointService } from "@lib/console-core";
 import { ShellLockscreen } from "./shell-lockscreen/shell-lockscreen";
 import { ShellTopBar } from "./shell-top-bar/shell-top-bar";
-import { log } from "three";
+import { AuthRepo } from "@lib/console-data-access";
 
 interface NavItem {
   readonly path: string;
@@ -38,6 +38,7 @@ interface NavItem {
   ],
 })
 export class Shell {
+  readonly auth = inject(AuthRepo);
   protected breakpoint = inject(BreakpointService);
   protected readonly isLocked = signal(false);
   protected readonly sidenav = viewChild.required(MatSidenav);
@@ -73,5 +74,9 @@ export class Shell {
     if (!this.breakpoint.lg()) {
       this.sidenav().close();
     }
+  }
+
+  constructor() {
+    console.log("USER", this.auth.currentUser())
   }
 }

@@ -1,0 +1,74 @@
+import { computed, Service, signal } from "@angular/core";
+import {
+  ColorPreset,
+  Id,
+  ImagePreset,
+  PatchProductCategory,
+  PosIcon,
+  ProductCategory,
+  ProductCategoryColorPreset,
+} from "@lib/shared-domain";
+
+@Service()
+export class ProductCategoriesStore {
+  #categories = signal<ProductCategory[]>([]);
+  #icons = signal<PosIcon[]>([]);
+  #colors = signal<ProductCategoryColorPreset[]>([]);
+  #images = signal<ImagePreset[]>([]);
+
+  readonly categories = this.#categories.asReadonly();
+  readonly icons = this.#icons.asReadonly();
+  readonly colors = this.#colors.asReadonly();
+  readonly images = this.#images.asReadonly();
+
+  readonly activeCategoriesCount = computed(() => {
+    return this.categories().filter((c) => c.active).length;
+  });
+
+  setCategories(items: ProductCategory[]) {
+    this.#categories.set(items);
+  }
+
+  addCategory(item: ProductCategory) {
+    this.#categories.update((items) => {
+      return [...items, item];
+    });
+  }
+
+  updateCategory(id: Id, item: PatchProductCategory) {
+    this.#categories.update((items) => {
+      return items.map((x) => {
+        if (id === x.id) x = { ...x, ...item };
+        return x;
+      });
+    });
+  }
+
+  removeCategory(id: Id) {
+    this.#categories.update((items) => {
+      return items.filter((x) => x.id !== id);
+    });
+  }
+
+  setIcons = (icons: PosIcon[]) => {
+    this.#icons.set(icons);
+  };
+
+  setColors = (colors: ColorPreset[]) => {
+    this.#colors.set(colors);
+  };
+
+  addColor = (input: ColorPreset) => {
+    this.#colors.update((items) => [input, ...items]);
+  };
+
+  setImages = (images: ImagePreset[]) => {
+    this.#images.set(images);
+  };
+
+  addImage = (image: ImagePreset) => {
+    this.#images.update((items) => {
+      return [...items, image];
+    });
+  };
+}

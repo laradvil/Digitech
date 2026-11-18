@@ -21,4 +21,6 @@ const histories: TransactionHistory[] = transactions
   }))
   .sort((a, b) => b.transaction.completedAt.localeCompare(a.transaction.completedAt));
 
-export const transactionsHistory = paginate(histories);
+//export const transactionsHistory = paginate(histories);
+// TODO: refine this!
+export const transactionsHistory = histories;
