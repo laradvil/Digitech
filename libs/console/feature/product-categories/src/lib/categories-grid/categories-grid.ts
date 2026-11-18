@@ -3,7 +3,6 @@ import { MatCard } from "@angular/material/card";
 import { MatIcon } from "@angular/material/icon";
 import { ProductCategory } from "@lib/shared-domain";
 import { StringUtil } from "@lib/shared-utils";
-import { type AsideMode } from "../helper.type";
 
 @Component({
   selector: "pos-console-feature-product-categories-grid",
@@ -15,7 +14,7 @@ import { type AsideMode } from "../helper.type";
 export class CategoriesGrid {
   readonly categories = input.required<ProductCategory[]>();
   readonly selectedId = model<string>();
-  readonly mode = model<AsideMode>();
+  readonly editMode = model(false);
 
   hexToRgba(hex: string, alpha: number) {
     return StringUtil.hexToRgba(hex, alpha);

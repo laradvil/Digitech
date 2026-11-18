@@ -1,11 +1,11 @@
 import {
-  booleanAttribute,
   Component,
   computed,
   DestroyRef,
   effect,
   inject,
   input,
+  model,
   signal,
   ViewEncapsulation,
 } from "@angular/core";
@@ -17,12 +17,14 @@ import { MatIcon } from "@angular/material/icon";
 import { MatInputModule } from "@angular/material/input";
 import { MatProgressSpinner } from "@angular/material/progress-spinner";
 import { MatSlideToggleModule } from "@angular/material/slide-toggle";
+import { MatSnackBar } from "@angular/material/snack-bar";
 import { MatTooltipModule } from "@angular/material/tooltip";
 import { ProductCategoriesStore, ProductCategoryRepo } from "@lib/console-data-access";
 import { ImageSelectInput } from "@lib/console-ui-image-select-input";
 import { SimpleItemCard, SimpleItemCardConfig } from "@lib/console-ui-simple-item-card";
 import {
   AddProductCategory,
+  ImagePreset,
   PRODUCT_CATEGORY_COLOR_PRESETS,
   ProductCategory,
 } from "@lib/shared-domain";
@@ -53,9 +55,10 @@ export class CategoryForm {
   #dref = inject(DestroyRef);
   readonly repo = inject(ProductCategoryRepo);
   readonly store = inject(ProductCategoriesStore);
+  readonly snackBar = inject(MatSnackBar);
 
   readonly category = input.required<ProductCategory | null>();
-  readonly editMode = input<boolean>(false, { transform: booleanAttribute });
+  readonly editMode = model<boolean>(false);
   readonly formModel = signal<FormValue>(this.#getDefaultValue());
   readonly isSubmitting = signal(false);
 
@@ -87,6 +90,7 @@ export class CategoryForm {
         )
         .subscribe((resp) => {
           this.store.updateCategory(id, resp);
+          this.notify("Item updated successfully!");
         });
     } else {
       this.repo
@@ -97,7 +101,9 @@ export class CategoryForm {
         )
         .subscribe((resp) => {
           this.store.addCategory(resp);
-          this.#setDefaultValue();
+          this.form().reset();
+          this.editMode.set(true);
+          this.notify("Item added successfully!");
         });
     }
   }
@@ -114,6 +120,7 @@ export class CategoryForm {
       )
       .subscribe(() => {
         this.store.removeCategory(id);
+        this.notify("Item removed successfully!");
       });
   }
 
@@ -124,6 +131,43 @@ export class CategoryForm {
       .subscribe(() => {
         this.form.color().value.set(hex);
       });
+  }
+
+  protected onAddImage(url: string): void {
+    const input: ImagePreset = { url, label: "TBD" };
+    this.repo
+      .addImagePreset(input)
+      .pipe(takeUntilDestroyed(this.#dref))
+      .subscribe({
+        next: (resp) => {
+          this.store.addImage(resp);
+          this.form.imageUrl().value.set(url);
+          this.form.imageUrl().markAsDirty();
+          this.notify("Image added!");
+        },
+      });
+  }
+
+  protected onRemoveImage(url: string): void {
+    this.repo
+      .removeImagePreset(url)
+      .pipe(takeUntilDestroyed(this.#dref))
+      .subscribe({
+        next: () => {
+          this.store.removeImage(url);
+          this.form.imageUrl().value.set("");
+          this.form.imageUrl().markAsDirty();
+          this.notify("Image removed!");
+        },
+      });
+  }
+
+  private notify(message: string): void {
+    this.snackBar.open(message, "OK", {
+      duration: 2600,
+      horizontalPosition: "center",
+      verticalPosition: "bottom",
+    });
   }
 
   #setDefaultValue(): void {
@@ -144,6 +188,7 @@ export class CategoryForm {
   protected readonly syncForm = effect(() => {
     const category = this.category();
     if (this.editMode() && category) {
+      this.form().reset();
       this.formModel.set(category);
     } else {
       this.#setDefaultValue();

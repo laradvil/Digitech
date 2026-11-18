@@ -11,7 +11,7 @@
       matButton="text"
       class="text-sm font-mono text-secondary cursor-pointer pos-button-text"
       [class.invisible]="!image()"
-      (click)="removeSelected(image())"
+      (click)="onRemove(image())"
     >
       Remove
     </button>
@@ -21,7 +21,7 @@
     class="grid grid-cols-5 gap-1.5 mb-6 max-h-48 overflow-y-auto p-2 bg-surface-container-high rounded-2xl"
   >
     @let preview = image().trim();
-    @for (preset of options(); track preset.label) {
+    @for (preset of options(); track $index) {
       @if (!preset.url) {
         <button
           type="button"
@@ -56,7 +56,7 @@
       type="button"
       matButton="tonal"
       class="w-16 pos-button-tonal"
-      (click)="addImage()"
+      (click)="onAdd()"
     >
       <mat-icon matIconPrefix>add</mat-icon>
     </button>
@@ -70,7 +70,7 @@
     <mat-label>Cover Image URL (Optional)</mat-label>
     <input
       matInput
-      [formField]="urlFormFiend"
+      [value]="selectedUrl()"
       class="font-mono! text-xs!"
       placeholder="Leave empty for icon-only tile..."
     />

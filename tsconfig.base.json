@@ -76,6 +76,12 @@
       ],
       "@lib/console-ui-image-select-input": [
         "./libs/console/ui/image-select-input/src/index.ts"
+      ],
+      "@lib/console-ui-confirmation-dialog": [
+        "./libs/console/ui/confirmation-dialog/src/index.ts"
+      ],
+      "@lib/console-ui-single-input-dialog": [
+        "./libs/console/ui/single-input-dialog/src/index.ts"
       ]
     }
   },

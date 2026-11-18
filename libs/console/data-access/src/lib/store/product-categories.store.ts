@@ -71,4 +71,10 @@ export class ProductCategoriesStore {
       return [...items, image];
     });
   };
+
+  removeImage(url: string) {
+    this.#images.update((items) => {
+      return items.filter((x) => x.url !== url);
+    });
+  }
 }

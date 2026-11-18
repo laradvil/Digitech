@@ -1,0 +1,152 @@
+.pos-cyber-dialog {
+  .mat-mdc-dialog-container .mdc-dialog__surface {
+    background-color: var(--mat-sys-surface-container) !important;
+    color: var(--mat-sys-on-surface) !important;
+    border-radius: 28px !important;
+    border: 1px solid var(--cyber-border-tech) !important;
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.65),
+      var(--cyber-glow) !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+}
+
+pos-console-ui-confirmation-dialog {
+  /* .cyber-light { */
+  /*   --mat-sys-primary: #0057ff; */
+  /*   --mat-sys-on-primary: #ffffff; */
+  /*   --mat-sys-secondary: #e6004c; */
+  /*   --mat-sys-surface: #f2f5fa; */
+  /*   --mat-sys-surface-container: #ffffff; */
+  /*   --mat-sys-surface-container-high: #e8edf6; */
+  /*   --mat-sys-surface-container-highest: #dce4f2; */
+  /*   --mat-sys-on-surface: #0d121f; */
+  /*   --mat-sys-on-surface-variant: #4a5568; */
+  /*   --mat-sys-outline-variant: rgba(13, 18, 31, 0.12); */
+  /*   --cyber-border-tech: rgba(0, 87, 255, 0.35); */
+  /*   --cyber-glow: 0 4px 20px rgba(0, 87, 255, 0.24); */
+  /*   --grid-color: rgba(0, 87, 255, 0.045); */
+  /*   --scanline-opacity: 0.012; */
+  /*   color-scheme: light; */
+  /* } */
+  /**/
+  /* .cyber-dark { */
+  /*   --mat-sys-primary: #00f0ff; */
+  /*   --mat-sys-on-primary: #05070c; */
+  /*   --mat-sys-secondary: #ff0055; */
+  /*   --mat-sys-surface: #08090e; */
+  /*   --mat-sys-surface-container: #11131d; */
+  /*   --mat-sys-surface-container-high: #181b29; */
+  /*   --mat-sys-surface-container-highest: #222639; */
+  /*   --mat-sys-on-surface: #f1f5f9; */
+  /*   --mat-sys-on-surface-variant: #94a3b8; */
+  /*   --mat-sys-outline-variant: rgba(255, 255, 255, 0.1); */
+  /*   --cyber-border-tech: rgba(0, 240, 255, 0.38); */
+  /*   --cyber-glow: 0 0 24px rgba(0, 240, 255, 0.25); */
+  /*   --grid-color: rgba(0, 240, 255, 0.04); */
+  /*   --scanline-opacity: 0.035; */
+  /*   color-scheme: dark; */
+  /* } */
+  /**/
+  /* .pos-app-shell { */
+  /*   background-color: var(--mat-sys-surface); */
+  /*   color: var(--mat-sys-on-surface); */
+  /*   font-family: 'Plus Jakarta Sans', sans-serif; */
+  /* } */
+  /**/
+  /* .font-display { */
+  /*   font-family: 'Space Grotesk', sans-serif; */
+  /* } */
+  /* .font-mono { */
+  /*   font-family: 'JetBrains Mono', monospace; */
+  /* } */
+
+  .pos-dialog-shell {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--mat-sys-on-surface);
+  }
+
+  .cyber-corner-bracket {
+    position: relative;
+  }
+
+  .cyber-corner-bracket::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 16px;
+    height: 16px;
+    border-top: 2px solid var(--mat-sys-primary);
+    border-right: 2px solid var(--mat-sys-primary);
+    border-top-right-radius: 27px;
+    pointer-events: none;
+  }
+
+  .tone-badge-danger {
+    background-color: rgba(244, 63, 94, 0.14);
+    border-color: rgba(244, 63, 94, 0.45);
+    color: #fb7185;
+  }
+
+  .tone-badge-warning {
+    background-color: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.45);
+    color: #fbbf24;
+  }
+
+  .tone-badge-info {
+    background-color: color-mix(
+      in srgb,
+      var(--mat-sys-primary) 14%,
+      transparent
+    );
+    border-color: var(--cyber-border-tech);
+    color: var(--mat-sys-primary);
+  }
+
+  .tone-icon-danger {
+    background-color: rgba(244, 63, 94, 0.15);
+    border-color: rgba(244, 63, 94, 0.4);
+    color: #f43f5e;
+  }
+
+  .tone-icon-warning {
+    background-color: rgba(245, 158, 11, 0.15);
+    border-color: rgba(245, 158, 11, 0.4);
+    color: #f59e0b;
+  }
+
+  .tone-icon-info {
+    background-color: color-mix(
+      in srgb,
+      var(--mat-sys-primary) 15%,
+      transparent
+    );
+    border-color: var(--cyber-border-tech);
+    color: var(--mat-sys-primary);
+  }
+
+  .cyber-primary-btn {
+    background-color: var(--mat-sys-primary) !important;
+    color: var(--mat-sys-on-primary) !important;
+    box-shadow: var(--cyber-glow) !important;
+  }
+
+  .cyber-primary-btn:disabled {
+    opacity: 0.4 !important;
+    box-shadow: none !important;
+  }
+
+  .cyber-danger-fill {
+    background-color: #f43f5e !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 20px rgba(244, 63, 94, 0.32) !important;
+  }
+
+  .cyber-warning-fill {
+    background-color: #f59e0b !important;
+    color: #090d16 !important;
+  }
+}

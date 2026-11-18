@@ -17,9 +17,9 @@ nx g @nx/js:library \
 
 ```bash
 nx g @nx/angular:library \
-      --name="console-ui-image-select-input" \
-      --directory="libs/console/ui/image-select-input" \
-      --importPath="@lib/console-ui-image-select-input" \
+      --name="console-ui-single-input-dialog" \
+      --directory="libs/console/ui/single-input-dialog" \
+      --importPath="@lib/console-ui-single-input-dialog" \
       --unitTestRunner="none" \
       --publishable=false \
       --buildable=false \

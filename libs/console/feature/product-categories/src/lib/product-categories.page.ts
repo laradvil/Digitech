@@ -23,7 +23,7 @@ import { ProductCategory } from "@lib/shared-domain";
 import { CategoriesGrid } from "./categories-grid/categories-grid";
 import { CategoriesTable } from "./categories-table/categories-table";
 import { CategoryForm } from "./category-form/category-form";
-import { AsideMode, FilterType, ViewMode } from "./helper.type";
+import { FilterType, ViewMode } from "./helper.type";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 
 @Component({
@@ -72,7 +72,7 @@ export class ProductCategoriesPage {
   ];
 
   readonly viewMode = signal<ViewMode>("table");
-  readonly asideMode = signal<AsideMode>("edit");
+  readonly editMode = signal(false);
   readonly activeFilter = signal<FilterType>("all");
   readonly searchQuery = signal<string>("");
   readonly selectedCategoryId = signal<string>("cat-101");
@@ -98,13 +98,13 @@ export class ProductCategoriesPage {
   );
 
   selectCategory(cat: ProductCategory): void {
-    this.asideMode.set("edit");
     this.selectedCategoryId.set(cat.id);
+    this.editMode.set(true);
   }
 
   enterCreateMode(): void {
-    this.asideMode.set("create");
     this.selectedCategoryId.set("");
+    this.editMode.set(false);
   }
 
   cancelCreateMode(): void {
@@ -141,8 +141,7 @@ export class ProductCategoriesPage {
       .subscribe((resp) => {
         this.store.setCategories(resp);
         if (resp.length) {
-          const initialId = resp[0].id;
-          this.selectedCategoryId.set(initialId);
+          this.selectCategory(resp[0]);
         }
       });
   }

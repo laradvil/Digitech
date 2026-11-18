@@ -1,5 +1,5 @@
 @let selected = selectedId();
-@let onEdit = selected && mode() === 'edit';
+@let onEdit = editMode();
 
 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
   @for (cat of categories(); track cat.id) {
