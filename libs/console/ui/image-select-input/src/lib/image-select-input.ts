@@ -20,6 +20,7 @@ export class ImageSelectInput {
   protected readonly dialog = inject(MatDialog);
   readonly options = model.required<ImagePreset[]>();
   readonly selectedUrl = model<string>("");
+  protected readonly selectedDistinct = output<string>();
 
   readonly remove = output<string>();
   readonly add = output<string>();
@@ -86,6 +87,12 @@ export class ImageSelectInput {
       if (confirmed) {
         this.onConfirmRemoval(url);
       }
+    });
+  }
+
+  constructor() {
+    this.selectedUrl.subscribe((v) => {
+      this.selectedDistinct.emit(v);
     });
   }
 }

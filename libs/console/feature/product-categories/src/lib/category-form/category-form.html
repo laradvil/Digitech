@@ -115,6 +115,7 @@
   <pos-console-ui-image-select-input
     [options]="store.images()"
     [(selectedUrl)]="form.imageUrl().value"
+    (selectedDistinct)="form.imageUrl().markAsDirty()"
     (add)="onAddImage($event)"
     (remove)="onRemoveImage($event)"
   />
