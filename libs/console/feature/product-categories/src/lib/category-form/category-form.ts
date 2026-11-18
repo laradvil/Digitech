@@ -22,6 +22,7 @@ import { MatTooltipModule } from "@angular/material/tooltip";
 import { ProductCategoriesStore, ProductCategoryRepo } from "@lib/console-data-access";
 import { ImageSelectInput } from "@lib/console-ui-image-select-input";
 import { SimpleItemCard, SimpleItemCardConfig } from "@lib/console-ui-simple-item-card";
+import { ColorInput } from "@lib/console-ui-color-input";
 import {
   AddProductCategory,
   ImagePreset,
@@ -49,6 +50,7 @@ type FormValue = AddProductCategory;
     FormField,
     SimpleItemCard,
     ImageSelectInput,
+    ColorInput,
   ],
 })
 export class CategoryForm {

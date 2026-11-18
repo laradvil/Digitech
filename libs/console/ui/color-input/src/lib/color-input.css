@@ -1,0 +1,8 @@
+pos-console-ui-color-input {
+  display: block;
+
+  .pos-swatch-button {
+    --mat-icon-button-state-layer-size: 32px;
+    --mat-icon-button-container-shape: 50%;
+  }
+}

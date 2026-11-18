@@ -1,0 +1,47 @@
+@let selected = selectedColor();
+
+<div class="flex items-center justify-between mb-1.5">
+  <span class="text-xs font-semibold text-on-surface-variant">
+    {{ title() }}
+  </span>
+  <div class="flex items-center gap-1.5">
+    <input
+      type="color"
+      [value]="selected"
+      class="size-5 rounded cursor-pointer border-0 bg-transparent p-0"
+      title="Pick custom hex color"
+    />
+    <span class="text-[12px] font-mono text-on-surface-variant uppercase">
+      {{ selected }}
+    </span>
+  </div>
+</div>
+<div
+  class="grid grid-cols-6 gap-4 mb-6 max-h-72 overflow-y-auto p-4 bg-surface-container-high rounded-2xl"
+>
+  @for (color of colorOptions(); track color.hex) {
+    @let isSelected = selected.toLowerCase() === color.hex.toLowerCase();
+    <button
+      type="button"
+      matIconButton
+      class="pos-swatch-button transition-transform"
+      (click)="selectedColor.set(color.hex)"
+      [style.background-color]="color.hex"
+      [class.scale-125]="isSelected"
+      [matTooltip]="color.name"
+    >
+      @if (isSelected) {
+        <mat-icon class="text-surface!">check</mat-icon>
+      }
+    </button>
+  }
+  <button
+    type="button"
+    matIconButton
+    class="pos-swatch-button"
+    matTooltip="Add new color"
+    (click)="addColor()"
+  >
+    <mat-icon>add</mat-icon>
+  </button>
+</div>

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const ColorPresetSchema = z.object({
   name: z.string().lowercase(),
-  hex: z.hex().or(z.string()),
+  hex: z.hex().or(z.string()).default("#00000000"),
 });
 
 export type ColorPreset = z.infer<typeof ColorPresetSchema>;

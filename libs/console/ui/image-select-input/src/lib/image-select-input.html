@@ -56,6 +56,7 @@
       type="button"
       matButton="tonal"
       class="w-16 pos-button-tonal"
+      matTooltip="Add new image"
       (click)="onAdd()"
     >
       <mat-icon matIconPrefix>add</mat-icon>
@@ -66,6 +67,7 @@
     appearance="outline"
     subscriptSizing="dynamic"
     class="w-full pos-form-field"
+    (click)="copyUrl(url)"
   >
     @let url = selectedUrl();
     <mat-label>Image URL (Click to copy)</mat-label>
@@ -81,10 +83,9 @@
       matIconButton
       type="button"
       aria-label="Clear input"
-      style="--mat-icon-button-container-shape: 10px"
+      style="--mat-icon-button-container-shape: 0px"
       matTooltip="Copy image's URL"
       [disabled]="!url"
-      (click)="copyUrl(url)"
     >
       <mat-icon>content_copy</mat-icon>
     </button>

@@ -82,6 +82,9 @@
       ],
       "@lib/console-ui-single-input-dialog": [
         "./libs/console/ui/single-input-dialog/src/index.ts"
+      ],
+      "@lib/console-ui-color-input": [
+        "./libs/console/ui/color-input/src/index.ts"
       ]
     }
   },
