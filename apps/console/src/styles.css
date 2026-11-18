@@ -5,7 +5,6 @@
   --mat-list-list-item-two-line-container-height: 5rem;
   --mat-list-list-item-leading-icon-size: 1.75rem;
 
-  /* Buttons (touch targets of at least ~56px) */
   --mat-button-filled-container-height: 3.25rem;
   --mat-button-outlined-container-height: 3.25rem;
   --mat-button-text-container-height: 3.25rem;
@@ -14,8 +13,6 @@
   --mat-icon-button-state-layer-size: 3.5rem;
   --mat-icon-button-icon-size: 1.75rem;
 
-  /* Form controls */
-  /* TODO: check this height! */
   /* --mat-form-field-container-height: 4rem; */
   --mat-checkbox-state-layer-size: 3rem;
   --mat-radio-state-layer-size: 3rem;
@@ -115,3 +112,4 @@ body {
     linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
   background-size: 32px 32px;
 }
+

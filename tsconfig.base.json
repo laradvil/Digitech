@@ -88,6 +88,9 @@
       ],
       "@lib/console-ui-dialog-shell": [
         "./libs/console/ui/dialog-shell/src/index.ts"
+      ],
+      "@lib/console-ui-color-picker-dialog": [
+        "./libs/console/ui/color-picker-dialog/src/index.ts"
       ]
     }
   },

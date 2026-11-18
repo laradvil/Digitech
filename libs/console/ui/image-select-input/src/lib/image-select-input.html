@@ -6,15 +6,17 @@
       Cover Image
       <span class="opacity-70 font-normal">(Optional)</span>
     </span>
-    <button
-      type="button"
-      matButton="text"
-      class="text-sm font-mono text-secondary cursor-pointer pos-button-text"
-      [class.invisible]="!image()"
-      (click)="onRemove(image())"
-    >
-      Remove
-    </button>
+    @if (image(); as url) {
+      <button
+        type="button"
+        matButton="text"
+        class="text-sm! font-mono"
+        style="--mat-button-text-container-height: 2rem;"
+        (click)="onRemove(url)"
+      >
+        Remove
+      </button>
+    }
   </div>
 
   <div
@@ -51,11 +53,10 @@
         </button>
       }
     }
-
     <button
       type="button"
       matButton="tonal"
-      class="w-16 pos-button-tonal"
+      class="w-16 add-image-button"
       matTooltip="Add new image"
       (click)="onAdd()"
     >

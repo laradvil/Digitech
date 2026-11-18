@@ -1,0 +1,80 @@
+<pos-console-ui-dialog-shell
+  (closeDialog)="close()"
+  [dialogTitle]="data.dialogTitle"
+  dialogSubtitle="Pick your color"
+  headerTag="INPUT // PARAMETER."
+  tone="info"
+>
+  <form (submit)="submit($event)">
+    <div class="flex gap-4 py-2">
+      <mat-form-field
+        appearance="outline"
+        subscriptSizing="dynamic"
+        class="w-1/2"
+      >
+        @let value = form.hex().value;
+        <mat-label>Select color</mat-label>
+        <input
+          matInput
+          type="text"
+          placeholder="Pick Color"
+          [formField]="form.hex"
+        />
+        <button
+          type="button"
+          matIconButton
+          matIconSuffix
+          class="relative!"
+          [style.background-color]="value()"
+          (click)="picker.click()"
+        >
+          <input
+            class="block size-full rounded-inherit absolute top-0 left-0 opacity-0"
+            placeholder="Pick Color"
+            (change)="value.set($event.target.value.toUpperCase())"
+            [value]="value()"
+            type="color"
+            #picker
+          />
+          <mat-icon>colorize</mat-icon>
+        </button>
+      </mat-form-field>
+      <mat-form-field
+        appearance="outline"
+        subscriptSizing="dynamic"
+        class="w-1/2"
+      >
+        <mat-label>Name</mat-label>
+        <input
+          matInput
+          type="text"
+          cdkFocusInitial
+          placeholder="Color Name"
+          [formField]="form.name"
+        />
+        @if (form.name().invalid() && form.name().touched()) {
+          <mat-error>This field is required</mat-error>
+        }
+      </mat-form-field>
+    </div>
+    <div class="flex items-center justify-end gap-4">
+      <button
+        type="button"
+        matButton="text"
+        class="font-semibold! text-xs! sm:text-sm!"
+        (click)="close()"
+      >
+        <span>Cancel</span>
+      </button>
+      <button
+        type="submit"
+        matButton="filled"
+        class="font-bold! text-xs! sm:text-sm!"
+        [disabled]="form().invalid()"
+      >
+        <mat-icon>save</mat-icon>
+        <span>Save</span>
+      </button>
+    </div>
+  </form>
+</pos-console-ui-dialog-shell>

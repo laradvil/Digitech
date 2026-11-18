@@ -25,6 +25,7 @@ import { SimpleItemCard, SimpleItemCardConfig } from "@lib/console-ui-simple-ite
 import { ColorInput } from "@lib/console-ui-color-input";
 import {
   AddProductCategory,
+  ColorPreset,
   ImagePreset,
   PRODUCT_CATEGORY_COLOR_PRESETS,
   ProductCategory,
@@ -126,19 +127,32 @@ export class CategoryForm {
       });
   }
 
-  protected addColor(hex: string): void {
+  protected addColor(input: ColorPreset): void {
     this.repo
-      .addColorPreset({ name: "test", hex })
+      .addColorPreset(input)
+      .pipe(takeUntilDestroyed(this.#dref))
+      .subscribe((resp) => {
+        this.store.addColor(resp);
+        this.form.color().value.set(resp.hex);
+        this.notify("Color added!");
+      });
+  }
+
+  protected removeColor(hex: string): void {
+    this.repo
+      .removeColorPreset(hex)
       .pipe(takeUntilDestroyed(this.#dref))
       .subscribe(() => {
-        this.form.color().value.set(hex);
+        this.store.removeColor(hex);
+        const newSelected = this.store.colors()[0].hex;
+        this.form.color().value.set(newSelected);
+        this.notify("Color removed.");
       });
   }
 
   protected onAddImage(url: string): void {
-    const input: ImagePreset = { url, label: "TBD" };
     this.repo
-      .addImagePreset(input)
+      .addImagePreset({ url, label: "TBD" })
       .pipe(takeUntilDestroyed(this.#dref))
       .subscribe({
         next: (resp) => {

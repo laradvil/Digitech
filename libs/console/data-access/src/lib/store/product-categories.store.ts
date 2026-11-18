@@ -59,8 +59,14 @@ export class ProductCategoriesStore {
   };
 
   addColor = (input: ColorPreset) => {
-    this.#colors.update((items) => [input, ...items]);
+    this.#colors.update((items) => [...items, input]);
   };
+
+  removeColor(hex: string) {
+    this.#colors.update((items) => {
+      return items.filter((x) => x.hex !== hex);
+    });
+  }
 
   setImages = (images: ImagePreset[]) => {
     this.#images.set(images);

@@ -72,11 +72,14 @@
   </div>
 
   <div>
+    @let f = form.color();
     <pos-console-ui-color-input
       title="Accent Color Token"
       [colorOptions]="store.colors()"
-      [(selectedColor)]="form.color().value"
-      (valueDistinct)="form.color().markAsDirty()"
+      [(selectedColor)]="f.value"
+      (valueDistinct)="f.markAsDirty()"
+      (add)="addColor($event)"
+    (remove)="removeColor($event)"
     />
   </div>
 

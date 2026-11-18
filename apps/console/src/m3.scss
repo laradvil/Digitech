@@ -7,18 +7,67 @@
 // To change the brand colors, swap the palettes below (azure, blue, cyan,
 // violet, magenta, rose, red, orange, yellow, chartreuse, green, spring-green)
 // or generate a custom one: `bunx ng generate @angular/material:theme-color`.
-@use "@angular/material" as mat;
+@use '@angular/material' as mat;
 
 html {
   @include mat.theme(
     (
       color: (
-        "theme-type": color-scheme,
-        "primary": mat.$azure-palette,
-        "tertiary": mat.$cyan-palette,
+        'theme-type': color-scheme,
+        'primary': mat.$violet-palette,
+        // 'secondary': mat.$azure-palette,
+        // 'tertiary': mat.$azure-palette,
       ),
-      typography: "Google Sans",
+      typography: 'Google Sans',
       density: 0,
+    )
+  );
+
+  @include mat.theme-overrides(
+    (
+      primary: light-dark(#2b638c, #8dc1ef),
+      'on-primary': light-dark(#f6f9ff, #003c5e),
+      'primary-container': light-dark(#8dc1ef, #72a6d2),
+      'on-primary-container': light-dark(#003c5e, #00253c),
+      secondary: light-dark(#4f6172, #b5c9dd),
+      'on-secondary': light-dark(#f6f9ff, #304252),
+      'secondary-container': light-dark(#d1e5fa, #2b3d4d),
+      'on-secondary-container': light-dark(#415465, #aec1d5),
+      tertiary: light-dark(#785084, #f2c1fd),
+      'on-tertiary': light-dark(#fff7fb, #5f386b),
+      'tertiary-container': light-dark(#e4b3ef, #e4b3ef),
+      'on-tertiary-container': light-dark(#552f61, #552f61),
+      error: light-dark(#bb1b1b, #ff7164),
+      'on-error': light-dark(#fff7f6, #4a0002),
+      'error-container': light-dark(#fe4e44, #ac0c12),
+      'on-error-container': light-dark(#570003, #ffb8b0),
+      surface: light-dark(#f8f9fd, #0c0e11),
+      'on-surface': light-dark(#303336, #e4e5e9),
+      'on-surface-variant': light-dark(#5d5f62, #aaabaf),
+      'surface-container': light-dark(#edeef1, #171a1d),
+      'surface-container-high': light-dark(#e7e8ec, #1d2023),
+      'surface-container-highest': light-dark(#e1e2e6, #232629),
+      'surface-container-low': light-dark(#f3f3f7, #111416),
+      'surface-container-lowest': light-dark(#ffffff, #000000),
+      'surface-bright': light-dark(#f8f9fd, #2a2c2f),
+      'surface-dim': light-dark(#d9dade, #0c0e11),
+      'surface-variant': light-dark(#e1e2e6, #232629),
+      'surface-tint': light-dark(#2b638c, #8dc1ef),
+      'inverse-surface': light-dark(#0c0e11, #f8f9fd),
+      'inverse-on-surface': light-dark(#9b9da0, #535558),
+      'inverse-primary': light-dark(#8dc1ef, #2b638c),
+      outline: light-dark(#797b7e, #747579),
+      'outline-variant': light-dark(#b0b2b5, #46484b),
+      background: light-dark(#f8f9fd, #0c0e11),
+      'on-background': light-dark(#303336, #e4e5e9),
+      scrim: light-dark(#000000, #000000),
+      shadow: light-dark(#000000, #000000),
+    )
+  );
+
+  @include mat.sidenav-overrides(
+    (
+      'container-width': '250px',
     )
   );
 }
