@@ -1,5 +1,16 @@
 import { Clipboard } from "@angular/cdk/clipboard";
-import { Component, inject, model, output, ViewEncapsulation } from "@angular/core";
+import {
+  AfterViewInit,
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  model,
+  output,
+  ViewChild,
+  ViewEncapsulation,
+} from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { MatButton, MatIconButton } from "@angular/material/button";
 import { MatDialog } from "@angular/material/dialog";
 import { MatFormFieldModule } from "@angular/material/form-field";
@@ -10,6 +21,7 @@ import { MatTooltip } from "@angular/material/tooltip";
 import { ConfirmationDialog, ConfirmDialogData } from "@lib/console-ui-confirmation-dialog";
 import { SingleInputDialog, SingleInputDialogData } from "@lib/console-ui-single-input-dialog";
 import { ImagePreset } from "@lib/shared-domain";
+import { debounceTime, fromEvent } from "rxjs";
 
 @Component({
   selector: "pos-console-ui-image-select-input",
@@ -26,7 +38,8 @@ import { ImagePreset } from "@lib/shared-domain";
     MatTooltip,
   ],
 })
-export class ImageSelectInput {
+export class ImageSelectInput implements AfterViewInit {
+  #dref = inject(DestroyRef);
   protected readonly snackbar = inject(MatSnackBar);
   protected readonly clipboard = inject(Clipboard);
   protected readonly dialog = inject(MatDialog);
@@ -103,7 +116,7 @@ export class ImageSelectInput {
     });
   }
 
-  copyUrl(url: string): void {
+  private copyUrl(url: string): void {
     this.clipboard.copy(url);
     this.notify("URL Copied");
   }
@@ -114,6 +127,22 @@ export class ImageSelectInput {
       horizontalPosition: "center",
       verticalPosition: "bottom",
     });
+  }
+
+  @ViewChild("urlInputView", { read: ElementRef })
+  readonly urlInputView!: ElementRef<HTMLElement>;
+
+  ngAfterViewInit(): void {
+    fromEvent(this.urlInputView.nativeElement, "click")
+      .pipe(debounceTime(300), takeUntilDestroyed(this.#dref))
+      .subscribe({
+        next: () => {
+          const url = this.selectedUrl();
+          if (url) {
+            this.copyUrl(url);
+          }
+        },
+      });
   }
 
   constructor() {

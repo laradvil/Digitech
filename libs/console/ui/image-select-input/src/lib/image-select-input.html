@@ -67,7 +67,7 @@
     appearance="outline"
     subscriptSizing="dynamic"
     class="w-full pos-form-field"
-    (click)="copyUrl(url)"
+    #urlInputView
   >
     @let url = selectedUrl();
     <mat-label>Image URL (Click to copy)</mat-label>
