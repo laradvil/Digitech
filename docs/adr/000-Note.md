@@ -17,9 +17,9 @@ nx g @nx/js:library \
 
 ```bash
 nx g @nx/angular:library \
-      --name="console-ui-color-input" \
-      --directory="libs/console/ui/color-input" \
-      --importPath="@lib/console-ui-color-input" \
+      --name="console-ui-dialog-shell" \
+      --directory="libs/console/ui/dialog-shell" \
+      --importPath="@lib/console-ui-dialog-shell" \
       --unitTestRunner="none" \
       --publishable=false \
       --buildable=false \

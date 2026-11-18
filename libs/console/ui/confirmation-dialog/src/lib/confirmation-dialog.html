@@ -1,52 +1,11 @@
-<div
-  class="pos-dialog-shell cyber-corner-bracket py-4 px-5 flex flex-col gap-4 relative"
+<pos-console-ui-dialog-shell
+  (closeDialog)="close()"
+  [dialogTitle]="data.title"
+  [dialogSubtitle]="data.subtitle"
+  [headerTag]="data.telemetryCode"
+  [iconName]="iconName"
+  [tone]="tone"
 >
-  <div
-    class="w-max inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-widest border"
-    [class.tone-badge-danger]="tone === 'danger'"
-    [class.tone-badge-warning]="tone === 'warning'"
-    [class.tone-badge-info]="tone === 'info'"
-  >
-    <span class="w-1.5 h-1.5 rounded-full bg-current status-pulse"></span>
-    <span>{{ data.telemetryCode || 'SYS // VERIFY' }}</span>
-  </div>
-
-  <div class="absolute top-4 right-4">
-    <button
-      type="button"
-      matIconButton
-      (click)="close(false)"
-      aria-label="Close dialog"
-      class="text-on-surface-variant hover:text-sys-on-surface hover:bg-surface-container-high transition-colors cursor-pointer"
-    >
-      <mat-icon>close</mat-icon>
-    </button>
-  </div>
-
-  <div class="flex items-start gap-4">
-    <div
-      class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border shadow-sm"
-      [class.tone-icon-danger]="tone === 'danger'"
-      [class.tone-icon-warning]="tone === 'warning'"
-      [class.tone-icon-info]="tone === 'info'"
-    >
-      <mat-icon>{{ iconName }}</mat-icon>
-    </div>
-
-    <div class="min-w-0 flex-1">
-      <h2
-        class="font-display font-bold text-lg sm:text-xl text--on-surface leading-snug"
-      >
-        {{ data.title }}
-      </h2>
-      @if (data.subtitle) {
-        <p class="text-xs font-mono text-on-surface-variant mt-0.5">
-          {{ data.subtitle }}
-        </p>
-      }
-    </div>
-  </div>
-
   @if (data.message) {
     <div
       class="p-4 rounded-2xl bg-surface-container-high border border-outline-variant text-sm text-on-surface leading-relaxed"
@@ -54,8 +13,7 @@
       {{ data.message }}
     </div>
   }
-
-  <div class="flex items-center justify-end gap-3 pt-1">
+  <div class="flex items-center justify-end gap-3 mt-4">
     <button
       type="button"
       matButton="tonal"
@@ -78,4 +36,4 @@
       <span>{{ data.confirmText || 'Confirm' }}</span>
     </button>
   </div>
-</div>
+</pos-console-ui-dialog-shell>

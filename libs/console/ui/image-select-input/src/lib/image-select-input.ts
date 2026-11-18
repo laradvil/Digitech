@@ -106,6 +106,7 @@ export class ImageSelectInput implements AfterViewInit {
         width: "480px",
         maxWidth: "96vw",
         panelClass: "pos-cyber-dialog",
+        backdropClass: "pos-dialog-backdrop-blur",
         data,
       },
     );

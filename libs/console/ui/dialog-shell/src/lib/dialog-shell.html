@@ -1,0 +1,79 @@
+<div
+  class="pos-dialog-shell py-4 px-5 flex flex-col gap-4 relative"
+>
+  @if (headerTag(); as tag) {
+    <div
+      class="w-max inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-widest border tone-badge-{{
+        tone()
+      }}"
+    >
+      <span class="w-1.5 h-1.5 rounded-full bg-current status-pulse"></span>
+      <span>{{ tag }}</span>
+    </div>
+  }
+
+  <div class="absolute top-0 right-0">
+    <button
+      type="button"
+      matIconButton
+      aria-label="Close dialog"
+      class="text-on-surface-variant hover:text-sys-on-surface hover:bg-surface-container-high transition-colors cursor-pointer"
+      (click)="closeDialog.emit()"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="flex items-start gap-4">
+    @if (iconName(); as icon) {
+      <div
+        class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border shadow-sm tone-badge-{{
+          tone()
+        }}"
+      >
+        <mat-icon>{{ icon }}</mat-icon>
+      </div>
+    }
+
+    <div class="min-w-0 flex-1">
+      <h2
+        class="font-display font-bold text-lg sm:text-xl text--on-surface leading-snug"
+      >
+        {{ dialogTitle() }}
+      </h2>
+      @if (dialogSubtitle(); as subtitle) {
+        <p class="text-xs font-mono text-on-surface-variant mt-0.5">
+          {{ subtitle }}
+        </p>
+      }
+    </div>
+  </div>
+
+  <main>
+    <ng-content />
+  </main>
+
+  <!-- <div class="flex items-center justify-end gap-3 pt-1"> -->
+  <!--   <button -->
+  <!--     type="button" -->
+  <!--     matButton="tonal" -->
+  <!--     (click)="closeDialog.emit()" -->
+  <!--     class="font-semibold! text-xs! sm:text-sm!" -->
+  <!--   > -->
+  <!--     <span>{{ data.cancelText || 'Cancel' }}</span> -->
+  <!--   </button> -->
+  <!---->
+  <!--   <button -->
+  <!--     type="button" -->
+  <!--     matButton="elevated" -->
+  <!--     (click)="close(true)" -->
+  <!--     class="font-bold! text-xs! sm:text-sm!" -->
+  <!--     [class.cyber-danger-fill]="tone === 'danger'" -->
+  <!--     [class.cyber-warning-fill]="tone === 'warning'" -->
+  <!--     [class.cyber-primary-btn]="tone === 'info'" -->
+  <!--   > -->
+  <!--     <mat-icon matIconPrefix>{{ iconName }}</mat-icon> -->
+  <!--     <span>{{ data.confirmText || 'Confirm' }}</span> -->
+  <!--   </button> -->
+  <!-- </div> -->
+</div>

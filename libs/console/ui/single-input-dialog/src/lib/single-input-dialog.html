@@ -1,110 +1,75 @@
-<form
-  (submit)="submit($event)"
-  class="pos-dialog-shell py-4 px-5 flex flex-col gap-4 relative"
+<pos-console-ui-dialog-shell
+  (closeDialog)="cancel()"
+  [dialogTitle]="data.title"
+  [dialogSubtitle]="data.subtitle"
+  [iconName]="data.prefixIcon"
+  headerTag="INPUT // PARAMETER."
 >
-  <div class="flex items-center gap-4">
-    <div
-      class="size-12 rounded-2xl flex items-center justify-center shrink-0 bg-surface-container-high border border-cyber-border-tech text-primary"
-    >
-      <mat-icon>
-        {{ data.prefixIcon || 'edit_note' }}
-      </mat-icon>
-    </div>
-    <div>
-      <span
-        class="inline-block text-[10px] font-mono font-bold tracking-widest uppercase text-primary"
+  <form (submit)="submit($event)">
+    <div class="flex flex-col gap-2 py-2">
+      <mat-form-field
+        appearance="outline"
+        subscriptSizing="dynamic"
+        class="w-full pos-form-field"
       >
-        INPUT // PARAMETER
-      </span>
-      <h2
-        class="font-display font-bold text-lg sm:text-xl text-on-surface leading-tight"
+        <mat-label>{{ data.label }}</mat-label>
+        @if (data.prefixIcon) {
+          <mat-icon matPrefix class="text-primary mr-1">
+            {{ data.prefixIcon }}
+          </mat-icon>
+        }
+        <input
+          matInput
+          [type]="data.inputType || 'text'"
+          [formControl]="valueControl"
+          [placeholder]="data.placeholder || ''"
+          [attr.maxlength]="maxLen"
+          cdkFocusInitial
+        />
+        @if (valueControl.value) {
+          <button
+            matSuffix
+            matIconButton
+            type="button"
+            aria-label="Clear input"
+            class="size-8! flex! items-center! justify-center! text-sm! right-2!"
+            (click)="valueControl.setValue('')"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+        @if (valueControl.invalid && valueControl.touched) {
+          <mat-error>This field is required</mat-error>
+        }
+      </mat-form-field>
+
+      <div
+        class="flex items-center justify-between px-1 text-[11px] font-mono text-on-surface-variant"
       >
-        {{ data.title }}
-      </h2>
+        <span>{{ data.hint || 'Press ENTER to commit value' }}</span>
+        <span>{{ (valueControl.value || '').length }} / {{ maxLen }}</span>
+      </div>
     </div>
-  </div>
 
-  <div class="absolute top-4 right-4">
-    <button
-      type="button"
-      matIconButton
-      (click)="cancel()"
-      aria-label="Close dialog"
-      class="text-on-surface-variant hover:text-sys-on-surface hover:bg-surface-container-high transition-colors cursor-pointer"
-    >
-      <mat-icon>close</mat-icon>
-    </button>
-  </div>
+    <div class="flex items-center justify-end gap-4">
+      <button
+        type="button"
+        matButton="text"
+        (click)="cancel()"
+        class="font-semibold! text-xs! sm:text-sm!"
+      >
+        <span>{{ data.cancelText || 'Cancel' }}</span>
+      </button>
 
-  @if (data.subtitle) {
-    <p class="text-xs text-on-surface-variant leading-relaxed -mt-1">
-      {{ data.subtitle }}
-    </p>
-  }
-
-  <div class="flex flex-col gap-1.5">
-    <mat-form-field
-      appearance="outline"
-      subscriptSizing="dynamic"
-      class="w-full pos-form-field"
-    >
-      <mat-label>{{ data.label }}</mat-label>
-      @if (data.prefixIcon) {
-        <mat-icon matPrefix class="text-primary mr-1">
-          {{ data.prefixIcon }}
-        </mat-icon>
-      }
-      <input
-        matInput
-        [type]="data.inputType || 'text'"
-        [formControl]="valueControl"
-        [placeholder]="data.placeholder || ''"
-        [attr.maxlength]="maxLen"
-        cdkFocusInitial
-      />
-      @if (valueControl.value) {
-        <button
-          matSuffix
-          matIconButton
-          type="button"
-          aria-label="Clear input"
-          class="size-8! flex! items-center! justify-center! text-sm! right-2!"
-          (click)="valueControl.setValue('')"
-        >
-          <mat-icon>close</mat-icon>
-        </button>
-      }
-      @if (valueControl.invalid && valueControl.touched) {
-        <mat-error>This field is required</mat-error>
-      }
-    </mat-form-field>
-
-    <div
-      class="flex items-center justify-between px-1 text-[11px] font-mono text-on-surface-variant"
-    >
-      <span>{{ data.hint || 'Press ENTER to commit value' }}</span>
-      <span>{{ (valueControl.value || '').length }} / {{ maxLen }}</span>
+      <button
+        type="submit"
+        matButton="filled"
+        [disabled]="valueControl.invalid"
+        class="font-bold! text-xs! sm:text-sm!"
+      >
+        <mat-icon>check</mat-icon>
+        <span>{{ data.confirmText || 'Apply' }}</span>
+      </button>
     </div>
-  </div>
-
-  <div class="flex items-center justify-end gap-3">
-    <button
-      type="button"
-      matButton="text"
-      (click)="cancel()"
-      class="font-semibold! text-xs! sm:text-sm!"
-    >
-      <span>{{ data.cancelText || 'Cancel' }}</span>
-    </button>
-
-    <button
-      type="submit"
-      matButton="filled"
-      [disabled]="valueControl.invalid"
-      class="font-bold! text-xs! sm:text-sm!"
-    >
-      <mat-icon>check</mat-icon>
-      <span>{{ data.confirmText || 'Apply' }}</span>
-    </button>
-  </div>
-</form>
+  </form>
+</pos-console-ui-dialog-shell>
