@@ -1,10 +1,10 @@
-import { inject } from "@angular/core";
-import { User } from "@lib/shared-domain";
-import { defer, delay, Observable, of } from "rxjs";
+import { inject } from '@angular/core';
+import { User } from '@lib/shared-domain';
+import { defer, delay, Observable, of } from 'rxjs';
 
-import { MOCK_DB } from "./database";
-import { MOCK_OPTIONS } from "./mock-options";
-import { MockAuthRepo } from "./repos/mock-auth.repo";
+import { MOCK_DB } from './database';
+import { MOCK_OPTIONS } from './mock-options';
+import { MockAuthRepo } from './repos/mock-auth.repo';
 
 /** Shared plumbing: latency, error propagation, current actor. */
 export abstract class MockBase {

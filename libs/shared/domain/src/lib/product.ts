@@ -1,8 +1,8 @@
-import { z } from "zod";
+import { z } from 'zod';
 
-import { ISODateSchema } from "./date";
-import { IdSchema } from "./id";
-import { MoneySchema } from "./money";
+import { ISODateSchema } from './date';
+import { IdSchema } from './id';
+import { MoneySchema } from './money';
 
 export const ProductSchema = z.object({
   id: IdSchema,

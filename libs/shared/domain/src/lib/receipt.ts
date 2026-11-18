@@ -1,10 +1,10 @@
-import { z } from "zod";
+import { z } from 'zod';
 
-import { ISODateSchema } from "./date";
-import { IdSchema } from "./id";
-import { MoneySchema } from "./money";
-import { PaymentMethodSchema } from "./payment-method";
-import { ReceiptLineSchema } from "./receipt-line";
+import { ISODateSchema } from './date';
+import { IdSchema } from './id';
+import { MoneySchema } from './money';
+import { PaymentMethodSchema } from './payment-method';
+import { ReceiptLineSchema } from './receipt-line';
 
 export const ReceiptSchema = z
   .object({
@@ -26,12 +26,15 @@ export const ReceiptSchema = z
     issuedAt: ISODateSchema,
   })
   .superRefine((receipt, context) => {
-    const lineTotal = receipt.lines.reduce((sum, line) => sum + line.subtotal, 0);
+    const lineTotal = receipt.lines.reduce(
+      (sum, line) => sum + line.subtotal,
+      0,
+    );
     if (lineTotal !== receipt.subtotal) {
       context.addIssue({
-        code: "custom",
-        message: "Receipt subtotal must equal the sum of its line subtotals.",
-        path: ["subtotal"],
+        code: 'custom',
+        message: 'Receipt subtotal must equal the sum of its line subtotals.',
+        path: ['subtotal'],
       });
     }
     if (
@@ -39,16 +42,16 @@ export const ReceiptSchema = z
       receipt.discount > receipt.subtotal
     ) {
       context.addIssue({
-        code: "custom",
-        message: "Receipt total must match its subtotal, discount, and tax.",
-        path: ["total"],
+        code: 'custom',
+        message: 'Receipt total must match its subtotal, discount, and tax.',
+        path: ['total'],
       });
     }
     if (receipt.change !== Math.max(receipt.amountPaid - receipt.total, 0)) {
       context.addIssue({
-        code: "custom",
-        message: "Receipt change must match the amount paid over the total.",
-        path: ["change"],
+        code: 'custom',
+        message: 'Receipt change must match the amount paid over the total.',
+        path: ['change'],
       });
     }
   });

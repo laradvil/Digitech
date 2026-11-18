@@ -1,7 +1,7 @@
-import { z } from "zod";
+import { z } from 'zod';
 
-import { IdSchema } from "./id";
-import { MoneySchema } from "./money";
+import { IdSchema } from './id';
+import { MoneySchema } from './money';
 
 export const ProductInputSchema = z.object({
   categoryId: IdSchema,

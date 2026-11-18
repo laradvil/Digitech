@@ -1,1 +1,1 @@
-export * from "./product-category-image-presets";
+export * from './product-category-image-presets';

@@ -52,14 +52,21 @@ export class ThemeService {
   }
 
   constructor() {
-    const query = this.doc.defaultView?.matchMedia('(prefers-color-scheme: dark)');
+    const query = this.doc.defaultView?.matchMedia(
+      '(prefers-color-scheme: dark)',
+    );
     if (query) {
       this.systemDark.set(query.matches);
-      query.addEventListener('change', (event) => this.systemDark.set(event.matches));
+      query.addEventListener('change', (event) =>
+        this.systemDark.set(event.matches),
+      );
     }
 
     effect(() => {
-      this.doc.documentElement.classList.toggle('dark', this.resolved() === 'dark');
+      this.doc.documentElement.classList.toggle(
+        'dark',
+        this.resolved() === 'dark',
+      );
     });
 
     effect(() => {

@@ -1,7 +1,7 @@
-import { BreakpointObserver, Breakpoints } from "@angular/cdk/layout";
-import { inject, Service } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
-import { map } from "rxjs";
+import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
+import { inject, Service } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 
 @Service()
 export class BreakpointService {
@@ -9,7 +9,12 @@ export class BreakpointService {
 
   readonly sm = toSignal(
     this.breakpoints
-      .observe([Breakpoints.Small, Breakpoints.Medium, Breakpoints.Large, Breakpoints.XLarge])
+      .observe([
+        Breakpoints.Small,
+        Breakpoints.Medium,
+        Breakpoints.Large,
+        Breakpoints.XLarge,
+      ])
       .pipe(map((x) => x.matches)),
   );
 
@@ -20,7 +25,9 @@ export class BreakpointService {
   );
 
   readonly lg = toSignal(
-    this.breakpoints.observe([Breakpoints.Large, Breakpoints.XLarge]).pipe(map((x) => x.matches)),
+    this.breakpoints
+      .observe([Breakpoints.Large, Breakpoints.XLarge])
+      .pipe(map((x) => x.matches)),
   );
 
   readonly xl = toSignal(

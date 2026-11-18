@@ -1,21 +1,29 @@
-import { provideHttpClient } from "@angular/common/http";
-import { ApplicationConfig, isDevMode, provideBrowserGlobalErrorListeners } from "@angular/core";
-import { provideNativeDateAdapter } from "@angular/material/core";
-import { MAT_ICON_DEFAULT_OPTIONS } from "@angular/material/icon";
-import { provideRouter, withComponentInputBinding, withViewTransitions } from "@angular/router";
-import { provideTransloco } from "@jsverse/transloco";
+import { provideHttpClient } from '@angular/common/http';
+import {
+  ApplicationConfig,
+  isDevMode,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
+import { provideNativeDateAdapter } from '@angular/material/core';
+import { MAT_ICON_DEFAULT_OPTIONS } from '@angular/material/icon';
+import {
+  provideRouter,
+  withComponentInputBinding,
+  withViewTransitions,
+} from '@angular/router';
+import { provideTransloco } from '@jsverse/transloco';
 
-import { getInitialLanguage, TranslocoHttpLoader } from "@lib/console-core";
-import { provideConsoleData } from "@lib/console-data-access";
-import { routes } from "./app.routes";
+import { getInitialLanguage, TranslocoHttpLoader } from '@lib/console-core';
+import { provideConsoleData } from '@lib/console-data-access';
+import { routes } from './app.routes';
 
 const provideTranslation = () =>
   provideTransloco({
     loader: TranslocoHttpLoader,
     config: {
-      availableLangs: ["en", "id"],
+      availableLangs: ['en', 'id'],
       defaultLang: getInitialLanguage(),
-      fallbackLang: "en",
+      fallbackLang: 'en',
       reRenderOnLangChange: true,
       prodMode: !isDevMode(),
       missingHandler: {
@@ -27,7 +35,7 @@ const provideTranslation = () =>
 
 const provideMaterialIcons = () => ({
   provide: MAT_ICON_DEFAULT_OPTIONS,
-  useValue: { fontSet: "material-symbols-outlined" },
+  useValue: { fontSet: 'material-symbols-outlined' },
 });
 
 export const appConfig: ApplicationConfig = {
@@ -39,9 +47,9 @@ export const appConfig: ApplicationConfig = {
     provideMaterialIcons(),
     provideTranslation(),
     provideConsoleData({
-      mode: "mock",
+      mode: 'mock',
       latencyMs: 250,
-      initialUserId: "u-owner-1",
+      initialUserId: 'u-owner-1',
     }),
   ],
 };

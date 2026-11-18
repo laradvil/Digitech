@@ -1,4 +1,4 @@
-import { Clipboard } from "@angular/cdk/clipboard";
+import { Clipboard } from '@angular/cdk/clipboard';
 import {
   AfterViewInit,
   Component,
@@ -9,24 +9,30 @@ import {
   output,
   ViewChild,
   ViewEncapsulation,
-} from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { MatButton, MatIconButton } from "@angular/material/button";
-import { MatDialog } from "@angular/material/dialog";
-import { MatFormFieldModule } from "@angular/material/form-field";
-import { MatIcon } from "@angular/material/icon";
-import { MatInputModule } from "@angular/material/input";
-import { MatSnackBar } from "@angular/material/snack-bar";
-import { MatTooltip } from "@angular/material/tooltip";
-import { ConfirmationDialog, ConfirmDialogData } from "@lib/console-ui-confirmation-dialog";
-import { SingleInputDialog, SingleInputDialogData } from "@lib/console-ui-single-input-dialog";
-import { ImagePreset } from "@lib/shared-domain";
-import { debounceTime, fromEvent } from "rxjs";
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatTooltip } from '@angular/material/tooltip';
+import {
+  ConfirmationDialog,
+  ConfirmDialogData,
+} from '@lib/console-ui-confirmation-dialog';
+import {
+  SingleInputDialog,
+  SingleInputDialogData,
+} from '@lib/console-ui-single-input-dialog';
+import { ImagePreset } from '@lib/shared-domain';
+import { debounceTime, fromEvent } from 'rxjs';
 
 @Component({
-  selector: "pos-console-ui-image-select-input",
-  templateUrl: "./image-select-input.html",
-  styleUrl: "./image-select-input.css",
+  selector: 'pos-console-ui-image-select-input',
+  templateUrl: './image-select-input.html',
+  styleUrl: './image-select-input.css',
   encapsulation: ViewEncapsulation.None,
   imports: [
     MatButton,
@@ -44,7 +50,7 @@ export class ImageSelectInput implements AfterViewInit {
   protected readonly clipboard = inject(Clipboard);
   protected readonly dialog = inject(MatDialog);
   readonly options = model.required<ImagePreset[]>();
-  readonly selectedUrl = model<string>("");
+  readonly selectedUrl = model<string>('');
   protected readonly selectedDistinct = output<string>();
 
   readonly remove = output<string>();
@@ -61,26 +67,27 @@ export class ImageSelectInput implements AfterViewInit {
   }
 
   onAdd(): void {
-    const ref = this.dialog.open<SingleInputDialog, SingleInputDialogData, string | null>(
+    const ref = this.dialog.open<
       SingleInputDialog,
-      {
-        width: "560px",
-        maxWidth: "94vw",
-        panelClass: "pos-cyber-dialog",
-        data: {
-          title: "Add Category Image",
-          subtitle: "Paste image's url in the input bellow.",
-          label: "Category Image Url",
-          placeholder: "e.g. https://picsum.photos/320?random=1",
-          initialValue: `https://picsum.photos/320?random=${++this.x}`,
-          prefixIcon: "image",
-          hint: "SHOULD BE A VALID URL",
-          confirmText: "Save Image",
-          maxLength: 100,
-          required: true,
-        },
+      SingleInputDialogData,
+      string | null
+    >(SingleInputDialog, {
+      width: '560px',
+      maxWidth: '94vw',
+      panelClass: 'pos-cyber-dialog',
+      data: {
+        title: 'Add Category Image',
+        subtitle: "Paste image's url in the input bellow.",
+        label: 'Category Image Url',
+        placeholder: 'e.g. https://picsum.photos/320?random=1',
+        initialValue: `https://picsum.photos/320?random=${++this.x}`,
+        prefixIcon: 'image',
+        hint: 'SHOULD BE A VALID URL',
+        confirmText: 'Save Image',
+        maxLength: 100,
+        required: true,
       },
-    );
+    });
     ref.afterClosed().subscribe((result) => {
       if (result) {
         this.onAddSubmit(result);
@@ -90,26 +97,27 @@ export class ImageSelectInput implements AfterViewInit {
 
   onRemove(url: string): void {
     const data: ConfirmDialogData = {
-      title: "Confirm Removal",
-      subtitle: "PRODUCT CATEGORY IMAGE",
+      title: 'Confirm Removal',
+      subtitle: 'PRODUCT CATEGORY IMAGE',
       message:
         "Are you sure to remove this product category's image? This action can't be undone, proceed with caution.",
-      confirmText: "Yes, absolutely!",
-      cancelText: "Nah, Abort!",
-      icon: "delete",
-      tone: "danger",
-      telemetryCode: "Admin/Owner required",
+      confirmText: 'Yes, absolutely!',
+      cancelText: 'Nah, Abort!',
+      icon: 'delete',
+      tone: 'danger',
+      telemetryCode: 'Admin/Owner required',
     };
-    const ref = this.dialog.open<ConfirmationDialog, ConfirmDialogData, boolean>(
+    const ref = this.dialog.open<
       ConfirmationDialog,
-      {
-        width: "480px",
-        maxWidth: "96vw",
-        panelClass: "pos-cyber-dialog",
-        backdropClass: "pos-dialog-backdrop-blur",
-        data,
-      },
-    );
+      ConfirmDialogData,
+      boolean
+    >(ConfirmationDialog, {
+      width: '480px',
+      maxWidth: '96vw',
+      panelClass: 'pos-cyber-dialog',
+      backdropClass: 'pos-dialog-backdrop-blur',
+      data,
+    });
     ref.afterClosed().subscribe((confirmed) => {
       if (confirmed) {
         this.onConfirmRemoval(url);
@@ -119,22 +127,22 @@ export class ImageSelectInput implements AfterViewInit {
 
   private copyUrl(url: string): void {
     this.clipboard.copy(url);
-    this.notify("URL Copied");
+    this.notify('URL Copied');
   }
 
   private notify(message: string): void {
-    this.snackbar.open(message, "OK", {
+    this.snackbar.open(message, 'OK', {
       duration: 2600,
-      horizontalPosition: "center",
-      verticalPosition: "bottom",
+      horizontalPosition: 'center',
+      verticalPosition: 'bottom',
     });
   }
 
-  @ViewChild("urlInputView", { read: ElementRef })
+  @ViewChild('urlInputView', { read: ElementRef })
   readonly urlInputView!: ElementRef<HTMLElement>;
 
   ngAfterViewInit(): void {
-    fromEvent(this.urlInputView.nativeElement, "click")
+    fromEvent(this.urlInputView.nativeElement, 'click')
       .pipe(debounceTime(300), takeUntilDestroyed(this.#dref))
       .subscribe({
         next: () => {

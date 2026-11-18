@@ -1,0 +1,52 @@
+@let selected = selectedIcon();
+
+<div class="flex items-center justify-between mb-1.5">
+  <span class="text-sm font-semibold text-on-surface-variant">
+    {{ title() }}
+  </span>
+
+  <div class="flex items-center gap-2">
+    <button
+      type="button"
+      matIconButton
+      class="add-icon-button"
+      matTooltip="Add new icon"
+      (click)="addIcon()"
+    >
+      <mat-icon>add</mat-icon>
+    </button>
+    @if (selectedIcon(); as icon) {
+      <button
+        type="button"
+        matButton="text"
+        class="text-sm! font-mono"
+        style="--mat-button-text-container-height: 2rem"
+        (click)="removeIcon(icon)"
+      >
+        Remove
+      </button>
+    }
+  </div>
+</div>
+<div
+  class="grid grid-cols-5 gap-4 mb-6 max-h-72 overflow-y-auto p-4 bg-surface-container-high rounded-2xl"
+>
+  @let itemsCenter = 'flex! items-center! justify-center!';
+  @for (icon of iconOptions(); track icon) {
+    @let isSelected = selected.toLowerCase() === icon.toLowerCase();
+    <button
+      type="button"
+      matIconButton
+      class="{{ itemsCenter }} size-12! cursor-pointer transition-all"
+      (click)="selectedIcon.set(icon)"
+      [style.background-icon]="icon"
+      [matTooltip]="icon"
+      [class.idle-icon-btn]="isSelected"
+      [class.selected-icon-btn]="isSelected"
+    >
+      <mat-icon [class.text-surface!]="isSelected">
+        {{ icon }}
+      </mat-icon>
+    </button>
+  }
+</div>

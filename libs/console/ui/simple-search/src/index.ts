@@ -1,1 +1,1 @@
-export * from "./lib/simple-search";
+export * from './lib/simple-search';

@@ -1,1 +1,1 @@
-export * from "./lib/simple-item-card";
+export * from './lib/simple-item-card';

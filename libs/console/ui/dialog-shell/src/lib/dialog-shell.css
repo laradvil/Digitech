@@ -14,7 +14,7 @@
 }
 
 .pos-dialog-backdrop-blur {
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(18px);
 }
 
 pos-console-ui-dialog-shell {

@@ -1,4 +1,4 @@
-import { computed, Service, signal } from "@angular/core";
+import { computed, Service, signal } from '@angular/core';
 import {
   ColorPreset,
   Id,
@@ -7,7 +7,7 @@ import {
   PosIcon,
   ProductCategory,
   ProductCategoryColorPreset,
-} from "@lib/shared-domain";
+} from '@lib/shared-domain';
 
 @Service()
 export class ProductCategoriesStore {
@@ -53,6 +53,16 @@ export class ProductCategoriesStore {
   setIcons = (icons: PosIcon[]) => {
     this.#icons.set(icons);
   };
+
+  addIcon = (input: PosIcon) => {
+    this.#icons.update((items) => [...items, input]);
+  };
+
+  removeIcon(iconName: string) {
+    this.#icons.update((items) => {
+      return items.filter((x) => x !== iconName);
+    });
+  }
 
   setColors = (colors: ColorPreset[]) => {
     this.#colors.set(colors);

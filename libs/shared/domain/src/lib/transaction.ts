@@ -1,9 +1,9 @@
-import { z } from "zod";
+import { z } from 'zod';
 
-import { ISODateSchema } from "./date";
-import { IdSchema } from "./id";
-import { MoneySchema } from "./money";
-import { TransactionStatusSchema } from "./transaction-status";
+import { ISODateSchema } from './date';
+import { IdSchema } from './id';
+import { MoneySchema } from './money';
+import { TransactionStatusSchema } from './transaction-status';
 
 export const TransactionSchema = z
   .object({
@@ -18,11 +18,14 @@ export const TransactionSchema = z
     cancelReason: z.string().optional(),
   })
   .superRefine((transaction, context) => {
-    if (transaction.status === "CANCELED" && !transaction.cancelReason?.trim()) {
+    if (
+      transaction.status === 'CANCELED' &&
+      !transaction.cancelReason?.trim()
+    ) {
       context.addIssue({
-        code: "custom",
-        message: "Canceled transactions must include a cancellation reason.",
-        path: ["cancelReason"],
+        code: 'custom',
+        message: 'Canceled transactions must include a cancellation reason.',
+        path: ['cancelReason'],
       });
     }
   });

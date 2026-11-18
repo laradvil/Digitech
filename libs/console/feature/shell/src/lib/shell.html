@@ -15,17 +15,17 @@
     >
       <mat-nav-list>
         @for (item of navItems(); track item.path) {
-        <a
-          mat-list-item
-          routerLinkActive
-          #link="routerLinkActive"
-          [routerLink]="item.path"
-          [activated]="link.isActive"
-          (click)="onNavigate()"
-        >
-          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
-          <span matListItemTitle>{{ t(item.labelKey) }}</span>
-        </a>
+          <a
+            mat-list-item
+            routerLinkActive
+            #link="routerLinkActive"
+            [routerLink]="item.path"
+            [activated]="link.isActive"
+            (click)="onNavigate()"
+          >
+            <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+            <span matListItemTitle>{{ t(item.labelKey) }}</span>
+          </a>
         }
       </mat-nav-list>
     </mat-sidenav>
@@ -39,11 +39,13 @@
 </div>
 
 @if (isLocked()) {
-<div>
-  @defer (when isLocked()) {
-  <pos-console-feature-shell-lockscreen (unlockedDone)="isLocked.set(false)" />
-  } @placeholder {
-  <div class="fixed inset-0 z-100 bg-surface-container"></div>
-  }
-</div>
+  <div>
+    @defer (when isLocked()) {
+      <pos-console-feature-shell-lockscreen
+        (unlockedDone)="isLocked.set(false)"
+      />
+    } @placeholder {
+      <div class="fixed inset-0 z-100 bg-surface-container"></div>
+    }
+  </div>
 }

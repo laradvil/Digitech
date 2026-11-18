@@ -5,4 +5,19 @@ pos-console-ui-color-input {
     --mat-icon-button-state-layer-size: 32px;
     --mat-icon-button-container-shape: 50%;
   }
+
+  .selected-icon-btn {
+    background-color: var(--mat-sys-primary);
+    color: var(--mat-sys-on-primary);
+    transform: scale(1.05);
+  }
+
+  .idle-icon-btn {
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  .idle-icon-btn:hover {
+    background-color: var(--mat-sys-surface-container-highest);
+    color: var(--mat-sys-on-surface);
+  }
 }

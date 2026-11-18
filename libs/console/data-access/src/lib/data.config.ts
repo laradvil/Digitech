@@ -12,7 +12,10 @@
  * Later, add `{ mode: 'http', baseUrl: string }` (NestJS) or `{ mode: 'firebase' }` to RematchDataConfig,
  * implement the repository contracts for it, and add a `case` below. No component changes.
  */
-import { makeEnvironmentProviders, type EnvironmentProviders } from "@angular/core";
+import {
+  makeEnvironmentProviders,
+  type EnvironmentProviders,
+} from '@angular/core';
 import {
   loadSeed,
   MOCK_DB,
@@ -20,12 +23,12 @@ import {
   MockAuthRepo,
   MockDatabase,
   MockProductCategoryRepo,
-} from "./mock-data";
-import { AuthRepo } from "./repos/auth.repo";
-import { ProductCategoryRepo } from "./repos/product-category.repo";
+} from './mock-data';
+import { AuthRepo } from './repos/auth.repo';
+import { ProductCategoryRepo } from './repos/product-category.repo';
 
 export type ConsoleDataConfig = {
-  mode: "mock";
+  mode: 'mock';
   /** Fake network delay in ms. Default 200. Use 0 in tests. */
   latencyMs?: number;
   /** User signed in at startup (see seed.ts for ids). Default null = signed out. */
@@ -34,9 +37,11 @@ export type ConsoleDataConfig = {
   persistUser?: boolean;
 };
 
-export function provideConsoleData(config: ConsoleDataConfig): EnvironmentProviders {
+export function provideConsoleData(
+  config: ConsoleDataConfig,
+): EnvironmentProviders {
   switch (config.mode) {
-    case "mock":
+    case 'mock':
       return makeEnvironmentProviders([
         { provide: MOCK_DB, useFactory: () => new MockDatabase(loadSeed()) },
         {

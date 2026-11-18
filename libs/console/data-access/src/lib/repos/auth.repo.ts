@@ -1,6 +1,6 @@
-import { Signal } from "@angular/core";
-import { User } from "@lib/shared-domain";
-import { Observable } from "rxjs";
+import { Signal } from '@angular/core';
+import { User } from '@lib/shared-domain';
+import { Observable } from 'rxjs';
 
 export abstract class AuthRepo {
   /** Null = signed out (guest). */

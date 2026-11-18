@@ -1,5 +1,5 @@
-import { InjectionToken } from "@angular/core";
-import { Id } from "@lib/shared-domain";
+import { InjectionToken } from '@angular/core';
+import { Id } from '@lib/shared-domain';
 
 export interface MockOptions {
   /** Fake network delay, so loading states are visible while building the UI. */
@@ -10,6 +10,4 @@ export interface MockOptions {
   persistUser: boolean;
 }
 
-export const MOCK_OPTIONS = new InjectionToken<MockOptions>("MOCK_OPTIONS");
-
-
+export const MOCK_OPTIONS = new InjectionToken<MockOptions>('MOCK_OPTIONS');

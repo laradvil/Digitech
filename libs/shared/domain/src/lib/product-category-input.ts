@@ -1,6 +1,6 @@
-import { z } from "zod";
+import { z } from 'zod';
 
-import { ProductCategorySchema } from "./product-category";
+import { ProductCategorySchema } from './product-category';
 
 export const AddProductCategorySchema = ProductCategorySchema.omit({
   id: true,

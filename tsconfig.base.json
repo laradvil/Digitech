@@ -91,6 +91,12 @@
       ],
       "@lib/console-ui-color-picker-dialog": [
         "./libs/console/ui/color-picker-dialog/src/index.ts"
+      ],
+      "@lib/console-ui-icon-select-input": [
+        "./libs/console/ui/icon-select-input/src/index.ts"
+      ],
+      "@lib/console-ui-icon-picker-dialog": [
+        "./libs/console/ui/icon-picker-dialog/src/index.ts"
       ]
     }
   },

@@ -10,4 +10,3 @@ export class TranslocoHttpLoader implements TranslocoLoader {
     return this.http.get<Translation>(`i18n/${path}.json`);
   }
 }
-

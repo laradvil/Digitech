@@ -1,10 +1,10 @@
-import { Routes } from "@angular/router";
+import { Routes } from '@angular/router';
 
 export const consoleFeatureSettingsRoutes: Routes = [
   {
-    path: "",
+    path: '',
     loadComponent: async () => {
-      const mod = await import("./settings.page");
+      const mod = await import('./settings.page');
       return mod.SettingsPage;
     },
   },

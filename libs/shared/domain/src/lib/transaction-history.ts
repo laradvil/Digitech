@@ -1,9 +1,9 @@
-import { z } from "zod";
+import { z } from 'zod';
 
-import { OrderSchema } from "./order";
-import { PaymentSchema } from "./payment";
-import { ReceiptSchema } from "./receipt";
-import { TransactionSchema } from "./transaction";
+import { OrderSchema } from './order';
+import { PaymentSchema } from './payment';
+import { ReceiptSchema } from './receipt';
+import { TransactionSchema } from './transaction';
 
 export const TransactionHistorySchema = z.object({
   transaction: TransactionSchema,

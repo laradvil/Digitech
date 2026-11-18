@@ -19,7 +19,9 @@
       color-mix(in srgb, var(--grid-line-color) 58%, #183653) 1px,
       transparent 1px
     );
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--grid-glow-color) 66%, #45245f));
+  filter: drop-shadow(
+    0 0 6px color-mix(in srgb, var(--grid-glow-color) 66%, #45245f)
+  );
 }
 :host([data-colorscheme='light']) .cyber-grid-bg {
   opacity: max(var(--grid-opacity, 0.35), 0.78);
@@ -45,7 +47,13 @@
 .cyber-grid-bg {
   overflow: hidden;
   opacity: var(--grid-opacity, 0.35);
-  mask-image: linear-gradient(180deg, transparent 4%, #000 27%, #000 78%, transparent);
+  mask-image: linear-gradient(
+    180deg,
+    transparent 4%,
+    #000 27%,
+    #000 78%,
+    transparent
+  );
 }
 
 .grid-plane,

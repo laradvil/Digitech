@@ -10,7 +10,7 @@ import type {
   User,
   ImagePreset,
   ColorPreset,
-} from "@lib/shared-domain";
+} from '@lib/shared-domain';
 import {
   POS_ICON_PRESETS,
   PosIconSchema,
@@ -25,17 +25,17 @@ import {
   ImagePresetSchema,
   ColorPresetSchema,
   PRODUCT_CATEGORY_COLOR_PRESETS,
-} from "@lib/shared-domain";
+} from '@lib/shared-domain';
 
-import { orders } from "./orders";
-import { payments } from "./payments";
-import { productCategories } from "./product-categories";
-import { products } from "./products";
-import { receipts } from "./receipts";
-import { transactions } from "./transactions";
-import { transactionsHistory } from "./transactions-history";
-import { users } from "./users";
-import { PRODUCT_CATEGORY_IMAGE_PRESETS } from "../constants/product-category-image-presets";
+import { orders } from './orders';
+import { payments } from './payments';
+import { productCategories } from './product-categories';
+import { products } from './products';
+import { receipts } from './receipts';
+import { transactions } from './transactions';
+import { transactionsHistory } from './transactions-history';
+import { users } from './users';
+import { PRODUCT_CATEGORY_IMAGE_PRESETS } from '../constants/product-category-image-presets';
 
 export interface Seed {
   users: User[];
@@ -60,7 +60,8 @@ export function loadSeed(): Seed {
     orders: OrderSchema.array().parse(orders),
     transactions: TransactionSchema.array().parse(transactions),
     receipts: ReceiptSchema.array().parse(receipts),
-    transactionsHistory: TransactionHistorySchema.array().parse(transactionsHistory),
+    transactionsHistory:
+      TransactionHistorySchema.array().parse(transactionsHistory),
     posIcons: PosIconSchema.array().parse(POS_ICON_PRESETS),
     colors: ColorPresetSchema.array().parse(PRODUCT_CATEGORY_COLOR_PRESETS),
     images: ImagePresetSchema.array().parse(PRODUCT_CATEGORY_IMAGE_PRESETS),

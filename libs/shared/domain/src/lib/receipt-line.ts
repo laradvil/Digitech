@@ -1,6 +1,6 @@
-import { z } from "zod";
+import { z } from 'zod';
 
-import { MoneySchema } from "./money";
+import { MoneySchema } from './money';
 
 export const ReceiptLineSchema = z
   .object({
@@ -10,8 +10,8 @@ export const ReceiptLineSchema = z
     subtotal: MoneySchema,
   })
   .refine((line) => line.subtotal === line.unitPrice * line.quantity, {
-    message: "Receipt line subtotal must match its unit price and quantity.",
-    path: ["subtotal"],
+    message: 'Receipt line subtotal must match its unit price and quantity.',
+    path: ['subtotal'],
   });
 
 export type ReceiptLien = z.infer<typeof ReceiptLineSchema>;

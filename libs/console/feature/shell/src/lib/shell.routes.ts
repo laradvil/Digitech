@@ -1,31 +1,31 @@
-import { Routes } from "@angular/router";
+import { Routes } from '@angular/router';
 
 export const consoleFeatureShellRoutes: Routes = [
   {
-    path: "",
+    path: '',
     title: (x) => `Welcome to ${x.title}`,
-    loadComponent: async () => (await import("./shell")).Shell,
+    loadComponent: async () => (await import('./shell')).Shell,
     children: [
       {
-        path: "product-categories",
-        title: "Product Categories",
+        path: 'product-categories',
+        title: 'Product Categories',
         loadChildren: async () => {
-          const mod = await import("@lib/console-feature-product-categories");
+          const mod = await import('@lib/console-feature-product-categories');
           return mod.consoleFeatureProductCategoriesRoutes;
         },
       },
       {
-        path: "settings",
-        title: "Settings",
+        path: 'settings',
+        title: 'Settings',
         loadChildren: async () => {
-          const mod = await import("@lib/console-feature-settings");
+          const mod = await import('@lib/console-feature-settings');
           return mod.consoleFeatureSettingsRoutes;
         },
       },
       {
-        path: "",
-        pathMatch: "full",
-        redirectTo: "settings",
+        path: '',
+        pathMatch: 'full',
+        redirectTo: 'settings',
       },
     ],
   },

@@ -1,13 +1,13 @@
-import { inject, Injectable, Signal, signal } from "@angular/core";
-import { Id, User } from "@lib/shared-domain";
-import { ObjectUtil } from "@lib/shared-utils";
-import { Observable, of } from "rxjs";
+import { inject, Injectable, Signal, signal } from '@angular/core';
+import { Id, User } from '@lib/shared-domain';
+import { ObjectUtil } from '@lib/shared-utils';
+import { Observable, of } from 'rxjs';
 
-import { AuthRepo } from "../../repos/auth.repo";
-import { MOCK_DB } from "../database";
-import { MOCK_OPTIONS } from "../mock-options";
+import { AuthRepo } from '../../repos/auth.repo';
+import { MOCK_DB } from '../database';
+import { MOCK_OPTIONS } from '../mock-options';
 
-const STORAGE_KEY = "console.mockUser";
+const STORAGE_KEY = 'console.mockUser';
 
 @Injectable()
 export class MockAuthRepo extends AuthRepo {
@@ -21,7 +21,8 @@ export class MockAuthRepo extends AuthRepo {
     super();
     // A remembered choice wins over initialUserId. An empty string means "guest".
     const stored = this.readStored();
-    const startId = stored !== null ? stored || null : this.options.initialUserId;
+    const startId =
+      stored !== null ? stored || null : this.options.initialUserId;
     if (startId) {
       try {
         this.user.set(this.db.getUser(startId));
@@ -33,7 +34,7 @@ export class MockAuthRepo extends AuthRepo {
 
   signOut(): Observable<void> {
     this.user.set(null);
-    this.persist("");
+    this.persist('');
     return of(undefined);
   }
 

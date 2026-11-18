@@ -1,6 +1,12 @@
-import { Component, computed, inject, input, ViewEncapsulation } from "@angular/core";
-import { MatIcon } from "@angular/material/icon";
-import { HexToRgbaPipe } from "@lib/console-core";
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  ViewEncapsulation,
+} from '@angular/core';
+import { MatIcon } from '@angular/material/icon';
+import { HexToRgbaPipe } from '@lib/console-core';
 
 export type SimpleItemCardConfig = {
   title: string;
@@ -9,13 +15,13 @@ export type SimpleItemCardConfig = {
   badgeLabel: string;
   hexColor: string;
   imageUrl?: string;
-  status?: "success" | "info" | "danger" | "warn" | "mute";
+  status?: 'success' | 'info' | 'danger' | 'warn' | 'mute';
 };
 
 @Component({
-  selector: "pos-console-ui-simple-item-card",
-  templateUrl: "./simple-item-card.html",
-  styleUrl: "./simple-item-card.css",
+  selector: 'pos-console-ui-simple-item-card',
+  templateUrl: './simple-item-card.html',
+  styleUrl: './simple-item-card.css',
   imports: [HexToRgbaPipe, MatIcon],
   providers: [HexToRgbaPipe],
   encapsulation: ViewEncapsulation.None,
@@ -23,12 +29,12 @@ export type SimpleItemCardConfig = {
 export class SimpleItemCard {
   readonly hexToRgba = inject(HexToRgbaPipe);
   readonly config = input<SimpleItemCardConfig>({
-    title: "Untitled",
-    subtitle: "Undefined",
-    hexColor: "#00F0FF",
-    badgeLabel: "Undefined",
-    iconName: "bolt",
-    status: "mute",
+    title: 'Untitled',
+    subtitle: 'Undefined',
+    hexColor: '#00F0FF',
+    badgeLabel: 'Undefined',
+    iconName: 'bolt',
+    status: 'mute',
   });
 
   readonly scrimBackground = computed(() => {

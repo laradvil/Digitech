@@ -1,7 +1,7 @@
-import { z } from "zod";
+import { z } from 'zod';
 
-import { Money, MoneySchema } from "./money";
-import { PricedLine } from "./priced-line";
+import { Money, MoneySchema } from './money';
+import { PricedLine } from './priced-line';
 
 // Change this one number (or load it from app settings later).
 // Use 0 if the business doesn't charge tax.

@@ -1,4 +1,4 @@
-import { SchemaInput, UserRoleSchema, UserSchema } from "@lib/shared-domain";
+import { SchemaInput, UserRoleSchema, UserSchema } from '@lib/shared-domain';
 
 export const user = (
   id: string,
@@ -9,15 +9,15 @@ export const user = (
   id,
   handle,
   role,
-  createdAt: "2026-01-20T00:00:00Z",
+  createdAt: '2026-01-20T00:00:00Z',
   ...extra,
 });
 
 export const users: SchemaInput<typeof UserSchema>[] = [
-  user("u-admin", "ArchivistPrime", "ADMIN"),
-  user("u-owner-1", "WatchmanKeeper", "OWNER", {
-    bio: "I am the owner",
+  user('u-admin', 'ArchivistPrime', 'ADMIN'),
+  user('u-owner-1', 'WatchmanKeeper', 'OWNER', {
+    bio: 'I am the owner',
   }),
-  user("u-cashier-1", "PulseJudge", "CASHIER"),
-  user("u-cashier-2", "HalfCrab", "CASHIER", { bio: "Glitch hunter." }),
+  user('u-cashier-1', 'PulseJudge', 'CASHIER'),
+  user('u-cashier-2', 'HalfCrab', 'CASHIER', { bio: 'Glitch hunter.' }),
 ];

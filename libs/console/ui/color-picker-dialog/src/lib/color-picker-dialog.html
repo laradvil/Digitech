@@ -52,8 +52,10 @@
           placeholder="Color Name"
           [formField]="form.name"
         />
-        @if (form.name().invalid() && form.name().touched()) {
-          <mat-error>This field is required</mat-error>
+        @if (form().invalid() && form().touched()) {
+          @for (error of form().errors(); track error) {
+            <mat-error class="text-xs">{{ error.message }}</mat-error>
+          }
         }
       </mat-form-field>
     </div>

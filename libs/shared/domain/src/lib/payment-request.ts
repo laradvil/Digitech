@@ -1,8 +1,8 @@
-import { z } from "zod";
+import { z } from 'zod';
 
-import { IdSchema } from "./id";
-import { MoneySchema } from "./money";
-import { PaymentMethodSchema } from "./payment-method";
+import { IdSchema } from './id';
+import { MoneySchema } from './money';
+import { PaymentMethodSchema } from './payment-method';
 
 export const PaymentRequestSchema = z.object({
   orderId: IdSchema,

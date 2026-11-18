@@ -41,34 +41,15 @@
   </div>
 
   <div>
-    <div class="flex items-center justify-between mb-1.5">
-      <span class="text-xs font-semibold text-on-surface-variant">
-        Category Icon
-      </span>
-      <span class="text-[11px] font-mono text-primary">
-        {{ form.icon().value() }}
-      </span>
-    </div>
-    <div
-      class="grid grid-cols-6 gap-1.5 p-2 rounded-2xl bg-surface-container-high max-h-[116px] overflow-y-auto"
-    >
-      @for (iconName of store.icons(); track iconName) {
-        @let isSelected = form.icon().value() === iconName;
-        <button
-          type="button"
-          matIconButton
-          [matTooltip]="iconName"
-          (click)="form.icon().value.set(iconName)"
-          class="pos-swatch-button size-12! cursor-pointer transition-all"
-          [class.selected-icon-btn]="isSelected"
-          [class.idle-icon-btn]="isSelected"
-        >
-          <mat-icon [class.text-surface!]="isSelected">
-            {{ iconName }}
-          </mat-icon>
-        </button>
-      }
-    </div>
+    @let c = form.icon();
+    <pos-console-ui-icon-select-input
+      title="Category Icon"
+      [iconOptions]="store.icons()"
+      [(selectedIcon)]="c.value"
+      (valueDistinct)="f.markAsDirty()"
+      (add)="addIcon($event)"
+      (remove)="removeIcon($event)"
+    />
   </div>
 
   <div>
@@ -79,7 +60,7 @@
       [(selectedColor)]="f.value"
       (valueDistinct)="f.markAsDirty()"
       (add)="addColor($event)"
-    (remove)="removeColor($event)"
+      (remove)="removeColor($event)"
     />
   </div>
 
@@ -98,7 +79,7 @@
         type="button"
         class="shrink-0 text-red-500/80!"
         matTooltip="Delete Category"
-        (click)="removeCategory()"
+        (click)="removeCategory(category()?.id)"
       >
         <mat-icon>delete</mat-icon>
       </button>

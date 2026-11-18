@@ -1,12 +1,12 @@
-import { Component, inject, signal, ViewEncapsulation } from "@angular/core";
-import { form, FormField } from "@angular/forms/signals";
-import { MatButton, MatIconButton } from "@angular/material/button";
-import { MAT_DIALOG_DATA, MatDialogRef } from "@angular/material/dialog";
-import { MatFormFieldModule } from "@angular/material/form-field";
-import { MatIcon } from "@angular/material/icon";
-import { MatInput } from "@angular/material/input";
-import { DialogShell } from "@lib/console-ui-dialog-shell";
-import { ColorPreset } from "@lib/shared-domain";
+import { Component, inject, signal, ViewEncapsulation } from '@angular/core';
+import { form, FormField, maxLength, required } from '@angular/forms/signals';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
+import { MatInput } from '@angular/material/input';
+import { DialogShell } from '@lib/console-ui-dialog-shell';
+import { ColorPreset } from '@lib/shared-domain';
 
 export interface ColorPickerDialogData {
   dialogTitle: string;
@@ -14,9 +14,9 @@ export interface ColorPickerDialogData {
 }
 
 @Component({
-  selector: "pos-console-ui-color-picker-dialog",
-  templateUrl: "./color-picker-dialog.html",
-  styleUrl: "./color-picker-dialog.css",
+  selector: 'pos-console-ui-color-picker-dialog',
+  templateUrl: './color-picker-dialog.html',
+  styleUrl: './color-picker-dialog.css',
   encapsulation: ViewEncapsulation.None,
   imports: [
     DialogShell,
@@ -29,13 +29,19 @@ export interface ColorPickerDialogData {
   ],
 })
 export class ColorPickerDialog {
-  readonly dialogRef = inject(MatDialogRef<ColorPickerDialog, ColorPreset | null>);
+  readonly dialogRef = inject(
+    MatDialogRef<ColorPickerDialog, ColorPreset | null>,
+  );
   readonly data = inject<ColorPickerDialogData>(MAT_DIALOG_DATA);
   readonly formModel = signal<ColorPreset>({
-    name: "Suci",
-    hex: "#FFFFFF",
+    name: 'Suci',
+    hex: '#FFFFFF',
   });
-  readonly form = form(this.formModel);
+  readonly form = form(this.formModel, (schema) => {
+    required(schema.name, { message: "Color's name is required." });
+    required(schema.hex, { message: "Color's code is required." });
+    maxLength(schema.hex, 7, { message: 'Too long! Unsupported.' });
+  });
 
   submit(e: Event): void {
     e.preventDefault();

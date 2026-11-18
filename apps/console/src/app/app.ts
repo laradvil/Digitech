@@ -1,8 +1,8 @@
-import { Component } from "@angular/core";
-import { RouterOutlet } from "@angular/router";
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
-  selector: "pos-root",
+  selector: 'pos-root',
   imports: [RouterOutlet],
   template: `<router-outlet />`,
 })

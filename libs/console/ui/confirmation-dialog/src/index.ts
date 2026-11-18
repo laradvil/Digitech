@@ -1,1 +1,1 @@
-export * from "./lib/confirmation-dialog";
+export * from './lib/confirmation-dialog';

@@ -17,9 +17,9 @@ nx g @nx/js:library \
 
 ```bash
 nx g @nx/angular:library \
-      --name="console-ui-color-picker-dialog" \
-      --directory="libs/console/ui/color-picker-dialog" \
-      --importPath="@lib/console-ui-color-picker-dialog" \
+      --name="console-ui-icon-picker-dialog" \
+      --directory="libs/console/ui/icon-picker-dialog" \
+      --importPath="@lib/console-ui-icon-picker-dialog" \
       --unitTestRunner="none" \
       --publishable=false \
       --buildable=false \

@@ -1,11 +1,15 @@
-import { Component, inject, ViewEncapsulation } from "@angular/core";
-import { FormControl, ReactiveFormsModule, Validators } from "@angular/forms";
-import { MatButtonModule } from "@angular/material/button";
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from "@angular/material/dialog";
-import { MatFormFieldModule } from "@angular/material/form-field";
-import { MatIconModule } from "@angular/material/icon";
-import { MatInputModule } from "@angular/material/input";
-import { DialogShell } from "@lib/console-ui-dialog-shell";
+import { Component, inject, ViewEncapsulation } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import {
+  MAT_DIALOG_DATA,
+  MatDialogModule,
+  MatDialogRef,
+} from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { DialogShell } from '@lib/console-ui-dialog-shell';
 
 export interface SingleInputDialogData {
   title: string;
@@ -19,13 +23,13 @@ export interface SingleInputDialogData {
   cancelText?: string;
   maxLength?: number;
   required?: boolean;
-  inputType?: "text" | "password" | "number" | "url";
+  inputType?: 'text' | 'password' | 'number' | 'url';
 }
 
 @Component({
-  selector: "pos-console-ui-single-input-dialog",
-  templateUrl: "./single-input-dialog.html",
-  styleUrl: "./single-input-dialog.css",
+  selector: 'pos-console-ui-single-input-dialog',
+  templateUrl: './single-input-dialog.html',
+  styleUrl: './single-input-dialog.css',
   encapsulation: ViewEncapsulation.None,
   imports: [
     ReactiveFormsModule,
@@ -34,7 +38,7 @@ export interface SingleInputDialogData {
     MatIconModule,
     MatFormFieldModule,
     MatInputModule,
-    DialogShell
+    DialogShell,
   ],
 })
 export class SingleInputDialog {
@@ -42,10 +46,13 @@ export class SingleInputDialog {
   readonly data = inject<SingleInputDialogData>(MAT_DIALOG_DATA);
 
   readonly maxLen = this.data.maxLength ?? 48;
-  readonly valueControl = new FormControl<string>(this.data.initialValue ?? "", {
-    nonNullable: true,
-    validators: this.data.required !== false ? [Validators.required] : [],
-  });
+  readonly valueControl = new FormControl<string>(
+    this.data.initialValue ?? '',
+    {
+      nonNullable: true,
+      validators: this.data.required !== false ? [Validators.required] : [],
+    },
+  );
 
   submit(e: Event): void {
     e.preventDefault();

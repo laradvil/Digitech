@@ -1,4 +1,4 @@
-import { Injectable } from "@angular/core";
+import { Injectable } from '@angular/core';
 import {
   Id,
   ProductCategory,
@@ -7,17 +7,22 @@ import {
   ImagePreset,
   PosIcon,
   ColorPreset,
-} from "@lib/shared-domain";
-import { ObjectUtil } from "@lib/shared-utils";
-import { Observable } from "rxjs";
+} from '@lib/shared-domain';
+import { ObjectUtil } from '@lib/shared-utils';
+import { Observable } from 'rxjs';
 
-import { ProductCategoryRepo } from "../../repos/product-category.repo";
-import { MockBase } from "../mock-base";
+import { ProductCategoryRepo } from '../../repos/product-category.repo';
+import { MockBase } from '../mock-base';
 
 @Injectable()
-export class MockProductCategoryRepo extends MockBase implements ProductCategoryRepo {
+export class MockProductCategoryRepo
+  extends MockBase
+  implements ProductCategoryRepo
+{
   getProductCategory(categoryId: Id): Observable<ProductCategory> {
-    return this.respond(() => ObjectUtil.copy(this.db.getProductCategory(categoryId)));
+    return this.respond(() =>
+      ObjectUtil.copy(this.db.getProductCategory(categoryId)),
+    );
   }
 
   addProductCategory(input: AddProductCategory): Observable<ProductCategory> {
@@ -27,9 +32,16 @@ export class MockProductCategoryRepo extends MockBase implements ProductCategory
     });
   }
 
-  updateProductCategory(categoryId: Id, patch: PatchProductCategory): Observable<ProductCategory> {
+  updateProductCategory(
+    categoryId: Id,
+    patch: PatchProductCategory,
+  ): Observable<ProductCategory> {
     return this.respond(() => {
-      const result = this.db.updateProductCategory(categoryId, patch, this.actor);
+      const result = this.db.updateProductCategory(
+        categoryId,
+        patch,
+        this.actor,
+      );
       return ObjectUtil.copy(result);
     });
   }
@@ -49,13 +61,28 @@ export class MockProductCategoryRepo extends MockBase implements ProductCategory
     return this.respond(() => ObjectUtil.copy(this.db.posIcons));
   }
 
+  addIconPreset(input: PosIcon): Observable<PosIcon> {
+    return this.respond(() => {
+      return ObjectUtil.copy(this.db.addProductCategoryIcon(input, this.actor));
+    });
+  }
+
+  removeIconPreset(input: string): Observable<PosIcon> {
+    return this.respond(() => {
+      const resp = this.db.removeProductCategoryIcon(input, this.actor);
+      return ObjectUtil.copy(resp);
+    });
+  }
+
   getImagePresets(): Observable<ImagePreset[]> {
     return this.respond(() => ObjectUtil.copy(this.db.images));
   }
 
   addImagePreset(input: ImagePreset): Observable<ImagePreset> {
     return this.respond(() => {
-      return ObjectUtil.copy(this.db.addProductCategoryImage(input, this.actor));
+      return ObjectUtil.copy(
+        this.db.addProductCategoryImage(input, this.actor),
+      );
     });
   }
 
@@ -72,7 +99,9 @@ export class MockProductCategoryRepo extends MockBase implements ProductCategory
 
   addColorPreset(input: ColorPreset): Observable<ColorPreset> {
     return this.respond(() => {
-      return ObjectUtil.copy(this.db.addProductCategoryColor(input, this.actor));
+      return ObjectUtil.copy(
+        this.db.addProductCategoryColor(input, this.actor),
+      );
     });
   }
 

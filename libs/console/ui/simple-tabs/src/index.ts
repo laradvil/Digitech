@@ -1,2 +1,1 @@
-export * from "./lib/simple-tabs";
-
+export * from './lib/simple-tabs';

@@ -1,1 +1,1 @@
-export * from "./lib/single-input-dialog";
+export * from './lib/single-input-dialog';

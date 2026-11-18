@@ -1,2 +1,2 @@
-export * from "./lib/product-categories.page";
-export * from "./lib/product-categories.routes";
+export * from './lib/product-categories.page';
+export * from './lib/product-categories.routes';

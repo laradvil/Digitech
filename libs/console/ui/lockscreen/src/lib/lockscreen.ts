@@ -1,22 +1,29 @@
-import { CurrencyPipe, DatePipe } from "@angular/common";
-import { Component, HostListener, OnDestroy, input, output, signal } from "@angular/core";
-import { MatButtonModule } from "@angular/material/button";
-import { MatIconModule } from "@angular/material/icon";
-import type { AppLocale } from "@lib/console-core";
+import { CurrencyPipe, DatePipe } from '@angular/common';
+import {
+  Component,
+  HostListener,
+  OnDestroy,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import type { AppLocale } from '@lib/console-core';
 
-export type LockscreenAppearance = "dark" | "light";
+export type LockscreenAppearance = 'dark' | 'light';
 
 export type LockscreenBackgroundLayer =
   | {
       readonly id: string;
       readonly order: number;
-      readonly kind: "gradient";
+      readonly kind: 'gradient';
       readonly css?: string;
     }
   | {
       readonly id: string;
       readonly order: number;
-      readonly kind: "image";
+      readonly kind: 'image';
       readonly src: string;
       readonly alt?: string;
       readonly position?: string;
@@ -25,7 +32,7 @@ export type LockscreenBackgroundLayer =
   | {
       readonly id: string;
       readonly order: number;
-      readonly kind: "color";
+      readonly kind: 'color';
       readonly color: string;
     };
 
@@ -71,9 +78,9 @@ export interface LockscreenConfig {
 }
 
 @Component({
-  selector: "pos-console-ui-lockscreen",
-  templateUrl: "./lockscreen.html",
-  styleUrls: ["./lockscreen.css", "./lockscreen-theme.css"],
+  selector: 'pos-console-ui-lockscreen',
+  templateUrl: './lockscreen.html',
+  styleUrls: ['./lockscreen.css', './lockscreen-theme.css'],
   imports: [CurrencyPipe, DatePipe, MatButtonModule, MatIconModule],
 })
 export class Lockscreen implements OnDestroy {
@@ -84,13 +91,16 @@ export class Lockscreen implements OnDestroy {
   readonly unlockRequested = output<void>();
   protected readonly now = signal(new Date());
 
-  private readonly clockInterval = setInterval(() => this.now.set(new Date()), 1000);
+  private readonly clockInterval = setInterval(
+    () => this.now.set(new Date()),
+    1000,
+  );
 
   protected requestUnlock(): void {
     if (!this.busy() && !this.fading()) this.unlockRequested.emit();
   }
 
-  @HostListener("window:keydown.enter", ["$event"])
+  @HostListener('window:keydown.enter', ['$event'])
   protected onEnter(event: Event): void {
     if (this.busy() || this.fading()) return;
     event.preventDefault();

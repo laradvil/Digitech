@@ -1,10 +1,10 @@
-import { Routes } from "@angular/router";
+import { Routes } from '@angular/router';
 
 export const consoleFeatureProductCategoriesRoutes: Routes = [
   {
-    path: "",
+    path: '',
     loadComponent: async () => {
-      const mod = await import("./product-categories.page");
+      const mod = await import('./product-categories.page');
       return mod.ProductCategoriesPage;
     },
   },

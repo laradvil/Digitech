@@ -1,8 +1,8 @@
-import { z } from "zod";
+import { z } from 'zod';
 
-import { IdSchema } from "./id";
-import { MoneySchema } from "./money";
-import { OrderItemSchema } from "./order-item";
+import { IdSchema } from './id';
+import { MoneySchema } from './money';
+import { OrderItemSchema } from './order-item';
 
 export const CreatePendingOrderInputSchema = z.object({
   cashierId: IdSchema,
@@ -11,4 +11,6 @@ export const CreatePendingOrderInputSchema = z.object({
   discount: MoneySchema.optional(),
 });
 
-export type CreatePendingOrderInput = z.infer<typeof CreatePendingOrderInputSchema>;
+export type CreatePendingOrderInput = z.infer<
+  typeof CreatePendingOrderInputSchema
+>;
