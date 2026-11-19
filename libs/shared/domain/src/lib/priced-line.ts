@@ -1,4 +1,5 @@
 import { z } from 'zod';
+
 import { MoneySchema } from './money';
 
 export const PricedLineSchema = z.object({

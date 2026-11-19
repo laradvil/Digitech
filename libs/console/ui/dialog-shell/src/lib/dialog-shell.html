@@ -1,11 +1,11 @@
-<div class="pos-dialog-shell py-4 px-5 flex flex-col gap-4 relative">
+<div class="pos-dialog-shell relative flex flex-col gap-4 px-5 py-4">
   @if (headerTag(); as tag) {
     <div
       class="w-max inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-widest border tone-badge-{{
         tone()
       }}"
     >
-      <span class="w-1.5 h-1.5 rounded-full bg-current status-pulse"></span>
+      <span class="status-pulse h-1.5 w-1.5 rounded-full bg-current"></span>
       <span>{{ tag }}</span>
     </div>
   }
@@ -15,7 +15,7 @@
       type="button"
       matIconButton
       aria-label="Close dialog"
-      class="text-on-surface-variant hover:text-sys-on-surface hover:bg-surface-container-high transition-colors cursor-pointer"
+      class="text-on-surface-variant hover:text-sys-on-surface hover:bg-surface-container-high cursor-pointer transition-colors"
       (click)="closeDialog.emit()"
     >
       <mat-icon>close</mat-icon>
@@ -35,12 +35,12 @@
 
     <div class="min-w-0 flex-1">
       <h2
-        class="font-display font-bold text-lg sm:text-xl text--on-surface leading-snug"
+        class="font-display text--on-surface text-lg leading-snug font-bold sm:text-xl"
       >
         {{ dialogTitle() }}
       </h2>
       @if (dialogSubtitle(); as subtitle) {
-        <p class="text-xs font-mono text-on-surface-variant mt-0.5">
+        <p class="text-on-surface-variant mt-0.5 font-mono text-xs">
           {{ subtitle }}
         </p>
       }

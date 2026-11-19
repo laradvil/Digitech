@@ -3,7 +3,6 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
-
 import {
   AppLanguage,
   LocalizationService,

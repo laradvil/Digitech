@@ -6,6 +6,7 @@ import {
   signal,
   ViewEncapsulation,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -19,8 +20,6 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BreakpointService } from '@lib/console-core';
 import {
   ProductCategoriesStore,
@@ -30,6 +29,7 @@ import { FilterPill } from '@lib/console-ui-filter-pill';
 import { SimpleSearch } from '@lib/console-ui-simple-search';
 import { SimpleTabs, TabOptions } from '@lib/console-ui-simple-tabs';
 import { ProductCategory } from '@lib/shared-domain';
+
 import { CategoriesGrid } from './categories-grid/categories-grid';
 import { CategoriesTable } from './categories-table/categories-table';
 import { CategoryForm } from './category-form/category-form';

@@ -1,4 +1,5 @@
 import nx from '@nx/eslint-plugin';
+
 import { depConstraints } from './tools/eslint/boundaries.mjs';
 
 export default [

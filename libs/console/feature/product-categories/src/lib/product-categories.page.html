@@ -2,17 +2,17 @@
 
 <ng-template #emptyState>
   <div
-    class="pos-card-surface rounded-3xl p-12 text-center flex flex-col items-center justify-center gap-3"
+    class="pos-card-surface flex flex-col items-center justify-center gap-3 rounded-3xl p-12 text-center"
   >
     <div
-      class="w-14 h-14 rounded-full bg-sys-surface-container-high flex items-center justify-center text-on-surface-variant"
+      class="bg-sys-surface-container-high text-on-surface-variant flex h-14 w-14 items-center justify-center rounded-full"
     >
       <mat-icon class="text-[28px]!">search_off</mat-icon>
     </div>
-    <h3 class="font-display font-bold text-base text-on-surface">
+    <h3 class="font-display text-on-surface text-base font-bold">
       No matching category nodes
     </h3>
-    <p class="text-xs text-on-surface-variant max-w-xs">
+    <p class="text-on-surface-variant max-w-xs text-xs">
       Clear your search query or click "Add Category" in the aside inspector to
       register a new POS node.
     </p>
@@ -20,9 +20,9 @@
 </ng-template>
 
 <ng-template #filterPanel>
-  <div class="pos-card-surface rounded-3xl p-4 sm:p-5 flex flex-col gap-4 mb-4">
+  <div class="pos-card-surface mb-4 flex flex-col gap-4 rounded-3xl p-4 sm:p-5">
     <div
-      class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3"
+      class="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center"
     >
       <pos-console-ui-simple-search
         iconName="search"
@@ -51,7 +51,7 @@
 
       <div class="ml-4">
         <span
-          class="text-xs font-mono text-on-surface-variant whitespace-nowrap"
+          class="text-on-surface-variant font-mono text-xs whitespace-nowrap"
         >
           {{ filteredCategories().length }} of
           {{ categories().length }}
@@ -61,8 +61,8 @@
   </div>
 </ng-template>
 
-<div class="flex flex-col lg:flex-row gap-6 items-start">
-  <section class="w-full lg:flex-1 min-w-0 flex flex-col">
+<div class="flex flex-col items-start gap-6 lg:flex-row">
+  <section class="flex w-full min-w-0 flex-col lg:flex-1">
     <ng-template [ngTemplateOutlet]="filterPanel" />
     @if (filteredCategories().length === 0) {
       <ng-template [ngTemplateOutlet]="emptyState" />
@@ -82,22 +82,22 @@
   </section>
 
   <aside
-    class="w-full lg:w-[420px] xl:w-[440px] shrink-0 lg:sticky lg:top-[84px]"
+    class="w-full shrink-0 lg:sticky lg:top-[84px] lg:w-[420px] xl:w-[440px]"
   >
     <div
-      class="pos-card-surface relative rounded-[28px] p-4 sm:p-6 shadow-xl flex flex-col gap-4"
+      class="pos-card-surface relative flex flex-col gap-4 rounded-[28px] p-4 shadow-xl sm:p-6"
     >
       <div
-        class="flex items-center justify-between gap-4 pb-4 border-b border-outline-variant"
+        class="border-outline-variant flex items-center justify-between gap-4 border-b pb-4"
       >
         <div>
           <span
-            class="inline-block font-mono text-[10px] font-bold tracking-widest uppercase px-2 py-0.5 rounded bg-surface-container-high text-primary border border-(--cyber-border-tech) mb-1"
+            class="bg-surface-container-high text-primary mb-1 inline-block rounded border border-(--cyber-border-tech) px-2 py-0.5 font-mono text-[10px] font-bold tracking-widest uppercase"
           >
             {{ editMode() ? 'INSPECTOR // EDIT' : 'NEW NODE // CREATE' }}
           </span>
           <h2
-            class="font-display font-bold text-lg text-on-surface mt-2 ml-1 leading-tight"
+            class="font-display text-on-surface mt-2 ml-1 text-lg leading-tight font-bold"
           >
             {{ !editMode() ? 'Add New Category' : 'Edit Category' }}
           </h2>
@@ -108,7 +108,7 @@
             type="button"
             matButton="filled"
             (click)="enterCreateMode()"
-            class="font-semibold! text-xs! sm:text-sm!"
+            class="text-xs! font-semibold! sm:text-sm!"
           >
             <mat-icon matTextPrefix>add</mat-icon>
             <span>Add Category</span>
@@ -118,7 +118,7 @@
             type="button"
             matButton="tonal"
             (click)="cancelCreateMode()"
-            class="font-semibold! text-xs!"
+            class="text-xs! font-semibold!"
           >
             <mat-icon matTextPrefix>close</mat-icon>
             <span>Cancel</span>
@@ -129,14 +129,14 @@
       <!-- TODO: possibly move this to form instead? -->
       <div class="flex items-center justify-between">
         <span
-          class="text-xs font-mono uppercase tracking-wider text-on-surface-variant flex items-center gap-1.5"
+          class="text-on-surface-variant flex items-center gap-1.5 font-mono text-xs tracking-wider uppercase"
         >
-          <mat-icon class="text-[15px]! w-min! h-min! text-primary">
+          <mat-icon class="text-primary h-min! w-min! text-[15px]!">
             visibility
           </mat-icon>
           <span>Product category preview</span>
         </span>
-        <span class="text-xs font-mono text-on-surface-variant">
+        <span class="text-on-surface-variant font-mono text-xs">
           {{ selectedCategory()?.code }}
         </span>
       </div>

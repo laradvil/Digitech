@@ -8,17 +8,17 @@
 >
   @if (data.message) {
     <div
-      class="p-4 rounded-2xl bg-surface-container-high border border-outline-variant text-sm text-on-surface leading-relaxed"
+      class="bg-surface-container-high border-outline-variant text-on-surface rounded-2xl border p-4 text-sm leading-relaxed"
     >
       {{ data.message }}
     </div>
   }
-  <div class="flex items-center justify-end gap-3 mt-4">
+  <div class="mt-4 flex items-center justify-end gap-3">
     <button
       type="button"
       matButton="tonal"
       (click)="close(false)"
-      class="font-semibold! text-xs! sm:text-sm!"
+      class="text-xs! font-semibold! sm:text-sm!"
       cdkFocusInitial
     >
       <span>{{ data.cancelText || 'Cancel' }}</span>
@@ -28,7 +28,7 @@
       type="button"
       matButton="elevated"
       (click)="close(true)"
-      class="font-bold! text-xs! sm:text-sm!"
+      class="text-xs! font-bold! sm:text-sm!"
       [class.cyber-danger-fill]="tone === 'danger'"
       [class.cyber-warning-fill]="tone === 'warning'"
       [class.cyber-primary-btn]="tone === 'info'"

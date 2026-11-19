@@ -29,7 +29,7 @@
           (click)="picker.click()"
         >
           <input
-            class="block size-full rounded-inherit absolute top-0 left-0 opacity-0"
+            class="rounded-inherit absolute top-0 left-0 block size-full opacity-0"
             placeholder="Pick Color"
             (change)="value.set($event.target.value.toUpperCase())"
             [value]="value()"
@@ -63,7 +63,7 @@
       <button
         type="button"
         matButton="text"
-        class="font-semibold! text-xs! sm:text-sm!"
+        class="text-xs! font-semibold! sm:text-sm!"
         (click)="close()"
       >
         <span>Cancel</span>
@@ -71,7 +71,7 @@
       <button
         type="submit"
         matButton="filled"
-        class="font-bold! text-xs! sm:text-sm!"
+        class="text-xs! font-bold! sm:text-sm!"
         [disabled]="form().invalid()"
       >
         <mat-icon>save</mat-icon>

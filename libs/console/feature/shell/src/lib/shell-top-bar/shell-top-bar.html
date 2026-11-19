@@ -1,7 +1,7 @@
 @let btn = themeToggler();
 
 <ng-container *transloco="let t; scope: 'shell'">
-  <header class="fixed inset-x-0 top-0 z-50 border-b border-outline-variant">
+  <header class="border-outline-variant fixed inset-x-0 top-0 z-50 border-b">
     <mat-toolbar class="flex items-center">
       <button
         matIconButton
@@ -12,7 +12,7 @@
         <mat-icon>menu</mat-icon>
       </button>
 
-      <p class="type-title truncate headline-primary">
+      <p class="type-title headline-primary truncate">
         <span>{{ title() }}</span>
       </p>
 

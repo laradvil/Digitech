@@ -6,11 +6,11 @@ import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
-
 import { BreakpointService } from '@lib/console-core';
+import { AuthRepo } from '@lib/console-data-access';
+
 import { ShellLockscreen } from './shell-lockscreen/shell-lockscreen';
 import { ShellTopBar } from './shell-top-bar/shell-top-bar';
-import { AuthRepo } from '@lib/console-data-access';
 
 interface NavItem {
   readonly path: string;

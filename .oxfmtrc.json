@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 80,
+  "singleQuote": true,
+  "sortPackageJson": true,
+  "sortImports": true,
+  "sortTailwindcss": true,
+  "associations": [
+    {
+      "files": ["*.svg", "*.wxml"],
+      "language": "html"
+    },
+    {
+      "files": ["apps/**/*.html", "libs/**/*.html"],
+      "language": "angular-html"
+    }
+  ]
+}

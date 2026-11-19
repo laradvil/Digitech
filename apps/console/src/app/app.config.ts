@@ -12,9 +12,9 @@ import {
   withViewTransitions,
 } from '@angular/router';
 import { provideTransloco } from '@jsverse/transloco';
-
 import { getInitialLanguage, TranslocoHttpLoader } from '@lib/console-core';
 import { provideConsoleData } from '@lib/console-data-access';
+
 import { routes } from './app.routes';
 
 const provideTranslation = () =>

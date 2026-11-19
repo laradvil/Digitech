@@ -1,16 +1,16 @@
 <div>
   @let image = selectedUrl;
 
-  <div class="flex items-center justify-between mb-2">
+  <div class="mb-2 flex items-center justify-between">
     <span class="text-sm font-semibold">
       Cover Image
-      <span class="opacity-70 font-normal">(Optional)</span>
+      <span class="font-normal opacity-70">(Optional)</span>
     </span>
     @if (image(); as url) {
       <button
         type="button"
         matButton="text"
-        class="text-sm! font-mono"
+        class="font-mono text-sm!"
         style="--mat-button-text-container-height: 2rem"
         (click)="onRemove(url)"
       >
@@ -20,7 +20,7 @@
   </div>
 
   <div
-    class="grid grid-cols-5 gap-1.5 mb-6 max-h-48 overflow-y-auto p-2 bg-surface-container-high rounded-2xl"
+    class="bg-surface-container-high mb-6 grid max-h-48 grid-cols-5 gap-1.5 overflow-y-auto rounded-2xl p-2"
   >
     @let preview = image().trim();
     @for (preset of options(); track $index) {
@@ -28,7 +28,7 @@
         <button
           type="button"
           (click)="image.set('')"
-          class="h-12 w-16 border border-surface-container-highest rounded-md flex items-center justify-center cursor-pointer transition-colors"
+          class="border-surface-container-highest flex h-12 w-16 cursor-pointer items-center justify-center rounded-md border transition-colors"
           [class.border-primary]="!preview"
           [class.text-primary]="!preview"
         >
@@ -40,7 +40,7 @@
           type="button"
           (click)="image.set(preset.url)"
           [matTooltip]="preset.label"
-          class="h-12 w-16 rounded-md overflow-hidden border-2 transition-all cursor-pointer"
+          class="h-12 w-16 cursor-pointer overflow-hidden rounded-md border-2 transition-all"
           [class.border-transparent]="!isSelected"
           [class.border-primary]="isSelected"
           [class.scale-105]="isSelected"
@@ -48,7 +48,7 @@
           <img
             [src]="preset.url"
             [alt]="preset.label"
-            class="w-full h-full object-cover"
+            class="h-full w-full object-cover"
           />
         </button>
       }
@@ -56,7 +56,7 @@
     <button
       type="button"
       matButton="tonal"
-      class="w-16 add-image-button"
+      class="add-image-button w-16"
       matTooltip="Add new image"
       (click)="onAdd()"
     >
@@ -67,7 +67,7 @@
   <mat-form-field
     appearance="outline"
     subscriptSizing="dynamic"
-    class="w-full pos-form-field"
+    class="pos-form-field w-full"
     #urlInputView
   >
     @let url = selectedUrl();

@@ -1,7 +1,7 @@
 @let selected = selectedId();
 @let onEdit = editMode() === true;
 
-<div class="pos-card-surface rounded-3xl overflow-hidden">
+<div class="pos-card-surface overflow-hidden rounded-3xl">
   <div class="overflow-x-auto">
     <mat-table [dataSource]="categories()" class="pos-mat-table">
       <ng-container matColumnDef="category">
@@ -11,41 +11,41 @@
         <mat-cell mat-cell *matCellDef="let cat">
           <div class="flex items-center gap-3 py-1">
             <span
-              class="w-1.5 h-8 rounded-full shrink-0"
+              class="h-8 w-1.5 shrink-0 rounded-full"
               [style.background-color]="cat.color"
             ></span>
             @if (cat.imageUrl) {
               <img
                 [src]="cat.imageUrl"
                 [alt]="cat.name"
-                class="w-9 h-9 rounded-xl object-cover border border-white/15 shrink-0"
+                class="h-9 w-9 shrink-0 rounded-xl border border-white/15 object-cover"
               />
             } @else {
               <div
-                class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border border-outline-variant"
+                class="border-outline-variant flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border"
                 [style.background-color]="hexToRgba(cat.color, 0.16)"
                 [style.color]="cat.color"
               >
-                <mat-icon class="text-[18px]! h-min! w-min!">{{
+                <mat-icon class="h-min! w-min! text-[18px]!">{{
                   cat.icon
                 }}</mat-icon>
               </div>
             }
             <div class="min-w-0">
               <div
-                class="font-display font-bold text-sm text-on-surface flex items-center gap-2"
+                class="font-display text-on-surface flex items-center gap-2 text-sm font-bold"
               >
                 <span class="truncate">{{ cat.name }}</span>
                 @if (selected === cat.id && onEdit) {
                   <span
-                    class="badge text-[10px] font-mono px-1.5 py-0.5 rounded bg-primary text-on-primary"
+                    class="badge bg-primary text-on-primary rounded px-1.5 py-0.5 font-mono text-[10px]"
                   >
                     EDITING
                   </span>
                 }
               </div>
               <div
-                class="text-[11px] font-mono text-on-surface-variant sm:hidden"
+                class="text-on-surface-variant font-mono text-[11px] sm:hidden"
               >
                 {{ cat.code }} • {{ cat.itemCount }} SKUs
               </div>
@@ -64,7 +64,7 @@
         </mat-header-cell>
         <mat-cell mat-cell *matCellDef="let cat" class="hidden sm:table-cell">
           <span
-            class="px-2.5 py-1 rounded-lg text-xs font-mono bg-surface-container-high text-on-surface-variant whitespace-nowrap"
+            class="bg-surface-container-high text-on-surface-variant rounded-lg px-2.5 py-1 font-mono text-xs whitespace-nowrap"
           >
             {{ cat.code }}
           </span>
@@ -80,7 +80,7 @@
           POS Routing
         </mat-header-cell>
         <mat-cell mat-cell *matCellDef="let cat" class="hidden xl:table-cell">
-          <span class="text-xs font-mono text-(--mat-sys-on-surface-variant)">
+          <span class="font-mono text-xs text-(--mat-sys-on-surface-variant)">
             {{ cat.routing }}
           </span>
         </mat-cell>
@@ -96,10 +96,10 @@
         </mat-header-cell>
         <mat-cell mat-cell *matCellDef="let cat" class="hidden md:table-cell">
           <div
-            class="flex items-center gap-1.5 text-xs font-mono text-on-surface-variant"
+            class="text-on-surface-variant flex items-center gap-1.5 font-mono text-xs"
           >
             <mat-icon
-              class="text-[16px]! w-min! h-min!"
+              class="h-min! w-min! text-[16px]!"
               [style.color]="cat.color"
             >
               {{ cat.icon }}
@@ -118,7 +118,7 @@
         <mat-cell
           mat-cell
           *matCellDef="let cat"
-          class="text-right! font-mono text-xs font-bold text-on-surface"
+          class="text-on-surface text-right! font-mono text-xs font-bold"
         >
           {{ cat.itemCount }}
         </mat-cell>
@@ -131,14 +131,14 @@
         <mat-cell mat-cell *matCellDef="let cat">
           @if (cat.active) {
             <span
-              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-500"
+              class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-500"
             >
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
               ACTIVE
             </span>
           } @else {
             <span
-              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-500/15 text-on-surface-variant"
+              class="text-on-surface-variant inline-flex items-center gap-1.5 rounded-full bg-slate-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold"
             >
               HIDDEN
             </span>

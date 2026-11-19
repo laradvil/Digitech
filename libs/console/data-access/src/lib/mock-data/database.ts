@@ -1,5 +1,4 @@
 import { InjectionToken } from '@angular/core';
-
 import { parseOrThrow, RepositoryError } from '@lib/shared-data-access';
 import type {
   AddProductCategory,
@@ -23,6 +22,7 @@ import {
   ProductCategorySchema,
 } from '@lib/shared-domain';
 import { ObjectUtil, TimeUtil } from '@lib/shared-utils';
+
 import { Seed } from './seeds';
 
 export const MOCK_DB = new InjectionToken<MockDatabase>('MOCK_DB');

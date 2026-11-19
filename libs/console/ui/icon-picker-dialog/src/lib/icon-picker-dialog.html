@@ -36,11 +36,11 @@
         </button>
       </mat-form-field>
     </div>
-    <div class="flex items-center justify-end gap-4 mt-6">
+    <div class="mt-6 flex items-center justify-end gap-4">
       <button
         type="button"
         matButton="text"
-        class="font-semibold! text-xs! sm:text-sm!"
+        class="text-xs! font-semibold! sm:text-sm!"
         (click)="close()"
       >
         <span>Cancel</span>
@@ -48,7 +48,7 @@
       <button
         type="submit"
         matButton="filled"
-        class="font-bold! text-xs! sm:text-sm!"
+        class="text-xs! font-bold! sm:text-sm!"
         [disabled]="form().invalid()"
       >
         <mat-icon>save</mat-icon>

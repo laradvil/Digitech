@@ -5,6 +5,7 @@ import {
   SchemaInput,
 } from '@lib/shared-domain';
 import { ObjectUtil, TimeUtil } from '@lib/shared-utils';
+
 import { PRODUCT_CATEGORY_IMAGE_PRESETS } from '../constants';
 
 export const productCategories: SchemaInput<typeof ProductCategorySchema>[] = [

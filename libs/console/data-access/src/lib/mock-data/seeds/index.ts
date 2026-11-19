@@ -27,6 +27,7 @@ import {
   PRODUCT_CATEGORY_COLOR_PRESETS,
 } from '@lib/shared-domain';
 
+import { PRODUCT_CATEGORY_IMAGE_PRESETS } from '../constants/product-category-image-presets';
 import { orders } from './orders';
 import { payments } from './payments';
 import { productCategories } from './product-categories';
@@ -35,7 +36,6 @@ import { receipts } from './receipts';
 import { transactions } from './transactions';
 import { transactionsHistory } from './transactions-history';
 import { users } from './users';
-import { PRODUCT_CATEGORY_IMAGE_PRESETS } from '../constants/product-category-image-presets';
 
 export interface Seed {
   users: User[];

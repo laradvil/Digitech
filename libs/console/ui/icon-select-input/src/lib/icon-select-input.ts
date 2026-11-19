@@ -10,15 +10,15 @@ import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
-import { PosIcon } from '@lib/shared-domain';
-import {
-  IconPickerDialog,
-  type IconPickerDialogData,
-} from '@lib/console-ui-icon-picker-dialog';
 import {
   ConfirmationDialog,
   ConfirmDialogData,
 } from '@lib/console-ui-confirmation-dialog';
+import {
+  IconPickerDialog,
+  type IconPickerDialogData,
+} from '@lib/console-ui-icon-picker-dialog';
+import { PosIcon } from '@lib/shared-domain';
 
 @Component({
   selector: 'pos-console-ui-icon-select-input',

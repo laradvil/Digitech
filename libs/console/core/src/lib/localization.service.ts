@@ -1,8 +1,8 @@
 import { DOCUMENT, registerLocaleData } from '@angular/common';
 import localeEn from '@angular/common/locales/en';
 import localeId from '@angular/common/locales/id';
-import { DateAdapter } from '@angular/material/core';
 import { Service, computed, inject } from '@angular/core';
+import { DateAdapter } from '@angular/material/core';
 import { TranslocoService } from '@jsverse/transloco';
 
 export type AppLanguage = 'en' | 'id';

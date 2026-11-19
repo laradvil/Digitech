@@ -10,7 +10,7 @@
       <mat-form-field
         appearance="outline"
         subscriptSizing="dynamic"
-        class="w-full pos-form-field"
+        class="pos-form-field w-full"
       >
         <mat-label>{{ data.label }}</mat-label>
         @if (data.prefixIcon) {
@@ -32,7 +32,7 @@
             matIconButton
             type="button"
             aria-label="Clear input"
-            class="size-8! flex! items-center! justify-center! text-sm! right-2!"
+            class="right-2! flex! size-8! items-center! justify-center! text-sm!"
             (click)="valueControl.setValue('')"
           >
             <mat-icon>close</mat-icon>
@@ -44,7 +44,7 @@
       </mat-form-field>
 
       <div
-        class="flex items-center justify-between px-1 text-[11px] font-mono text-on-surface-variant"
+        class="text-on-surface-variant flex items-center justify-between px-1 font-mono text-[11px]"
       >
         <span>{{ data.hint || 'Press ENTER to commit value' }}</span>
         <span>{{ (valueControl.value || '').length }} / {{ maxLen }}</span>
@@ -56,7 +56,7 @@
         type="button"
         matButton="text"
         (click)="cancel()"
-        class="font-semibold! text-xs! sm:text-sm!"
+        class="text-xs! font-semibold! sm:text-sm!"
       >
         <span>{{ data.cancelText || 'Cancel' }}</span>
       </button>
@@ -65,7 +65,7 @@
         type="submit"
         matButton="filled"
         [disabled]="valueControl.invalid"
-        class="font-bold! text-xs! sm:text-sm!"
+        class="text-xs! font-bold! sm:text-sm!"
       >
         <mat-icon>check</mat-icon>
         <span>{{ data.confirmText || 'Apply' }}</span>
