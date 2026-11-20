@@ -28,12 +28,12 @@ import {
 import { FilterPill } from '@lib/console-ui-filter-pill';
 import { SimpleSearch } from '@lib/console-ui-simple-search';
 import { SimpleTabs, TabOptions } from '@lib/console-ui-simple-tabs';
-import { ProductCategory } from '@lib/shared-domain';
+import { ProductCategory, ViewLayout } from '@lib/shared-domain';
 
 import { CategoriesGrid } from './categories-grid/categories-grid';
 import { CategoriesTable } from './categories-table/categories-table';
 import { CategoryForm } from './category-form/category-form';
-import { FilterType, ViewMode } from './helper.type';
+import { FilterType } from './helper.type';
 
 @Component({
   selector: 'pos-console-feature-product-categories-page',
@@ -71,8 +71,8 @@ export class ProductCategoriesPage {
   readonly transitions = inject(RouteTransitionService);
   readonly store = inject(ProductCategoriesStore);
   readonly tabOptions: TabOptions = [
-    { label: 'Cards', value: 'cards', icon: 'grid_view' },
-    { label: 'Table', value: 'table', icon: 'table_rows' },
+    { label: 'Grid', value: 'grid', icon: 'grid_view' },
+    { label: 'Compact', value: 'compact', icon: 'table_rows' },
   ];
   readonly filterOptions: readonly { label: string; value: FilterType }[] = [
     { label: 'All Categories', value: 'all' },
@@ -81,7 +81,7 @@ export class ProductCategoriesPage {
     { label: 'Icon Only', value: 'no-image' },
   ];
 
-  readonly viewMode = signal<ViewMode>('table');
+  readonly viewLayout = signal<ViewLayout>('grid');
   readonly editMode = signal(false);
   readonly activeFilter = signal<FilterType>('all');
   readonly searchQuery = signal<string>('');
@@ -104,8 +104,8 @@ export class ProductCategoriesPage {
     });
   });
 
-  protected toggleLayout(mode: ViewMode): void {
-    this.transitions.run(() => this.viewMode.set(mode));
+  protected toggleLayout(mode: ViewLayout): void {
+    this.transitions.run(() => this.viewLayout.set(mode));
   }
 
   readonly selectedCategory = computed(

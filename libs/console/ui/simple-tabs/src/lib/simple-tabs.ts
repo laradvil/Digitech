@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIcon } from '@angular/material/icon';
+import { ViewLayout } from '@lib/shared-domain';
 
 export type TabOption = {
   label: string;
@@ -14,7 +15,6 @@ export type TabOption = {
   value: string;
 };
 
-type ViewMode = "table" | "cards";
 type Size = 'small' | 'medium' | 'large';
 
 export type TabOptions = readonly TabOption[];
@@ -27,7 +27,7 @@ export type TabOptions = readonly TabOption[];
   imports: [MatIcon, MatButtonToggleModule],
 })
 export class SimpleTabs {
-  readonly active = model<ViewMode>('cards');
+  readonly active = model<ViewLayout>('compact');
   readonly options = input.required<TabOptions>();
   readonly size = input<Size>('medium');
   readonly ariaLabel = input('Tabs');

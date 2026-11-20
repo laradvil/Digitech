@@ -34,7 +34,7 @@
         size="medium"
         ariaLabel="Category View Mode"
         [options]="tabOptions"
-        [active]="viewMode()"
+        [active]="viewLayout()"
         (activeChange)="toggleLayout($event)"
       />
     </div>
@@ -65,7 +65,7 @@
     <ng-template [ngTemplateOutlet]="filterPanel" />
     @if (filteredCategories().length === 0) {
       <ng-template [ngTemplateOutlet]="emptyState" />
-    } @else if (viewMode() === 'cards') {
+    } @else if (viewLayout() === 'grid') {
       <pos-console-feature-product-categories-grid
         [categories]="filteredCategories()"
         [(selectedId)]="selectedCategoryId"
