@@ -23,43 +23,43 @@
 }
 
 /* Router View Transitions: a quick console-style crossfade and forward drift. */
-::view-transition-old(root) {
-  animation: route-screen-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
-}
-
-::view-transition-new(root) {
-  animation: route-screen-in 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes route-screen-out {
-  to {
-    opacity: 0;
-    filter: blur(5px);
-    transform: scale(0.985);
-  }
-}
-
-@keyframes route-screen-in {
-  from {
-    opacity: 0;
-    filter: blur(8px);
-    transform: translateY(1rem) scale(1.015);
-    clip-path: inset(2% 1% 0 round 1.25rem);
-  }
-  to {
-    opacity: 1;
-    filter: blur(0);
-    transform: translateY(0) scale(1);
-    clip-path: inset(0 round 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: 1ms;
-  }
-}
+/* ::view-transition-old(root) { */
+/*   animation: route-screen-out 180ms cubic-bezier(0.4, 0, 1, 1) both; */
+/* } */
+/**/
+/* ::view-transition-new(root) { */
+/*   animation: route-screen-in 480ms cubic-bezier(0.16, 1, 0.3, 1) both; */
+/* } */
+/**/
+/* @keyframes route-screen-out { */
+/*   to { */
+/*     opacity: 0; */
+/*     filter: blur(5px); */
+/*     transform: scale(0.985); */
+/*   } */
+/* } */
+/**/
+/* @keyframes route-screen-in { */
+/*   from { */
+/*     opacity: 0; */
+/*     filter: blur(8px); */
+/*     transform: translateY(1rem) scale(1.015); */
+/*     clip-path: inset(2% 1% 0 round 1.25rem); */
+/*   } */
+/*   to { */
+/*     opacity: 1; */
+/*     filter: blur(0); */
+/*     transform: translateY(0) scale(1); */
+/*     clip-path: inset(0 round 0); */
+/*   } */
+/* } */
+/**/
+/* @media (prefers-reduced-motion: reduce) { */
+/*   ::view-transition-old(root), */
+/*   ::view-transition-new(root) { */
+/*     animation-duration: 1ms; */
+/*   } */
+/* } */
 
 body {
   margin: 0;
@@ -102,6 +102,25 @@ body {
   background-color: var(--mat-sys-surface-container) !important;
   border: 1px solid var(--mat-sys-outline-variant) !important;
   color: var(--mat-sys-on-surface) !important;
+}
+
+
+@keyframes pos-keyframes-pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+}
+
+.pos-anim-pulse {
+  animation: pos-keyframes-pulse 2.2s infinite ease-in-out;
 }
 
 .cyber-grid-bg {

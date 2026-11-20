@@ -14,6 +14,7 @@ export type TabOption = {
   value: string;
 };
 
+type ViewMode = "table" | "cards";
 type Size = 'small' | 'medium' | 'large';
 
 export type TabOptions = readonly TabOption[];
@@ -26,7 +27,7 @@ export type TabOptions = readonly TabOption[];
   imports: [MatIcon, MatButtonToggleModule],
 })
 export class SimpleTabs {
-  readonly active = model<string>('');
+  readonly active = model<ViewMode>('cards');
   readonly options = input.required<TabOptions>();
   readonly size = input<Size>('medium');
   readonly ariaLabel = input('Tabs');

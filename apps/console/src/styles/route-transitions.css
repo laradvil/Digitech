@@ -1,0 +1,170 @@
+/* ==========================================================================
+   SCOPED ROUTE TRANSITIONS
+   --------------------------------------------------------------------------
+   - Only `.route-outlet` (name: pos-route) animates.
+   - The toolbar has its own static name so it stays put and paints above the content.
+   - <html> attributes written by RouteTransitionService:
+       data-rt-preset     cyber-slide | matrix-fade | holo-zoom
+       data-rt-direction  forward | back | none   (none = in-page change)
+       --rt-duration      e.g. 360ms
+   ========================================================================== */
+
+.route-outlet {
+  view-transition-name: pos-route;
+}
+
+.pos-toolbar {
+  view-transition-name: pos-toolbar;
+}
+
+/* keep the page shell (and its grid background) static. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(pos-toolbar),
+::view-transition-new(pos-toolbar),
+::view-transition-group(pos-toolbar) {
+  animation: none;
+}
+
+::view-transition-group(pos-route) {
+  animation-duration: var(--rt-duration, 360ms);
+}
+
+/* directional + depth tokens consumed by the keyframes below. */
+html {
+  --rt-x: 0px;
+  --rt-scale-in: 0.95;
+  --rt-scale-out: 1.04;
+
+  &[data-rt-direction='forward'] {
+    --rt-x: 48px;
+    --rt-scale-in: 0.94;
+    --rt-scale-out: 1.05;
+  }
+
+  &[data-rt-direction='back'] {
+    --rt-x: -48px;
+    --rt-scale-in: 1.06;
+    --rt-scale-out: 0.95;
+  }
+
+  /* --------------------------------------------------------------------------
+   1. Cyber Slide — directional slide with blur; old exits fast, new enters decelerated
+   -------------------------------------------------------------------------- */
+  &[data-rt-preset='cyber-slide'] {
+    &::view-transition-old(pos-route) {
+      animation: rt-slide-out calc(var(--rt-duration, 360ms) * 0.55) cubic-bezier(0.4, 0, 1, 1) both;
+    }
+
+    &::view-transition-new(pos-route) {
+      animation: rt-slide-in var(--rt-duration, 360ms) cubic-bezier(0.22, 1, 0.36, 1) calc(var(--rt-duration, 360ms) * 0.2) both;
+    }
+  }
+
+  /* 2. Matrix Fade — fade-through with a brief phosphor brightness flash */
+  &[data-rt-preset='matrix-fade'] {
+    &::view-transition-old(pos-route) {
+      animation: rt-matrix-out calc(var(--rt-duration, 360ms) * 0.5) ease-in both;
+    }
+
+    &::view-transition-new(pos-route) {
+      animation: rt-matrix-in var(--rt-duration, 360ms) cubic-bezier(0.22, 1, 0.36, 1) calc(var(--rt-duration, 360ms) * 0.25) both;
+    }
+  }
+
+  /* 3. Holo Zoom — depth: forward pushes in, back pulls out */
+  &[data-rt-preset='holo-zoom'] {
+    &::view-transition-old(pos-route) {
+      animation: rt-zoom-out calc(var(--rt-duration, 360ms) * 0.55) cubic-bezier(0.4, 0, 1, 1) both;
+    }
+
+    &::view-transition-new(pos-route) {
+      animation: rt-zoom-in var(--rt-duration, 360ms) cubic-bezier(0.22, 1, 0.36, 1) calc(var(--rt-duration, 360ms) * 0.2) both;
+    }
+  }
+
+  /* In-page changes (layout switch etc.): one calm crossfade for every preset. */
+  &[data-rt-direction='none'][data-rt-preset] {
+    &::view-transition-old(pos-route) {
+      animation: rt-soft-out calc(var(--rt-duration, 360ms) * 0.45) ease-out both;
+    }
+
+    &::view-transition-new(pos-route) {
+      animation: rt-soft-in calc(var(--rt-duration, 360ms) * 0.7) cubic-bezier(0.22, 1, 0.36, 1) calc(var(--rt-duration, 360ms) * 0.15) both;
+    }
+  }
+}
+
+@keyframes rt-slide-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--rt-x) * -0.6));
+    filter: blur(6px);
+  }
+}
+
+@keyframes rt-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--rt-x));
+    filter: blur(6px);
+  }
+}
+
+@keyframes rt-matrix-out {
+  to {
+    opacity: 0;
+    filter: brightness(1.6) saturate(1.3);
+  }
+}
+
+@keyframes rt-matrix-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: brightness(0.7);
+  }
+}
+
+@keyframes rt-zoom-out {
+  to {
+    opacity: 0;
+    transform: scale(var(--rt-scale-out));
+    filter: blur(8px);
+  }
+}
+
+@keyframes rt-zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(var(--rt-scale-in));
+    filter: blur(8px);
+  }
+}
+
+@keyframes rt-soft-out {
+  to {
+    opacity: 0;
+    transform: scale(0.99);
+  }
+}
+
+@keyframes rt-soft-in {
+  from {
+    opacity: 0;
+    transform: scale(0.99);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

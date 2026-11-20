@@ -22,6 +22,7 @@ interface NavItem {
   selector: 'pos-console-feature-shell',
   styleUrl: './shell.css',
   templateUrl: './shell.html',
+  host: { class: 'pos-app-shell' },
   providers: [provideTranslocoScope('shell')],
   imports: [
     RouterOutlet,

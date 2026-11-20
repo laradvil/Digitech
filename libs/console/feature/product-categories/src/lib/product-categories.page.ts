@@ -20,7 +20,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { BreakpointService } from '@lib/console-core';
+import { BreakpointService, RouteTransitionService } from '@lib/console-core';
 import {
   ProductCategoriesStore,
   ProductCategoryRepo,
@@ -68,6 +68,7 @@ export class ProductCategoriesPage {
   readonly bp = inject(BreakpointService);
   readonly repo = inject(ProductCategoryRepo);
   readonly snackBar = inject(MatSnackBar);
+  readonly transitions = inject(RouteTransitionService);
   readonly store = inject(ProductCategoriesStore);
   readonly tabOptions: TabOptions = [
     { label: 'Cards', value: 'cards', icon: 'grid_view' },
@@ -86,8 +87,6 @@ export class ProductCategoriesPage {
   readonly searchQuery = signal<string>('');
   readonly selectedCategoryId = signal<string>('cat-101');
 
-  readonly totalSkus = signal(999);
-
   readonly filteredCategories = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();
     const filter = this.activeFilter();
@@ -104,6 +103,10 @@ export class ProductCategoriesPage {
       return true;
     });
   });
+
+  protected toggleLayout(mode: ViewMode): void {
+    this.transitions.run(() => this.viewMode.set(mode));
+  }
 
   readonly selectedCategory = computed(
     () =>

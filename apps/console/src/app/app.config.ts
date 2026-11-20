@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import {
   ApplicationConfig,
+  inject,
   isDevMode,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
@@ -12,7 +13,11 @@ import {
   withViewTransitions,
 } from '@angular/router';
 import { provideTransloco } from '@jsverse/transloco';
-import { getInitialLanguage, TranslocoHttpLoader } from '@lib/console-core';
+import {
+  getInitialLanguage,
+  TranslocoHttpLoader,
+  RouteTransitionService,
+} from '@lib/console-core';
 import { provideConsoleData } from '@lib/console-data-access';
 
 import { routes } from './app.routes';
@@ -42,9 +47,18 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(),
-    provideRouter(routes, withComponentInputBinding(), withViewTransitions()),
-    provideNativeDateAdapter(),
     provideMaterialIcons(),
+    provideRouter(
+      routes,
+      withComponentInputBinding(),
+      withViewTransitions({
+        skipInitialTransition: true,
+        onViewTransitionCreated: (info) => {
+          return inject(RouteTransitionService).handleRouterTransition(info);
+        },
+      }),
+    ),
+    provideNativeDateAdapter(),
     provideTranslation(),
     provideConsoleData({
       mode: 'mock',

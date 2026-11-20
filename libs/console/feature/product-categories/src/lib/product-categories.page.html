@@ -30,12 +30,12 @@
         [(searchQuery)]="searchQuery"
         (clear)="this.searchQuery.set('')"
       />
-
       <pos-console-ui-simple-tabs
         size="medium"
         ariaLabel="Category View Mode"
-        [(active)]="viewMode"
         [options]="tabOptions"
+        [active]="viewMode()"
+        (activeChange)="toggleLayout($event)"
       />
     </div>
 
@@ -46,8 +46,7 @@
         [displayStyle]="bp.lg() ? 'capsule' : 'dropdown'"
         [(active)]="activeFilter"
         [options]="filterOptions"
-      >
-      </pos-console-ui-filter-pill>
+      />
 
       <div class="ml-4">
         <span

@@ -12,6 +12,10 @@ const BRAND_LABEL = '🔸 P o s i s u 🔸';
   selector: 'pos-console-feature-shell-top-bar',
   templateUrl: './shell-top-bar.html',
   providers: [provideTranslocoScope('shell')],
+  host: {
+    '[style.display]': `'block'`,
+    class: 'pos-toolbar',
+  },
   imports: [
     MatToolbarModule,
     MatListModule,

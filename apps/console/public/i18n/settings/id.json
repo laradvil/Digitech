@@ -9,6 +9,8 @@
   "light": "Terang",
   "dark": "Gelap",
   "system": "Sistem",
+  "routeAnimation": "Animasi route",
+  "toggleRouteAnimationLabel": "Aktifkan/Non-Aktifkan Animation route",
   "lockScreen": "Layar kunci",
   "lockScreenDescription": "Pilih widget dan lapisan latar yang tampil saat layar terkunci.",
   "showQueueLabel": "Tampilkan antrean pesanan aktif",

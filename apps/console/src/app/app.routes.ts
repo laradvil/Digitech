@@ -5,16 +5,16 @@ export const routes: Routes = [
     path: 'examples',
     title: 'Examples',
     loadChildren: async () => {
-      const mod = await import('@lib/console-feature-examples');
-      return mod.consoleFeatureExamplesRoutes;
+      return (await import('@lib/console-feature-examples'))
+        .consoleFeatureExamplesRoutes;
     },
   },
   {
     path: 'terminal',
     title: 'Terminal',
     loadChildren: async () => {
-      const mod = await import('@lib/console-feature-shell');
-      return mod.consoleFeatureShellRoutes;
+      return (await import('@lib/console-feature-shell'))
+        .consoleFeatureShellRoutes;
     },
   },
   {

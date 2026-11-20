@@ -9,6 +9,7 @@ export const consoleFeatureShellRoutes: Routes = [
       {
         path: 'product-categories',
         title: 'Product Categories',
+        data: { 'transition-order': 1 },
         loadChildren: async () => {
           const mod = await import('@lib/console-feature-product-categories');
           return mod.consoleFeatureProductCategoriesRoutes;
@@ -17,6 +18,7 @@ export const consoleFeatureShellRoutes: Routes = [
       {
         path: 'settings',
         title: 'Settings',
+        data: { 'transition-order': 0 },
         loadChildren: async () => {
           const mod = await import('@lib/console-feature-settings');
           return mod.consoleFeatureSettingsRoutes;

@@ -12,8 +12,8 @@
       <mat-button-toggle-group
         class="language-mode-group"
         [attr.aria-label]="t('settings.language')"
-        [value]="i18n.language()"
         (change)="onLanguageChange($event.value)"
+        [value]="i18n.language()"
       >
         <mat-button-toggle value="en">
           {{ t('settings.english') }}
@@ -35,7 +35,6 @@
           }}
         </p>
       </div>
-
       <mat-button-toggle-group
         class="theme-mode-group"
         [attr.aria-label]="t('settings.appearance')"
@@ -55,6 +54,50 @@
           <span>{{ t('settings.system') }}</span>
         </mat-button-toggle>
       </mat-button-toggle-group>
+    </section>
+
+    <section class="settings-card">
+      @let config = transitions.config();
+      <h2 class="type-title mb-2">{{ t('settings.routeAnimation') }}</h2>
+      <p class="type-body text-on-surface-variant">
+        <span>Currently</span>
+        <span
+          class="px-1 font-semibold text-green-500 uppercase"
+          [class.text-red-500]="!config.enabled"
+        >
+          {{ config.enabled ? 'enabled' : 'disabled' }}</span
+        >
+        <span class="text-on-surface font-semibold">
+          {{ config.preset.toUpperCase() }}
+        </span>
+      </p>
+      <div
+        class="border-outline-variant bg-surface mt-2 flex items-center justify-between rounded-md border p-4"
+      >
+        <p class="text-on-surface-variant text-sm">
+          {{ t('settings.toggleRouteAnimationLabel') }}
+        </p>
+        <mat-slide-toggle
+          [attr.aria-label]="t('settings.toggleRouteAnimationLabel')"
+          [matTooltip]="t('settings.toggleRouteAnimationLabel')"
+          (change)="transitions.toggleEnabled()"
+          [checked]="config.enabled"
+        />
+      </div>
+      @if (config.enabled) {
+        <mat-button-toggle-group
+          class="theme-mode-group mt-4"
+          [attr.aria-label]="t('settings.appearance')"
+          [value]="config.preset"
+          (change)="transitions.switchPreset($event.value)"
+        >
+          @for (name of transitions.getAvailablePresets(); track name) {
+            <mat-button-toggle [value]="name">
+              <span class="uppercase">{{ name }}</span>
+            </mat-button-toggle>
+          }
+        </mat-button-toggle-group>
+      }
     </section>
 
     <section class="settings-card lockscreen-settings-card">
