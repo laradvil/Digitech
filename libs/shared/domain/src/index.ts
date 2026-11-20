@@ -27,4 +27,4 @@ export * from './lib/transaction-status';
 export * from './lib/user';
 export * from './lib/user-role';
 
-export * from "./lib/ui/view";
+export * from './lib/ui/view';

@@ -104,9 +104,7 @@ body {
   color: var(--mat-sys-on-surface) !important;
 }
 
-
 @keyframes pos-keyframes-pulse {
-
   0%,
   100% {
     opacity: 1;

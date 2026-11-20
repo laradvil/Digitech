@@ -1,1 +1,1 @@
-export type ViewLayout = "grid" | "compact";
+export type ViewLayout = 'grid' | 'compact';

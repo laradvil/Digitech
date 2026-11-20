@@ -57,44 +57,56 @@ html {
    -------------------------------------------------------------------------- */
   &[data-rt-preset='cyber-slide'] {
     &::view-transition-old(pos-route) {
-      animation: rt-slide-out calc(var(--rt-duration, 360ms) * 0.55) cubic-bezier(0.4, 0, 1, 1) both;
+      animation: rt-slide-out calc(var(--rt-duration, 360ms) * 0.55)
+        cubic-bezier(0.4, 0, 1, 1) both;
     }
 
     &::view-transition-new(pos-route) {
-      animation: rt-slide-in var(--rt-duration, 360ms) cubic-bezier(0.22, 1, 0.36, 1) calc(var(--rt-duration, 360ms) * 0.2) both;
+      animation: rt-slide-in var(--rt-duration, 360ms)
+        cubic-bezier(0.22, 1, 0.36, 1) calc(var(--rt-duration, 360ms) * 0.2)
+        both;
     }
   }
 
   /* 2. Matrix Fade — fade-through with a brief phosphor brightness flash */
   &[data-rt-preset='matrix-fade'] {
     &::view-transition-old(pos-route) {
-      animation: rt-matrix-out calc(var(--rt-duration, 360ms) * 0.5) ease-in both;
+      animation: rt-matrix-out calc(var(--rt-duration, 360ms) * 0.5) ease-in
+        both;
     }
 
     &::view-transition-new(pos-route) {
-      animation: rt-matrix-in var(--rt-duration, 360ms) cubic-bezier(0.22, 1, 0.36, 1) calc(var(--rt-duration, 360ms) * 0.25) both;
+      animation: rt-matrix-in var(--rt-duration, 360ms)
+        cubic-bezier(0.22, 1, 0.36, 1) calc(var(--rt-duration, 360ms) * 0.25)
+        both;
     }
   }
 
   /* 3. Holo Zoom — depth: forward pushes in, back pulls out */
   &[data-rt-preset='holo-zoom'] {
     &::view-transition-old(pos-route) {
-      animation: rt-zoom-out calc(var(--rt-duration, 360ms) * 0.55) cubic-bezier(0.4, 0, 1, 1) both;
+      animation: rt-zoom-out calc(var(--rt-duration, 360ms) * 0.55)
+        cubic-bezier(0.4, 0, 1, 1) both;
     }
 
     &::view-transition-new(pos-route) {
-      animation: rt-zoom-in var(--rt-duration, 360ms) cubic-bezier(0.22, 1, 0.36, 1) calc(var(--rt-duration, 360ms) * 0.2) both;
+      animation: rt-zoom-in var(--rt-duration, 360ms)
+        cubic-bezier(0.22, 1, 0.36, 1) calc(var(--rt-duration, 360ms) * 0.2)
+        both;
     }
   }
 
   /* In-page changes (layout switch etc.): one calm crossfade for every preset. */
   &[data-rt-direction='none'][data-rt-preset] {
     &::view-transition-old(pos-route) {
-      animation: rt-soft-out calc(var(--rt-duration, 360ms) * 0.45) ease-out both;
+      animation: rt-soft-out calc(var(--rt-duration, 360ms) * 0.45) ease-out
+        both;
     }
 
     &::view-transition-new(pos-route) {
-      animation: rt-soft-in calc(var(--rt-duration, 360ms) * 0.7) cubic-bezier(0.22, 1, 0.36, 1) calc(var(--rt-duration, 360ms) * 0.15) both;
+      animation: rt-soft-in calc(var(--rt-duration, 360ms) * 0.7)
+        cubic-bezier(0.22, 1, 0.36, 1) calc(var(--rt-duration, 360ms) * 0.15)
+        both;
     }
   }
 }
@@ -161,7 +173,6 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
