@@ -21,6 +21,10 @@ export class ProductCategoriesStore {
   readonly colors = this.#colors.asReadonly();
   readonly images = this.#images.asReadonly();
 
+  readonly categoriesMap = computed<Map<Id, ProductCategory>>(() => {
+    return new Map(this.categories().map((c) => [c.id, c] as const));
+  });
+
   readonly activeCategoriesCount = computed(() => {
     return this.categories().filter((c) => c.active).length;
   });

@@ -34,8 +34,8 @@
       "@lib/console-feature-new-order": [
         "./libs/console/feature/new-order/src/index.ts"
       ],
-      "@lib/console-feature-product-catalog": [
-        "./libs/console/feature/product-catalog/src/index.ts"
+      "@lib/console-feature-products": [
+        "./libs/console/feature/products/src/index.ts"
       ],
       "@lib/console-feature-product-categories": [
         "./libs/console/feature/product-categories/src/index.ts"

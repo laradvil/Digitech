@@ -1,4 +1,3 @@
-import { paginate } from '@lib/shared-data-access';
 import { TransactionHistory } from '@lib/shared-domain';
 
 import { orders } from './orders';

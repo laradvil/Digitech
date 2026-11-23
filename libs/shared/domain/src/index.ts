@@ -7,6 +7,7 @@ export * from './lib/order';
 export * from './lib/order-item';
 export * from './lib/order-status';
 export * from './lib/order-totals';
+export * from './lib/paging';
 export * from './lib/payment';
 export * from './lib/payment-method';
 export * from './lib/payment-request';

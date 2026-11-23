@@ -24,9 +24,11 @@ import {
   MockAuthRepo,
   MockDatabase,
   MockProductCategoryRepo,
+  MockProductRepo,
 } from './mock-data';
 import { AuthRepo } from './repos/auth.repo';
 import { ProductCategoryRepo } from './repos/product-category.repo';
+import { ProductRepo } from './repos/product.repo';
 
 export type ConsoleDataConfig = {
   mode: 'mock';
@@ -56,6 +58,7 @@ export function provideConsoleData(
         MockAuthRepo,
         { provide: AuthRepo, useExisting: MockAuthRepo },
         { provide: ProductCategoryRepo, useClass: MockProductCategoryRepo },
+        { provide: ProductRepo, useClass: MockProductRepo },
       ]);
   }
 }

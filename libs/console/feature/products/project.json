@@ -1,10 +1,10 @@
 {
-  "name": "console-feature-product-catalog",
+  "name": "console-feature-products",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/console/feature/product-catalog/src",
+  "sourceRoot": "libs/console/feature/products/src",
   "prefix": "pos",
   "projectType": "library",
   "tags": ["scope:console", "type:feature", "platform:web", "surface:console"],
-  "// targets": "to see all targets run: nx show project console-feature-product-catalog --web",
+  "// targets": "to see all targets run: nx show project console-feature-products --web",
   "targets": {}
 }

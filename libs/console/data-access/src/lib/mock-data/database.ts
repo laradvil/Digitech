@@ -1,25 +1,32 @@
 import { InjectionToken } from '@angular/core';
 import { parseOrThrow, RepositoryError } from '@lib/shared-data-access';
 import type {
+  AddProduct,
   AddProductCategory,
-  PosIcon,
+  ColorPreset,
   Id,
+  ImagePreset,
   Order,
+  PaginatedProduct,
+  PatchProduct,
   PatchProductCategory,
   Payment,
+  PosIcon,
   Product,
   ProductCategory,
+  ProductQuery,
+  ProductStats,
   Receipt,
   Transaction,
   TransactionHistory,
   User,
-  ImagePreset,
-  ColorPreset,
 } from '@lib/shared-domain';
 import {
   AddProductCategorySchema,
+  PaginatedProductSchema,
   PatchProductCategorySchema,
   ProductCategorySchema,
+  ProductQuerySchema,
 } from '@lib/shared-domain';
 import { ObjectUtil, TimeUtil } from '@lib/shared-utils';
 
@@ -120,6 +127,105 @@ export class MockDatabase {
   }
 
   // ===========================================================================
+  // Products
+  // ===========================================================================
+  getProducts(
+    query: ProductQuery,
+    actor: User | null = null,
+  ): PaginatedProduct {
+    this.requireOwner(actor);
+    console.log("BE", query);
+    const q = ProductQuerySchema.parse(query);
+    const filteredItems = this.products.filter((item) => {
+      const missmatchName =
+        q.search && !item.name.toLowerCase().includes(q.search);
+      const missmatchCategories =
+        q.categoryIds.length > 0 &&
+        !q.categoryIds.some((id) => item.categoryIds.includes(id));
+      if (missmatchName || missmatchCategories) return false;
+      if (q.visibility === 'active' && !item.isActive) return false;
+      if (q.visibility === 'hidden' && item.isActive) return false;
+      return true;
+    });
+    const start = (q.pageIndex - 1) * q.pageSize;
+    return PaginatedProductSchema.parse({
+      items: filteredItems.slice(start, start + q.pageSize),
+      total: filteredItems.length,
+      pageSize: q.pageSize,
+      pageIndex: q.pageIndex,
+    });
+  }
+
+  getStats(actor: User | null = null): ProductStats {
+    this.requireOwner(actor);
+    const total = this.products.length;
+    const active = this.products.filter((x) => x.isActive === true).length;
+    return {
+      total,
+      active,
+      hidden: total - active,
+    };
+  }
+
+  createProduct(input: AddProduct, actor: User | null = null): Product {
+    this.requireOwner(actor);
+    const created: Product = {
+      ...input,
+      id: crypto.randomUUID(),
+      createdAt: TimeUtil.toUTCNoMs(new Date()),
+      updatedAt: TimeUtil.toUTCNoMs(new Date()),
+    };
+    this.products = [created, ...this.products];
+    return created;
+  }
+
+  patchProduct(
+    id: Id,
+    input: PatchProduct,
+    actor: User | null = null,
+  ): Product {
+    this.requireOwner(actor);
+    let updated = this.must(this.products, id, 'Products');
+    this.products = this.products.map((item) => {
+      if (item.id === id) {
+        updated = {
+          ...item,
+          ...input,
+          updatedAt: TimeUtil.toUTCNoMs(new Date()),
+        };
+      }
+      return updated;
+    });
+    return updated;
+  }
+
+  patchProductActive(
+    id: Id,
+    isActive: boolean,
+    actor: User | null = null,
+  ): Product {
+    this.requireOwner(actor);
+    let updated = this.must(this.products, id, 'Products');
+    this.products = this.products.map((item) => {
+      if (item.id !== id) return item;
+      updated = {
+        ...item,
+        isActive,
+        updatedAt: TimeUtil.toUTCNoMs(new Date()),
+      };
+      return updated;
+    });
+    return updated;
+  }
+
+  deleteProduct(id: Id, actor: User | null = null): Product {
+    this.requireOwner(actor);
+    const deleted = this.must(this.products, id, 'Products');
+    this.products = this.products.filter((p) => p.id !== id);
+    return deleted;
+  }
+
+  // ===========================================================================
   // Product Categories
   // ===========================================================================
 
@@ -182,7 +288,7 @@ export class MockDatabase {
 
   removeProductCategory(id: string, actor: User | null): ProductCategory {
     this.requireOwner(actor);
-    const hasItems = !!this.products.find((p) => p.categoryId === id);
+    const hasItems = !!this.products.find((p) => p.categoryIds.includes(id));
     if (hasItems) {
       throw new RepositoryError(
         'CONFLICT',

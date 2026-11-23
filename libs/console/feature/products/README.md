@@ -1,3 +1,3 @@
-# console-feature-product-catalog
+# console-feature-products
 
 This library was generated with [Nx](https://nx.dev).
