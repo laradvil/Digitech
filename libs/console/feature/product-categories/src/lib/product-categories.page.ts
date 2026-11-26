@@ -6,7 +6,6 @@ import {
   signal,
   ViewEncapsulation,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -21,19 +20,24 @@ import { MatTableModule } from '@angular/material/table';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { BreakpointService, RouteTransitionService } from '@lib/console-core';
-import {
-  ProductCategoriesStore,
-  ProductCategoryRepo,
-} from '@lib/console-data-access';
+import { ProductCategoriesStore } from '@lib/console-data-access';
 import { FilterPill } from '@lib/console-ui-filter-pill';
 import { SimpleSearch } from '@lib/console-ui-simple-search';
 import { SimpleTabs, TabOptions } from '@lib/console-ui-simple-tabs';
-import { ProductCategory, ViewLayout } from '@lib/shared-domain';
+import {
+  ProductCategory,
+  ProductCategoryVisibility,
+  ViewLayout,
+} from '@lib/shared-domain';
 
 import { CategoriesGrid } from './categories-grid/categories-grid';
 import { CategoriesTable } from './categories-table/categories-table';
 import { CategoryForm } from './category-form/category-form';
-import { FilterType } from './helper.type';
+
+type FilterOptions = readonly {
+  label: string;
+  value: ProductCategoryVisibility;
+}[];
 
 @Component({
   selector: 'pos-console-feature-product-categories-page',
@@ -66,15 +70,19 @@ import { FilterType } from './helper.type';
 })
 export class ProductCategoriesPage {
   readonly bp = inject(BreakpointService);
-  readonly repo = inject(ProductCategoryRepo);
   readonly snackBar = inject(MatSnackBar);
   readonly transitions = inject(RouteTransitionService);
   readonly store = inject(ProductCategoriesStore);
+  readonly totalItems = computed(() => {
+    if (!this.store.resource.hasValue()) return 0;
+    // TODO: get total from all categories without fitler;
+    return this.store.resource.value().items.length;
+  });
   readonly tabOptions: TabOptions = [
     { label: 'Grid', value: 'grid', icon: 'grid_view' },
     { label: 'Compact', value: 'compact', icon: 'table_rows' },
   ];
-  readonly filterOptions: readonly { label: string; value: FilterType }[] = [
+  readonly filterOptions: FilterOptions = [
     { label: 'All Categories', value: 'all' },
     { label: 'Active', value: 'active' },
     { label: 'Has Image', value: 'with-image' },
@@ -83,26 +91,7 @@ export class ProductCategoriesPage {
 
   readonly viewLayout = signal<ViewLayout>('grid');
   readonly editMode = signal(false);
-  readonly activeFilter = signal<FilterType>('all');
-  readonly searchQuery = signal<string>('');
   readonly selectedCategoryId = signal<string>('cat-101');
-
-  readonly filteredCategories = computed(() => {
-    const query = this.searchQuery().trim().toLowerCase();
-    const filter = this.activeFilter();
-    return this.store.categories().filter((cat) => {
-      if (filter === 'active' && !cat.active) return false;
-      if (filter === 'with-image' && !cat.imageUrl) return false;
-      if (filter === 'no-image' && cat.imageUrl) return false;
-      if (query) {
-        return (
-          cat.name.toLowerCase().includes(query) ||
-          cat.code.toLowerCase().includes(query)
-        );
-      }
-      return true;
-    });
-  });
 
   protected toggleLayout(mode: ViewLayout): void {
     this.transitions.run(() => this.viewLayout.set(mode));
@@ -110,7 +99,7 @@ export class ProductCategoriesPage {
 
   readonly selectedCategory = computed(
     () =>
-      this.store.categories().find((c) => c.id === this.selectedCategoryId()) ??
+      this.store.items().find((c) => c.id === this.selectedCategoryId()) ??
       null,
   );
 
@@ -128,22 +117,15 @@ export class ProductCategoriesPage {
   }
 
   cancelCreateMode(): void {
-    const previousSelected =
-      this.__cachedPrevious || this.store.categories()[0];
+    const previousSelected = this.__cachedPrevious || this.store.items()[0];
     this.selectCategory(previousSelected);
     this.__cachedPrevious = null;
   }
 
   deleteSelectedCategory(): void {
-    const items = this.store.categories();
-    if (items.length <= 1) {
-      this.notify('CANNOT DELETE LAST REMAINING CATEGORY');
-      return;
-    }
     const target = this.selectedCategory();
-    const remaining = items.filter((c) => c.id !== this.selectedCategoryId());
-    this.store.setCategories(remaining);
-    this.selectedCategoryId.set(remaining[0].id);
+    if (!this.store.resource.hasValue() || !target?.id) return;
+    this.store.removeItem(target.id);
     this.notify(`REMOVED: ${target?.name.toUpperCase() ?? 'NODE'}`);
   }
 
@@ -157,14 +139,9 @@ export class ProductCategoriesPage {
   }
 
   constructor() {
-    this.repo
-      .getProductCategories()
-      .pipe(takeUntilDestroyed())
-      .subscribe((resp) => {
-        this.store.setCategories(resp);
-        if (resp.length) {
-          this.selectCategory(resp[0]);
-        }
-      });
+    if (this.store.resource.hasValue()) {
+      const first = this.store.resource.value().items[0];
+      this.selectCategory(first);
+    }
   }
 }

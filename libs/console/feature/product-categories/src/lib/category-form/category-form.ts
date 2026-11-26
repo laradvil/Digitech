@@ -1,14 +1,12 @@
 import {
   Component,
   computed,
-  DestroyRef,
   effect,
   inject,
   model,
   signal,
   ViewEncapsulation,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { form, FormField } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -37,7 +35,6 @@ import {
   PRODUCT_CATEGORY_COLOR_PRESETS,
 } from '@lib/shared-domain';
 import { ObjectUtil } from '@lib/shared-utils';
-import { finalize } from 'rxjs';
 
 type FormValue = AddProductCategory;
 
@@ -62,7 +59,6 @@ type FormValue = AddProductCategory;
   ],
 })
 export class CategoryForm {
-  #dref = inject(DestroyRef);
   readonly repo = inject(ProductCategoryRepo);
   readonly store = inject(ProductCategoriesStore);
   readonly snackBar = inject(MatSnackBar);
@@ -87,130 +83,86 @@ export class CategoryForm {
     };
   });
 
-  protected addColor(input: ColorPreset): void {
-    this.repo
-      .addColorPreset(input)
-      .pipe(takeUntilDestroyed(this.#dref))
-      .subscribe((resp) => {
-        this.store.addColor(resp);
-        this.form.color().value.set(resp.hex);
-        this.notify('Color added.');
-      });
+  async addColor(input: ColorPreset) {
+    await this.store.addColor(input);
+    this.form.color().value.set(input.hex);
+    this.notify('Color added.');
   }
 
-  protected removeIcon(input: string): void {
-    this.repo
-      .removeIconPreset(input)
-      .pipe(takeUntilDestroyed(this.#dref))
-      .subscribe(() => {
-        this.store.removeIcon(input);
-        const newSelected = this.store.icons()[0];
-        this.form.icon().value.set(newSelected);
-        this.notify('Icon removed.');
-      });
+  async removeIcon(input: string) {
+    await this.store.removeIcon(input);
+    const newSelected = this.store.icons()[0];
+    this.form.icon().value.set(newSelected);
+    this.notify('Icon removed.');
   }
 
-  protected addIcon(input: PosIcon): void {
-    this.repo
-      .addIconPreset(input)
-      .pipe(takeUntilDestroyed(this.#dref))
-      .subscribe((resp) => {
-        this.store.addIcon(resp);
-        this.form.color().value.set(resp);
-        this.notify('Icon added.');
-      });
+  async addIcon(input: PosIcon) {
+    await this.store.addIcon(input);
+    this.form.color().value.set(input);
+    this.notify('Icon added.');
   }
 
-  protected removeColor(hex: string): void {
-    this.repo
-      .removeColorPreset(hex)
-      .pipe(takeUntilDestroyed(this.#dref))
-      .subscribe(() => {
-        this.store.removeColor(hex);
-        const newSelected = this.store.colors()[0].hex;
-        this.form.color().value.set(newSelected);
-        this.notify('Color removed.');
-      });
+  async removeColor(hex: string) {
+    await this.store.removeColor(hex);
+    const newSelected = this.store.colors()[0].hex;
+    this.form.color().value.set(newSelected);
+    this.notify('Color removed.');
   }
 
-  protected onAddImage(url: string): void {
-    this.repo
-      .addImagePreset({ url, label: 'TBD' })
-      .pipe(takeUntilDestroyed(this.#dref))
-      .subscribe({
-        next: (resp) => {
-          this.store.addImage(resp);
-          this.form.imageUrl().value.set(url);
-          this.form.imageUrl().markAsDirty();
-          this.notify('Image added!');
-        },
-      });
+  async onAddImage(url: string) {
+    await this.store.addImage({ url, label: 'TBD' });
+    this.form.imageUrl().value.set(url);
+    this.form.imageUrl().markAsDirty();
+    this.notify('Image added!');
   }
 
-  protected onRemoveImage(url: string): void {
-    this.repo
-      .removeImagePreset(url)
-      .pipe(takeUntilDestroyed(this.#dref))
-      .subscribe({
-        next: () => {
-          this.store.removeImage(url);
-          this.form.imageUrl().value.set('');
-          this.form.imageUrl().markAsDirty();
-          this.notify('Image removed!');
-        },
-      });
+  async onRemoveImage(url: string) {
+    await this.store.removeImage(url);
+    this.form.imageUrl().value.set('');
+    this.form.imageUrl().markAsDirty();
+    this.notify('Image removed!');
   }
 
-  protected submit(e: Event): void {
+  async submit(e: Event) {
     e.preventDefault();
     const id = this.category()?.id;
     this.isSubmitting.set(true);
+    const formValue = this.form().value();
     if (this.editMode() && id) {
-      this.repo
-        .updateProductCategory(id, this.form().value())
-        .pipe(
-          finalize(() => this.isSubmitting.set(false)),
-          takeUntilDestroyed(this.#dref),
-        )
-        .subscribe((resp) => {
-          this.store.updateCategory(id, resp);
-          this.notify('Item updated successfully!');
-        });
+      await this.store.patchItem(id, formValue);
+      this.isSubmitting.set(false);
+      this.notify('Item updated successfully!');
     } else {
-      this.repo
-        .addProductCategory(this.form().value())
-        .pipe(
-          finalize(() => this.isSubmitting.set(false)),
-          takeUntilDestroyed(this.#dref),
-        )
-        .subscribe((resp) => {
-          this.store.addCategory(resp);
-          this.category.set(resp);
-          this.notify('Item added successfully!');
-        });
+      // TODO: adjust payload on BE
+      const resp = await this.store.addItem(formValue);
+      this.category.set(resp);
+      this.isSubmitting.set(false);
+      this.notify('Item added successfully!');
     }
   }
 
-  protected removeCategory(id?: string): void {
+  async removeCategory(id?: string) {
     if (!id) return;
     this.isSubmitting.set(true);
-    this.repo
-      .removeProductCategory(id)
-      .pipe(
-        finalize(() => this.isSubmitting.set(false)),
-        takeUntilDestroyed(this.#dref),
-      )
-      .subscribe(() => {
-        this.store.removeCategory(id);
-        const list = this.store.categories();
-        if (list.length) {
-          this.category.set(list[0]);
-        }
-        this.notify('Item removed successfully!');
-      });
+    try {
+      await this.store.removeItem(id);
+      const list = this.store.items();
+      if (list.length) this.category.set(list[0]);
+      this.isSubmitting.set(false);
+      this.notify('Item removed successfully!');
+    } catch (error) {
+      this.isSubmitting.set(false);
+      this.notify(error);
+    }
   }
 
-  private notify(message: string): void {
+  private notify(input: string | unknown): void {
+    const message =
+      typeof input === 'string'
+        ? input
+        : input instanceof Error
+          ? input.message
+          : 'Unknown error';
     this.snackBar.open(message, 'OK', {
       duration: 2600,
       horizontalPosition: 'center',
@@ -235,34 +187,12 @@ export class CategoryForm {
 
   constructor() {
     effect(() => {
-      if (this.editMode()) {
+      if (this.editMode() && this.store.resource.hasValue()) {
         const category = this.category();
-        if (category) {
-          this.form().value.set(category);
-        }
+        if (category) this.form().value.set(category);
       } else {
         this.#setDefaultValue();
       }
     });
-
-    // TODO: do this in app init after logged in.
-    this.repo
-      .getColorPresets()
-      .pipe(takeUntilDestroyed())
-      .subscribe((resp) => {
-        this.store.setColors(resp);
-      });
-    this.repo
-      .getImagePresets()
-      .pipe(takeUntilDestroyed())
-      .subscribe((resp) => {
-        this.store.setImages(resp);
-      });
-    this.repo
-      .getIconPresets()
-      .pipe(takeUntilDestroyed())
-      .subscribe((resp) => {
-        this.store.setIcons(resp);
-      });
   }
 }

@@ -1,2 +1,0 @@
-export type AsideMode = 'edit' | 'create';
-export type FilterType = 'all' | 'active' | 'with-image' | 'no-image';

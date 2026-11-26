@@ -7,6 +7,7 @@ import type {
   Id,
   ImagePreset,
   Order,
+  Paginated,
   PaginatedProduct,
   PatchProduct,
   PatchProductCategory,
@@ -14,6 +15,7 @@ import type {
   PosIcon,
   Product,
   ProductCategory,
+  ProductCategoryQuery,
   ProductQuery,
   ProductStats,
   Receipt,
@@ -23,10 +25,13 @@ import type {
 } from '@lib/shared-domain';
 import {
   AddProductCategorySchema,
+  PaginatedProductCategorySchema,
   PaginatedProductSchema,
   PatchProductCategorySchema,
+  ProductCategoryQuerySchema,
   ProductCategorySchema,
   ProductQuerySchema,
+  QuerySchema,
 } from '@lib/shared-domain';
 import { ObjectUtil, TimeUtil } from '@lib/shared-utils';
 
@@ -239,6 +244,30 @@ export class MockDatabase {
       createdAt: TimeUtil.toUTCNoMs(new Date()),
       updatedAt: TimeUtil.toUTCNoMs(new Date()),
       ...input,
+    });
+  }
+
+  getProductCategories(
+    query: ProductCategoryQuery,
+    actor: User | null = null,
+  ): Paginated<ProductCategory> {
+    this.requireOwner(actor);
+    const q = ProductCategoryQuerySchema.parse(query);
+    const filteredItems = this.productCategories.filter((item) => {
+      if (q.visibility === 'active' && !item.active) return false;
+      if (q.visibility === 'with-image' && !item.imageUrl) return false;
+      if (q.visibility === 'no-image' && item.imageUrl) return false;
+      const name = item.name.toLowerCase();
+      if (q.search) return name.includes(q.search);
+      return true;
+    });
+    const start = q.pageIndex * q.pageSize;
+    return PaginatedProductCategorySchema.parse({
+      items: filteredItems
+        .slice(start, start + q.pageSize)
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+      pageSize: q.pageSize,
+      pageIndex: q.pageIndex,
     });
   }
 

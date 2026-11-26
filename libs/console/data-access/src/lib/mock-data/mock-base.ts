@@ -8,7 +8,6 @@ import { MockAuthRepo } from './repos/mock-auth.repo';
 
 const FAILURE_RATE = 0;
 
-/** Shared plumbing: latency, error propagation, current actor. */
 export abstract class MockBase {
   protected readonly db = inject(MOCK_DB);
   protected readonly auth = inject(MockAuthRepo);
@@ -30,7 +29,6 @@ export abstract class MockBase {
     );
   }
 
-  // ---- Internals ----------------------------------------------------------
   /**
    * Waits to simulate network latency, THEN does the work. Doing it in that order means an
    * aborted read stops early, and a mutation only applies once its "response" is due, like a

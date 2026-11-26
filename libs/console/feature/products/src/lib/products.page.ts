@@ -1,6 +1,5 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, inject, signal, ViewEncapsulation } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCardModule } from '@angular/material/card';
@@ -60,15 +59,5 @@ export class ProductsPage {
 
   openDetail(product: Product): void {
     console.log('TODO: //', product);
-  }
-
-  constructor() {
-    this.catRepo
-      // TODO: Load categories at global level!
-      .getProductCategories()
-      .pipe(takeUntilDestroyed())
-      .subscribe((resp) => {
-        this.catStore.setCategories(resp);
-      });
   }
 }

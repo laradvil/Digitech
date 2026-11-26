@@ -1,15 +1,16 @@
 import { Injectable } from '@angular/core';
-import {
-  Id,
-  ProductCategory,
+import type {
   AddProductCategory,
-  PatchProductCategory,
-  ImagePreset,
-  PosIcon,
   ColorPreset,
+  Id,
+  ImagePreset,
+  Paginated,
+  PatchProductCategory,
+  PosIcon,
+  ProductCategory,
+  ProductCategoryQuery,
 } from '@lib/shared-domain';
 import { ObjectUtil } from '@lib/shared-utils';
-import { Observable } from 'rxjs';
 
 import { ProductCategoryRepo } from '../../repos/product-category.repo';
 import { MockBase } from '../mock-base';
@@ -19,96 +20,89 @@ export class MockProductCategoryRepo
   extends MockBase
   implements ProductCategoryRepo
 {
-  getProductCategory(categoryId: Id): Observable<ProductCategory> {
-    return this.respond(() =>
-      ObjectUtil.copy(this.db.getProductCategory(categoryId)),
-    );
-  }
-
-  addProductCategory(input: AddProductCategory): Observable<ProductCategory> {
-    return this.respond(() => {
-      const result = this.db.addProductCategory(input, this.actor);
-      return ObjectUtil.copy(result);
+  list(query: ProductCategoryQuery): Promise<Paginated<ProductCategory>> {
+    return this.respondInPromise(() => {
+      console.log('request `list(query)` to DB', query);
+      return this.db.getProductCategories(query, this.actor);
     });
   }
 
-  updateProductCategory(
-    categoryId: Id,
-    patch: PatchProductCategory,
-  ): Observable<ProductCategory> {
-    return this.respond(() => {
-      const result = this.db.updateProductCategory(
-        categoryId,
-        patch,
-        this.actor,
-      );
-      return ObjectUtil.copy(result);
+  byId(id: Id): Promise<ProductCategory> {
+    return this.respondInPromise(() => {
+      return this.db.getProductCategory(id);
     });
   }
 
-  removeProductCategory(categoryId: Id): Observable<ProductCategory> {
-    return this.respond(() => {
-      const result = this.db.removeProductCategory(categoryId, this.actor);
-      return ObjectUtil.copy(result);
+  create(input: AddProductCategory): Promise<ProductCategory> {
+    return this.respondInPromise(() => {
+      return this.db.addProductCategory(input, this.actor);
     });
   }
 
-  getProductCategories(): Observable<ProductCategory[]> {
-    return this.respond(() => ObjectUtil.copy(this.db.productCategories));
-  }
-
-  getIconPresets(): Observable<PosIcon[]> {
-    return this.respond(() => ObjectUtil.copy(this.db.posIcons));
-  }
-
-  addIconPreset(input: PosIcon): Observable<PosIcon> {
-    return this.respond(() => {
-      return ObjectUtil.copy(this.db.addProductCategoryIcon(input, this.actor));
+  update(input: ProductCategory): Promise<ProductCategory> {
+    return this.respondInPromise(() => {
+      const { id, ...changes } = input;
+      return this.db.updateProductCategory(id, changes, this.actor);
     });
   }
 
-  removeIconPreset(input: string): Observable<PosIcon> {
-    return this.respond(() => {
-      const resp = this.db.removeProductCategoryIcon(input, this.actor);
-      return ObjectUtil.copy(resp);
+  patch(id: Id, changes: PatchProductCategory): Promise<ProductCategory> {
+    return this.respondInPromise(() => {
+      return this.db.updateProductCategory(id, changes, this.actor);
     });
   }
 
-  getImagePresets(): Observable<ImagePreset[]> {
-    return this.respond(() => ObjectUtil.copy(this.db.images));
-  }
-
-  addImagePreset(input: ImagePreset): Observable<ImagePreset> {
-    return this.respond(() => {
-      return ObjectUtil.copy(
-        this.db.addProductCategoryImage(input, this.actor),
-      );
+  remove(id: Id): Promise<ProductCategory> {
+    return this.respondInPromise(() => {
+      return this.db.removeProductCategory(id, this.actor);
     });
   }
 
-  removeImagePreset(input: string): Observable<ImagePreset> {
-    return this.respond(() => {
-      const resp = this.db.removeProductCategoryImage(input, this.actor);
-      return ObjectUtil.copy(resp);
+  getIconPresets(): Promise<PosIcon[]> {
+    return this.respondInPromise(() => ObjectUtil.copy(this.db.posIcons));
+  }
+
+  addIconPreset(input: PosIcon): Promise<PosIcon> {
+    return this.respondInPromise(() => {
+      return this.db.addProductCategoryIcon(input, this.actor);
     });
   }
 
-  getColorPresets(): Observable<ColorPreset[]> {
-    return this.respond(() => ObjectUtil.copy(this.db.colors));
-  }
-
-  addColorPreset(input: ColorPreset): Observable<ColorPreset> {
-    return this.respond(() => {
-      return ObjectUtil.copy(
-        this.db.addProductCategoryColor(input, this.actor),
-      );
+  removeIconPreset(input: string): Promise<PosIcon> {
+    return this.respondInPromise(() => {
+      return this.db.removeProductCategoryIcon(input, this.actor);
     });
   }
 
-  removeColorPreset(input: string): Observable<ColorPreset> {
-    return this.respond(() => {
-      const resp = this.db.removeProductCategoryColor(input, this.actor);
-      return ObjectUtil.copy(resp);
+  getImagePresets(): Promise<ImagePreset[]> {
+    return this.respondInPromise(() => this.db.images);
+  }
+
+  addImagePreset(input: ImagePreset): Promise<ImagePreset> {
+    return this.respondInPromise(() => {
+      return this.db.addProductCategoryImage(input, this.actor);
+    });
+  }
+
+  removeImagePreset(input: string): Promise<ImagePreset> {
+    return this.respondInPromise(() => {
+      return this.db.removeProductCategoryImage(input, this.actor);
+    });
+  }
+
+  getColorPresets(): Promise<ColorPreset[]> {
+    return this.respondInPromise(() => this.db.colors);
+  }
+
+  addColorPreset(input: ColorPreset): Promise<ColorPreset> {
+    return this.respondInPromise(() => {
+      return this.db.addProductCategoryColor(input, this.actor);
+    });
+  }
+
+  removeColorPreset(input: string): Promise<ColorPreset> {
+    return this.respondInPromise(() => {
+      return this.db.removeProductCategoryColor(input, this.actor);
     });
   }
 }

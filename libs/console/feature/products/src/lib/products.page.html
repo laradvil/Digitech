@@ -46,7 +46,7 @@
         [value]="q.categoryIds"
         (selectionChange)="store.patchQuery({ categoryIds: $event.value })"
       >
-        @for (cat of catStore.categories(); track cat.id) {
+        @for (cat of catStore.items(); track cat.id) {
           <mat-option [value]="cat.id">
             <span class="inline-flex items-center gap-2">
               <span
@@ -117,7 +117,7 @@
     >
       NODES:
     </span>
-    @for (cat of catStore.categories(); track cat.id) {
+    @for (cat of catStore.items(); track cat.id) {
       @let selected = q.categoryIds.includes(cat.id);
       <button
         type="button"
@@ -307,7 +307,7 @@
               class="flex flex-col gap-2.5 border-t border-(--mat-sys-outline-variant) pt-2.5"
             >
               <div class="flex flex-wrap items-center gap-1.5">
-                @let categories = catStore.categoriesMap();
+                @let categories = catStore.itemsMap();
                 @for (catId of product.categoryIds; track catId) {
                   @if (categories[catId]; as cat) {
                     <span
@@ -383,7 +383,7 @@
               </h3>
             </div>
             <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
-              @for (cat of catStore.categories(); track cat.id) {
+              @for (cat of catStore.items(); track cat.id) {
                 <span
                   class="inline-flex items-center gap-1 rounded-sm px-2 py-0.5 font-mono text-[10px] font-semibold"
                   [style.background-color]="tint(cat.color, 14)"

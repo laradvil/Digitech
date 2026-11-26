@@ -61,4 +61,15 @@ export const productCategories: SchemaInput<typeof ProductCategorySchema>[] = [
     color: colors[4].hex,
     icon: ObjectUtil.randomFrom(POS_ICON_PRESETS),
   },
+  {
+    id: 'cat-006',
+    name: 'Candies',
+    code: 'CAT-006',
+    createdAt: TimeUtil.getRelativeIso(1, '08:00:00Z'),
+    updatedAt: TimeUtil.getRelativeIso(1, '08:00:00Z'),
+    imageUrl: ObjectUtil.randomFrom(images).url,
+    color: colors[5].hex,
+    icon: ObjectUtil.randomFrom(POS_ICON_PRESETS),
+    active: false,
+  },
 ];
