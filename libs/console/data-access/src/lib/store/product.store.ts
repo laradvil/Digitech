@@ -1,100 +1,75 @@
-import { debounced, effect, inject, Service, signal } from '@angular/core';
-import { Id, Product, ProductQuery, ProductStats } from '@lib/shared-domain';
+import { computed, inject, resource, Service, signal } from '@angular/core';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { Product, ProductQuery, ProductStats } from '@lib/shared-domain';
 
 import { ProductRepo } from '../repos/product.repo';
 import { ItemsStore } from './product.state';
 
-const RELOAD_DEBOUNCE_MS = 100;
-
-const INITIAL_STATS: ProductStats = {
-  total: 0,
-  active: 0,
-  hidden: 0,
-};
-
 @Service()
-export class ProductStore extends ItemsStore<Product> {
+export class ProductStore extends ItemsStore<Product, ProductQuery> {
   readonly #repo = inject(ProductRepo);
+  readonly #snackBar = inject(MatSnackBar);
 
-  readonly #stats = signal<ProductStats>(INITIAL_STATS);
-  readonly stats = this.#stats.asReadonly();
-  readonly #error = signal<unknown>(null);
-  readonly error = this.#error.asReadonly();
-  readonly #query = signal<ProductQuery | undefined>(undefined);
-  readonly query = debounced(this.#query.asReadonly(), RELOAD_DEBOUNCE_MS);
+  readonly query = this._query.asReadonly();
 
-  async setProductActive(id: Id, isActive: boolean) {
-    await this.#repo.patchActive(id, isActive);
-    this.patch(id, { isActive });
-    this.#stats.update((stats) => {
-      if (isActive) {
-        stats.active = stats.active + 1;
-        if (stats.hidden > 0) stats.hidden = stats.hidden - 1;
-      } else {
-        stats.hidden = stats.hidden + 1;
-        if (stats.active > 0) stats.active = stats.active - 1;
-      }
-      return stats;
+  constructor() {
+    super({
+      _query: signal({
+        search: '',
+        categoryIds: [],
+        visibility: 'all',
+        pageIndex: 0,
+        pageSize: 5,
+        sort: 'createdAt',
+      }),
+      _loader: async (opts) => {
+        return await this.#repo.list(opts.params);
+      },
     });
   }
 
-  async removeProduct(id: Id) {
-    await this.#repo.remove(id);
-    this.remove(id);
+  readonly statsResource = resource<ProductStats, undefined>({
+    defaultValue: {
+      total: 0,
+      active: 0,
+      hidden: 0,
+    },
+    loader: async () => {
+      return await this.#repo.stats();
+    },
+  });
+
+  readonly stats = computed(this.statsResource.value);
+
+  readonly hasActiveQuery = computed(() => {
+    const query = this.query();
+    return (
+      query.search.trim() ||
+      query.categoryIds.length > 0 ||
+      query.visibility !== 'all'
+    );
+  });
+
+  async toggleItemVisibility(
+    product: Product,
+    callback?: (item: Product) => void,
+  ) {
+    const next = !product.isActive;
+    const updated = await this.#repo.patchActive(product.id, next);
+    this.resource.reload();
+    this.statsResource.reload();
+    if (callback) return callback(updated);
+    const msg = `${product.sku} marked as ${next ? 'ACTIVE' : 'HIDDEN'}`;
+    this.#snackBar.open(msg, 'OK', { duration: 2000 });
   }
 
-  async patchProduct(id: Id, input: Product) {
-    const patchedProduct = await this.#repo.patch(id, input);
-    this.patch(id, patchedProduct);
-  }
-
-  async updateProduct(input: Product) {
-    const updatedProduct = await this.#repo.update(input);
-    this.update(updatedProduct);
-  }
-
-  async createProduct(input: Product) {
-    const newProduct = await this.#repo.create(input);
-    this.create(newProduct);
-  }
-
-  async getStats() {
-    const resp = await this.#repo.stats();
-    this.#stats.set(resp);
-  }
-
-  async setQuery(input: ProductQuery) {
-    this.#query.set(input);
-  }
-
-  async reloadList() {
-    if (this.query.hasValue()) {
-      console.log('RELOADING...');
-      this.#query.set({ ...this.query.value() });
-    }
-  }
-
-  async destroyQuery() {
-    this.#query.set(undefined);
-  }
-
-  private async getProducts(query: ProductQuery) {
-    try {
-      const { items } = await this.#repo.list(query);
-      console.log('Products » ', items);
-      this.setAll(items);
-    } catch (e) {
-      this.#error.set(e);
-    }
-  }
-
-  constructor() {
-    super();
-    effect(async (onCleanup) => {
-      if (!this.query.hasValue()) return;
-      await this.getProducts(this.query.value());
-      await this.getStats();
-      onCleanup(() => this.destroyQuery());
+  toggleItemCategory(id: string) {
+    this.patchQuery((query) => {
+      const ids = query.categoryIds;
+      const categoryIds = ids.includes(id)
+        ? ids.filter((x) => x !== id)
+        : [...ids, id];
+      return { ...query, categoryIds };
     });
   }
 }

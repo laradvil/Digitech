@@ -16,6 +16,7 @@ import { MockBase } from '../mock-base';
 export class MockProductRepo extends MockBase implements ProductRepo {
   list(query: ProductQuery): Promise<PaginatedProduct> {
     return this.respondInPromise(() => {
+      console.log('request `list(query)` to DB', query);
       return this.db.getProducts(query, this.actor);
     });
   }

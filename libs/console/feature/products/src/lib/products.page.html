@@ -1,3 +1,5 @@
+@let q = store.query();
+
 <mat-card
   appearance="outlined"
   class="m3-card-surface cyber-corner-bracket flex flex-col gap-4 rounded-3xl! p-4 sm:p-5"
@@ -16,16 +18,16 @@
         matInput
         type="search"
         placeholder="e.g. NX-BRW, ramen, nitro"
-        [value]="search()"
-        (input)="search.set($event.target.value)"
+        [value]="q.search"
+        (input)="store.patchQuery({ search: $event.target.value })"
       />
-      @if (search()) {
+      @if (q.search) {
         <button
           matSuffix
           matIconButton
           type="button"
           aria-label="Clear search"
-          (click)="search.set('')"
+          (click)="store.patchQuery({ search: '' })"
         >
           <mat-icon>close</mat-icon>
         </button>
@@ -41,8 +43,8 @@
       <mat-select
         multiple
         panelClass="pos-select-panel"
-        [value]="categoryIds()"
-        (selectionChange)="categoryIds.set($event.value)"
+        [value]="q.categoryIds"
+        (selectionChange)="store.patchQuery({ categoryIds: $event.value })"
       >
         @for (cat of catStore.categories(); track cat.id) {
           <mat-option [value]="cat.id">
@@ -63,8 +65,8 @@
         class="pos-segmented-toggle"
         aria-label="Visibility filter"
         hideSingleSelectionIndicator
-        [value]="visibility()"
-        (change)="visibility.set($event.value)"
+        [value]="q.visibility"
+        (change)="store.patchQuery({ visibility: $event.value })"
       >
         <mat-button-toggle value="all">
           <span class="toggle-inner-content">
@@ -116,10 +118,10 @@
       NODES:
     </span>
     @for (cat of catStore.categories(); track cat.id) {
-      @let selected = categoryIds().includes(cat.id);
+      @let selected = q.categoryIds.includes(cat.id);
       <button
         type="button"
-        (click)="toggleCategory(cat.id)"
+        (click)="store.toggleItemCategory(cat.id)"
         class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-all"
         [class.cat-chip-selected]="selected"
         [class.cat-chip-idle]="!selected"
@@ -133,21 +135,21 @@
         <span>{{ cat.name }}</span>
       </button>
     }
-    @if (categoryIds().length > 0) {
+    @if (q.categoryIds.length > 0) {
       <button
         type="button"
-        (click)="categoryIds.set([])"
+        (click)="store.patchQuery({ categoryIds: [] })"
         class="shrink-0 cursor-pointer px-2 font-mono text-[11px] text-(--mat-sys-secondary) hover:underline"
       >
-        CLEAR ({{ categoryIds().length }})
+        CLEAR ({{ q.categoryIds.length }})
       </button>
     }
 
-    @if (hasActiveQuery()) {
+    @if (store.hasActiveQuery()) {
       <button
         type="button"
         matButton="outlined"
-        (click)="resetQuery()"
+        (click)="store.resetQuery()"
         class="pos-btn pos-stroked-btn ml-auto h-8.5! min-h-8.5! shrink-0 rounded-full! font-mono! text-xs!"
       >
         <span class="btn-inner-content">
@@ -170,7 +172,7 @@
     <span>
       DISPLAYING
       <strong class="text-on-surface">
-        {{ productsCount() }}
+        {{ store.itemsCount() }}
       </strong>
       OF
       <strong class="text-primary">{{ store.stats().total }}</strong>
@@ -183,7 +185,7 @@
 <!-- ==================================================================
      PRODUCT GRID / COMPACT LIST
      ================================================================== -->
-@if (productsCount() === 0) {
+@if (store.itemsCount() === 0) {
   <mat-card
     appearance="outlined"
     class="m3-card-surface flex flex-col items-center justify-center gap-3 rounded-3xl! p-12 text-center"
@@ -203,7 +205,7 @@
     <button
       type="button"
       matButton="filled"
-      (click)="resetQuery()"
+      (click)="store.resetQuery()"
       class="pos-btn cyber-primary-btn mt-2 rounded-2xl! text-xs! font-bold!"
     >
       <span class="btn-inner-content">
@@ -216,7 +218,7 @@
   <div
     class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4"
   >
-    @for (product of products(); track product.id; let i = $index) {
+    @for (product of store.items(); track product.id; let i = $index) {
       <!-- First row renders immediately; the rest hydrate as they scroll into view -->
       @defer (on viewport; when i < 4) {
         <mat-card
@@ -248,7 +250,9 @@
 
             <button
               type="button"
-              (click)="$event.stopPropagation(); toggleVisibility(product)"
+              (click)="
+                $event.stopPropagation(); store.toggleItemVisibility(product)
+              "
               [matTooltip]="
                 product.isActive
                   ? 'Product active — click to hide'
@@ -348,7 +352,7 @@
   </div>
 } @else {
   <div class="flex flex-col gap-2.5">
-    @for (product of products(); track product.id) {
+    @for (product of store.items(); track product.id) {
       <mat-card
         appearance="outlined"
         role="button"
@@ -415,7 +419,9 @@
 
           <button
             type="button"
-            (click)="$event.stopPropagation(); toggleVisibility(product)"
+            (click)="
+              $event.stopPropagation(); store.toggleItemVisibility(product)
+            "
             class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[11px] font-bold"
             [class.list-status-active]="product.isActive"
             [class.list-status-hidden]="!product.isActive"
@@ -433,7 +439,7 @@
   </div>
 }
 
-@if (productsCount() > 0) {
+@if (store.itemsCount() > 0) {
   @defer (on viewport) {
     <mat-card
       appearance="outlined"
@@ -444,10 +450,10 @@
         aria-label="Select product page"
         showFirstLastButtons
         [length]="store.stats().total"
-        [pageSize]="pageSize()"
-        [pageIndex]="pageIndex()"
-        [pageSizeOptions]="pageSizeOptions"
-        (page)="onPageChange($event)"
+        [pageSize]="q.pageSize"
+        [pageIndex]="q.pageIndex"
+        [pageSizeOptions]="store.pageSizeOptions"
+        (page)="store.patchQuery($event)"
       />
     </mat-card>
   } @placeholder (minimum 150ms) {
