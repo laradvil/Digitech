@@ -1,5 +1,5 @@
 import { computed, Service, signal } from '@angular/core';
-import {
+import type {
   ColorPreset,
   Id,
   ImagePreset,
@@ -8,6 +8,7 @@ import {
   ProductCategory,
   ProductCategoryColorPreset,
 } from '@lib/shared-domain';
+import { EntityMap, ObjectUtil } from '@lib/shared-utils';
 
 @Service()
 export class ProductCategoriesStore {
@@ -21,8 +22,9 @@ export class ProductCategoriesStore {
   readonly colors = this.#colors.asReadonly();
   readonly images = this.#images.asReadonly();
 
-  readonly categoriesMap = computed<Map<Id, ProductCategory>>(() => {
-    return new Map(this.categories().map((c) => [c.id, c] as const));
+  readonly categoriesMap = computed<EntityMap<ProductCategory>>(() => {
+    const categories = this.categories();
+    return ObjectUtil.arrayToEntityMap(categories, (x) => x.id);
   });
 
   readonly activeCategoriesCount = computed(() => {

@@ -4,7 +4,7 @@ export const makePaginatedSchema = <S extends z.ZodType>(item: S) => {
   return z.object({
     items: z.array(item),
     total: z.number().int().min(0),
-    pageIndex: z.number().int().min(1),
+    pageIndex: z.number().int().min(0),
     pageSize: z.number().int().min(1),
   });
 };

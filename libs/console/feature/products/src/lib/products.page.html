@@ -9,9 +9,9 @@
       class="pos-form-field lg:flex-1"
     >
       <mat-label>Search SKU, name or tag</mat-label>
-      <mat-icon matPrefix class="mr-1 ml-3 text-(--mat-sys-primary)"
-        >search</mat-icon
-      >
+      <mat-icon matPrefix class="mr-1 ml-3 text-(--mat-sys-primary)">
+        search
+      </mat-icon>
       <input
         matInput
         type="search"
@@ -21,8 +21,8 @@
       />
       @if (search()) {
         <button
-          matIconButton
           matSuffix
+          matIconButton
           type="button"
           aria-label="Clear search"
           (click)="search.set('')"
@@ -170,10 +170,10 @@
     <span>
       DISPLAYING
       <strong class="text-on-surface">
-        {{ store.total() }}
+        {{ productsCount() }}
       </strong>
       OF
-      <strong class="text-primary">{{ store.totalCount() }}</strong>
+      <strong class="text-primary">{{ store.stats().total }}</strong>
       MATCHING SKUs
     </span>
   </div>
@@ -183,7 +183,7 @@
 <!-- ==================================================================
      PRODUCT GRID / COMPACT LIST
      ================================================================== -->
-@if (store.total() === 0) {
+@if (productsCount() === 0) {
   <mat-card
     appearance="outlined"
     class="m3-card-surface flex flex-col items-center justify-center gap-3 rounded-3xl! p-12 text-center"
@@ -216,7 +216,7 @@
   <div
     class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4"
   >
-    @for (product of store.products(); track product.id; let i = $index) {
+    @for (product of products(); track product.id; let i = $index) {
       <!-- First row renders immediately; the rest hydrate as they scroll into view -->
       @defer (on viewport; when i < 4) {
         <mat-card
@@ -303,9 +303,9 @@
               class="flex flex-col gap-2.5 border-t border-(--mat-sys-outline-variant) pt-2.5"
             >
               <div class="flex flex-wrap items-center gap-1.5">
-                @let catMap = catStore.categoriesMap();
-                @for (id of product.categoryIds; track $index) {
-                  @if (catMap.get(id); as cat) {
+                @let categories = catStore.categoriesMap();
+                @for (catId of product.categoryIds; track catId) {
+                  @if (categories[catId]; as cat) {
                     <span
                       class="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold"
                       [style.background-color]="tint(cat.color, 13)"
@@ -348,7 +348,7 @@
   </div>
 } @else {
   <div class="flex flex-col gap-2.5">
-    @for (product of store.products(); track product.id) {
+    @for (product of products(); track product.id) {
       <mat-card
         appearance="outlined"
         role="button"
@@ -433,7 +433,7 @@
   </div>
 }
 
-@if (store.total() > 0) {
+@if (productsCount() > 0) {
   @defer (on viewport) {
     <mat-card
       appearance="outlined"
@@ -443,7 +443,7 @@
         class="pos-paginator"
         aria-label="Select product page"
         showFirstLastButtons
-        [length]="store.total()"
+        [length]="store.stats().total"
         [pageSize]="pageSize()"
         [pageIndex]="pageIndex()"
         [pageSizeOptions]="pageSizeOptions"
@@ -452,9 +452,9 @@
     </mat-card>
   } @placeholder (minimum 150ms) {
     <mat-card
-      appearance="outlined"
       aria-hidden="true"
+      appearance="outlined"
       class="m3-card-surface h-14 rounded-3xl!"
-    ></mat-card>
+    />
   }
 }

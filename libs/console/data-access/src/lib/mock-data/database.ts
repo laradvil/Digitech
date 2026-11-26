@@ -134,7 +134,7 @@ export class MockDatabase {
     actor: User | null = null,
   ): PaginatedProduct {
     this.requireOwner(actor);
-    console.log("BE", query);
+    // console.log('BE', query);
     const q = ProductQuerySchema.parse(query);
     const filteredItems = this.products.filter((item) => {
       const missmatchName =
@@ -147,9 +147,11 @@ export class MockDatabase {
       if (q.visibility === 'hidden' && item.isActive) return false;
       return true;
     });
-    const start = (q.pageIndex - 1) * q.pageSize;
+    const start = q.pageIndex * q.pageSize;
     return PaginatedProductSchema.parse({
-      items: filteredItems.slice(start, start + q.pageSize),
+      items: filteredItems
+        .slice(start, start + q.pageSize)
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
       total: filteredItems.length,
       pageSize: q.pageSize,
       pageIndex: q.pageIndex,
@@ -179,41 +181,36 @@ export class MockDatabase {
     return created;
   }
 
+  updateProduct(input: Product, actor: User | null = null): Product {
+    this.requireOwner(actor);
+    const found = this.must(this.products, input.id, 'Products');
+    const updated: Product = {
+      ...found,
+      ...input,
+      updatedAt: TimeUtil.toUTCNoMs(new Date()),
+    };
+    this.products = this.products.map((item) => {
+      if (item.id === input.id) item = updated;
+      return item;
+    });
+    return updated;
+  }
+
   patchProduct(
     id: Id,
     input: PatchProduct,
     actor: User | null = null,
   ): Product {
     this.requireOwner(actor);
-    let updated = this.must(this.products, id, 'Products');
+    const found = this.must(this.products, id, 'Products');
+    const updated: Product = {
+      ...found,
+      ...input,
+      updatedAt: TimeUtil.toUTCNoMs(new Date()),
+    };
     this.products = this.products.map((item) => {
-      if (item.id === id) {
-        updated = {
-          ...item,
-          ...input,
-          updatedAt: TimeUtil.toUTCNoMs(new Date()),
-        };
-      }
-      return updated;
-    });
-    return updated;
-  }
-
-  patchProductActive(
-    id: Id,
-    isActive: boolean,
-    actor: User | null = null,
-  ): Product {
-    this.requireOwner(actor);
-    let updated = this.must(this.products, id, 'Products');
-    this.products = this.products.map((item) => {
-      if (item.id !== id) return item;
-      updated = {
-        ...item,
-        isActive,
-        updatedAt: TimeUtil.toUTCNoMs(new Date()),
-      };
-      return updated;
+      if (item.id === id) item = updated;
+      return item;
     });
     return updated;
   }

@@ -4,8 +4,8 @@ import { ObjectUtil, TimeUtil } from '@lib/shared-utils';
 import { PRODUCT_CATEGORY_IMAGE_PRESETS } from '../constants/product-category-image-presets';
 import { productCategories } from './product-categories';
 
-function randCat() {
-  return ObjectUtil.randomFrom(productCategories).id;
+function randCategoryIds() {
+  return ObjectUtil.randomFromList(productCategories, 3).map((x) => x.id);
 }
 
 function randImg() {
@@ -17,7 +17,7 @@ export const products: SchemaInput<typeof ProductSchema>[] = [
     id: 'p-001',
     sku: 'P-001',
     name: 'Nasi Goreng Spesial',
-    categoryIds: [randCat()],
+    categoryIds: randCategoryIds(),
     cost: 12_000,
     taxRate: 0,
     description: 'lorem ipsum',
@@ -31,7 +31,7 @@ export const products: SchemaInput<typeof ProductSchema>[] = [
   },
   {
     id: 'p-002',
-    categoryIds: [randCat()],
+    categoryIds: randCategoryIds(),
     name: 'Meat Ball Ramen',
     sku: 'P-002',
     price: 20_000,
@@ -48,7 +48,7 @@ export const products: SchemaInput<typeof ProductSchema>[] = [
   },
   {
     id: 'p-003',
-    categoryIds: [randCat(), randCat()],
+    categoryIds: randCategoryIds(),
     name: 'Ayam Geprek',
     sku: 'P-003',
     price: 22_000,
@@ -63,7 +63,7 @@ export const products: SchemaInput<typeof ProductSchema>[] = [
   {
     id: 'p-004',
     sku: 'P-004',
-    categoryIds: [randCat()],
+    categoryIds: randCategoryIds(),
     name: 'Es Teh Manis',
     price: 5_000,
     cost: 2_000,
@@ -75,7 +75,7 @@ export const products: SchemaInput<typeof ProductSchema>[] = [
   },
   {
     id: 'p-005',
-    categoryIds: [randCat(), randCat()],
+    categoryIds: randCategoryIds(),
     sku: 'P-005',
     name: 'Kopi Susu',
     station: 'BARISTA_BAR',
@@ -93,7 +93,7 @@ export const products: SchemaInput<typeof ProductSchema>[] = [
   {
     id: 'p-006',
     sku: 'P-006',
-    categoryIds: [randCat()],
+    categoryIds: randCategoryIds(),
     name: 'Air Mineral',
     price: 4_000,
     cost: 1_000,
@@ -106,7 +106,7 @@ export const products: SchemaInput<typeof ProductSchema>[] = [
   {
     id: 'p-007',
     sku: 'P-007',
-    categoryIds: [randCat()],
+    categoryIds: randCategoryIds(),
     name: 'Kerupuk',
     price: 3_000,
     cost: 1_000,
@@ -119,7 +119,7 @@ export const products: SchemaInput<typeof ProductSchema>[] = [
   {
     id: 'p-008',
     sku: 'P-008',
-    categoryIds: [randCat(), randCat(), randCat()],
+    categoryIds: randCategoryIds(),
     name: 'Lemon Ice',
     price: 8_000,
     stock: 25,
@@ -132,7 +132,7 @@ export const products: SchemaInput<typeof ProductSchema>[] = [
   {
     id: 'p-009',
     sku: 'P-009',
-    categoryIds: [randCat()],
+    categoryIds: randCategoryIds(),
     name: 'Avocado Juice',
     price: 28_000,
     cost: 14_000,

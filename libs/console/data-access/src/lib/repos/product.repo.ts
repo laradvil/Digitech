@@ -1,4 +1,3 @@
-import { ResourceRef, Signal } from '@angular/core';
 import {
     AddProduct,
     Id,
@@ -10,18 +9,14 @@ import {
 } from '@lib/shared-domain';
 
 export abstract class ProductRepo {
-  /** Return `undefined` from the reactive source when idle (no active query). */
-  abstract pageResource(
-    query: Signal<ProductQuery | undefined>,
-    refreshTick: Signal<number>,
-  ): ResourceRef<PaginatedProduct | undefined>;
-
-  abstract statsResource(
-    refreshTick: Signal<number>,
-  ): ResourceRef<ProductStats>;
-
-  abstract create(product: AddProduct): Promise<Product>;
-  abstract update(id: Id, product: PatchProduct): Promise<Product>;
+  abstract list(
+    query: ProductQuery,
+    signal?: AbortSignal,
+  ): Promise<PaginatedProduct>;
+  abstract stats(signal?: AbortSignal): Promise<ProductStats>;
+  abstract create(input: AddProduct): Promise<Product>;
+  abstract patch(id: Id, input: PatchProduct): Promise<Product>;
+  abstract update(input: Product): Promise<Product>;
   abstract patchActive(id: Id, isActive: boolean): Promise<Product>;
-  abstract delete(id: Id): Promise<Product>;
+  abstract remove(id: Id): Promise<Product>;
 }

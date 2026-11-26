@@ -2,12 +2,12 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import {
   Component,
   computed,
-  debounced,
   effect,
   inject,
   signal,
   ViewEncapsulation,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCardModule } from '@angular/material/card';
@@ -20,17 +20,11 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouteTransitionService } from '@lib/console-core';
 import {
-  ProductCategoriesStore,
+  ProductCategoriesStore as CategoryStore,
   ProductCategoryRepo,
   ProductStore,
 } from '@lib/console-data-access';
-import {
-  Id,
-  Product,
-  ProductQuery,
-  ViewLayout,
-  VisibilityFilter,
-} from '@lib/shared-domain';
+import { Id, Product, ViewLayout, VisibilityFilter } from '@lib/shared-domain';
 
 @Component({
   selector: 'pos-console-feature-products-page',
@@ -56,47 +50,36 @@ export class ProductsPage {
   readonly snackBar = inject(MatSnackBar);
   readonly transitions = inject(RouteTransitionService);
   readonly store = inject(ProductStore);
-  readonly catStore = inject(ProductCategoriesStore);
+  readonly catStore = inject(CategoryStore);
+  readonly products = computed(() => {
+    const visibility = this.visibility();
+    return this.store.items().filter((item) => {
+      if (visibility === 'hidden') return !item.isActive;
+      return item;
+    });
+  });
+  readonly productsCount = computed(() => {
+    return this.products().length;
+  });
 
+  readonly viewLayout = signal<ViewLayout>('grid');
   readonly search = signal('');
   readonly categoryIds = signal<Id[]>([]);
   readonly visibility = signal<VisibilityFilter>('all');
-  readonly pageIndex = signal(1);
-  readonly pageSize = signal(10);
-  readonly viewLayout = signal<ViewLayout>('grid');
+  readonly pageIndex = signal(0);
+  readonly pageSize = signal(5);
 
   protected readonly pageSizeOptions = [4, 8, 12, 24];
 
-  readonly query = debounced(
-    computed<ProductQuery>(() => ({
-      search: this.search(),
-      categoryIds: this.categoryIds(),
-      visibility: this.visibility(),
-      pageSize: this.pageSize(),
-      pageIndex: this.pageIndex(),
-    })),
-    100,
-  );
-
   readonly hasActiveQuery = computed(() => {
-    const q = this.query.value();
-    return Boolean(
-      q.search.trim() || q.categoryIds.length > 0 || q.visibility !== 'all',
+    if (!this.store.query.hasValue()) return false;
+    const value = this.store.query.value();
+    return (
+      value.search.trim() ||
+      value.categoryIds.length > 0 ||
+      value.visibility !== 'all'
     );
   });
-
-  constructor() {
-    // TODO: Load categories at global level!
-    this.catRepo.getProductCategories().subscribe((resp) => {
-      this.catStore.setCategories(resp);
-    });
-
-    effect((onCleanup) => {
-      const query = this.query.value();
-      this.store.setQuery(query);
-      onCleanup(() => this.store.setQuery(undefined));
-    });
-  }
 
   protected toggleLayout(): void {
     this.transitions.run(() =>
@@ -114,7 +97,7 @@ export class ProductsPage {
 
   protected async toggleVisibility(product: Product) {
     const next = !product.isActive;
-    await this.store.setActive(product.id, next);
+    await this.store.setProductActive(product.id, next);
     this.snackBar.open(
       `${product.sku} marked as ${next ? 'ACTIVE' : 'HIDDEN'}`,
       'OK',
@@ -125,6 +108,7 @@ export class ProductsPage {
   }
 
   onPageChange(e: PageEvent): void {
+    console.warn('Page changes', e);
     this.pageIndex.set(e.pageIndex);
     this.pageSize.set(e.pageSize);
   }
@@ -137,11 +121,34 @@ export class ProductsPage {
     this.search.set('');
     this.categoryIds.set([]);
     this.visibility.set('all');
-    this.pageIndex.set(1);
-    this.pageSize.set(10);
+    this.pageIndex.set(0);
+    this.pageSize.set(5);
   }
 
   openDetail(product: Product): void {
     console.log('TODO: //', product);
+  }
+
+  constructor() {
+    effect(() => {
+      if (this.catStore.categories().length) {
+        console.log('Visibility', this.visibility());
+        this.store.setQuery({
+          search: this.search(),
+          categoryIds: this.categoryIds(),
+          visibility: this.visibility(),
+          pageIndex: this.pageIndex(),
+          pageSize: this.pageSize(),
+          sort: 'createdAt',
+        });
+      }
+    });
+    // TODO: Load categories at global level!
+    this.catRepo
+      .getProductCategories()
+      .pipe(takeUntilDestroyed())
+      .subscribe((resp) => {
+        this.catStore.setCategories(resp);
+      });
   }
 }

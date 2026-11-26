@@ -27,13 +27,16 @@ export const ProductSchema = z.object({
 
 export type Product = z.infer<typeof ProductSchema>;
 
-export const ProductQuerySchema = z.object({
-  search: z.string().trim().toLowerCase().default(''),
-  categoryIds: z.array(IdSchema).default([]),
-  visibility: VisibilityFilterSchema.default("all"),
-  pageIndex: z.number().int().default(1),
-  pageSize: z.number().int().default(10),
-}).readonly();
+export const ProductQuerySchema = z
+  .object({
+    search: z.string().trim().toLowerCase().default(''),
+    categoryIds: z.array(IdSchema).default([]),
+    visibility: VisibilityFilterSchema.default('all'),
+    pageIndex: z.int().nonnegative().default(0),
+    pageSize: z.int().nonnegative().default(5),
+    sort: z.string().default('createdAt'),
+  })
+  .readonly();
 
 export type ProductQuery = z.infer<typeof ProductQuerySchema>;
 
