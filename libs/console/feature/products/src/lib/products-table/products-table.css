@@ -1,0 +1,60 @@
+pos-console-feature-products-table {
+  --mat-table-row-item-container-height: 4.5rem;
+
+  .pos-mat-table {
+    width: max-content;
+    background: transparent !important;
+
+    .mat-mdc-header-row {
+      background-color: var(--mat-sys-surface-container-high) !important;
+      height: 44px !important;
+    }
+
+    .mat-mdc-header-cell {
+      color: var(--mat-sys-on-surface-variant) !important;
+      font-family: 'JetBrains Mono', monospace !important;
+      font-size: 11px !important;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom-color: var(--mat-sys-outline-variant) !important;
+    }
+
+    .mat-mdc-row:hover {
+      background-color: color-mix(in srgb,
+          var(--mat-sys-primary) 6%,
+          transparent) !important;
+    }
+
+    .mat-mdc-cell {
+      border-bottom-color: var(--mat-sys-outline-variant) !important;
+    }
+
+    .mat-column-index {
+      max-width: 5rem;
+    }
+
+    .mat-column-name {
+      max-width: 18rem;
+    }
+
+    .mat-column-price {
+      max-width: 10rem;
+    }
+
+    .mat-column-description {
+      min-width: 10rem;
+    }
+
+    .mat-column-sku {
+      max-width: 8rem;
+    }
+
+    .mat-column-status {
+      max-width: 10rem;
+    }
+
+    .mat-column-createdAt {
+      width: 5rem;
+    }
+  }
+}

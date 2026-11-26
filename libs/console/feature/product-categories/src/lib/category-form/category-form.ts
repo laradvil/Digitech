@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -21,6 +22,10 @@ import {
   ProductCategoryRepo,
 } from '@lib/console-data-access';
 import { ColorInput } from '@lib/console-ui-color-input';
+import {
+  ConfirmationDialog,
+  ConfirmDialogData,
+} from '@lib/console-ui-confirmation-dialog';
 import { IconSelectInput } from '@lib/console-ui-icon-select-input';
 import { ImageSelectInput } from '@lib/console-ui-image-select-input';
 import {
@@ -141,8 +146,40 @@ export class CategoryForm {
     }
   }
 
-  async removeCategory(id?: string) {
-    if (!id) return;
+  protected readonly dialog = inject(MatDialog);
+
+  async removeCategory(categoryId?: string) {
+    if (!categoryId) return;
+    const data: ConfirmDialogData = {
+      title: 'Confirm Removal',
+      subtitle: 'Remove product category',
+      message:
+        "Are you sure to remove this product category? This action can't be undone, proceed with caution.",
+      confirmText: 'Yes, confirm',
+      cancelText: 'Cancel',
+      tone: 'danger',
+    };
+    const { ConfirmationDialog: DialogComponent } =
+      await import('@lib/console-ui-confirmation-dialog');
+    const ref = this.dialog.open<
+      ConfirmationDialog,
+      ConfirmDialogData,
+      boolean
+    >(DialogComponent, {
+      width: '480px',
+      maxWidth: '96vw',
+      panelClass: 'pos-cyber-dialog',
+      backdropClass: 'pos-dialog-backdrop-blur',
+      data,
+    });
+    ref.afterClosed().subscribe(async (confirmed) => {
+      if (confirmed) {
+        await this.proceedRemoval(categoryId);
+      }
+    });
+  }
+
+  private async proceedRemoval(id: string) {
     this.isSubmitting.set(true);
     try {
       await this.store.removeItem(id);
@@ -163,8 +200,11 @@ export class CategoryForm {
         : input instanceof Error
           ? input.message
           : 'Unknown error';
+    const containerClass =
+      input instanceof Error ? 'container-error' : 'container-primary';
     this.snackBar.open(message, 'OK', {
-      duration: 2600,
+      duration: 5_000,
+      panelClass: ['pos-snack-bar-panel', containerClass],
       horizontalPosition: 'center',
       verticalPosition: 'bottom',
     });

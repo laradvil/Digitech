@@ -75,10 +75,10 @@
   <div class="border-outline-variant flex items-center gap-2.5 border-t pt-3">
     @if (isEditMode) {
       <button
-        matIconButton="filled"
         type="button"
         class="shrink-0 text-red-500/80!"
         matTooltip="Delete Category"
+        matIconButton="filled"
         (click)="removeCategory(category()?.id)"
       >
         <mat-icon>delete</mat-icon>

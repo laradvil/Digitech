@@ -1,22 +1,30 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { CurrencyPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, inject, signal, ViewEncapsulation } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCardModule } from '@angular/material/card';
+import {
+  MatChipSelectionChange,
+  MatChipsModule,
+} from '@angular/material/chips';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { RouteTransitionService } from '@lib/console-core';
+import { BreakpointService, RouteTransitionService } from '@lib/console-core';
 import {
   ProductCategoriesStore as CategoryStore,
-  ProductCategoryRepo,
-  ProductRepo,
   ProductStore,
 } from '@lib/console-data-access';
+import { FilterPill, FilterPillOptions } from '@lib/console-ui-filter-pill';
+import { SimpleSearch } from '@lib/console-ui-simple-search';
+import { SimpleTabs, TabOptions } from '@lib/console-ui-simple-tabs';
 import { Product, ViewLayout } from '@lib/shared-domain';
+import { ObjectUtil } from '@lib/shared-utils';
+
+import { ProductsTable } from './products-table/products-table';
 
 @Component({
   selector: 'pos-console-feature-products-page',
@@ -26,6 +34,7 @@ import { Product, ViewLayout } from '@lib/shared-domain';
   imports: [
     CurrencyPipe,
     DatePipe,
+    NgTemplateOutlet,
     MatButtonModule,
     MatButtonToggleModule,
     MatCardModule,
@@ -35,16 +44,31 @@ import { Product, ViewLayout } from '@lib/shared-domain';
     MatPaginatorModule,
     MatSelectModule,
     MatTooltipModule,
+    MatChipsModule,
+
+    FilterPill,
+    SimpleTabs,
+    SimpleSearch,
+    ProductsTable,
   ],
 })
 export class ProductsPage {
-  readonly repo = inject(ProductRepo);
+  readonly bp = inject(BreakpointService);
   readonly store = inject(ProductStore);
-  readonly catRepo = inject(ProductCategoryRepo);
   readonly transitions = inject(RouteTransitionService);
   readonly catStore = inject(CategoryStore);
-  readonly viewLayout = signal<ViewLayout>('grid');
+  readonly viewLayout = signal<ViewLayout>('compact');
 
+  readonly tabOptions: TabOptions = [
+    { label: 'Grid', value: 'grid', icon: 'grid_view' },
+    { label: 'Compact', value: 'compact', icon: 'table_rows' },
+  ];
+
+  readonly visibilityOptions: FilterPillOptions = [
+    { label: 'All', value: 'all' },
+    { label: 'Active', value: 'active' },
+    { label: 'Hidden', value: 'hidden' },
+  ];
   protected toggleLayout(): void {
     this.transitions.run(() =>
       this.viewLayout.update((x) => {
@@ -55,6 +79,18 @@ export class ProductsPage {
 
   protected tint(color: string, percent: number): string {
     return `color-mix(in srgb, ${color} ${percent}%, transparent)`;
+  }
+
+  categoryChanges(e: MatChipSelectionChange) {
+    const selectedId = e.source.value;
+    this.store.patchQuery((query) => {
+      if (e.selected) {
+        query.categoryIds = [...query.categoryIds, selectedId];
+      } else {
+        query.categoryIds = query.categoryIds.filter((id) => id !== selectedId);
+      }
+      return ObjectUtil.copy(query);
+    });
   }
 
   openDetail(product: Product): void {

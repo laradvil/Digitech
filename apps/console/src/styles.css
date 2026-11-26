@@ -105,6 +105,7 @@ body {
 }
 
 @keyframes pos-keyframes-pulse {
+
   0%,
   100% {
     opacity: 1;
@@ -123,9 +124,50 @@ body {
 
 .cyber-grid-bg {
   --grid-color: var(--mat-sys-surface-container-high);
-
   background-image:
     linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
   background-size: 32px 32px;
+}
+
+/*
+* TODO: integrate these accent colors nicely:
+* See dialog-shell styles.
+*/
+.pos-fill-danger {
+  background-color: #f43f5e !important;
+  color: #ffffff !important;
+}
+
+.pos-fill-warning {
+  background-color: #f59e0b !important;
+  color: #090d16 !important;
+}
+
+.pos-snack-bar-panel {
+  &.container-error {
+    --mat-snack-bar-container-color: #f43f5e;
+    --mat-snack-bar-supporting-text-color: #ffffff;
+    --mat-snack-bar-button-color: var(--color-on-surface);
+    box-shadow: 0 0 14px #f43f5e !important;
+  }
+
+  &.container-primary {
+    --mat-snack-bar-container-color: var(--mat-sys-primary);
+    --mat-snack-bar-supporting-text-color: var(--color-on-primary);
+    --mat-snack-bar-button-color: var(--color-on-primary);
+    /* TODO: integrate this box shadow for all accent color; */
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.65),
+      var(--cyber-glow) !important;
+  }
+
+  &.container-warning {
+    --mat-snack-bar-container-color: #f59e0b;
+    --mat-snack-bar-supporting-text-color: #090d16;
+    --mat-snack-bar-button-color: #090d16;
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.65),
+      var(--cyber-glow) !important;
+  }
 }

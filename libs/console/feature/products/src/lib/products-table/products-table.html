@@ -1,0 +1,129 @@
+@let q = store.query();
+<div class="pos-card-surface overflow-hidden rounded-3xl">
+  <div class="w-full max-w-full overflow-x-auto">
+    <mat-table [dataSource]="store.items()" class="pos-mat-table">
+      <ng-container matColumnDef="index">
+        <mat-header-cell mat-header-cell *matHeaderCellDef>
+          <span class="text-nowrap"># No.</span>
+        </mat-header-cell>
+        <mat-cell mat-cell *matCellDef="let i = index">
+          {{ i + 1 }}
+        </mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="name">
+        <mat-header-cell mat-header-cell *matHeaderCellDef>
+          Product
+        </mat-header-cell>
+        <mat-cell mat-cell *matCellDef="let item">
+          <div class="flex items-center gap-3 py-1">
+            <span
+              class="h-8 w-1.5 shrink-0 rounded-full"
+              [style.background-color]="item.color"
+            ></span>
+            @if (item.imageUrl) {
+              <img
+                [src]="item.imageUrl"
+                [alt]="item.name"
+                class="h-9 w-9 shrink-0 rounded-xl border border-white/15 object-cover"
+              />
+            } @else {
+              @let catMap = catStore.itemsMap();
+              @if (catMap[q.categoryIds[0]]; as cat) {
+                <div
+                  class="border-outline-variant flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border"
+                  [style.background-color]="hexToRgba(cat.color, 0.16)"
+                  [style.colorcatitem.color"
+                >
+                  <mat-icon class="text-[18px]!">
+                    {{ cat.icon }}
+                  </mat-icon>
+                </div>
+              }
+            }
+            <span>{{ item.name }}</span>
+          </div>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="price">
+        <mat-header-cell mat-header-cell *matHeaderCellDef>
+          Price
+        </mat-header-cell>
+        <mat-cell mat-cell *matCellDef="let item">
+          <span
+            class="bg-surface-container-high text-on-surface-variant rounded-lg px-2.5 py-1 font-mono text-xs whitespace-nowrap"
+          >
+            {{ item.price }}
+          </span>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="description">
+        <mat-header-cell mat-header-cell *matHeaderCellDef>
+          Description
+        </mat-header-cell>
+        <mat-cell mat-cell *matCellDef="let item">
+          <span class="text-on-surface-variant font-mono text-xs line-clamp-3">
+            {{ item.description ?? 'No description available' }}
+          </span>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="sku">
+        <mat-header-cell mat-header-cell *matHeaderCellDef class="text-right!">
+          SKU
+        </mat-header-cell>
+        <mat-cell
+          mat-cell
+          *matCellDef="let item"
+          class="text-on-surface text-right! font-mono text-xs font-bold"
+        >
+          {{ item.sku }}
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <mat-header-cell mat-header-cell *matHeaderCellDef>
+          Status
+        </mat-header-cell>
+        <mat-cell mat-cell *matCellDef="let cat">
+          @if (cat.isActive) {
+            <span
+              class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-500"
+            >
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+              ACTIVE
+            </span>
+          } @else {
+            <span
+              class="text-on-surface-variant inline-flex items-center gap-1.5 rounded-full bg-slate-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold"
+            >
+              HIDDEN
+            </span>
+          }
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="createdAt">
+        <mat-header-cell mat-header-cell *matHeaderCellDef class="text-right!">
+          Created at
+        </mat-header-cell>
+        <mat-cell
+          mat-cell
+          *matCellDef="let item"
+          class="text-on-surface text-right! font-mono text-xs font-bold"
+        >
+          {{ item.createdAt | date: 'dd MMM yyyy' }}
+        </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumns" />
+      <mat-row
+        matRipple
+        (click)="viewItem(row.id)"
+        *matRowDef="let row; columns: displayedColumns"
+        class="cursor-pointer transition-colors"
+      />
+    </mat-table>
+  </div>
+</div>

@@ -17,7 +17,6 @@ export class CategoriesTable {
   readonly selectedId = model<string>();
   readonly editMode = model(false);
 
-  // readonly displayedColumns = ["category", "code", "visual", "routing", "skus", "status"];
   readonly displayedColumns = ['category', 'code', 'visual', 'skus', 'status'];
 
   hexToRgba(hex: string, alpha: number) {
