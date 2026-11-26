@@ -1,12 +1,5 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import {
-  Component,
-  computed,
-  inject,
-  resource,
-  signal,
-  ViewEncapsulation,
-} from '@angular/core';
+import { Component, inject, signal, ViewEncapsulation } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -14,9 +7,8 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouteTransitionService } from '@lib/console-core';
 import {
@@ -25,28 +17,7 @@ import {
   ProductRepo,
   ProductStore,
 } from '@lib/console-data-access';
-import {
-  PaginatedProduct,
-  Product,
-  ProductQuery,
-  ProductStats,
-  ViewLayout,
-} from '@lib/shared-domain';
-
-const INITIAL_STATS: ProductStats = {
-  total: 0,
-  active: 0,
-  hidden: 0,
-};
-
-const INITIAL_QUERY: ProductQuery = {
-  search: '',
-  categoryIds: [],
-  visibility: 'all',
-  pageIndex: 0,
-  pageSize: 5,
-  sort: 'createdAt',
-};
+import { Product, ViewLayout } from '@lib/shared-domain';
 
 @Component({
   selector: 'pos-console-feature-products-page',

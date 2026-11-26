@@ -5,6 +5,7 @@ import { ISODateSchema } from './date';
 import { IdSchema } from './id';
 import { MoneySchema } from './money';
 import { makePaginatedSchema } from './paging';
+import { QuerySchema } from './query';
 import { VisibilityFilterSchema } from './ui/view';
 
 export const ProductSchema = z.object({
@@ -27,16 +28,10 @@ export const ProductSchema = z.object({
 
 export type Product = z.infer<typeof ProductSchema>;
 
-export const ProductQuerySchema = z
-  .object({
-    search: z.string().trim().toLowerCase().default(''),
-    categoryIds: z.array(IdSchema).default([]),
-    visibility: VisibilityFilterSchema.default('all'),
-    pageIndex: z.int().nonnegative().default(0),
-    pageSize: z.int().nonnegative().default(5),
-    sort: z.string().default('createdAt'),
-  })
-  .readonly();
+export const ProductQuerySchema = QuerySchema.extend({
+  categoryIds: z.array(IdSchema).default([]),
+  visibility: VisibilityFilterSchema.default('all'),
+});
 
 export type ProductQuery = z.infer<typeof ProductQuerySchema>;
 

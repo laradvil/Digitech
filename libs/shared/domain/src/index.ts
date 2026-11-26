@@ -18,6 +18,7 @@ export * from './lib/product-category';
 export * from './lib/product-category-color';
 export * from './lib/product-category-input';
 export * from './lib/product-input';
+export * from './lib/query';
 export * from './lib/receipt';
 export * from './lib/receipt-line';
 export * from './lib/schema-input';

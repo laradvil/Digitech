@@ -9,7 +9,6 @@ import type {
 } from '@lib/shared-domain';
 import { Observable } from 'rxjs';
 
-/** gotta cache this in a store at app start. */
 export abstract class ProductCategoryRepo {
   abstract getProductCategories(): Observable<ProductCategory[]>;
   abstract getProductCategory(categoryId: Id): Observable<ProductCategory>;

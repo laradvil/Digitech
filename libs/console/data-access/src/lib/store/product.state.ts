@@ -1,51 +1,46 @@
 import {
   computed,
+  debounced,
+  Resource,
   resource,
   ResourceLoader,
   WritableResource,
   WritableSignal,
 } from '@angular/core';
-import { Id } from '@lib/shared-domain';
-
-type Paginated<T> = {
-  items: T[];
-  pageIndex: number;
-  pageSize: number;
-};
-
-type Query = {
-  search: string;
-  sort: string;
-  pageIndex: number;
-  pageSize: number;
-};
+import { Id, Paginated, Query } from '@lib/shared-domain';
 
 export type StoreLoaderOptions<T, Q> = {
-  _query: WritableSignal<Q>;
-  _loader: ResourceLoader<Paginated<T>, Q>;
+  query: WritableSignal<Q>;
+  loader: ResourceLoader<Paginated<T>, Q>;
+  resourceId?: string;
+  debounceTime?: number;
 };
 
 export class ItemsStore<T extends { id: Id }, Q extends Query> {
-  readonly pageSizeOptions = [4, 8, 12, 24];
+  readonly pageSizeOptions = [5, 10, 25, 50, 100];
 
-  readonly _query: WritableSignal<Q>;
-  readonly _loader: ResourceLoader<Paginated<T>, Q>;
-  readonly resource: WritableResource<Paginated<T> | undefined>;
+  protected readonly _query: WritableSignal<Q>;
+  protected readonly _debouncedQuery: Resource<Q>;
+  protected readonly _loader: ResourceLoader<Paginated<T>, Q>;
+  protected readonly _resource: WritableResource<Paginated<T> | undefined>;
   readonly initialQuery: Q;
+  readonly _debounceTime = 100;
 
   constructor(options: StoreLoaderOptions<T, Q>) {
-    this._query = options._query;
-    this.initialQuery = options._query();
-    this._loader = options._loader;
-    this.resource = resource<Paginated<T>, Q>({
-      params: () => this._query(),
+    this.initialQuery = options.query();
+    this._query = options.query;
+    this._loader = options.loader;
+    this._debouncedQuery = debounced(this._query, options.debounceTime ?? 500);
+    this._resource = resource<Paginated<T>, Q>({
+      id: options.resourceId,
+      params: () => this._debouncedQuery.value(),
       loader: this._loader,
     });
   }
 
   readonly items = computed(() => {
-    if (!this.resource.hasValue()) return [];
-    return this.resource.value().items;
+    if (!this._resource.hasValue()) return [];
+    return this._resource.value().items;
   });
 
   readonly itemsCount = computed(() => this.items().length);
@@ -63,16 +58,16 @@ export class ItemsStore<T extends { id: Id }, Q extends Query> {
   }
 
   protected create(input: T): void {
-    if (!this.resource.hasValue()) return;
-    this.resource.update((resource) => {
+    if (!this._resource.hasValue()) return;
+    this._resource.update((resource) => {
       const items = [...resource.items, input];
       return { ...resource, items };
     });
   }
 
   protected update(input: T): void {
-    if (!this.resource.hasValue()) return;
-    this.resource.update((resource) => {
+    if (!this._resource.hasValue()) return;
+    this._resource.update((resource) => {
       const items = resource.items.map((item) => {
         if (item.id === input.id) {
           item = { ...item, ...input };
@@ -84,8 +79,8 @@ export class ItemsStore<T extends { id: Id }, Q extends Query> {
   }
 
   protected patch(id: Id, input: Partial<Omit<T, 'id'>>): void {
-    if (!this.resource.hasValue()) return;
-    this.resource.update((resource) => {
+    if (!this._resource.hasValue()) return;
+    this._resource.update((resource) => {
       const items = resource.items.map((item) => {
         if (item.id === id) {
           item = { ...item, ...input };
@@ -97,8 +92,8 @@ export class ItemsStore<T extends { id: Id }, Q extends Query> {
   }
 
   protected remove(id: Id): void {
-    if (!this.resource.hasValue()) return;
-    this.resource.update((resource) => {
+    if (!this._resource.hasValue()) return;
+    this._resource.update((resource) => {
       const items = resource.items.filter((item) => item.id !== id);
       return { ...resource, items };
     });

@@ -152,7 +152,6 @@ export class MockDatabase {
       items: filteredItems
         .slice(start, start + q.pageSize)
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-      total: filteredItems.length,
       pageSize: q.pageSize,
       pageIndex: q.pageIndex,
     });

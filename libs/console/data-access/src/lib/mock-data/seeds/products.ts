@@ -5,7 +5,7 @@ import { PRODUCT_CATEGORY_IMAGE_PRESETS } from '../constants/product-category-im
 import { productCategories } from './product-categories';
 
 function randCategoryIds() {
-  return ObjectUtil.randomFromList(productCategories, 3).map((x) => x.id);
+  return ObjectUtil.randomFromList(productCategories, 2).map((x) => x.id);
 }
 
 function randImg() {
