@@ -33,3 +33,5 @@ nx g @nx/angular:library \
 ## TODO
 
 - [ ] Unify breakpoints to match both tailwind and M3
+- [ ] Make custom blend of TW4 + M3 for accent colors
+- [ ] No need to validate API response, just make sure to validate all input.

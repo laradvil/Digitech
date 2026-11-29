@@ -80,6 +80,7 @@ export class ProductsPage {
     { label: 'Active', value: 'active' },
     { label: 'Hidden', value: 'hidden' },
   ];
+
   protected toggleLayout(): void {
     this.transitions.run(() =>
       this.viewLayout.update((x) => {
