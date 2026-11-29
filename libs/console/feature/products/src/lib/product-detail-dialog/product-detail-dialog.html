@@ -37,11 +37,10 @@
           {{ formV().name }}
         </h2>
         @let station = data.product?.station ?? 'N/A';
-        @let taxRate = data.product?.taxRate ?? 0;
         @let createdAt = data.product?.createdAt ?? now;
         <p class="mt-0.5 font-mono text-xs text-slate-300">
-          STATION: {{ station }} • TAX {{ taxRate }}% • ADDED
-          {{ createdAt | date: 'mediumDate' }}
+          <span>• STATION: {{ station }}</span>
+          <span>• ADDED {{ createdAt | date: 'mediumDate' }}</span>
         </p>
       </div>
       <div
@@ -64,7 +63,7 @@
 
 <pos-console-ui-dialog-shell
   (closeDialog)="close()"
-  dialogTitle="Product detail"
+  [dialogTitle]="data.dialogTitle ?? 'Product Form'"
   dialogSubtitle="View or update product's detail"
   tone="info"
 >
@@ -259,7 +258,7 @@
         </button>
       }
 
-      <div class="flex items-center gap-4">
+      <div class="flex items-center gap-4 ml-auto">
         @let isSubmitting = loaderState() === 'submitting';
         <button
           type="button"

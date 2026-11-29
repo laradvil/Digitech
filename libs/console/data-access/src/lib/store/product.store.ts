@@ -88,7 +88,7 @@ export class ProductStore extends ItemsStore<Product, ProductQuery> {
     this.reloadItems();
     this.reloadStats();
     if (callback) return callback(updated);
-    const msg = `${product.sku} marked as ${next ? 'ACTIVE' : 'HIDDEN'}`;
+    const msg = `${product.name} marked as ${next ? 'ACTIVE' : 'HIDDEN'}`;
     this.#snackBar.open(msg, 'OK', { duration: 2000 });
   }
 

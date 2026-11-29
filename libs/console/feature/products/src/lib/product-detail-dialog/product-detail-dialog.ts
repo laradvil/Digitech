@@ -43,12 +43,13 @@ import type {
   ConfirmDialogData,
 } from '@lib/console-ui-confirmation-dialog';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
-import { Id, Product } from '@lib/shared-domain';
+import { AddProduct, Id, Product } from '@lib/shared-domain';
 import { TimeUtil } from '@lib/shared-utils';
 import { NgxMaskDirective } from 'ngx-mask';
 
 export interface ProductDetailDialogData {
   product?: Product;
+  dialogTitle?: string;
 }
 
 export interface ProductDetailDialogResult {
@@ -56,19 +57,7 @@ export interface ProductDetailDialogResult {
   deletedId?: string;
 }
 
-type FormModel = Required<
-  Pick<
-    Product,
-    | 'name'
-    | 'price'
-    | 'cost'
-    | 'stock'
-    | 'imageUrl'
-    | 'categoryIds'
-    | 'description'
-    | 'isActive'
-  >
->;
+type FormModel = Required<AddProduct>;
 
 @Component({
   selector: 'pos-console-feature-product-detail',
@@ -132,6 +121,21 @@ export class ProductDetailDialog {
     this.dialogRef.close(result);
   }
 
+  async submitAdd() {
+    if (this.form().invalid()) return;
+    this.loaderState.set('submitting');
+    try {
+      await new Promise<void>((resolve) => setTimeout(resolve, 800));
+      const product = await this.store.addItem(this.formV());
+      this.notify('Successfully update product');
+      this.close({ updatedProduct: product });
+      this.loaderState.set(null);
+    } catch (e) {
+      this.notify(e);
+      this.loaderState.set(null);
+    }
+  }
+
   async submitPatch(id: Id) {
     if (this.form().invalid()) return;
     this.loaderState.set('submitting');
@@ -167,7 +171,7 @@ export class ProductDetailDialog {
     if (productId) {
       this.submitPatch(productId);
     } else {
-      // TODO:...
+      this.submitAdd();
     }
   }
 
@@ -232,6 +236,9 @@ export class ProductDetailDialog {
     const product = this.data.product;
     return {
       name: product?.name ?? '',
+      sku: product?.sku ?? `SKU-${crypto.randomUUID()}`,
+      station: product?.station ?? `STATION-${crypto.randomUUID()}`,
+      tags: product?.tags ?? [],
       categoryIds: product?.categoryIds ?? [],
       cost: Math.max(0, product?.cost ?? 0),
       price: Math.max(0, product?.price ?? 0),

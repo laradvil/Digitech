@@ -21,13 +21,31 @@
 <ng-template #filterPanel>
   <div class="pos-card-surface mb-4 flex flex-col gap-4 rounded-3xl p-4 sm:p-5">
     <div class="flex flex-col items-stretch justify-between gap-4">
-      <pos-console-ui-simple-search
-        iconName="search"
-        placeholder="Search by product's name..."
-        (clear)="this.store.patchQuery({ search: '' })"
-        (searchQueryChange)="store.patchQuery({ search: $event })"
-        [searchQuery]="q.search"
-      />
+      <div class="flex items-center gap-4">
+        <pos-console-ui-simple-search
+          iconName="search"
+          placeholder="Search by product's name..."
+          (clear)="this.store.patchQuery({ search: '' })"
+          (searchQueryChange)="store.patchQuery({ search: $event })"
+          [searchQuery]="q.search"
+        />
+        <div class="hidden sm:inline">
+          <button
+            type="button"
+            matButton="filled"
+            matTooltip="Add new product"
+            (click)="openProductForm()"
+          >
+            <mat-icon>add</mat-icon>
+            <span class="text-nowrap">Add new product</span>
+          </button>
+        </div>
+        <div class="inline sm:hidden">
+          <button matMiniFab type="button" (click)="openProductForm()">
+            <mat-icon>add</mat-icon>
+          </button>
+        </div>
+      </div>
       <div class="flex flex-col gap-4 md:flex-row">
         <div class="flex w-full items-center gap-4">
           <pos-console-ui-simple-tabs
@@ -112,9 +130,9 @@
     @if (store.itemsCount() === 0) {
       <ng-template [ngTemplateOutlet]="emptyState" />
     } @else if (viewLayout() === 'grid') {
-      <pos-console-feature-products-grid (open)="openDetailDialog($event)" />
+      <pos-console-feature-products-grid (open)="openProductForm($event)" />
     } @else {
-      <pos-console-feature-products-table (open)="openDetailDialog($event)" />
+      <pos-console-feature-products-table (open)="openProductForm($event)" />
     }
   </section>
 </div>

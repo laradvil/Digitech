@@ -28,6 +28,7 @@ import type {
 } from '@lib/shared-domain';
 import {
   AddProductCategorySchema,
+  AddProductSchema,
   ImagePresetInputSchema,
   ImagePresetSchema,
   PaginatedImagePresetsSchema,
@@ -37,6 +38,7 @@ import {
   ProductCategoryQuerySchema,
   ProductCategorySchema,
   ProductQuerySchema,
+  ProductSchema,
   QuerySchema,
 } from '@lib/shared-domain';
 import { ObjectUtil, TimeUtil } from '@lib/shared-utils';
@@ -182,12 +184,12 @@ export class MockDatabase {
 
   createProduct(input: AddProduct, actor: User | null = null): Product {
     this.requireOwner(actor);
-    const created: Product = {
+    const created = ProductSchema.parse({
       ...input,
       id: crypto.randomUUID(),
       createdAt: TimeUtil.toUTCNoMs(new Date()),
       updatedAt: TimeUtil.toUTCNoMs(new Date()),
-    };
+    });
     this.products = [created, ...this.products];
     return created;
   }

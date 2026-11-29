@@ -12,7 +12,7 @@ export const ProductSchema = z.object({
   id: IdSchema,
   categoryIds: z.array(z.string()),
   name: z.string().trim().min(1),
-  sku: z.string().uppercase().min(1),
+  sku: z.string().toUpperCase().min(1),
   description: z.string().optional(),
   station: z.string().optional(),
   cost: MoneySchema,
@@ -22,8 +22,6 @@ export const ProductSchema = z.object({
   imageUrl: z.string().optional(),
   createdAt: ISODateSchema.default(TimeUtil.toUTCNoMs(new Date())),
   updatedAt: ISODateSchema.default(TimeUtil.toUTCNoMs(new Date())),
-  // TODO: I think no need "taxRate" here, only set this to OrderSchema later!
-  taxRate: MoneySchema.optional().default(0),
   tags: z.array(z.string()).optional(),
 });
 

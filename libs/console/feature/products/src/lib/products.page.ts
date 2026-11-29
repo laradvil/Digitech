@@ -104,9 +104,10 @@ export class ProductsPage {
     });
   }
 
-  protected async openDetailDialog(product: Product): Promise<void> {
+  protected async openProductForm(product?: Product): Promise<void> {
     const { ProductDetailDialog: Dialog } =
       await import('./product-detail-dialog/product-detail-dialog');
+    const dialogTitle = product?.id ? 'Product Detail' : 'Add Product';
     this.dialog
       .open<
         ProductDetailDialog,
@@ -118,7 +119,10 @@ export class ProductsPage {
         panelClass: 'pos-cyber-dialog',
         backdropClass: 'pos-dialog-backdrop-blur',
         disableClose: true,
-        data: { product },
+        data: {
+          product,
+          dialogTitle,
+        },
       })
       .afterClosed()
       .subscribe((result) => {
