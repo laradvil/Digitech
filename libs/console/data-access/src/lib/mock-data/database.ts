@@ -188,8 +188,8 @@ export class MockDatabase {
     const created = ProductSchema.parse({
       ...input,
       id: crypto.randomUUID(),
-      createdAt: TimeUtil.toUTCNoMs(new Date()),
-      updatedAt: TimeUtil.toUTCNoMs(new Date()),
+      createdAt: this.now(),
+      updatedAt: this.now(),
     });
     this.products = [created, ...this.products];
     return created;
@@ -201,7 +201,7 @@ export class MockDatabase {
     const updated: Product = {
       ...found,
       ...input,
-      updatedAt: TimeUtil.toUTCNoMs(new Date()),
+      updatedAt: this.now(),
     };
     this.products = this.products.map((item) => {
       if (item.id === input.id) item = updated;
@@ -220,7 +220,7 @@ export class MockDatabase {
     const updated: Product = {
       ...found,
       ...input,
-      updatedAt: TimeUtil.toUTCNoMs(new Date()),
+      updatedAt: this.now(),
     };
     this.products = this.products.map((item) => {
       if (item.id === id) item = updated;
@@ -251,8 +251,8 @@ export class MockDatabase {
     }
     return parseOrThrow(ProductCategorySchema, <ProductCategory>{
       id: this.nextId('category'),
-      createdAt: TimeUtil.toUTCNoMs(new Date()),
-      updatedAt: TimeUtil.toUTCNoMs(new Date()),
+      createdAt: this.now(),
+      updatedAt: this.now(),
       ...input,
     });
   }
@@ -357,7 +357,7 @@ export class MockDatabase {
     const newImagePreset = ImagePresetSchema.parse({
       ...input,
       id: crypto.randomUUID(),
-      createdAt: TimeUtil.toUTCNoMs(new Date()),
+      createdAt: this.now(),
     });
     this.images.push(newImagePreset);
     return newImagePreset;
