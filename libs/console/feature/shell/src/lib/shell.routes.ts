@@ -3,12 +3,11 @@ import { Routes } from '@angular/router';
 export const consoleFeatureShellRoutes: Routes = [
   {
     path: '',
-    title: (x) => `${x.title} / Terminal`,
     loadComponent: async () => (await import('./shell')).Shell,
     children: [
       {
         path: 'product-categories',
-        title: 'Product Categories',
+        title: (x) => `${x.title} / Categories`,
         data: { 'transition-order': 2 },
         loadChildren: async () => {
           const mod = await import('@lib/console-feature-product-categories');
@@ -17,7 +16,7 @@ export const consoleFeatureShellRoutes: Routes = [
       },
       {
         path: 'products',
-        title: (x) => `${x.title} / Terminal / Products`,
+        title: (x) => `${x.title} / Products`,
         data: { 'transition-order': 1 },
         loadChildren: async () => {
           const mod = await import('@lib/console-feature-products');
@@ -26,7 +25,7 @@ export const consoleFeatureShellRoutes: Routes = [
       },
       {
         path: 'settings',
-        title: 'Settings',
+        title: (x) => `${x.title} / Products`,
         data: { 'transition-order': 3 },
         loadChildren: async () => {
           const mod = await import('@lib/console-feature-settings');

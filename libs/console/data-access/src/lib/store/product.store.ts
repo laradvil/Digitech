@@ -34,8 +34,9 @@ export class ProductStore extends ItemsStore<Product, ProductQuery> {
 
   readonly query = this._query.asReadonly();
   readonly resource = this._resource.asReadonly();
-  readonly statsResource = resource<ProductStats, undefined>({
-    loader: async () => await this.#repo.stats(),
+  readonly statsResource = resource<ProductStats, ProductQuery>({
+    params: this.query,
+    loader: async (x) => await this.#repo.stats(x.params),
     defaultValue: {
       total: 0,
       active: 0,

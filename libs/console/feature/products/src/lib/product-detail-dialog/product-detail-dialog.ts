@@ -44,7 +44,7 @@ import type {
 } from '@lib/console-ui-confirmation-dialog';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
 import { AddProduct, Id, Product } from '@lib/shared-domain';
-import { TimeUtil } from '@lib/shared-utils';
+import { StringUtil, TimeUtil } from '@lib/shared-utils';
 import { NgxMaskDirective } from 'ngx-mask';
 
 export interface ProductDetailDialogData {
@@ -234,9 +234,10 @@ export class ProductDetailDialog {
 
   private getInitialFormValue(): FormModel {
     const product = this.data.product;
+    const fallbackSKU = `P-${StringUtil.randomInRange(3).toUpperCase()}`
     return {
       name: product?.name ?? '',
-      sku: product?.sku ?? `SKU-${crypto.randomUUID()}`,
+      sku: product?.sku ?? fallbackSKU,
       station: product?.station ?? `STATION-${crypto.randomUUID()}`,
       tags: product?.tags ?? [],
       categoryIds: product?.categoryIds ?? [],

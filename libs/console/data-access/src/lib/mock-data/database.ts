@@ -28,7 +28,6 @@ import type {
 } from '@lib/shared-domain';
 import {
   AddProductCategorySchema,
-  AddProductSchema,
   ImagePresetInputSchema,
   ImagePresetSchema,
   PaginatedImagePresetsSchema,
@@ -42,7 +41,6 @@ import {
   QuerySchema,
 } from '@lib/shared-domain';
 import { ObjectUtil, TimeUtil } from '@lib/shared-utils';
-import { id } from 'zod/locales';
 
 import { Seed } from './seeds';
 
@@ -171,10 +169,13 @@ export class MockDatabase {
     });
   }
 
-  getStats(actor: User | null = null): ProductStats {
-    this.requireOwner(actor);
-    const total = this.products.length;
-    const active = this.products.filter((x) => x.isActive === true).length;
+  getStats(query: ProductQuery, actor: User | null = null): ProductStats {
+    const resp = this.getProducts(
+      { ...query, pageIndex: 0, pageSize: 1_000 },
+      actor,
+    );
+    const total = resp.items.length;
+    const active = resp.items.filter((x) => x.isActive === true).length;
     return {
       total,
       active,

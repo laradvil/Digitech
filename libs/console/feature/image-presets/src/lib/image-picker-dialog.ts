@@ -7,6 +7,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { ImagePresetsStore } from '@lib/console-data-access';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
 import { ImageSelectInput } from '@lib/console-ui-image-select-input';
+import { StringUtil } from '@lib/shared-utils';
 
 export interface ImagePickerDialogResult {
   selectedUrl: string;
@@ -38,7 +39,7 @@ export class ImagePickerDialog {
 
   onAddImage = async (url: string) => {
     try {
-      const label = `${this.title}-${crypto.randomUUID()}`;
+      const label = `${this.title}-${StringUtil.randomInRange(3)}`;
       await this.store.addItem({ url, label });
       this.notify('Image added!');
     } catch (e) {

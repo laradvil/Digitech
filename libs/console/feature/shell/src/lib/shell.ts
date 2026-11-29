@@ -55,7 +55,7 @@ export class Shell {
       icon: 'point_of_sale',
     },
     {
-      path: '/terminal/product-catalog',
+      path: '/terminal/products',
       labelKey: 'shell.nav.product-catalog',
       icon: 'inventory_2',
     },

@@ -21,9 +21,9 @@ export class MockProductRepo extends MockBase implements ProductRepo {
     });
   }
 
-  stats(): Promise<ProductStats> {
+  stats(query: ProductQuery): Promise<ProductStats> {
     return this.respondInPromise(() => {
-      return this.db.getStats(this.actor);
+      return this.db.getStats(query, this.actor);
     });
   }
 
