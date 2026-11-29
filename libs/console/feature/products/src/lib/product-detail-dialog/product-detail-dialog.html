@@ -1,8 +1,8 @@
 <ng-template #imagePreview>
   <div class="relative h-52 w-full shrink-0 bg-slate-950 sm:h-60">
     <img
-      [src]="form.imageUrl().value() || data.product.imageUrl"
-      [alt]="data.product.name"
+      [src]="form.imageUrl().value() || data.product?.imageUrl"
+      [alt]="data.product?.name ?? form.imageUrl().value()"
       class="size-full object-cover opacity-80"
     />
     <div
@@ -15,7 +15,7 @@
       <span
         class="text-primary inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/65 px-3 py-1 font-mono text-xs font-bold backdrop-blur-md"
       >
-        SKU // {{ data.product.sku }}
+        SKU // {{ data.product?.sku ?? '-' }}
       </span>
       <button
         type="button"
@@ -36,10 +36,12 @@
         >
           {{ formV().name }}
         </h2>
+        @let station = data.product?.station ?? 'N/A';
+        @let taxRate = data.product?.taxRate ?? 0;
+        @let createdAt = data.product?.createdAt ?? now;
         <p class="mt-0.5 font-mono text-xs text-slate-300">
-          STATION: {{ data.product.station }} • TAX {{ data.product.taxRate }}%
-          • ADDED
-          {{ data.product.createdAt | date: 'mediumDate' }}
+          STATION: {{ station }} • TAX {{ taxRate }}% • ADDED
+          {{ createdAt | date: 'mediumDate' }}
         </p>
       </div>
       <div
@@ -68,9 +70,9 @@
 >
   <ng-template [ngTemplateOutlet]="imagePreview" />
 
-  <form (submit)="submitChanges($event)" class="flex flex-col gap-4">
+  <form (submit)="submit($event)" class="flex flex-col gap-4">
     <p class="text-on-surface-variant text-xs leading-relaxed sm:text-sm">
-      {{ data.product.description }}
+      {{ data.product?.description ?? formV().description }}
     </p>
 
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-6">
@@ -227,17 +229,38 @@
     </div>
 
     <div class="mt-4 flex w-full items-center justify-between gap-4">
-      <button
-        type="button"
-        matButton="elevated"
-        class="cyber-danger-btn cyber-danger-fill"
-        (click)="openRemoveConfirmation(data.product.id)"
-      >
-        <mat-icon>delete</mat-icon>
-        <span>Delete</span>
-      </button>
+      @if (data.product?.id; as productId) {
+        @let isRemoving = loaderState() === 'removing';
+        <button
+          type="button"
+          matButton="elevated"
+          class="cyber-danger-btn cyber-danger-fill"
+          (click)="removeItem(productId)"
+          [showProgress]="isRemoving"
+          [disabled]="isRemoving"
+        >
+          <mat-icon>delete</mat-icon>
+          <span>Delete product</span>
+          <mat-progress-spinner
+            progressIndicator
+            mode="indeterminate"
+            aria-label="Deleting product"
+            diameter="20"
+          />
+          <p
+            class="ml-2 tracking-wider"
+            progressIndicator
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+          >
+            Deleting...
+          </p>
+        </button>
+      }
 
       <div class="flex items-center gap-4">
+        @let isSubmitting = loaderState() === 'submitting';
         <button
           type="button"
           cdkFocusInitial
@@ -251,8 +274,8 @@
           type="submit"
           matButton="filled"
           class="flex-1"
-          [showProgress]="submitting()"
-          [disabled]="submitting() || form().invalid() || !form().dirty()"
+          [showProgress]="isSubmitting"
+          [disabled]="isSubmitting || form().invalid() || !form().dirty()"
         >
           <mat-icon matIconPrefix>save</mat-icon>
           <span>Save Product</span>

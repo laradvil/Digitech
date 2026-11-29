@@ -1,10 +1,11 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Component, inject, output, ViewEncapsulation } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatRippleModule } from '@angular/material/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { PosCurrencyPipe } from '@lib/console-core';
 import { ProductCategoriesStore, ProductStore } from '@lib/console-data-access';
 import { Product } from '@lib/shared-domain';
 import { StringUtil } from '@lib/shared-utils';
@@ -20,7 +21,7 @@ import { StringUtil } from '@lib/shared-utils';
     MatTooltipModule,
     MatIconModule,
     MatRippleModule,
-    CurrencyPipe,
+    PosCurrencyPipe,
     DatePipe,
   ],
 })

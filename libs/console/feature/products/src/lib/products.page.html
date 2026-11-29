@@ -114,17 +114,14 @@
     } @else if (viewLayout() === 'grid') {
       <pos-console-feature-products-grid (open)="openDetailDialog($event)" />
     } @else {
-      <pos-console-feature-products-table />
+      <pos-console-feature-products-table (open)="openDetailDialog($event)" />
     }
   </section>
 </div>
 
 @if (store.itemsCount() > 0) {
   @defer (on viewport) {
-    <mat-card
-      appearance="outlined"
-      class="overflow-hidden py-2 px-4 mt-6"
-    >
+    <mat-card appearance="outlined" class="mt-6 overflow-hidden px-4 py-2">
       <mat-paginator
         showFirstLastButtons
         aria-label="Select product page"

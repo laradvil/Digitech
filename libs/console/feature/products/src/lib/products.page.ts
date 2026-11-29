@@ -120,6 +120,11 @@ export class ProductsPage {
         disableClose: true,
         data: { product },
       })
-      .afterClosed();
+      .afterClosed()
+      .subscribe((result) => {
+        if (result?.updatedProduct || result?.deletedId) {
+          this.store.reloadItems();
+        }
+      });
   }
 }

@@ -38,12 +38,17 @@ import type {
   ImagePickerDialogData,
   ImagePickerDialogResult,
 } from '@lib/console-feature-image-presets';
+import type {
+  ConfirmationDialog,
+  ConfirmDialogData,
+} from '@lib/console-ui-confirmation-dialog';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
 import { Id, Product } from '@lib/shared-domain';
+import { TimeUtil } from '@lib/shared-utils';
 import { NgxMaskDirective } from 'ngx-mask';
 
 export interface ProductDetailDialogData {
-  product: Product;
+  product?: Product;
 }
 
 export interface ProductDetailDialogResult {
@@ -58,7 +63,6 @@ type FormModel = Required<
     | 'price'
     | 'cost'
     | 'stock'
-    | 'taxRate'
     | 'imageUrl'
     | 'categoryIds'
     | 'description'
@@ -100,7 +104,9 @@ export class ProductDetailDialog {
   readonly imageStore = inject(ImagePresetsStore);
   readonly data = inject<ProductDetailDialogData>(MAT_DIALOG_DATA);
   readonly formModel = signal<FormModel>(this.getInitialFormValue());
-  readonly submitting = signal(false);
+  readonly loaderState = signal<'loading' | 'submitting' | 'removing' | null>(
+    null,
+  );
 
   readonly form = form(this.formModel, (schema) => {
     required(schema.name, { message: "Product's name is required!" });
@@ -113,6 +119,7 @@ export class ProductDetailDialog {
     });
   });
 
+  readonly now = TimeUtil.toUTCNoMs(new Date());
   readonly formV = this.form().value;
 
   readonly profit = computed(() => this.formV().price - this.formV().cost);
@@ -125,29 +132,77 @@ export class ProductDetailDialog {
     this.dialogRef.close(result);
   }
 
-  async submitChanges(e: Event) {
-    e.preventDefault();
+  async submitPatch(id: Id) {
     if (this.form().invalid()) return;
-    const product = this.data.product;
-    this.submitting.set(true);
+    this.loaderState.set('submitting');
     try {
       await new Promise<void>((resolve) => setTimeout(resolve, 800));
-      const updated = await this.store.patchItem(product.id, {
-        ...product,
-        ...this.formV(),
-      });
+      const updated = await this.store.patchItem(id, this.formV());
       this.notify('Successfully update product');
       this.close({ updatedProduct: updated });
-      this.submitting.set(false);
+      this.loaderState.set(null);
     } catch (e) {
       this.notify(e);
-      this.submitting.set(false);
+      this.loaderState.set(null);
     }
+  }
+
+  async submitRemoval(id: Id) {
+    try {
+      this.loaderState.set('removing');
+      await new Promise<void>((resolve) => setTimeout(resolve, 500));
+      await this.store.removeItem(id);
+      this.notify('Product removed successfully!');
+      this.close({ deletedId: id });
+    } catch (e) {
+      this.notify(e);
+    } finally {
+      this.loaderState.set(null);
+    }
+  }
+
+  async submit(e: Event) {
+    e.preventDefault();
+    const productId = this.data.product?.id;
+    if (productId) {
+      this.submitPatch(productId);
+    } else {
+      // TODO:...
+    }
+  }
+
+  async removeItem(id: Id) {
+    const data: ConfirmDialogData = {
+      title: 'Confirm Removal',
+      subtitle: 'Remove product',
+      message:
+        "Are you sure to remove this product ? This action can't be undone, proceed with caution.",
+      confirmText: 'Yes, confirm',
+      cancelText: 'Cancel',
+      tone: 'danger',
+    };
+    const { ConfirmationDialog: Dialog } =
+      await import('@lib/console-ui-confirmation-dialog');
+    const ref = this.dialog.open<
+      ConfirmationDialog,
+      ConfirmDialogData,
+      boolean
+    >(Dialog, {
+      width: '480px',
+      maxWidth: '96vw',
+      panelClass: 'pos-cyber-dialog',
+      backdropClass: 'pos-dialog-backdrop-blur',
+      data,
+    });
+    ref.afterClosed().subscribe(async (confirmed) => {
+      if (!confirmed) return;
+      await this.submitRemoval(id);
+    });
   }
 
   protected async selectImage(): Promise<void> {
     const product = this.data.product;
-    const selectedUrl = this.formV().imageUrl ?? product.imageUrl;
+    const selectedUrl = this.formV().imageUrl ?? product?.imageUrl ?? '';
     const { ImagePickerDialog: Dialog } =
       await import('@lib/console-feature-image-presets');
     this.dialog
@@ -159,7 +214,7 @@ export class ProductDetailDialog {
           panelClass: 'pos-cyber-dialog',
           backdropClass: 'pos-dialog-backdrop-blur',
           data: {
-            title: product.name,
+            title: product?.name ?? 'New Product',
             selectedUrl,
           },
         },
@@ -176,20 +231,15 @@ export class ProductDetailDialog {
   private getInitialFormValue(): FormModel {
     const product = this.data.product;
     return {
-      name: product.name,
-      categoryIds: product.categoryIds ?? [],
-      cost: Math.max(0, product.cost ?? 0),
-      price: Math.max(0, product.price ?? 0),
-      taxRate: Math.max(0, product.taxRate ?? 0),
-      stock: Math.max(0, Math.floor(product.stock ?? 0)),
-      isActive: product.isActive ?? false,
-      description: product.description ?? '',
-      imageUrl: product.imageUrl ?? '',
+      name: product?.name ?? '',
+      categoryIds: product?.categoryIds ?? [],
+      cost: Math.max(0, product?.cost ?? 0),
+      price: Math.max(0, product?.price ?? 0),
+      stock: Math.max(0, Math.floor(product?.stock ?? 0)),
+      isActive: product?.isActive ?? false,
+      description: product?.description ?? '',
+      imageUrl: product?.imageUrl ?? '',
     };
-  }
-
-  openRemoveConfirmation(id: Id): void {
-    console.log('TODO:// Delete product', id);
   }
 
   private notify(input: string | unknown): void {
