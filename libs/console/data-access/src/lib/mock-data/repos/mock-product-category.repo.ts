@@ -78,18 +78,6 @@ export class MockProductCategoryRepo
     return this.respondInPromise(() => this.db.images);
   }
 
-  addImagePreset(input: ImagePreset): Promise<ImagePreset> {
-    return this.respondInPromise(() => {
-      return this.db.addProductCategoryImage(input, this.actor);
-    });
-  }
-
-  removeImagePreset(input: string): Promise<ImagePreset> {
-    return this.respondInPromise(() => {
-      return this.db.removeProductCategoryImage(input, this.actor);
-    });
-  }
-
   getColorPresets(): Promise<ColorPreset[]> {
     return this.respondInPromise(() => this.db.colors);
   }

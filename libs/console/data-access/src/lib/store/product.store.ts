@@ -1,9 +1,16 @@
 import { computed, inject, resource, Service, signal } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Product, ProductQuery, ProductStats } from '@lib/shared-domain';
+import {
+  AddProduct,
+  Id,
+  PatchProduct,
+  Product,
+  ProductQuery,
+  ProductStats,
+} from '@lib/shared-domain';
 
 import { ProductRepo } from '../repos/product.repo';
-import { ItemsStore } from './product.state';
+import { ItemsStore } from './items.store';
 
 @Service()
 export class ProductStore extends ItemsStore<Product, ProductQuery> {
@@ -52,6 +59,24 @@ export class ProductStore extends ItemsStore<Product, ProductQuery> {
 
   reloadStats(): void {
     this.statsResource.reload();
+  }
+
+  async addItem(item: AddProduct) {
+    const newItem = await this.#repo.create(item);
+    this.create(newItem);
+    return newItem;
+  }
+
+  async patchItem(id: Id, changes: PatchProduct) {
+    const updated = await this.#repo.patch(id, changes);
+    this.update(updated);
+    return updated;
+  }
+
+  async removeItem(id: Id) {
+    const removed = await this.#repo.remove(id);
+    this.remove(removed.id);
+    return removed;
   }
 
   async toggleItemVisibility(

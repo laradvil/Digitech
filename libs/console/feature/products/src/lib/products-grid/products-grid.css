@@ -1,0 +1,24 @@
+pos-console-feature-products-grid {
+  .icon-placeholder {
+    height: unset;
+    width: unset;
+    font-size: 8rem;
+    margin: auto;
+  }
+
+  .badge-button {
+    --mat-button-outlined-container-height: 2rem;
+    --mat-button-outlined-label-text-size: 14px;
+    --mat-button-outlined-label-text-weight: bold;
+    --mat-button-outlined-horizontal-padding: 1rem;
+    --mat-button-outlined-label-text-color: white;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .pos-product-card:hover {
+    --mat-card-outlined-outline-color: var(--mat-sys-primary);
+    box-shadow: var(--cyber-glow), var(--cyber-card-shadow);
+  }
+}

@@ -1,4 +1,3 @@
-export * from './constants';
 export * from './database';
 export * from './mock-base';
 export * from './mock-options';

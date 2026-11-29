@@ -23,10 +23,12 @@ import {
   MOCK_OPTIONS,
   MockAuthRepo,
   MockDatabase,
+  MockImagePresetRepo,
   MockProductCategoryRepo,
   MockProductRepo,
 } from './mock-data';
 import { AuthRepo } from './repos/auth.repo';
+import { ImagePresetRepo } from './repos/image.repo';
 import { ProductCategoryRepo } from './repos/product-category.repo';
 import { ProductRepo } from './repos/product.repo';
 
@@ -58,6 +60,7 @@ export function provideConsoleData(
         MockAuthRepo,
         { provide: AuthRepo, useExisting: MockAuthRepo },
         { provide: ProductCategoryRepo, useClass: MockProductCategoryRepo },
+        { provide: ImagePresetRepo, useClass: MockImagePresetRepo },
         { provide: ProductRepo, useClass: MockProductRepo },
       ]);
   }

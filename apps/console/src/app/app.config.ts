@@ -19,6 +19,7 @@ import {
   RouteTransitionService,
 } from '@lib/console-core';
 import { provideConsoleData } from '@lib/console-data-access';
+import { NgxMaskConfig, provideEnvironmentNgxMask } from 'ngx-mask';
 
 import { routes } from './app.routes';
 
@@ -37,6 +38,12 @@ const provideTranslation = () =>
       },
     },
   });
+
+const idrMaskConfig: Partial<NgxMaskConfig> = {
+  prefix: 'Rp ',
+  thousandSeparator: '.',
+  decimalMarker: ',',
+};
 
 const provideMaterialIcons = () => ({
   provide: MAT_ICON_DEFAULT_OPTIONS,
@@ -60,6 +67,7 @@ export const appConfig: ApplicationConfig = {
     ),
     provideNativeDateAdapter(),
     provideTranslation(),
+    provideEnvironmentNgxMask(idrMaskConfig),
     provideConsoleData({
       mode: 'mock',
       latencyMs: 250,

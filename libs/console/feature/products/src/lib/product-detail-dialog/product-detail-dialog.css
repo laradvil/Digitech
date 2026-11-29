@@ -1,0 +1,24 @@
+pos-console-feature-product-detail {
+  display: block;
+
+  .pos-slide-toggle {
+    --mdc-switch-selected-track-color: var(--mat-sys-primary);
+    --mdc-switch-selected-hover-track-color: var(--mat-sys-primary);
+    --mdc-switch-selected-focus-track-color: var(--mat-sys-primary);
+    --mdc-switch-selected-pressed-track-color: var(--mat-sys-primary);
+    --mdc-switch-selected-handle-color: var(--mat-sys-on-primary);
+    --mdc-switch-selected-hover-handle-color: var(--mat-sys-on-primary);
+    --mdc-switch-selected-focus-handle-color: var(--mat-sys-on-primary);
+    --mdc-switch-selected-icon-color: var(--mat-sys-primary);
+    --mdc-switch-unselected-track-color: var(--mat-sys-surface-container-highest);
+    --mdc-switch-unselected-hover-track-color: var(--mat-sys-surface-container-highest);
+    --mdc-switch-unselected-handle-color: var(--mat-sys-on-surface-variant);
+    --mdc-switch-unselected-hover-handle-color: var(--mat-sys-on-surface);
+    --mdc-switch-state-layer-size: 38px;
+
+    .mdc-switch--selected .mdc-switch__handle::after {
+      background-color: var(--mat-sys-on-primary) !important;
+    }
+  }
+
+}

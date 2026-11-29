@@ -3,7 +3,6 @@ import type {
   AddProductCategory,
   ProductCategoryColorPreset as ColorPreset,
   Id,
-  ImagePreset,
   PatchProductCategory,
   PosIcon,
   ProductCategory,
@@ -12,7 +11,7 @@ import type {
 import { EntityMap, ObjectUtil } from '@lib/shared-utils';
 
 import { ProductCategoryRepo } from '../repos/product-category.repo';
-import { ItemsStore } from './product.state';
+import { ItemsStore } from './items.store';
 
 @Service()
 export class ProductCategoriesStore extends ItemsStore<
@@ -25,7 +24,7 @@ export class ProductCategoriesStore extends ItemsStore<
     super({
       debounceTime: 200,
       loader: async (opts) => await this.#repo.list(opts.params),
-      resourceId: "product-categories",
+      resourceId: 'product-categories',
       query: signal({
         visibility: 'all',
         sort: 'createdAt',
@@ -54,21 +53,12 @@ export class ProductCategoriesStore extends ItemsStore<
     loader: async () => await this.#repo.getColorPresets(),
   });
 
-  readonly imagesResource = resource({
-    id: 'product-category-images',
-    loader: async () => await this.#repo.getImagePresets(),
-  });
-
   readonly icons = computed(() => {
     return this.iconsResource.hasValue() ? this.iconsResource.value() : [];
   });
 
   readonly colors = computed(() => {
     return this.colorsResource.hasValue() ? this.colorsResource.value() : [];
-  });
-
-  readonly images = computed(() => {
-    return this.imagesResource.hasValue() ? this.imagesResource.value() : [];
   });
 
   readonly activeItemsCount = computed(() => {
@@ -127,23 +117,5 @@ export class ProductCategoriesStore extends ItemsStore<
         return colors.filter((x) => x.hex !== removedItem.hex);
       });
     }
-  };
-
-  addImage = async (image: ImagePreset) => {
-    const newItem = await this.#repo.addImagePreset(image);
-    if (this.imagesResource.hasValue()) {
-      this.imagesResource.update((images) => [...images, newItem]);
-    }
-    return newItem;
-  };
-
-  removeImage = async (url: string) => {
-    const removed = await this.#repo.removeImagePreset(url);
-    if (this.imagesResource.hasValue()) {
-      this.imagesResource.update((images) => {
-        return images.filter((x) => x.url !== removed.url);
-      });
-    }
-    return removed;
   };
 }

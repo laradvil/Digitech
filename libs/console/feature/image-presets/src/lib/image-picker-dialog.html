@@ -1,0 +1,36 @@
+<pos-console-ui-dialog-shell
+  (closeDialog)="dialogRef.close()"
+  [dialogTitle]="title()"
+  dialogSubtitle="Pick your image"
+  iconName="image"
+  tone="info"
+>
+  <pos-console-ui-image-select-input
+    [options]="store.items()"
+    [(selectedUrl)]="formModel"
+    (selectedDistinct)="form().markAsDirty()"
+    (add)="onAddImage($event)"
+    (remove)="onRemoveImage($event)"
+  />
+  <div class="mt-4 flex items-center justify-end gap-3">
+    <button
+      type="button"
+      matButton="text"
+      class="text-xs! font-semibold! sm:text-sm!"
+      cdkFocusInitial
+      (click)="close()"
+    >
+      <span>Cancel</span>
+    </button>
+
+    <button
+      type="button"
+      matButton="elevated"
+      class="cyber-primary-btn text-xs! font-bold! sm:text-sm!"
+      (click)="close(true)"
+    >
+      <mat-icon matIconPrefix>check</mat-icon>
+      <span>Select this image</span>
+    </button>
+  </div>
+</pos-console-ui-dialog-shell>

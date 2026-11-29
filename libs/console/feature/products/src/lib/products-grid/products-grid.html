@@ -1,0 +1,141 @@
+<div
+  class="pos-corner-bracket grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4"
+>
+  @for (item of store.items(); track item.id; let i = $index) {
+    @defer (on viewport; when i < 4) {
+      <mat-card
+        tabindex="0"
+        role="button"
+        appearance="outlined"
+        (keydown.enter)="open.emit(item)"
+        [class.opacity-75]="!item.isActive"
+        [class.grayscale-85]="!item.isActive"
+        (click)="open.emit(item)"
+        matRipple
+        class="pos-product-card group transform-color flex h-80 cursor-pointer flex-col justify-between overflow-hidden duration-200"
+      >
+        <div class="relative h-44 w-full overflow-hidden bg-slate-950">
+          @if (item.imageUrl; as imageUrl) {
+            <img
+              [src]="imageUrl"
+              [alt]="item.name"
+              loading="lazy"
+              class="size-full object-cover transition-transform duration-200 group-hover:scale-110"
+            />
+          } @else {
+            @let cat = catStore.itemsMap()[item.categoryIds[0]];
+            @if (cat?.icon) {
+              <div class="flex items-center gap-1.5">
+                <mat-icon
+                  class="icon-placeholder transition-transform duration-200 group-hover:scale-110"
+                  >{{ cat.icon }}</mat-icon
+                >
+              </div>
+            }
+          }
+          <div
+            class="absolute inset-0 bg-linear-to-t from-[#090B12] via-black/25 to-transparent"
+          ></div>
+          <span
+            class="absolute top-3 left-3 rounded-lg border border-white/15 bg-black/65 px-2.5 py-1 font-mono text-[10px] font-bold text-white backdrop-blur-md"
+          >
+            {{ item.sku }}
+          </span>
+          <button
+            type="button"
+            (click)="$event.stopPropagation(); store.toggleItemVisibility(item)"
+            [matTooltip]="
+              item.isActive
+                ? 'Product active — click to hide'
+                : 'Product hidden — click to activate'
+            "
+            class="absolute top-3 right-3 flex cursor-pointer items-center gap-1.5 rounded-full border border-white px-3 py-1.25 font-mono text-xs font-bold text-white backdrop-blur-md transition-all"
+            [class.bg-emerald-500/40]="item.isActive"
+            [class.bg-amber-500/40]="!item.isActive"
+          >
+            <span
+              class="size-1.5 rounded-full"
+              [class.bg-emerald-400]="item.isActive"
+              [class.bg-amber-400]="!item.isActive"
+            ></span>
+            <span>{{ item.isActive ? 'ACTIVE' : 'HIDDEN' }}</span>
+          </button>
+          <div
+            class="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2"
+          >
+            <span
+              class="font-display text-xl font-bold tracking-tight text-white drop-shadow-sm"
+            >
+              {{ item.price | currency }}
+            </span>
+            <span
+              class="rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold backdrop-blur-md"
+              [class.stock-pill-normal]="item.stock > 10"
+              [class.stock-pill-low]="item.stock <= 10"
+            >
+              {{ item.stock }} IN STOCK
+            </span>
+          </div>
+        </div>
+
+        <div class="flex flex-1 flex-col justify-between gap-3 p-4">
+          <div>
+            <h3
+              class="font-display line-clamp-1 text-base font-bold text-on-surface transition-colors group-hover:text-primary"
+            >
+              {{ item.name }}
+            </h3>
+            <p
+              class="mt-1 line-clamp-2 text-xs leading-relaxed text-on-surface-variant"
+            >
+              {{ item.description ?? 'No description available' }}
+            </p>
+          </div>
+
+          <div
+            class="flex flex-col gap-2.5 border-t border-outline-variant pt-2.5"
+          >
+            <div class="flex flex-wrap items-center gap-1.5">
+              @let catMap = catStore.itemsMap();
+              @for (catId of item.categoryIds; track catId) {
+                @if (catMap[catId]; as cat) {
+                  <span
+                    class="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold"
+                    [style.background-color]="tint(cat.color, 13)"
+                    [style.border-color]="tint(cat.color, 35)"
+                    [style.color]="cat.color"
+                  >
+                    <mat-icon class="size-3! text-[12px]!">
+                      {{ cat.icon }}
+                    </mat-icon>
+                    <span>{{ cat.name }}</span>
+                  </span>
+                }
+              }
+            </div>
+
+            <div
+              class="flex items-center justify-between font-mono text-[11px] text-on-surface-variant"
+            >
+              <span>{{ item.createdAt | date: 'MMM d, y' }}</span>
+              <span
+                class="inline-flex items-center gap-0.5 font-semibold text-primary"
+              >
+                <span>INSPECT</span>
+                <mat-icon class="size-3.5! text-[14px]!">
+                  arrow_forward
+                </mat-icon>
+              </span>
+            </div>
+          </div>
+        </div>
+      </mat-card>
+    } @placeholder (minimum 150ms) {
+      <mat-card
+        appearance="outlined"
+        aria-hidden="true"
+        class="m3-card-surface min-h-80 animate-pulse rounded-3xl!"
+      />
+    }
+  }
+</div>

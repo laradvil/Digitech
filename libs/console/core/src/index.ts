@@ -6,3 +6,4 @@ export * from './lib/theme.service';
 export * from './lib/transloco-loader';
 
 export * from './lib/pipes/hex-to-rgba.pipe';
+export * from './lib/pipes/pos-currency.pipe';

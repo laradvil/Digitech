@@ -6,8 +6,10 @@ import type {
   ColorPreset,
   Id,
   ImagePreset,
+  ImagePresetInput,
   Order,
   Paginated,
+  PaginatedImagePresets,
   PaginatedProduct,
   PatchProduct,
   PatchProductCategory,
@@ -18,6 +20,7 @@ import type {
   ProductCategoryQuery,
   ProductQuery,
   ProductStats,
+  Query,
   Receipt,
   Transaction,
   TransactionHistory,
@@ -25,6 +28,9 @@ import type {
 } from '@lib/shared-domain';
 import {
   AddProductCategorySchema,
+  ImagePresetInputSchema,
+  ImagePresetSchema,
+  PaginatedImagePresetsSchema,
   PaginatedProductCategorySchema,
   PaginatedProductSchema,
   PatchProductCategorySchema,
@@ -34,6 +40,7 @@ import {
   QuerySchema,
 } from '@lib/shared-domain';
 import { ObjectUtil, TimeUtil } from '@lib/shared-utils';
+import { id } from 'zod/locales';
 
 import { Seed } from './seeds';
 
@@ -335,25 +342,48 @@ export class MockDatabase {
     }
   }
 
-  addProductCategoryImage(input: ImagePreset, actor: User | null): ImagePreset {
+  addImagePreset(input: ImagePresetInput, actor: User | null): ImagePreset {
     this.requireOwner(actor);
+    ImagePresetInputSchema.parse(input);
     const found = !!this.images.find(
       (x) => x.url?.trim() === input.url?.trim(),
     );
     if (found) {
       throw new RepositoryError('CONFLICT', 'This image has been available');
     }
-    this.images.push(input);
-    return input;
+    const newImagePreset = ImagePresetSchema.parse({
+      ...input,
+      id: crypto.randomUUID(),
+      createdAt: TimeUtil.toUTCNoMs(new Date()),
+    });
+    this.images.push(newImagePreset);
+    return newImagePreset;
   }
 
-  removeProductCategoryImage(url: string, actor: User | null): ImagePreset {
+  // TODO: paginate images later!
+  getImagePresets(query: Query): PaginatedImagePresets {
+    const q = QuerySchema.parse(query);
+    const filteredItems = this.images.filter((item) => {
+      return q.search ? item.label?.toLowerCase().includes(q.search) : item;
+    });
+    const start = q.pageIndex * q.pageSize;
+    return PaginatedImagePresetsSchema.parse({
+      items: filteredItems
+        .slice(start, start + q.pageSize)
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+      pageSize: q.pageSize,
+      pageIndex: q.pageIndex,
+    });
+  }
+
+  removeImagePreset(url: string, actor: User | null): ImagePreset {
     this.requireOwner(actor);
     const index = this.images.findIndex((x) => x.url?.trim() === url.trim());
     if (index === -1) {
       throw new RepositoryError('NOT_FOUND', "This image doesn't exist!");
     }
     const copied = ObjectUtil.copy(this.images[index]);
+    this.images = this.images.filter((x) => x.url !== url);
     return copied;
   }
 

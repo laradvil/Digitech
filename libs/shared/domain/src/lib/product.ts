@@ -22,6 +22,7 @@ export const ProductSchema = z.object({
   imageUrl: z.string().optional(),
   createdAt: ISODateSchema.default(TimeUtil.toUTCNoMs(new Date())),
   updatedAt: ISODateSchema.default(TimeUtil.toUTCNoMs(new Date())),
+  // TODO: I think no need "taxRate" here, only set this to OrderSchema later!
   taxRate: MoneySchema.optional().default(0),
   tags: z.array(z.string()).optional(),
 });
@@ -57,5 +58,3 @@ export const AddProductSchema = ProductSchema.omit({
 export const PatchProductSchema = AddProductSchema.partial();
 export type AddProduct = z.infer<typeof AddProductSchema>;
 export type PatchProduct = z.infer<typeof PatchProductSchema>;
-
-export const PRODUCT_API_URL = '/api/products';

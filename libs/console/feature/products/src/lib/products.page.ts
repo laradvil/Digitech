@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, signal, ViewEncapsulation } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -7,15 +7,18 @@ import {
   MatChipSelectionChange,
   MatChipsModule,
 } from '@angular/material/chips';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { BreakpointService, RouteTransitionService } from '@lib/console-core';
 import {
   ProductCategoriesStore as CategoryStore,
+  ImagePresetsStore,
   ProductStore,
 } from '@lib/console-data-access';
 import { FilterPill, FilterPillOptions } from '@lib/console-ui-filter-pill';
@@ -24,6 +27,12 @@ import { SimpleTabs, TabOptions } from '@lib/console-ui-simple-tabs';
 import { Product, ViewLayout } from '@lib/shared-domain';
 import { ObjectUtil } from '@lib/shared-utils';
 
+import type {
+  ProductDetailDialog,
+  ProductDetailDialogData,
+  ProductDetailDialogResult,
+} from './product-detail-dialog/product-detail-dialog';
+import { ProductsGrid } from './products-grid/products-grid';
 import { ProductsTable } from './products-table/products-table';
 
 @Component({
@@ -32,8 +41,6 @@ import { ProductsTable } from './products-table/products-table';
   styleUrl: './products.page.css',
   encapsulation: ViewEncapsulation.None,
   imports: [
-    CurrencyPipe,
-    DatePipe,
     NgTemplateOutlet,
     MatButtonModule,
     MatButtonToggleModule,
@@ -49,6 +56,7 @@ import { ProductsTable } from './products-table/products-table';
     FilterPill,
     SimpleTabs,
     SimpleSearch,
+    ProductsGrid,
     ProductsTable,
   ],
 })
@@ -57,7 +65,10 @@ export class ProductsPage {
   readonly store = inject(ProductStore);
   readonly transitions = inject(RouteTransitionService);
   readonly catStore = inject(CategoryStore);
-  readonly viewLayout = signal<ViewLayout>('compact');
+  readonly imageStore = inject(ImagePresetsStore);
+  readonly dialog = inject(MatDialog);
+  readonly snackBar = inject(MatSnackBar);
+  readonly viewLayout = signal<ViewLayout>('grid');
 
   readonly tabOptions: TabOptions = [
     { label: 'Grid', value: 'grid', icon: 'grid_view' },
@@ -93,7 +104,22 @@ export class ProductsPage {
     });
   }
 
-  openDetail(product: Product): void {
-    console.log('TODO: //', product);
+  protected async openDetailDialog(product: Product): Promise<void> {
+    const { ProductDetailDialog: Dialog } =
+      await import('./product-detail-dialog/product-detail-dialog');
+    this.dialog
+      .open<
+        ProductDetailDialog,
+        ProductDetailDialogData,
+        ProductDetailDialogResult
+      >(Dialog, {
+        width: '680px',
+        maxWidth: '95vw',
+        panelClass: 'pos-cyber-dialog',
+        backdropClass: 'pos-dialog-backdrop-blur',
+        disableClose: true,
+        data: { product },
+      })
+      .afterClosed();
   }
 }

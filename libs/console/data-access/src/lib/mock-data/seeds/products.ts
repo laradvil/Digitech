@@ -1,7 +1,7 @@
 import { ProductSchema, SchemaInput } from '@lib/shared-domain';
 import { ObjectUtil, TimeUtil } from '@lib/shared-utils';
 
-import { PRODUCT_CATEGORY_IMAGE_PRESETS } from '../constants/product-category-image-presets';
+import { imagePresets } from './image-presets';
 import { productCategories } from './product-categories';
 
 function randCategoryIds() {
@@ -9,7 +9,7 @@ function randCategoryIds() {
 }
 
 function randImg() {
-  return ObjectUtil.randomFrom(PRODUCT_CATEGORY_IMAGE_PRESETS).url;
+  return ObjectUtil.randomFrom(imagePresets).url;
 }
 
 export const products: SchemaInput<typeof ProductSchema>[] = [
@@ -83,7 +83,7 @@ export const products: SchemaInput<typeof ProductSchema>[] = [
     price: 15_000,
     stock: 60,
     isActive: true,
-    imageUrl: randImg(),
+    // imageUrl: randImg(),
     createdAt: TimeUtil.getRelativeIso(4, '08:00:00Z'),
     updatedAt: TimeUtil.getRelativeIso(4, '08:00:00Z'),
     tags: ['espresso', 'refreshing'],

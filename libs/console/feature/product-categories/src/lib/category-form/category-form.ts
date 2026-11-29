@@ -18,6 +18,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import {
+  ImagePresetsStore,
   ProductCategoriesStore,
   ProductCategoryRepo,
 } from '@lib/console-data-access';
@@ -66,6 +67,7 @@ type FormValue = AddProductCategory;
 export class CategoryForm {
   readonly repo = inject(ProductCategoryRepo);
   readonly store = inject(ProductCategoriesStore);
+  readonly imageStore = inject(ImagePresetsStore);
   readonly snackBar = inject(MatSnackBar);
 
   readonly category = model.required<ProductCategory | null>();
@@ -115,14 +117,15 @@ export class CategoryForm {
   }
 
   async onAddImage(url: string) {
-    await this.store.addImage({ url, label: 'TBD' });
+    const label = `${this.category()?.name}-${crypto.randomUUID()}`;
+    await this.imageStore.addItem({ url, label });
     this.form.imageUrl().value.set(url);
     this.form.imageUrl().markAsDirty();
     this.notify('Image added!');
   }
 
   async onRemoveImage(url: string) {
-    await this.store.removeImage(url);
+    await this.imageStore.removeItem(url);
     this.form.imageUrl().value.set('');
     this.form.imageUrl().markAsDirty();
     this.notify('Image removed!');
@@ -159,13 +162,11 @@ export class CategoryForm {
       cancelText: 'Cancel',
       tone: 'danger',
     };
-    const { ConfirmationDialog: DialogComponent } =
-      await import('@lib/console-ui-confirmation-dialog');
     const ref = this.dialog.open<
       ConfirmationDialog,
       ConfirmDialogData,
       boolean
-    >(DialogComponent, {
+    >(ConfirmationDialog, {
       width: '480px',
       maxWidth: '96vw',
       panelClass: 'pos-cyber-dialog',

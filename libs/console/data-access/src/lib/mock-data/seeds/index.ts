@@ -1,33 +1,33 @@
 import type {
-  PosIcon,
+  ColorPreset,
+  ImagePreset,
   Order,
   Payment,
+  PosIcon,
   Product,
   ProductCategory,
   Receipt,
   Transaction,
   TransactionHistory,
   User,
-  ImagePreset,
-  ColorPreset,
 } from '@lib/shared-domain';
 import {
-  POS_ICON_PRESETS,
-  PosIconSchema,
+  ColorPresetSchema,
+  ImagePresetSchema,
   OrderSchema,
   PaymentSchema,
+  POS_ICON_PRESETS,
+  PosIconSchema,
+  PRODUCT_CATEGORY_COLOR_PRESETS,
   ProductCategorySchema,
   ProductSchema,
   ReceiptSchema,
   TransactionHistorySchema,
   TransactionSchema,
   UserSchema,
-  ImagePresetSchema,
-  ColorPresetSchema,
-  PRODUCT_CATEGORY_COLOR_PRESETS,
 } from '@lib/shared-domain';
 
-import { PRODUCT_CATEGORY_IMAGE_PRESETS } from '../constants/product-category-image-presets';
+import { imagePresets } from './image-presets';
 import { orders } from './orders';
 import { payments } from './payments';
 import { productCategories } from './product-categories';
@@ -64,6 +64,6 @@ export function loadSeed(): Seed {
       TransactionHistorySchema.array().parse(transactionsHistory),
     posIcons: PosIconSchema.array().parse(POS_ICON_PRESETS),
     colors: ColorPresetSchema.array().parse(PRODUCT_CATEGORY_COLOR_PRESETS),
-    images: ImagePresetSchema.array().parse(PRODUCT_CATEGORY_IMAGE_PRESETS),
+    images: ImagePresetSchema.array().parse(imagePresets),
   };
 }

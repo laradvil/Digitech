@@ -1,4 +1,3 @@
-@let q = store.query();
 <div class="pos-card-surface overflow-hidden rounded-3xl">
   <div class="w-full max-w-full overflow-x-auto">
     <mat-table [dataSource]="store.items()" class="pos-mat-table">
@@ -28,15 +27,13 @@
               />
             } @else {
               @let catMap = catStore.itemsMap();
-              @if (catMap[q.categoryIds[0]]; as cat) {
+              @if (catMap[item.categoryIds[0]]; as cat) {
                 <div
                   class="border-outline-variant flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border"
                   [style.background-color]="hexToRgba(cat.color, 0.16)"
                   [style.colorcatitem.color"
                 >
-                  <mat-icon class="text-[18px]!">
-                    {{ cat.icon }}
-                  </mat-icon>
+                  <mat-icon>{{ cat.icon }}</mat-icon>
                 </div>
               }
             }
@@ -63,7 +60,7 @@
           Description
         </mat-header-cell>
         <mat-cell mat-cell *matCellDef="let item">
-          <span class="text-on-surface-variant font-mono text-xs line-clamp-3">
+          <span class="text-on-surface-variant line-clamp-3 font-mono text-xs">
             {{ item.description ?? 'No description available' }}
           </span>
         </mat-cell>
