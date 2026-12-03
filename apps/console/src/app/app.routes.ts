@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 
+const redirectTo = 'terminal';
+
 export const routes: Routes = [
   {
     path: 'examples',
@@ -19,7 +21,12 @@ export const routes: Routes = [
   },
   {
     path: '',
-    redirectTo: 'terminal',
     pathMatch: 'full',
+    redirectTo,
+  },
+  {
+    path: '**',
+    pathMatch: 'full',
+    redirectTo,
   },
 ];

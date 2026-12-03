@@ -1,1 +1,2 @@
-export * from './lib/console-feature-orders';
+export * from './lib/orders.page';
+export * from './lib/orders.routes';

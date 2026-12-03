@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
+  "imports": {
+    "#tailwind.css": "./apps/console/src/tw4.css"
+  },
   "scripts": {
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check"

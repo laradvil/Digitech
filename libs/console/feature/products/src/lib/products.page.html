@@ -49,12 +49,12 @@
       <div class="flex flex-col gap-4 md:flex-row">
         <div class="flex w-full items-center gap-4">
           <pos-console-ui-simple-tabs
+            ariaLabel="Category View Mode"
             size="medium"
             [iconOnly]="!bp.md()"
             [options]="tabOptions"
             [active]="viewLayout()"
             (activeChange)="toggleLayout()"
-            ariaLabel="Category View Mode"
           />
           <pos-console-ui-filter-pill
             class="w-full"
