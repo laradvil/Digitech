@@ -4,7 +4,7 @@
 
 **Status:** Active baseline with an ordered future roadmap  
 **Scope:** `@app/console`, active `libs/console/*`, and active `libs/shared/*` dependencies  
-**Out of scope:** Landing app, landing libraries, and the Dashboard, Inventory, New Order, and User Profile placeholders unless explicitly activated  
+**Out of scope:** Landing app, landing libraries, and the Dashboard, Inventory, New Order, and User Profile placeholders unless explicitly activated
 
 The checklist is additive: completed items stay for auditability, and new work should be inserted into the earliest phase it affects rather than appended blindly.
 
@@ -41,13 +41,13 @@ This phase completes authorization inside the mock backend flow before image upl
 
 **Role baseline:**
 
-| Capability | CASHIER | ADMIN | OWNER |
-| --- | --- | --- | --- |
-| Access Orders | Yes | No, unless explicitly expanded later | No, unless explicitly expanded later |
-| Manage Products | No | Yes | Yes |
-| Manage Categories | No | Yes | Yes |
-| Manage Settings | No | Yes | Yes |
-| Sign Out / Switch Mock User | Yes | Yes | Yes |
+| Capability                  | CASHIER | ADMIN                                | OWNER                                |
+| --------------------------- | ------- | ------------------------------------ | ------------------------------------ |
+| Access Orders               | Yes     | No, unless explicitly expanded later | No, unless explicitly expanded later |
+| Manage Products             | No      | Yes                                  | Yes                                  |
+| Manage Categories           | No      | Yes                                  | Yes                                  |
+| Manage Settings             | No      | Yes                                  | Yes                                  |
+| Sign Out / Switch Mock User | Yes     | Yes                                  | Yes                                  |
 
 **Exit criteria:** route and repository permissions reject unauthorized roles, cashier access is isolated to Orders, and mock authentication can be exercised without trusting UI state.
 
@@ -93,31 +93,69 @@ Explore this as a reusable custom UI library after the current upload flow is st
 
 ## Phase 7 — QRIS Payment Scanning
 
-Plan the QRIS flow in two distinct stages: preparing an order and recording a payment.
+Build QRIS as an explicit payment workflow, separate from order preparation. Keep the frontend dependent on repository/domain contracts so the mock adapter is replaceable by Firebase later.
 
-- [ ] Confirm whether QRIS is a screenshot/gallery scan, a live camera scan, or both
-- [ ] Prefer gallery/file-image selection for the first implementation; add live camera only after a stable image-input flow exists
-- [ ] Provide a clear payment dialog: order total, selected method, source image, scan status, and confirmation
-- [ ] Detect/parse QR payload only in a dedicated QRIS parsing service
-- [ ] Use the shared image model and upload/crop utilities for scanned screenshots
-- [ ] Validate QRIS payload format, merchant/account target, and amount when available
-- [ ] Detect mismatches between the QRIS amount and the order total before confirmation
-- [ ] Add retry, invalid-image, unsupported-format, and cancel states
-- [ ] Record payment method as `QRIS`, cashier ID, amount, status, and mock transaction/receipt references
-- [ ] Support reopening or reprinting the order receipt after successful mock QRIS payment
-- [ ] Defer real QRIS verification/signature integration until a backend payment provider contract is selected
+**Flow assumptions and safety boundary:**
 
-**Suggested flow:**
+- First release scans a merchant-presented QRIS EMVCo payload from an image selected from the device gallery; live camera scanning and stored image presets are deferred.
+- A decoded QR payload is not proof that money settled. Never mark an order paid on scan alone; a cashier must review the scan and explicitly confirm the mock payment.
+- A QR image is decoded locally and is not uploaded to product image storage or persisted by default. Firebase/PSP verification is a later integration, not simulated as real bank confirmation.
+- If an encoded amount exists, it must exactly match the order total and use IDR. If it is absent (for a static QR), show that clearly and require explicit cashier attestation; reject malformed payloads, wrong country/currency, non-QRIS merchant payloads, and mismatched amounts.
 
-1. Cashier selects QRIS on an order.
-2. Cashier chooses a QR image from the gallery or selects a stored mock image.
-3. The app previews, crops to the QR area if needed, and validates the image.
-4. The parser extracts the merchant/payment payload and compares it with the order total.
-5. The cashier reviews and confirms.
-6. The mock backend creates the QRIS payment and updates the order atomically.
-7. The order detail shows success and offers receipt actions.
+### Brick 1 — Shared payment contracts and invariants
 
-**Exit criteria:** cashier can complete a mock QRIS payment from an uploaded or gallery-selected image, and invalid/mismatched inputs never change order status.
+- [x] Define Zod input/output schemas for QRIS payload summaries and payment completion requests/results; infer TypeScript types from schemas
+- [x] Parse EMVCo TLV fields with strict lengths, required tags, QRIS merchant GUI, country/currency, amount, and CRC validation
+- [x] Keep raw image bytes and full QR payload out of persisted payment/receipt data; persist only required transaction/receipt references and minimal display-safe metadata
+- [x] Define payment invariants: only a `PENDING` order can be paid; QRIS amount must match when present; `CASH` may have change; other methods settle the exact due amount
+- [x] Preserve one repository operation that atomically records payment, transaction, receipt, and order status, independent of mock/Firebase implementation
+
+### Brick 2 — Gallery image decoding
+
+- [x] Add a QR-only browser decoder dependency with bounded image dimensions and no camera permission requirement
+- [x] Accept supported gallery image formats, reject empty/oversized/undecodable files, and release object URLs/bitmap resources
+- [x] Keep decode and EMVCo/QRIS parsing in focused, testable services; do not put parser logic in templates or mock repositories
+- [x] Provide clear select, decoding, invalid-image, unsupported-format, retry, and cancel states without layout shifts
+
+### Brick 3 — Mock payment transaction
+
+- [x] Add the payment-completion operation to the shared repository contract and implement it in the mock adapter
+- [x] Re-read the signed-in actor and require the `CASHIER` role; do not trust cashier IDs or parsed amounts supplied by UI state
+- [x] Re-parse and validate the QRIS payload at the mock repository boundary before any mutation
+- [x] Atomically create `Payment`, `Transaction`, and `Receipt`, mark the order `PAID`, update transaction history, and persist once
+- [x] Reject stale/non-pending orders, mismatches, malformed requests, and duplicate completion attempts without partial records or status changes
+- [x] Ensure existing bulk confirmation is explicitly cash-only and uses the same atomic payment records rather than bypassing payment creation
+
+### Brick 4 — Frontend cashier flow
+
+- [x] Replace direct single-order “Confirm Payment” with a payment dialog showing order lines, cashier, total, selected method, and current step
+- [x] Support existing methods in the same contract; require gallery QR scan only for `QRIS`, with no QRIS bulk settlement
+- [x] Show the decoded merchant, QR mode, currency, and amount (when present) beside the order total before confirmation
+- [x] Block confirmation on invalid/mismatched scans; require a clearly worded cashier attestation when a valid static QR has no amount
+- [x] Disable repeat submission while pending, allow retry/cancel without changing the order, then show success and the generated receipt summary
+- [x] Keep the existing visual system, mobile-first behavior, keyboard focus, accessible status announcements, and reduced-motion behavior
+
+### Brick 5 — Verification and later Firebase adapter
+
+- [x] Add parser and payment-flow tests for valid static/dynamic payloads, CRC, malformed TLV, unsupported merchant/country/currency, absent amounts, and amount mismatches
+- [x] Add image-decoder tests for invalid files, decode failures, dimension bounds, and bitmap resource release
+- [ ] Add UI tests for scan-state transitions, retry/cancel, attestation, and layout stability
+- [x] Add mock repository tests for cashier authorization, atomic success, duplicate/stale requests, mismatch rejection, and no partial mutation
+- [ ] Add persistence coverage for payment and receipt records
+- [ ] Add frontend integration tests for payment-method selection, QRIS scan review, attestation, confirmation, and receipt result
+- [x] Keep Firebase code out of this phase; document that its eventual adapter must re-validate on the trusted backend and use a database transaction/provider verification before reporting real settlement
+
+**Suggested cashier flow:**
+
+1. Cashier opens a pending order and chooses **Take payment**.
+2. The payment dialog shows the order total and lets the cashier select a method; QRIS is a single-order flow.
+3. For QRIS, the cashier selects an image from the gallery. The browser decodes and validates it locally.
+4. The dialog displays merchant/mode/currency/amount. A mismatched amount blocks continuation; a static QR without an amount requires explicit cashier attestation.
+5. Cashier reviews and explicitly confirms. Scanning alone never changes order/payment state.
+6. The mock repository re-validates actor, order state, and QRIS payload, then atomically writes payment, transaction, receipt, history, and `PAID` order state.
+7. The dialog shows the resulting receipt summary and the Orders view reloads; errors leave the order pending and allow retry.
+
+**Exit criteria:** a cashier can complete a gallery-image QRIS mock payment end to end; a valid scan is distinguishable from settlement; invalid, mismatched, duplicate, unauthorized, or stale requests never leave partial payment records or change order status; payment records use the same contract intended for a later Firebase adapter.
 
 ## Phase 8 — Quality and Workflow Verification
 

@@ -1,6 +1,10 @@
 <div class="bulk-actions-panel" aria-label="Selected order actions">
   <div class="selection-summary">
-    <span class="selection-count font-mono" [posTone]="'kaya'" posToneVariant="soft">
+    <span
+      class="selection-count font-mono"
+      [posTone]="'kaya'"
+      posToneVariant="soft"
+    >
       {{ selectedCount() }}
     </span>
     <span>SELECTED</span>
@@ -17,7 +21,7 @@
       [disabled]="pendingCount() === 0"
       (click)="confirmSelected.emit()"
     >
-      <span>CONFIRM ({{ pendingCount() }})</span>
+      <span>CASH CONFIRM ({{ pendingCount() }})</span>
     </button>
     <button
       matButton="tonal"

@@ -15,7 +15,7 @@ export interface ProductDetailDialogResult {
   readonly deletedId?: string;
 }
 
-export type OrderDetailAction = 'confirm' | 'cancel' | 'print';
+export type OrderDetailAction = 'pay' | 'cancel' | 'print';
 
 export interface OrderDetailDialogData {
   readonly order: Order;

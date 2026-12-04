@@ -1,4 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  signal,
+  ViewContainerRef,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
@@ -69,6 +75,7 @@ export class OrdersPage {
   readonly bp = inject(BreakpointService);
   readonly i18n = inject(LocalizationService);
   readonly transitions = inject(RouteTransitionService);
+  private readonly viewContainerRef = inject(ViewContainerRef);
   private readonly dialog = inject(MatDialog);
   private readonly notify = inject(NotificationService);
 
@@ -234,21 +241,17 @@ export class OrdersPage {
       panelClass: 'pos-cyber-dialog',
       backdropClass: 'pos-dialog-backdrop-blur',
       data: { order },
+      viewContainerRef: this.viewContainerRef,
     });
 
     ref.afterClosed().subscribe((action) => {
       if (!action) return;
       const shortId = getDisplayOrderId(order.id);
-      if (action === 'confirm') {
-        void this.applyStatusChange(
-          [order.id],
-          'PAID',
-          `Order #${shortId} payment confirmed.`,
-        );
+      if (action === 'pay') {
+        void this.openPaymentDialog(order);
       } else if (action === 'cancel') {
-        void this.applyStatusChange(
+        void this.applyCancellation(
           [order.id],
-          'CANCELED',
           `Order #${shortId} canceled.`,
           'Canceled from order detail dialog',
         );
@@ -261,20 +264,22 @@ export class OrdersPage {
   async bulkConfirmSelected(): Promise<void> {
     const ids = this.pendingSelectedOrders().map((o) => o.id);
     if (!ids.length) return;
-    await this.applyStatusChange(
-      ids,
-      'PAID',
-      `Confirmed ${ids.length} pending order(s).`,
-    );
-    this.clearSelection();
+    try {
+      const completions = await this.store.completeCashPayments(ids);
+      this.notify.success(
+        `Confirmed ${completions.length} pending order(s) with cash.`,
+      );
+      this.clearSelection();
+    } catch (error) {
+      this.notify.error(error);
+    }
   }
 
   async bulkCancelSelected(): Promise<void> {
     const ids = this.cancelableSelectedOrders().map((o) => o.id);
     if (!ids.length) return;
-    await this.applyStatusChange(
+    await this.applyCancellation(
       ids,
-      'CANCELED',
       `Canceled ${ids.length} pending order(s).`,
       'Bulk canceled from POS console',
     );
@@ -310,26 +315,34 @@ export class OrdersPage {
     this.openOrderDetailDialog(order);
   }
 
-  private async applyStatusChange(
+  private async applyCancellation(
     orderIds: Id[],
-    status: OrderStatus,
     successMessage: string,
-    cancelReason?: string,
+    cancelReason: string,
   ): Promise<void> {
     try {
       await this.store.updateOrdersStatus({
         orderIds,
-        status,
-        ...(cancelReason ? { cancelReason } : {}),
+        status: 'CANCELED',
+        cancelReason,
       });
-      if (status === 'CANCELED') {
-        this.notify.warning(successMessage);
-      } else {
-        this.notify.success(successMessage);
-      }
+      this.notify.warning(successMessage);
     } catch (e) {
       this.notify.error(e);
     }
+  }
+
+  private async openPaymentDialog(order: Order): Promise<void> {
+    const { OrderPaymentDialog } =
+      await import('./order-payment-dialog/order-payment-dialog');
+    this.dialog.open(OrderPaymentDialog, {
+      width: '560px',
+      maxWidth: '96vw',
+      panelClass: 'pos-cyber-dialog',
+      backdropClass: 'pos-dialog-backdrop-blur',
+      data: order,
+      viewContainerRef: this.viewContainerRef,
+    });
   }
 
   private syncStoreQuery(overrides: Partial<OrderQuery> = {}): void {

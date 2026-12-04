@@ -6,8 +6,8 @@
   [iconName]="statusIcon()"
   [tone]="tone()"
 >
-  <div class="flex flex-col gap-panel">
-    <div class="flex flex-wrap items-center justify-between gap-gap-sm">
+  <div class="gap-panel flex flex-col">
+    <div class="gap-gap-sm flex flex-wrap items-center justify-between">
       <pos-status-badge
         [tone]="tone()"
         [icon]="statusIcon()"
@@ -21,7 +21,7 @@
 
     @if (order.status === 'CANCELED' && order.cancelReason) {
       <div
-        class="rounded-panel border p-panel text-xs font-medium"
+        class="rounded-panel p-panel border text-xs font-medium"
         [posTone]="'dagon'"
         posToneVariant="soft"
       >
@@ -92,7 +92,7 @@
     </div>
 
     <div
-      class="mt-2 flex flex-col-reverse gap-gap-sm sm:flex-row sm:items-center sm:justify-end"
+      class="gap-gap-sm mt-2 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end"
     >
       <button type="button" matButton="text" (click)="close()">Close</button>
 
@@ -110,17 +110,13 @@
           type="button"
           matButton="filled"
           [posTone]="'yasha'"
-          (click)="close('confirm')"
+          (click)="close('pay')"
         >
-          <mat-icon>task_alt</mat-icon>
-          <span>Confirm Payment</span>
+          <mat-icon>payments</mat-icon>
+          <span>Take Payment</span>
         </button>
       } @else if (order.status === 'PAID') {
-        <button
-          type="button"
-          matButton="filled"
-          (click)="close('print')"
-        >
+        <button type="button" matButton="filled" (click)="close('print')">
           <mat-icon>print</mat-icon>
           <span>Print Receipt</span>
         </button>

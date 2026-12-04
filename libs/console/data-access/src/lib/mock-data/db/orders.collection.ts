@@ -104,15 +104,9 @@ export class MockOrdersCollection {
     return ObjectUtil.copy(this.withCashierName(created));
   }
 
-  updateStatus(
-    input: UpdateOrdersStatus,
-    actor: User | null = null,
-  ): Order[] {
-    const cashier = this.ctx.requireCashier(actor);
-    const validated = parseOrThrow(UpdateOrdersStatusSchema, {
-      ...input,
-      cashierId: input.cashierId || cashier.id,
-    });
+  updateStatus(input: UpdateOrdersStatus, actor: User | null = null): Order[] {
+    this.ctx.requireCashier(actor);
+    const validated = parseOrThrow(UpdateOrdersStatusSchema, input);
 
     const selectedIds = new Set(validated.orderIds);
     const selectedOrders = this.items.filter((order) =>
@@ -125,11 +119,8 @@ export class MockOrdersCollection {
       );
     }
 
-    const normalizedCancelReason =
-      validated.status === 'CANCELED'
-        ? validated.cancelReason?.trim()
-        : undefined;
-    if (validated.status === 'CANCELED' && !normalizedCancelReason) {
+    const normalizedCancelReason = validated.cancelReason?.trim();
+    if (!normalizedCancelReason) {
       throw new RepositoryError(
         'VALIDATION',
         'A cancellation reason is required.',
@@ -138,10 +129,7 @@ export class MockOrdersCollection {
 
     const now = this.ctx.now();
     const updates = selectedOrders.map((order): Order => {
-      const canTransition =
-        order.status === 'PENDING' &&
-        (validated.status === 'PAID' || validated.status === 'CANCELED');
-      if (!canTransition) {
+      if (order.status !== 'PENDING') {
         throw new RepositoryError(
           'VALIDATION',
           `Order ${order.id} cannot transition from ${order.status} to ${validated.status}.`,
@@ -149,11 +137,9 @@ export class MockOrdersCollection {
       }
       return {
         ...order,
-        status: validated.status,
+        status: 'CANCELED',
         updatedAt: now,
-        ...(normalizedCancelReason !== undefined
-          ? { cancelReason: normalizedCancelReason }
-          : {}),
+        cancelReason: normalizedCancelReason,
       };
     });
 
@@ -186,7 +172,10 @@ export class MockOrdersCollection {
     });
   }
 
-  private sortOrders(list: readonly Order[], sort: OrderQuery['sort']): Order[] {
+  private sortOrders(
+    list: readonly Order[],
+    sort: OrderQuery['sort'],
+  ): Order[] {
     return [...list].sort((a, b) => {
       if (sort === 'time-asc') {
         return Date.parse(a.createdAt) - Date.parse(b.createdAt);

@@ -2,9 +2,12 @@ import { Injectable } from '@angular/core';
 import type { RepoRequestOptions } from '@lib/shared-data-access';
 import type {
   CreateOrder,
+  Id,
   Order,
   OrderQuery,
   OrderStats,
+  PaymentCompletion,
+  PaymentRequest,
   PaginatedOrder,
   UpdateOrdersStatus,
 } from '@lib/shared-domain';
@@ -14,10 +17,7 @@ import { MockBase } from '../mock-base';
 
 @Injectable()
 export class MockOrderRepo extends MockBase implements OrderRepo {
-  list(
-    query: OrderQuery,
-    opts?: RepoRequestOptions,
-  ): Promise<PaginatedOrder> {
+  list(query: OrderQuery, opts?: RepoRequestOptions): Promise<PaginatedOrder> {
     return this.respondInPromise(
       () => this.db.getOrders(query, this.actor),
       opts?.signal,
@@ -34,6 +34,18 @@ export class MockOrderRepo extends MockBase implements OrderRepo {
   create(input: CreateOrder): Promise<Order> {
     return this.respondInPromise(() =>
       this.db.createPendingOrder(input, this.actor),
+    );
+  }
+
+  completePayment(input: PaymentRequest): Promise<PaymentCompletion> {
+    return this.respondInPromise(() =>
+      this.db.completePayment(input, this.actor),
+    );
+  }
+
+  completeCashPayments(orderIds: readonly Id[]): Promise<PaymentCompletion[]> {
+    return this.respondInPromise(() =>
+      this.db.completeCashPayments(orderIds, this.actor),
     );
   }
 

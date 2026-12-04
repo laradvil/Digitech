@@ -1,9 +1,12 @@
 import { computed, inject, resource, Service, signal } from '@angular/core';
 import {
   CreateOrder,
+  Id,
   Order,
   OrderQuery,
   OrderStats,
+  PaymentCompletion,
+  PaymentRequest,
   UpdateOrdersStatus,
 } from '@lib/shared-domain';
 
@@ -69,5 +72,19 @@ export class OrderStore extends ItemsStore<Order, OrderQuery> {
     const orders = await this.#repo.updateOrdersStatus(input);
     this.reloadAll();
     return orders;
+  }
+
+  async completePayment(input: PaymentRequest): Promise<PaymentCompletion> {
+    const completion = await this.#repo.completePayment(input);
+    this.reloadAll();
+    return completion;
+  }
+
+  async completeCashPayments(
+    orderIds: readonly Id[],
+  ): Promise<PaymentCompletion[]> {
+    const completions = await this.#repo.completeCashPayments(orderIds);
+    this.reloadAll();
+    return completions;
   }
 }

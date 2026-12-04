@@ -1,7 +1,30 @@
+import type { PaymentRequest } from '@lib/shared-domain';
 import { describe, expect, it } from 'vitest';
 
 import { MockDatabase } from './database';
 import { loadSeed } from './seeds';
+
+const STATIC_QRIS_PAYLOAD =
+  '00020101021126180014ID.CO.QRIS.WWW5204581253033605802ID5911POSISU CAFE6007KENDARI6304AEB1';
+
+function createPendingOrder(db: MockDatabase, cashierId: string) {
+  const cashier = db.users.find((user) => user.id === cashierId)!;
+  const product = db.products[0];
+  return db.createPendingOrder(
+    {
+      items: [
+        {
+          productId: product.id,
+          name: product.name,
+          unitPrice: product.price,
+          quantity: 1,
+          subtotal: product.price,
+        },
+      ],
+    },
+    cashier,
+  );
+}
 
 describe('MockDatabase query semantics', () => {
   it('filters, sorts, and slices orders while reporting the filtered total', () => {
@@ -107,5 +130,149 @@ describe('MockDatabase query semantics', () => {
     expect(product.imagePath).toBe('mock/images/test-image');
     expect(product.imageUrl).toBe('');
     expect(db.products[0].imageUrl).not.toContain('base64');
+  });
+
+  it('records cash payment, change, transaction, receipt, and idempotent retry', () => {
+    const db = new MockDatabase(loadSeed());
+    const cashier = db.users.find((user) => user.role === 'CASHIER')!;
+    const order = createPendingOrder(db, cashier.id);
+    const request: PaymentRequest = {
+      orderId: order.id,
+      requestId: '00000000-0000-4000-8000-000000000001',
+      method: 'CASH',
+      amountTendered: order.total + 100,
+    };
+
+    const completion = db.completePayment(request, cashier);
+    const retry = db.completePayment(request, cashier);
+
+    expect(completion.order.status).toBe('PAID');
+    expect(completion.payment.change).toBe(100);
+    expect(completion.transaction.paymentId).toBe(completion.payment.id);
+    expect(completion.receipt.transactionId).toBe(completion.transaction.id);
+    expect(retry).toEqual(completion);
+    expect(
+      db.payments.filter((payment) => payment.orderId === order.id),
+    ).toHaveLength(1);
+  });
+
+  it('rejects stale orders and conflicting reuse of a payment request ID', () => {
+    const db = new MockDatabase(loadSeed());
+    const cashier = db.users.find((user) => user.role === 'CASHIER')!;
+    const order = createPendingOrder(db, cashier.id);
+    const request: PaymentRequest = {
+      orderId: order.id,
+      requestId: '00000000-0000-4000-8000-000000000005',
+      method: 'CASH',
+      amountTendered: order.total,
+    };
+    db.completePayment(request, cashier);
+    const paymentCount = db.payments.length;
+
+    expect(() =>
+      db.completePayment(
+        { ...request, amountTendered: order.total + 1 },
+        cashier,
+      ),
+    ).toThrow('already used for a different payment');
+    expect(() =>
+      db.completePayment(
+        {
+          ...request,
+          requestId: '00000000-0000-4000-8000-000000000006',
+        },
+        cashier,
+      ),
+    ).toThrow('no longer pending');
+    expect(db.payments).toHaveLength(paymentCount);
+  });
+
+  it('requires static QRIS attestation and rejects amount mismatches without mutation', () => {
+    const db = new MockDatabase(loadSeed());
+    const cashier = db.users.find((user) => user.role === 'CASHIER')!;
+    const order = createPendingOrder(db, cashier.id);
+    const initialCounts = {
+      payments: db.payments.length,
+      transactions: db.transactions.length,
+      receipts: db.receipts.length,
+      histories: db.transactionHistories.length,
+    };
+    const staticRequest: PaymentRequest = {
+      orderId: order.id,
+      requestId: '00000000-0000-4000-8000-000000000002',
+      method: 'QRIS',
+      amountTendered: order.total,
+      qrPayload: STATIC_QRIS_PAYLOAD,
+      staticQrAttested: false,
+    };
+
+    expect(() => db.completePayment(staticRequest, cashier)).toThrow(
+      'Cashier attestation is required',
+    );
+
+    const mismatchRequest: PaymentRequest = {
+      ...staticRequest,
+      requestId: '00000000-0000-4000-8000-000000000003',
+      qrPayload:
+        '00020101021226180014ID.CO.QRIS.WWW5204581253033605405123455802ID5911POSISU CAFE6007KENDARI63044E80',
+      staticQrAttested: true,
+    };
+    expect(() => db.completePayment(mismatchRequest, cashier)).toThrow(
+      'QRIS amount does not match',
+    );
+    expect(db.orders.find((item) => item.id === order.id)?.status).toBe(
+      'PENDING',
+    );
+    expect(db.payments).toHaveLength(initialCounts.payments);
+    expect(db.transactions).toHaveLength(initialCounts.transactions);
+    expect(db.receipts).toHaveLength(initialCounts.receipts);
+    expect(db.transactionHistories).toHaveLength(initialCounts.histories);
+  });
+
+  it('settles an attested static QRIS payment and rejects unauthorized actors', () => {
+    const db = new MockDatabase(loadSeed());
+    const cashier = db.users.find((user) => user.role === 'CASHIER')!;
+    const owner = db.users.find((user) => user.role === 'OWNER')!;
+    const order = createPendingOrder(db, cashier.id);
+    const request: PaymentRequest = {
+      orderId: order.id,
+      requestId: '00000000-0000-4000-8000-000000000004',
+      method: 'QRIS',
+      amountTendered: order.total,
+      qrPayload: STATIC_QRIS_PAYLOAD,
+      staticQrAttested: true,
+    };
+
+    expect(() => db.completePayment(request, owner)).toThrow('Cashiers only');
+    expect(db.orders.find((item) => item.id === order.id)?.status).toBe(
+      'PENDING',
+    );
+
+    const completion = db.completePayment(request, cashier);
+    expect(completion.payment.method).toBe('QRIS');
+    expect(completion.order.status).toBe('PAID');
+  });
+
+  it('keeps cash batch mutations atomic when a later order is missing', () => {
+    const db = new MockDatabase(loadSeed());
+    const cashier = db.users.find((user) => user.role === 'CASHIER')!;
+    const order = createPendingOrder(db, cashier.id);
+    const initialCounts = {
+      payments: db.payments.length,
+      transactions: db.transactions.length,
+      receipts: db.receipts.length,
+      histories: db.transactionHistories.length,
+    };
+
+    expect(() =>
+      db.completeCashPayments([order.id, 'order-404'], cashier),
+    ).toThrow('not found');
+    expect(db.orders.find((item) => item.id === order.id)?.status).toBe(
+      'PENDING',
+    );
+    expect(db.payments).toHaveLength(initialCounts.payments);
+    expect(db.transactions).toHaveLength(initialCounts.transactions);
+    expect(db.receipts).toHaveLength(initialCounts.receipts);
+    expect(db.transactionHistories).toHaveLength(initialCounts.histories);
   });
 });

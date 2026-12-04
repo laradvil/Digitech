@@ -98,8 +98,7 @@ export type CreateOrder = z.infer<typeof CreateOrderSchema>;
 
 export const UpdateOrdersStatusSchema = z.object({
   orderIds: z.array(IdSchema).min(1),
-  cashierId: IdSchema.optional(),
-  status: OrderStatusSchema,
+  status: z.literal('CANCELED'),
   cancelReason: z.string().optional(),
 });
 

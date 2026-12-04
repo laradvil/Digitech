@@ -1,4 +1,5 @@
 import { InjectionToken } from '@angular/core';
+import { parseOrThrow, RepositoryError } from '@lib/shared-data-access';
 import type {
   AddProduct,
   AddProductCategory,
@@ -10,6 +11,7 @@ import type {
   Order,
   OrderQuery,
   OrderStats,
+  PaymentCompletion,
   Paginated,
   PaginatedImagePresets,
   PaginatedOrder,
@@ -17,6 +19,7 @@ import type {
   PatchProduct,
   PatchProductCategory,
   Payment,
+  PaymentRequest,
   PosIcon,
   Product,
   ProductCategory,
@@ -30,6 +33,16 @@ import type {
   UpdateOrdersStatus,
   User,
 } from '@lib/shared-domain';
+import {
+  IdSchema,
+  OrderSchema,
+  PaymentCompletionSchema,
+  PaymentRequestSchema,
+  PaymentSchema,
+  ReceiptSchema,
+  TransactionSchema,
+  parseQrisPayload,
+} from '@lib/shared-domain';
 import { ObjectUtil } from '@lib/shared-utils';
 
 import { MockCategoriesCollection } from './db/categories.collection';
@@ -42,6 +55,7 @@ import type { Seed } from './seeds';
 export const MOCK_DB = new InjectionToken<MockDatabase>('MOCK_DB');
 
 const DEFAULT_STORAGE_KEY = 'console.mockDb.v1';
+const CashOrderIdsSchema = IdSchema.array().min(1);
 
 export interface MockDatabaseOptions {
   readonly clock?: () => Date;
@@ -154,11 +168,66 @@ export class MockDatabase {
     return this.ordersCol.updateStatus(input, actor);
   }
 
+  completePayment(
+    input: PaymentRequest,
+    actor: User | null = null,
+  ): PaymentCompletion {
+    const cashier = this.ctx.requireCashier(actor);
+    const request = parseOrThrow(PaymentRequestSchema, input);
+    const existing = this.payments.find(
+      (payment) => payment.requestId === request.requestId,
+    );
+    if (existing) {
+      if (
+        existing.orderId !== request.orderId ||
+        existing.method !== request.method ||
+        existing.amountPaid !== request.amountTendered
+      ) {
+        throw new RepositoryError(
+          'CONFLICT',
+          'This payment request ID was already used for a different payment.',
+        );
+      }
+      return this.completionForExistingPayment(existing);
+    }
+
+    return this.completePaymentsAtomically([request], cashier)[0];
+  }
+
+  completeCashPayments(
+    orderIds: readonly string[],
+    actor: User | null = null,
+  ): PaymentCompletion[] {
+    const cashier = this.ctx.requireCashier(actor);
+    const validatedIds = parseOrThrow(CashOrderIdsSchema, orderIds);
+    if (new Set(validatedIds).size !== validatedIds.length) {
+      throw new RepositoryError(
+        'VALIDATION',
+        'An order can only be included once in a cash payment batch.',
+      );
+    }
+
+    const requests = validatedIds.map((orderId): PaymentRequest => {
+      const order = this.ctx.must(this.orders, orderId, 'Order');
+      return {
+        orderId,
+        requestId: crypto.randomUUID(),
+        method: 'CASH',
+        amountTendered: order.total,
+      };
+    });
+
+    return this.completePaymentsAtomically(requests, cashier);
+  }
+
   // ===========================================================================
   // Products
   // ===========================================================================
 
-  getProducts(query: ProductQuery, actor: User | null = null): PaginatedProduct {
+  getProducts(
+    query: ProductQuery,
+    actor: User | null = null,
+  ): PaginatedProduct {
     return this.productsCol.list(query, actor);
   }
 
@@ -290,6 +359,184 @@ export class MockDatabase {
       data.posIcons,
       this.ctx,
     );
+  }
+
+  private completePaymentsAtomically(
+    requests: readonly PaymentRequest[],
+    cashier: User,
+  ): PaymentCompletion[] {
+    const orderIds = new Set<string>();
+    const now = this.ctx.now();
+    const completions = requests.map((request): PaymentCompletion => {
+      if (orderIds.has(request.orderId)) {
+        throw new RepositoryError(
+          'VALIDATION',
+          'An order can only be paid once in a payment batch.',
+        );
+      }
+      orderIds.add(request.orderId);
+
+      const order = this.ctx.must(this.orders, request.orderId, 'Order');
+      if (order.status !== 'PENDING') {
+        throw new RepositoryError(
+          'CONFLICT',
+          `Order ${order.id} is no longer pending.`,
+        );
+      }
+
+      if (request.method === 'CASH') {
+        if (request.amountTendered < order.total) {
+          throw new RepositoryError(
+            'VALIDATION',
+            'Cash tendered must cover the order total.',
+          );
+        }
+      } else if (request.amountTendered !== order.total) {
+        throw new RepositoryError(
+          'VALIDATION',
+          'The payment amount must exactly match the order total.',
+        );
+      }
+
+      if (request.method === 'QRIS') {
+        const qris = parseQrisPayload(request.qrPayload);
+        if (!qris.success) {
+          throw new RepositoryError('VALIDATION', qris.error);
+        }
+        if (
+          qris.data.amount !== undefined &&
+          qris.data.amount !== order.total
+        ) {
+          throw new RepositoryError(
+            'VALIDATION',
+            'The QRIS amount does not match the order total.',
+          );
+        }
+        if (qris.data.amount === undefined && !request.staticQrAttested) {
+          throw new RepositoryError(
+            'VALIDATION',
+            'Cashier attestation is required for a static QRIS code without an amount.',
+          );
+        }
+      }
+
+      const paymentId = this.ctx.nextId('pay');
+      const transactionId = this.ctx.nextId('trx');
+      const receiptId = this.ctx.nextId('rcpt');
+      const change = Math.max(request.amountTendered - order.total, 0);
+      const payment = PaymentSchema.parse({
+        id: paymentId,
+        requestId: request.requestId,
+        orderId: order.id,
+        method: request.method,
+        amountDue: order.total,
+        amountPaid: request.amountTendered,
+        change,
+        status: 'SUCCESS',
+        paidAt: now,
+      });
+      const updatedOrder = OrderSchema.parse({
+        ...order,
+        status: 'PAID',
+        updatedAt: now,
+      });
+      const transaction = TransactionSchema.parse({
+        id: transactionId,
+        orderId: order.id,
+        paymentId,
+        status: 'SUCCEEDED',
+        total: order.total,
+        receiptId,
+        cashierId: cashier.id,
+        completedAt: now,
+      });
+      const receipt = ReceiptSchema.parse({
+        id: receiptId,
+        transactionId,
+        receiptNumber: this.receiptNumber(receiptId, now),
+        orderId: order.id,
+        storeName: 'Warung Kendari',
+        cashierName: this.ctx.resolveUserHandle(cashier.id),
+        ...(order.customerName ? { customerName: order.customerName } : {}),
+        lines: order.items.map((item) => ({
+          name: item.name,
+          quantity: item.quantity,
+          unitPrice: item.unitPrice,
+          subtotal: item.subtotal,
+        })),
+        subtotal: order.subtotal,
+        discount: order.discount,
+        tax: order.tax,
+        total: order.total,
+        paymentMethod: request.method,
+        amountPaid: request.amountTendered,
+        change,
+        issuedAt: now,
+      });
+      const displayOrder = OrderSchema.parse({
+        ...updatedOrder,
+        cashierName: this.ctx.resolveUserHandle(cashier.id),
+      });
+
+      return PaymentCompletionSchema.parse({
+        order: displayOrder,
+        payment,
+        transaction,
+        receipt,
+      });
+    });
+
+    const completionsByOrderId = new Map(
+      completions.map((completion) => [completion.order.id, completion]),
+    );
+    this.ordersCol.items = this.ordersCol.items.map(
+      (order) => completionsByOrderId.get(order.id)?.order ?? order,
+    );
+    this.payments = [...this.payments, ...completions.map((x) => x.payment)];
+    this.transactions = [
+      ...this.transactions,
+      ...completions.map((x) => x.transaction),
+    ];
+    this.receipts = [...this.receipts, ...completions.map((x) => x.receipt)];
+    this.transactionHistories = [
+      ...this.transactionHistories,
+      ...completions.map((completion) => ({
+        transaction: completion.transaction,
+        order: completion.order,
+        payment: completion.payment,
+        receipt: completion.receipt,
+      })),
+    ].sort((a, b) =>
+      b.transaction.completedAt.localeCompare(a.transaction.completedAt),
+    );
+    this.ctx.persist();
+
+    return ObjectUtil.copy(completions);
+  }
+
+  private completionForExistingPayment(payment: Payment): PaymentCompletion {
+    const history = this.transactionHistories.find(
+      (item) => item.payment?.id === payment.id,
+    );
+    if (!history?.receipt) {
+      throw new RepositoryError(
+        'CONFLICT',
+        'The existing payment is missing its transaction or receipt.',
+      );
+    }
+    return PaymentCompletionSchema.parse({
+      order: history.order,
+      payment,
+      transaction: history.transaction,
+      receipt: history.receipt,
+    });
+  }
+
+  private receiptNumber(receiptId: string, timestamp: string): string {
+    const date = timestamp.slice(0, 10).replace(/-/g, '');
+    const parts = receiptId.split('-');
+    const sequence = parts[parts.length - 1]?.padStart(4, '0') ?? '0000';
+    return `INV-${date}-${sequence}`;
   }
 
   private readSnapshot(): PersistedSnapshot | null {

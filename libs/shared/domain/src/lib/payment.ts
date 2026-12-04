@@ -8,6 +8,7 @@ import { PaymentMethodSchema } from './payment-method';
 export const PaymentSchema = z
   .object({
     id: IdSchema,
+    requestId: z.uuid().optional(),
     orderId: IdSchema,
     method: PaymentMethodSchema,
     amountDue: MoneySchema,
