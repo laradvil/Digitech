@@ -9,7 +9,6 @@ import type {
   OrderDetailDialogData,
 } from '@lib/console-domain';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
-import { Order } from '@lib/shared-domain';
 import {
   PosCyberSurfaceDirective,
   PosToneDirective,

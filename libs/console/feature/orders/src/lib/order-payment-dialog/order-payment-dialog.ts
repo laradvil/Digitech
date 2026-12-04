@@ -9,7 +9,11 @@ import {
 import { form, FormField, min } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MatIcon } from '@angular/material/icon';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
 import { NotificationService, PosCurrencyPipe } from '@lib/console-core';
 import { AuthRepo, OrderStore } from '@lib/console-data-access';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
@@ -22,6 +26,7 @@ import type {
 } from '@lib/shared-domain';
 import { parseQrisPayload } from '@lib/shared-domain';
 import { PosCyberSurfaceDirective, PosToneDirective } from '@lib/shared-ui';
+import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
 
 import { decodeQrisImage } from '../qris-image-decoder';
 
@@ -36,11 +41,23 @@ type QrisScanState = 'idle' | 'decoding' | 'valid' | 'invalid';
 @Component({
   selector: 'pos-console-feature-order-payment-dialog',
   templateUrl: './order-payment-dialog.html',
+  providers: [
+    provideNgxMask({
+      prefix: 'Rp ',
+      thousandSeparator: '.',
+      decimalMarker: ',',
+    }),
+  ],
   imports: [
     DialogShell,
     FormField,
     MatButtonModule,
-    MatIcon,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatProgressSpinner,
+    MatSelectModule,
+    NgxMaskDirective,
     PosCurrencyPipe,
     PosCyberSurfaceDirective,
     PosToneDirective,

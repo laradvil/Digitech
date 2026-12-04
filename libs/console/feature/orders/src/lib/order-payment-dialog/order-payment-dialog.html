@@ -75,9 +75,9 @@
       </div>
     </div>
   } @else {
-    <form class="gap-panel flex flex-col" (submit)="submitPayment($event)">
-      <div posCyberSurface="panel">
-        <div class="mb-2 flex justify-between gap-3 text-xs">
+    <form class="gap-section flex flex-col" (submit)="submitPayment($event)">
+      <div posCyberSurface="panel" class="space-y-panel">
+        <div class="flex justify-between gap-3 text-sm">
           <span class="text-on-surface-variant">Cashier</span>
           <span class="text-on-surface">
             {{ auth.currentUser()?.handle ?? 'Current cashier' }}
@@ -85,7 +85,9 @@
         </div>
         <ul class="divide-outline-variant m-0 list-none divide-y p-0">
           @for (item of order.items; track $index) {
-            <li class="flex justify-between gap-3 py-2 text-xs">
+            <li
+              class="loose:py-3 compact:py-1.5 compact:text-xs flex justify-between gap-3 py-2 text-sm"
+            >
               <span class="text-on-surface-variant">
                 {{ item.name }} × {{ item.quantity }}
               </span>
@@ -107,40 +109,44 @@
         </div>
       </div>
 
-      <label class="flex flex-col gap-1 text-sm font-medium">
-        Payment method
-        <select
-          class="border-outline-variant bg-surface-container min-h-11 rounded-lg border px-3"
-          [formField]="form.method"
-        >
-          <option value="CASH">Cash</option>
-          <option value="CARD">Card</option>
-          <option value="E_WALLET">E-wallet</option>
-          <option value="QRIS">QRIS image scan</option>
-        </select>
-      </label>
+      <mat-form-field
+        appearance="outline"
+        subscriptSizing="dynamic"
+        class="pos-form-field w-full"
+      >
+        <mat-label>Payment method</mat-label>
+        <mat-select [formField]="form.method">
+          <mat-option value="CASH">Cash</mat-option>
+          <mat-option value="CARD">Card</mat-option>
+          <mat-option value="E_WALLET">E-wallet</mat-option>
+          <mat-option value="QRIS">QRIS image scan</mat-option>
+        </mat-select>
+      </mat-form-field>
 
       @if (formModel().method === 'CASH') {
-        <label class="flex flex-col gap-1 text-sm font-medium">
-          Cash received (IDR)
+        <mat-form-field
+          appearance="outline"
+          subscriptSizing="dynamic"
+          class="pos-form-field w-full"
+        >
+          <mat-label>Cash received</mat-label>
           <input
-            type="number"
+            matInput
+            type="text"
+            autocomplete="off"
             inputmode="numeric"
-            step="1"
-            class="border-outline-variant bg-surface-container min-h-11 rounded-lg border px-3 font-mono"
+            mask="separator.2"
             [formField]="form.amountTendered"
           />
           @if (
             form.amountTendered().invalid() && form.amountTendered().touched()
           ) {
-            <span class="text-dagon text-xs" role="alert">
-              Cash received must cover the order total.
-            </span>
+            <mat-error>Cash received must cover the order total.</mat-error>
           }
-        </label>
+        </mat-form-field>
       } @else if (formModel().method === 'QRIS') {
         <section
-          class="border-outline-variant bg-surface-container-low flex flex-col gap-3 rounded-2xl border p-3 sm:p-4"
+          class="border-outline-variant bg-surface-container-low gap-gap rounded-panel p-panel flex flex-col border"
           [attr.aria-busy]="scanState() === 'decoding' || submitting()"
         >
           <div>
@@ -289,10 +295,26 @@
           type="submit"
           matButton="filled"
           [posTone]="'yasha'"
+          [showProgress]="submitting()"
           [disabled]="!canSubmit()"
         >
-          <mat-icon>{{ submitting() ? 'hourglass_top' : 'task_alt' }}</mat-icon>
-          {{ submitting() ? 'Recording payment…' : 'Confirm mock payment' }}
+          <mat-icon matIconPrefix>task_alt</mat-icon>
+          <span>Confirm mock payment</span>
+          <mat-progress-spinner
+            progressIndicator
+            mode="indeterminate"
+            aria-label="Recording mock payment"
+            diameter="20"
+          />
+          <p
+            class="ml-2 tracking-wider"
+            progressIndicator
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+          >
+            Recording...
+          </p>
         </button>
       </div>
     </form>
