@@ -31,12 +31,18 @@
       </mat-nav-list>
     </mat-sidenav>
 
-    <mat-sidenav-content posSmoothScroll class="cyber-grid-bg">
+    <mat-sidenav-content
+      id="pos-shell-content"
+      posSmoothScroll
+      class="cyber-grid-bg"
+    >
       <main class="route-outlet max-w-8xl mx-auto min-h-full w-full p-4 md:p-8">
         <router-outlet />
       </main>
     </mat-sidenav-content>
   </mat-sidenav-container>
+
+  <pos-console-feature-shell-scroll-ruler />
 </div>
 
 @if (isLocked()) {

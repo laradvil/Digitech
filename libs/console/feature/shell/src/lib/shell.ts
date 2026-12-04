@@ -9,6 +9,7 @@ import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { BreakpointService } from '@lib/console-core';
 import { AuthRepo } from '@lib/console-data-access';
 
+import { ScrollRuler } from './scroll-ruler/scroll-ruler';
 import { ShellLockscreen } from './shell-lockscreen/shell-lockscreen';
 import { ShellTopBar } from './shell-top-bar/shell-top-bar';
 import { SmoothScroll } from './smooth-scroll';
@@ -37,6 +38,7 @@ interface NavItem {
     TranslocoDirective,
     ShellTopBar,
     ShellLockscreen,
+    ScrollRuler,
     SmoothScroll,
   ],
 })

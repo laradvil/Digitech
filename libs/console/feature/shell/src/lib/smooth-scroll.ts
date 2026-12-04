@@ -7,6 +7,8 @@ import {
 } from '@angular/core';
 import Lenis from 'lenis';
 
+import { ScrollViewport } from './scroll-viewport';
+
 /**
  * Inertial wheel scrolling for a fixed-height scroll container.
  *
@@ -20,6 +22,7 @@ import Lenis from 'lenis';
 export class SmoothScroll {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly viewport = inject(ScrollViewport);
   private lenis?: Lenis;
 
   constructor() {
@@ -35,9 +38,11 @@ export class SmoothScroll {
         autoRaf: true,
         allowNestedScroll: true,
       });
+      this.viewport.attach(wrapper, this.lenis);
     });
 
     this.destroyRef.onDestroy(() => {
+      this.viewport.detach(this.host.nativeElement);
       this.lenis?.destroy();
       this.lenis = undefined;
     });

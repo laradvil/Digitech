@@ -8,6 +8,7 @@
     "toggle": "Toggle navigation"
   },
   "lockScreen": "Lock screen",
+  "scrollRuler": "Scroll position",
   "switchLight": "Switch to light theme",
   "switchDark": "Switch to dark theme",
   "orders": {

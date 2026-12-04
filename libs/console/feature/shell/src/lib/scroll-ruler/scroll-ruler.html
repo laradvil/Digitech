@@ -1,0 +1,62 @@
+<div class="pos-ruler__frost" aria-hidden="true"></div>
+
+<div #scale class="pos-ruler__scale">
+  @for (tick of ticks; track tick.pct) {
+    <span
+      class="pos-ruler__tick"
+      [class.pos-ruler__tick--major]="tick.major"
+      [class.pos-ruler__tick--mid]="tick.mid"
+      [style.top.%]="tick.pct"
+      aria-hidden="true"
+    >
+      @if (tick.major) {
+        <span class="pos-ruler__label">{{ tick.label }}</span>
+      }
+    </span>
+  }
+
+  <span
+    class="pos-ruler__ghost"
+    [class.is-visible]="ghost() !== null"
+    [style.top.%]="(ghost() ?? 0) * 100"
+    aria-hidden="true"
+  ></span>
+
+  <span
+    class="pos-ruler__needle"
+    [style.top.%]="progress() * 100"
+    aria-hidden="true"
+  >
+    <span class="pos-ruler__needle-line"></span>
+    <span
+      class="pos-ruler__readout"
+      [class.pos-ruler__readout--above]="readoutAbove()"
+    >
+      <span class="pos-ruler__digits">
+        @for (digit of digits(); track $index) {
+          <span
+            class="pos-ruler__digit"
+            [style.transform]="'translateY(-' + digit + 'em)'"
+          >
+            @for (value of digitValues; track value) {
+              <span>{{ value }}</span>
+            }
+          </span>
+        }
+      </span>
+      <span class="pos-ruler__percent">%</span>
+    </span>
+  </span>
+</div>
+
+<div
+  class="pos-ruler__hit"
+  aria-hidden="true"
+  (wheel)="onWheel($event)"
+  (pointerenter)="onPointerEnter()"
+  (pointerleave)="onPointerLeave()"
+  (pointermove)="onPointerMove($event)"
+  (pointerdown)="onPointerDown($event)"
+  (pointerup)="onPointerUp($event)"
+  (pointercancel)="onPointerCancel($event)"
+></div>
