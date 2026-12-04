@@ -1,0 +1,330 @@
+# Project Posisu Console
+
+## Document Preface
+
+**Status:** Active product baseline  
+**Audience:** Console developers, maintainers, and reviewers  
+**Scope:** `@app/console` and its active console/shared dependencies  
+**Source of truth:** `docs/REFACTORING.md` for binding architecture and implementation contracts  
+
+This document describes what exists now. Future implementation work, deferred items, and expanding checklists are tracked in `docs/CHECKLIST.md`. It is not a landing-page, marketing, or workspace-wide implementation specification.
+
+### Planning Rules
+
+- Out-of-scope projects remain excluded unless a future task explicitly expands the console surface.
+- Future console work must preserve mobile-first behavior, loose/compact density, semantic accents, localization, mock-backend parity, and the active console route structure.
+- English remains the default implementation language. New copy must be localization-ready, while existing translation JSON files remain untouched until a dedicated localization migration is approved.
+- Full workspace builds and workspace-wide lint/typecheck runs remain local-developer verification work. Planning entries must record targeted console validation rather than assume automated agent verification.
+
+## Product Summary
+
+Project Posisu is an Angular POS and retail-operations console presented as a cyberpunk, terminal-inspired application. The active console is a touch-friendly and desktop-ready operations surface with:
+
+- an order queue and order-status workflow;
+- a product catalog with grid and compact table views;
+- product-category management;
+- application appearance, locale, currency, density, accent, and route-transition settings;
+- an authentication-aware application shell and lock screen;
+- mock data and in-browser persistence for local development.
+
+The visual direction is Steam Big Picture Mode plus a cyberpunk terminal aesthetic: loose, spacious controls for 10-foot/touch use and a compact, high-density workstation mode. English is the default language, with existing English and Indonesian resources preserved.
+
+This document describes the current implementation and the active dependency scope of `@app/console`.
+
+## Active Product Surface
+
+The application exposes two top-level route groups:
+
+| Route | Purpose | Main implementation |
+| --- | --- | --- |
+| `/terminal` | Primary POS console | `apps/console/src/app/terminal.routes.ts` |
+| `/terminal/orders` | Order queue, filtering, pagination, status changes, and order details | `libs/console/feature/orders` |
+| `/terminal/products` | Product catalog, filtering, grid/table layouts, and product editing | `libs/console/feature/products` |
+| `/terminal/product-categories` | Category browsing and category create/edit/delete workflows | `libs/console/feature/product-categories` |
+| `/terminal/settings` | Theme, density, accents, language, currency, lock screen, and transitions | `libs/console/feature/settings` |
+| `/examples` | Standalone console design-system/example surface | `libs/console/feature/examples` |
+
+The terminal route redirects `/terminal` to `/terminal/orders`. An unknown route in `apps/console/src/app/app.routes.ts` redirects to `/terminal`.
+
+The shell navigation contains Orders, Products, Product Categories, and Settings. Its Home entry is currently a navigation key for `/terminal/home`; that route is not defined in the current terminal children, so only the four implemented terminal destinations are active destinations.
+
+## Application Composition
+
+`apps/console/src/main.ts` bootstraps `App` with `appConfig`.
+
+`app.config.ts` supplies:
+
+- HTTP client support;
+- Angular Router with component input binding and view transitions;
+- native Material date adapter;
+- Material Symbols Outlined as the default icon font;
+- Transloco with `en` and `id`, English fallback, and HTTP JSON loading;
+- browser global error listeners.
+
+The router is lazy where practical:
+
+- the Examples feature is loaded under `/examples`;
+- the Terminal shell is loaded under `/terminal`;
+- each active terminal feature is lazy-loaded beneath the shell.
+
+The terminal shell owns console providers and state. It provides the mock data layer and eagerly makes these stores available to descendant routes:
+
+- `ImagePresetsStore`;
+- `OrderStore`;
+- `ProductCategoriesStore`;
+- `ProductStore`.
+
+Mock data is configured with 250 ms latency and the owner seed user `u-owner-1`.
+
+## Feature Architecture
+
+### Shell
+
+`libs/console/feature/shell` is the application frame. It provides:
+
+- responsive Material sidenav navigation;
+- top bar and settings/theme controls;
+- scroll ruler;
+- route outlet;
+- smooth scrolling;
+- authentication awareness;
+- lock-screen presentation.
+
+The shell uses `BreakpointService` to align navigation behavior and layout with Tailwind breakpoints.
+
+### Orders
+
+`libs/console/feature/orders` is the primary operational screen. It manages:
+
+- pending, paid, and canceled tabs;
+- date presets and custom date ranges;
+- search and cashier-aware filtering;
+- grid and compact table layouts;
+- pagination and sorting;
+- bulk pending-to-paid/canceled transitions;
+- order-detail display and status actions.
+
+The page is composed of a toolbar, grid, table, and order-detail dialog. Query data is held in `OrderStore` and delegated to `OrderRepo`/the mock database.
+
+### Products
+
+`libs/console/feature/products` manages the product catalog:
+
+- grid and compact table views;
+- text and visibility filtering;
+- category chip filtering;
+- pagination;
+- product create, edit, delete, and image-selection workflows.
+
+The product detail dialog coordinates product, category, preset, confirmation, and image-picker concerns. The feature consumes `ProductStore`, `ProductCategoriesStore`, and `ImagePresetsStore`.
+
+### Product Categories
+
+`libs/console/feature/product-categories` manages category entities with:
+
+- grid and table layouts;
+- search and visibility/image filters;
+- category create/edit forms;
+- icon, color, and image selection;
+- delete confirmation and notification feedback.
+
+### Settings
+
+`libs/console/feature/settings` is the appearance and localization control center. It exposes:
+
+- light, dark, and system theme modes;
+- loose and compact layout density;
+- four accent presets plus role-specific custom colors;
+- English/Indonesian language selection;
+- IDR/USD display-currency selection;
+- route-transition enablement;
+- lock-screen controls.
+
+## Data and State Model
+
+The active data architecture has four layers:
+
+1. Shared domain schemas and types in `libs/shared/domain`;
+2. Repository contracts in `libs/console/data-access/src/lib/repos`;
+3. Mock implementations backed by a modular seeded database;
+4. Signal-based stores that expose Angular resources to features.
+
+### Repository Contracts
+
+`libs/console/data-access` provides contracts for:
+
+- authentication;
+- orders;
+- products;
+- product categories;
+- image presets;
+- color/icon presets;
+- image handling.
+
+The mock configuration is selected through `provideConsoleData({ mode: 'mock', ... })`. This provider swaps abstract repository contracts for mock implementations and is intended to remain the only application-level switch needed if another backend is added later.
+
+Mock configuration currently supports:
+
+- `latencyMs`;
+- `failureRate`;
+- `persistDb`;
+- `initialUserId`;
+- `persistUser`.
+
+### Mock Database
+
+The mock database is seed-driven and split into collection modules for orders, products, categories, and presets. The mock runtime also has separate repository adapters, pagination helpers, clock/ID context, and seed fixtures.
+
+List operations filter, sort, then paginate. Orders additionally support status, date, cashier, search, and sort query parameters, and calculate active, completed, canceled, and total-volume statistics. The shared `Paginated<T>` contract includes the matching total record count.
+
+Mock state can be initialized with fixtures and optionally persisted through the configured mock options.
+
+### Signal Stores
+
+Stores expose reactive data and resource state:
+
+- `items`;
+- `total`;
+- `isLoading`;
+- `error`;
+- `hasValue`;
+- `reload()` or feature-specific reload methods.
+
+`ItemsStore` provides debounced query replacement and computed resource projections. Feature stores extend it for product, category, order, and image-preset mutations and maintain local resource state after create/update/remove operations.
+
+## Shared Domain and Utilities
+
+`libs/shared/domain` is the canonical model and Zod schema source for:
+
+- users and roles;
+- products and categories;
+- orders, order items, totals, status, and creation inputs;
+- payments and transactions;
+- receipts;
+- image, icon, and color presets;
+- paging and query types;
+- IDs and dates.
+
+Console-only dialog and view-model contracts live in `libs/console/domain`.
+
+`libs/shared/utils` supplies common object copying, string/hex formatting, time, and type utilities. `libs/shared/data-access` supplies shared repository options and typed repository errors.
+
+## Shared UI and Console UI
+
+`libs/shared/ui` provides reusable design-system primitives:
+
+- `PosToneDirective`;
+- `PosCyberSurfaceDirective`;
+- `PosInteractiveCardDirective`;
+- `PosCascadeItemDirective`;
+- `StatusBadge`;
+- `PageHeader`;
+- `EmptyState`;
+- `LoadingState`;
+- cyber globe and cyber-grid primitives.
+
+`libs/console/ui` provides console-specific form and dialog primitives used by active features:
+
+- confirmation and dialog shells;
+- simple tabs, search, and filter pills;
+- product and category form controls;
+- color/icon/image picker dialogs;
+- image selection and presets;
+- lock screen;
+- simple item cards;
+- single-input dialogs.
+
+The receipt UI library is present but has no active route or feature dependency and is not part of the current console execution path.
+
+## Presentation and Styling
+
+The console uses Angular 22 standalone components, Angular Material M3, Tailwind CSS v4, and mobile-first responsive classes.
+
+Global assets are loaded in this order:
+
+1. `libs/shared/styles/tokens.css`;
+2. `libs/shared/styles/accents.css`;
+3. `apps/console/src/m3.scss`;
+4. `apps/console/src/tw4.css`;
+5. `apps/console/src/styles.css`.
+
+The style manifest imports shared density, reset, animation, cyber-effect, and overlay categories plus the console route-transition stylesheet. Component styles remain scoped to components; CDK dialogs/snackbars use shared overlay selectors.
+
+Fonts loaded for the console are Google Sans, Space Grotesk, JetBrains Mono, and Material Symbols Outlined.
+
+### Appearance Tokens
+
+The shared token system provides semantic accents:
+
+- `kaya`: information and telemetry;
+- `sange`: secondary accent and preparation states;
+- `yasha`: success and active states;
+- `radiance`: warnings;
+- `dagon`: danger and destructive states.
+
+`ThemeService` is the source of truth for appearance. It applies:
+
+- `.dark` for light/dark/system mode;
+- `data-density="loose|compact"` for layout density;
+- runtime seed CSS variables for accent presets and custom colors;
+- persisted values in `localStorage`.
+
+The settings page is the current user-facing control surface for these preferences.
+
+### Responsive Behavior
+
+`BreakpointService` follows Tailwind v4 breakpoints:
+
+- `sm`: 640 px;
+- `md`: 768 px;
+- `lg`: 1024 px;
+- `xl`: 1280 px;
+- `xxl`: 1536 px.
+
+Derived tiers are `isMobile`, `isTablet`, and `isDesktop`. Shell navigation and feature layouts use these signals instead of conflicting Angular/CDK or desktop-first breakpoints.
+
+## Localization and Formatting
+
+`LocalizationService` coordinates Transloco, Angular Material's date adapter, document language, and formatters.
+
+Supported language values are English (`en`, `en-US`) and Indonesian (`id`, `id-ID`). Currency display is independent of language and supports IDR and USD. Language and currency preferences persist in `localStorage`.
+
+Existing JSON resources remain in `apps/console/public/i18n`:
+
+- root and shell/Settings scopes for English and Indonesian.
+
+New UI copy should remain localization-ready; the refactoring contract defers creation of additional JSON translation files while preserving the existing Transloco machinery.
+
+## Active Libraries
+
+The active console dependency graph is:
+
+- `@app/console`;
+- `libs/console/core`;
+- `libs/console/data-access`;
+- `libs/console/domain`;
+- `libs/console/feature/shell`;
+- `libs/console/feature/orders`;
+- `libs/console/feature/products`;
+- `libs/console/feature/product-categories`;
+- `libs/console/feature/settings`;
+- `libs/console/feature/examples`;
+- active `libs/console/ui` libraries reached by those features;
+- `libs/shared/domain`;
+- `libs/shared/data-access`;
+- `libs/shared/ui`;
+- `libs/shared/utils`;
+- `libs/shared/styles`.
+
+## Explicit Out-of-Scope Modules
+
+The following modules do not affect the current console execution path and must not be included in console planning or verification:
+
+- `apps/landing` and all `libs/landing/*`;
+- `libs/console/feature/dashboard`;
+- `libs/console/feature/inventory`;
+- `libs/console/feature/new-order`;
+- `libs/console/feature/user-profile`;
+- unused/empty console UI libraries and the receipt library unless explicitly added to an active route or feature.
+
+The refactoring masterplan's baseline phases are complete. Future phases and the expandable implementation checklist are maintained in `docs/CHECKLIST.md`; this document should remain product/context documentation rather than a task tracker.
