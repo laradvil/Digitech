@@ -7,12 +7,14 @@ import { makePaginatedSchema } from './paging';
 export const ImagePresetSchema = z.object({
   id: IdSchema,
   label: z.string().optional(),
+  imagePath: z.string().trim().min(1).optional(),
   url: z.string().optional(),
   createdAt: ISODateSchema,
 });
 
 export const ImagePresetInputSchema = ImagePresetSchema.pick({
   label: true,
+  imagePath: true,
   url: true,
 });
 

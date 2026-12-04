@@ -4,13 +4,13 @@ import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { NotificationService } from '@lib/console-core';
-import { ImagePresetsStore } from '@lib/console-data-access';
 import type {
   ImagePickerDialogData,
   ImagePickerDialogResult,
 } from '@lib/console-domain';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
 import { ImageSelectInput } from '@lib/console-ui-image-select-input';
+import { ImageUploadInput } from '@lib/shared-domain';
 import { StringUtil } from '@lib/shared-utils';
 
 @Component({
@@ -21,7 +21,10 @@ import { StringUtil } from '@lib/shared-utils';
 })
 export class ImagePickerDialog {
   readonly data = inject<ImagePickerDialogData>(MAT_DIALOG_DATA);
-  readonly store = inject(ImagePresetsStore);
+  readonly images = signal([...this.data.images]);
+  readonly selectedPath = signal(
+    this.data.selectedImagePath || this.data.selectedUrl,
+  );
   private readonly notify = inject(NotificationService);
   readonly dialogRef =
     inject<MatDialogRef<ImagePickerDialog, ImagePickerDialogResult>>(
@@ -33,7 +36,8 @@ export class ImagePickerDialog {
   onAddImage = async (url: string) => {
     try {
       const label = `${this.title()}-${StringUtil.randomInRange(3)}`;
-      await this.store.addItem({ url, label });
+      const image = await this.data.addImage(url, label);
+      this.images.update((images) => [image, ...images]);
       this.notify.success('Image added!');
     } catch (e) {
       this.notify.error(e);
@@ -42,12 +46,32 @@ export class ImagePickerDialog {
 
   onRemoveImage = async (url: string) => {
     try {
-      await this.store.removeByUrl(url);
+      await this.data.removeImage(url);
+      this.images.update((images) =>
+        images.filter((image) => image.url?.trim() !== url.trim()),
+      );
+      if (this.form().value() === url) {
+        this.form().value.set('');
+        this.selectedPath.set('');
+      }
       this.notify.success('Image removed!');
     } catch (e) {
       this.notify.error(e);
     }
   };
+
+  protected async onUploadImage(input: ImageUploadInput): Promise<void> {
+    try {
+      const label = `${this.title()}-${StringUtil.randomInRange(3)}`;
+      const image = await this.data.uploadImage(input, label);
+      this.images.update((images) => [image, ...images]);
+      this.form().value.set(image.url ?? '');
+      this.selectedPath.set(image.imagePath ?? image.url ?? '');
+      this.notify.success('Image uploaded!');
+    } catch (e) {
+      this.notify.error(e);
+    }
+  }
 
   title(): string {
     return this.data.title ?? 'Image Picker';
@@ -57,7 +81,10 @@ export class ImagePickerDialog {
     if (!withData) {
       this.dialogRef.close();
     } else {
-      this.dialogRef.close({ selectedUrl: this.form().value() });
+      this.dialogRef.close({
+        selectedImagePath: this.selectedPath(),
+        selectedUrl: this.form().value(),
+      });
     }
   }
 }

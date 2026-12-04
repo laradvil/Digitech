@@ -26,8 +26,10 @@ import {
   SingleInputDialog,
   SingleInputDialogData,
 } from '@lib/console-ui-single-input-dialog';
-import { ImagePreset } from '@lib/shared-domain';
+import { ImagePreset, ImageUploadInput } from '@lib/shared-domain';
 import { debounceTime, fromEvent } from 'rxjs';
+
+import { ImageUploadControl } from './image-upload-control';
 
 @Component({
   selector: 'pos-console-ui-image-select-input',
@@ -42,6 +44,7 @@ import { debounceTime, fromEvent } from 'rxjs';
     MatFormFieldModule,
     MatInputModule,
     MatTooltip,
+    ImageUploadControl,
   ],
 })
 export class ImageSelectInput implements AfterViewInit {
@@ -51,10 +54,12 @@ export class ImageSelectInput implements AfterViewInit {
   protected readonly dialog = inject(MatDialog);
   readonly options = model.required<ImagePreset[]>();
   readonly selectedUrl = model<string>('');
+  readonly selectedPath = model<string>('');
   protected readonly selectedDistinct = output<string>();
 
   readonly remove = output<string>();
   readonly add = output<string>();
+  readonly upload = output<ImageUploadInput>();
 
   x = 1;
 
@@ -64,6 +69,16 @@ export class ImageSelectInput implements AfterViewInit {
 
   private onConfirmRemoval(url: string): void {
     this.remove.emit(url);
+  }
+
+  protected selectPreset(preset: ImagePreset): void {
+    this.selectedPath.set(preset.imagePath ?? preset.url ?? '');
+    this.selectedUrl.set(preset.url ?? '');
+  }
+
+  protected clearSelection(): void {
+    this.selectedPath.set('');
+    this.selectedUrl.set('');
   }
 
   onAdd(): void {

@@ -67,9 +67,11 @@
   <pos-console-ui-image-select-input
     [options]="imageStore.items()"
     [(selectedUrl)]="form.imageUrl().value"
+    [(selectedPath)]="form.imagePath().value"
     (selectedDistinct)="form.imageUrl().markAsDirty()"
     (add)="onAddImage($event)"
     (remove)="onRemoveImage($event)"
+    (upload)="onUploadImage($event)"
   />
 
   <div class="border-outline-variant flex items-center gap-2.5 border-t pt-3">

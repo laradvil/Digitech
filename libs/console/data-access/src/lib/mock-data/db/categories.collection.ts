@@ -32,8 +32,9 @@ export class MockCategoriesCollection {
     const q = parseOrThrow(ProductCategoryQuerySchema, query);
     const filtered = this.items.filter((item) => {
       if (q.visibility === 'active' && !item.active) return false;
-      if (q.visibility === 'with-image' && !item.imageUrl) return false;
-      if (q.visibility === 'no-image' && item.imageUrl) return false;
+      const hasImage = Boolean(item.imagePath || item.imageUrl);
+      if (q.visibility === 'with-image' && !hasImage) return false;
+      if (q.visibility === 'no-image' && hasImage) return false;
       if (q.search) {
         const matchesName = item.name.toLowerCase().includes(q.search);
         const matchesCode = item.code.toLowerCase().includes(q.search);
@@ -51,10 +52,7 @@ export class MockCategoriesCollection {
     return ObjectUtil.copy(this.ctx.must(this.items, id, 'ProductCategory'));
   }
 
-  create(
-    raw: AddProductCategory,
-    actor: User | null,
-  ): ProductCategory {
+  create(raw: AddProductCategory, actor: User | null): ProductCategory {
     this.ctx.requireManagement(actor);
     const input = parseOrThrow(AddProductCategorySchema, raw);
     const exists = this.items.some(
@@ -64,8 +62,9 @@ export class MockCategoriesCollection {
       throw new RepositoryError('CONFLICT', 'This name already exists!');
     }
     const now = this.ctx.now();
+    const stored = this.withoutMockPreview(input);
     const created: ProductCategory = {
-      ...input,
+      ...stored,
       id: this.ctx.nextId('cat'),
       createdAt: now,
       updatedAt: now,
@@ -83,9 +82,9 @@ export class MockCategoriesCollection {
     this.ctx.requireManagement(actor);
     const patch = parseOrThrow(PatchProductCategorySchema, raw);
     const found = this.ctx.must(this.items, id, 'ProductCategory');
+    const stored = this.withoutMockPreview({ ...found, ...patch });
     const updated: ProductCategory = {
-      ...found,
-      ...patch,
+      ...stored,
       updatedAt: this.ctx.now(),
     };
     this.items = this.items.map((item) => (item.id === id ? updated : item));
@@ -103,14 +102,20 @@ export class MockCategoriesCollection {
       throw new RepositoryError(
         'CONFLICT',
         'This category has products assigned to it',
-        [
-          'Remove or change all products assigned to this category and retry!',
-        ],
+        ['Remove or change all products assigned to this category and retry!'],
       );
     }
     const found = this.ctx.must(this.items, id, 'ProductCategory');
     this.items = this.items.filter((x) => x.id !== id);
     this.ctx.persist();
     return ObjectUtil.copy(found);
+  }
+
+  private withoutMockPreview<
+    T extends { readonly imagePath: string; readonly imageUrl?: string },
+  >(category: T): T {
+    return category.imagePath.startsWith('mock/images/')
+      ? { ...category, imageUrl: '' }
+      : category;
   }
 }

@@ -51,8 +51,9 @@ export class MockProductsCollection {
     this.ctx.requireManagement(actor);
     const validated = parseOrThrow(AddProductSchema, input);
     const now = this.ctx.now();
+    const stored = this.withoutMockPreview(validated);
     const created: Product = {
-      ...validated,
+      ...stored,
       id: this.ctx.nextId('p'),
       createdAt: now,
       updatedAt: now,
@@ -66,9 +67,10 @@ export class MockProductsCollection {
     this.ctx.requireManagement(actor);
     const validated = parseOrThrow(ProductSchema, input);
     const found = this.ctx.must(this.items, validated.id, 'Product');
+    const stored = this.withoutMockPreview(validated);
     const updated: Product = {
       ...found,
-      ...validated,
+      ...stored,
       updatedAt: this.ctx.now(),
     };
     this.items = this.items.map((item) =>
@@ -82,9 +84,12 @@ export class MockProductsCollection {
     this.ctx.requireManagement(actor);
     const validated = parseOrThrow(PatchProductSchema, input);
     const found = this.ctx.must(this.items, id, 'Product');
-    const updated: Product = {
+    const stored = this.withoutMockPreview({
       ...found,
       ...validated,
+    });
+    const updated: Product = {
+      ...stored,
       updatedAt: this.ctx.now(),
     };
     this.items = this.items.map((item) => (item.id === id ? updated : item));
@@ -121,5 +126,13 @@ export class MockProductsCollection {
       if (q.visibility === 'hidden' && item.isActive) return false;
       return true;
     });
+  }
+
+  private withoutMockPreview<
+    T extends { readonly imagePath: string; readonly imageUrl?: string },
+  >(product: T): T {
+    return product.imagePath.startsWith('mock/images/')
+      ? { ...product, imageUrl: '' }
+      : product;
   }
 }

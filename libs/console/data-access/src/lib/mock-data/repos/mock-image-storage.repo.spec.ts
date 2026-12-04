@@ -1,0 +1,76 @@
+import { TestBed } from '@angular/core/testing';
+import { ImageUploadInput } from '@lib/shared-domain';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { provideConsoleData } from '../../data.config';
+import { ImageStorageRepo } from '../../repos/image-storage.repo';
+
+const imageInput: ImageUploadInput = {
+  fileName: 'cropped.webp',
+  contentType: 'image/webp',
+  dataUrl: 'data:image/webp;base64,Y3JvcHBlZA==',
+  sizeBytes: 7,
+  width: 512,
+  height: 512,
+};
+
+describe('MockImageStorageRepo', () => {
+  afterEach(() => {
+    localStorage.clear();
+    TestBed.resetTestingModule();
+  });
+
+  it('stores, resolves, and removes uploaded image data', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideConsoleData({
+          mode: 'mock',
+          latencyMs: 0,
+          initialUserId: 'u-admin',
+        }),
+      ],
+    });
+    const repo = TestBed.inject(ImageStorageRepo);
+
+    const asset = await repo.upload(imageInput);
+    expect(asset.imagePath).toMatch(/^mock\/images\//);
+    expect(await repo.resolve(asset.imagePath)).toBe(imageInput.dataUrl);
+
+    await repo.remove(asset.imagePath);
+    await expect(repo.resolve(asset.imagePath)).rejects.toThrow('not found');
+  });
+
+  it('rejects upload attempts from a cashier', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideConsoleData({
+          mode: 'mock',
+          latencyMs: 0,
+          initialUserId: 'u-cashier-1',
+        }),
+      ],
+    });
+    const repo = TestBed.inject(ImageStorageRepo);
+
+    await expect(repo.upload(imageInput)).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+    });
+  });
+
+  it('rejects image data whose decoded size differs from its metadata', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideConsoleData({
+          mode: 'mock',
+          latencyMs: 0,
+          initialUserId: 'u-admin',
+        }),
+      ],
+    });
+    const repo = TestBed.inject(ImageStorageRepo);
+
+    await expect(repo.upload({ ...imageInput, sizeBytes: 8 })).rejects.toThrow(
+      'Validation failed',
+    );
+  });
+});

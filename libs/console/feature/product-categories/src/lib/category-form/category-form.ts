@@ -18,6 +18,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { NotificationService } from '@lib/console-core';
 import {
   ImagePresetsStore,
+  ImageStorageRepo,
   ProductCategoriesStore,
 } from '@lib/console-data-access';
 import { ColorInput } from '@lib/console-ui-color-input';
@@ -37,9 +38,10 @@ import {
   type ProductCategory,
   PosIcon,
   PRODUCT_CATEGORY_COLOR_PRESETS,
+  ImageUploadInput,
 } from '@lib/shared-domain';
-import { ObjectUtil } from '@lib/shared-utils';
 import { PosToneDirective } from '@lib/shared-ui';
+import { ObjectUtil } from '@lib/shared-utils';
 
 type FormValue = AddProductCategory;
 
@@ -66,6 +68,7 @@ type FormValue = AddProductCategory;
 export class CategoryForm {
   readonly store = inject(ProductCategoriesStore);
   readonly imageStore = inject(ImagePresetsStore);
+  readonly imageStorage = inject(ImageStorageRepo);
   private readonly notify = inject(NotificationService);
 
   readonly category = model.required<ProductCategory | null>();
@@ -84,7 +87,7 @@ export class CategoryForm {
       hexColor: item.color,
       badgeLabel: `${999} ITEMS`,
       status: item.active ? 'success' : 'mute',
-      imageUrl: item.imageUrl,
+      imageUrl: item.imageUrl || item.imagePath,
     };
   });
 
@@ -118,7 +121,9 @@ export class CategoryForm {
     try {
       const label = `${this.category()?.name ?? 'category'}-${crypto.randomUUID()}`;
       await this.imageStore.addItem({ url, label });
+      this.form.imagePath().value.set(url);
       this.form.imageUrl().value.set(url);
+      this.form.imagePath().markAsDirty();
       this.form.imageUrl().markAsDirty();
       this.notify.success('Image added!');
     } catch (e) {
@@ -129,9 +134,30 @@ export class CategoryForm {
   async onRemoveImage(url: string) {
     try {
       await this.imageStore.removeByUrl(url);
+      this.form.imagePath().value.set('');
       this.form.imageUrl().value.set('');
+      this.form.imagePath().markAsDirty();
       this.form.imageUrl().markAsDirty();
       this.notify.info('Image removed!');
+    } catch (e) {
+      this.notify.error(e);
+    }
+  }
+
+  async onUploadImage(input: ImageUploadInput): Promise<void> {
+    try {
+      const asset = await this.imageStorage.upload(input);
+      const label = `${this.category()?.name ?? 'category'}-${crypto.randomUUID()}`;
+      await this.imageStore.addItem({
+        label,
+        imagePath: asset.imagePath,
+        url: asset.previewUrl,
+      });
+      this.form.imagePath().value.set(asset.imagePath);
+      this.form.imagePath().markAsDirty();
+      this.form.imageUrl().value.set(asset.previewUrl);
+      this.form.imageUrl().markAsDirty();
+      this.notify.success('Image uploaded!');
     } catch (e) {
       this.notify.error(e);
     }
@@ -213,6 +239,7 @@ export class CategoryForm {
       code: `CAT-${Math.floor(100 + Math.random() * 899)}`,
       icon: 'add_box',
       color: ObjectUtil.randomFrom(PRODUCT_CATEGORY_COLOR_PRESETS).hex,
+      imagePath: '',
       imageUrl: '',
       active: true,
     };

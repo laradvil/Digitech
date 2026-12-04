@@ -27,6 +27,7 @@ import {
 } from '@lib/console-core';
 import {
   ImagePresetsStore,
+  ImageStorageRepo,
   ProductCategoriesStore,
   ProductStore,
 } from '@lib/console-data-access';
@@ -91,6 +92,7 @@ export class ProductDetailDialog {
   readonly store = inject(ProductStore);
   readonly catStore = inject(ProductCategoriesStore);
   readonly imageStore = inject(ImagePresetsStore);
+  readonly imageStorage = inject(ImageStorageRepo);
   readonly data = inject<ProductDetailDialogData>(MAT_DIALOG_DATA);
   readonly formModel = signal<FormModel>(this.getInitialFormValue());
   readonly loaderState = signal<'loading' | 'submitting' | 'removing' | null>(
@@ -204,6 +206,8 @@ export class ProductDetailDialog {
   protected async selectImage(): Promise<void> {
     const product = this.data.product;
     const selectedUrl = this.formV().imageUrl ?? product?.imageUrl ?? '';
+    const selectedImagePath =
+      this.formV().imagePath ?? product?.imagePath ?? selectedUrl;
     const { ImagePickerDialog: Dialog } =
       await import('@lib/console-ui-image-presets');
     this.dialog
@@ -216,7 +220,21 @@ export class ProductDetailDialog {
           backdropClass: 'pos-dialog-backdrop-blur',
           data: {
             title: product?.name ?? 'New Product',
+            selectedImagePath,
             selectedUrl,
+            images: this.imageStore.items(),
+            addImage: (url, label) => this.imageStore.addItem({ url, label }),
+            removeImage: async (url) => {
+              await this.imageStore.removeByUrl(url);
+            },
+            uploadImage: async (input, label) => {
+              const asset = await this.imageStorage.upload(input);
+              return this.imageStore.addItem({
+                label,
+                imagePath: asset.imagePath,
+                url: asset.previewUrl,
+              });
+            },
           },
         },
       )
@@ -226,6 +244,9 @@ export class ProductDetailDialog {
         const image = this.form.imageUrl;
         image().value.set(result.selectedUrl);
         image().markAsDirty();
+        const imagePath = this.form.imagePath;
+        imagePath().value.set(result.selectedImagePath);
+        imagePath().markAsDirty();
       });
   }
 
@@ -243,6 +264,7 @@ export class ProductDetailDialog {
       stock: Math.max(0, Math.floor(product?.stock ?? 0)),
       isActive: product?.isActive ?? false,
       description: product?.description ?? '',
+      imagePath: product?.imagePath ?? product?.imageUrl ?? '',
       imageUrl: product?.imageUrl ?? '',
     };
   }

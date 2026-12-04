@@ -181,6 +181,8 @@ List operations filter, sort, then paginate. Orders additionally support status,
 
 Mock state can be initialized with fixtures and optionally persisted through the configured mock options.
 
+Products, categories, and image presets use provider-neutral `imagePath` values as their source reference. The mock image repository stores processed image variants in browser storage and resolves them to display URLs; `imageUrl` remains as a compatibility/display field while existing seeds and forms migrate.
+
 ### Signal Stores
 
 Stores expose reactive data and resource state:
@@ -241,6 +243,16 @@ The receipt UI library is present but has no active route or feature dependency 
 ## Presentation and Styling
 
 The console uses Angular 22 standalone components, Angular Material M3, Tailwind CSS v4, and mobile-first responsive classes.
+
+### Styling Requirements
+
+These requirements apply to new and refactored components across the active console and its shared dependencies:
+
+- Prefer Tailwind v4 utilities for standard layout, spacing, sizing, typography, responsive behavior, and interaction states. This is Tailwind-first, not Tailwind-only; avoid component CSS when utilities clearly express the design.
+- Use shared `--pos-*` and `--mat-sys-*` tokens for semantic colors, surfaces, typography roles, density-aware spacing, radii, focus, and effects. Do not scatter raw brand/status colors or duplicate token values; extend the shared token system when a reusable design value is missing.
+- Reuse existing design-system directives and shared UI primitives for recurring tone, surface, interactive-card, and cascade behavior. Add shared abstractions only when a pattern genuinely recurs.
+- Keep custom CSS component-scoped and limited to complex selectors, pseudo-elements, specialized animations, integrations, or other behavior that utilities do not express well. Keep global styling in the categorized shared foundation and required overlay styles.
+- Maintain mobile-first responsive behavior, theme and density compatibility, visible keyboard focus, reduced-motion support, and safe Angular bindings for dynamic styles. Do not construct class names through string interpolation.
 
 Global assets are loaded in this order:
 

@@ -1,6 +1,8 @@
 <div>
   @let image = selectedUrl;
 
+  <pos-console-ui-image-upload-control (imageProcessed)="upload.emit($event)" />
+
   <div class="mb-2 flex items-center justify-between">
     <span class="text-sm font-semibold">
       Choose image
@@ -27,7 +29,7 @@
       @if (!preset.url) {
         <button
           type="button"
-          (click)="image.set('')"
+          (click)="clearSelection()"
           class="border-surface-container-highest flex h-12 w-16 cursor-pointer items-center justify-center rounded-md border transition-colors"
           [class.border-primary]="!preview"
           [class.text-primary]="!preview"
@@ -35,10 +37,11 @@
           <mat-icon>hide_image</mat-icon>
         </button>
       } @else {
-        @let isSelected = preview === preset.url.trim();
+        @let presetPath = preset.imagePath ?? preset.url;
+        @let isSelected = selectedPath() === presetPath;
         <button
           type="button"
-          (click)="image.set(preset.url)"
+          (click)="selectPreset(preset)"
           [matTooltip]="preset.label"
           class="h-12 w-16 cursor-pointer overflow-hidden rounded-md border-2 transition-all"
           [class.border-transparent]="!isSelected"

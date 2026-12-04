@@ -1,7 +1,12 @@
 <ng-template #imagePreview>
   <div class="relative h-52 w-full shrink-0 bg-slate-950 sm:h-60">
     <img
-      [src]="form.imageUrl().value() || data.product?.imageUrl"
+      [src]="
+        form.imageUrl().value() ||
+        data.product?.imageUrl ||
+        form.imagePath().value() ||
+        data.product?.imagePath
+      "
       [alt]="data.product?.name ?? form.imageUrl().value()"
       class="size-full object-cover opacity-80"
     />
@@ -40,7 +45,12 @@
         @let createdAt = data.product?.createdAt ?? now;
         <p class="mt-0.5 font-mono text-xs text-slate-300">
           <span>• STATION: {{ station }}</span>
-          <span>• ADDED {{ createdAt | date: 'mediumDate' : undefined : i18n.locale() }}</span>
+          <span
+            >• ADDED
+            {{
+              createdAt | date: 'mediumDate' : undefined : i18n.locale()
+            }}</span
+          >
         </p>
       </div>
       <div
@@ -258,7 +268,7 @@
         </button>
       }
 
-      <div class="flex items-center gap-4 ml-auto">
+      <div class="ml-auto flex items-center gap-4">
         @let isSubmitting = loaderState() === 'submitting';
         <button
           type="button"

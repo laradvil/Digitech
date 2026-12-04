@@ -12,9 +12,9 @@
               class="h-8 w-1.5 shrink-0 rounded-full"
               [style.background-color]="cat.color"
             ></span>
-            @if (cat.imageUrl) {
+            @if (cat.imageUrl || cat.imagePath) {
               <img
-                [src]="cat.imageUrl"
+                [src]="cat.imageUrl || cat.imagePath"
                 [alt]="cat.name"
                 class="border-outline-variant h-9 w-9 shrink-0 rounded-xl border object-cover"
               />
@@ -80,7 +80,7 @@
               {{ cat.icon }}
             </mat-icon>
             <span class="text-nowrap">
-              {{ cat.imageUrl ? 'IMG + ICON' : 'ICON ONLY' }}
+              {{ cat.imageUrl || cat.imagePath ? 'IMG + ICON' : 'ICON ONLY' }}
             </span>
           </div>
         </mat-cell>

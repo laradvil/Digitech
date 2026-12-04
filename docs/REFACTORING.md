@@ -166,6 +166,16 @@ To let users choose their own custom accent colors later (either curated cyber p
 2. **Scoped Material overrides** use `:host { --mat-*: ... }` custom properties; reserve global selectors strictly for CDK Overlay classes in `overlays.css`.
 3. **Typography**: Load all active fonts (`Google Sans` or `Space Grotesk` + `JetBrains Mono`) in `index.html`, expose `--font-display`, `--font-sans`, `--font-mono` in `@theme inline`, and remove unloaded font references (`Plus Jakarta Sans`).
 
+#### Project-Wide Styling Selection Rules
+
+These rules apply to new and refactored components throughout the active console and its shared dependencies:
+
+1. **Tailwind-first, not Tailwind-only:** Prefer Tailwind v4 utilities for ordinary layout, spacing, sizing, typography, responsive behavior, and interaction states. Use the existing theme bridge and semantic utilities; do not add component CSS when utilities already express the design clearly.
+2. **Tokens are the source of truth:** Use the shared `--pos-*` and `--mat-sys-*` design tokens, exposed through Tailwind utilities where practical, for colors, surfaces, typography roles, density-aware spacing, radii, focus, and effects. Do not introduce raw brand/status colors or duplicate token values in component styles. If the design needs a reusable value that has no token, extend the shared token system rather than scattering literals.
+3. **Reuse design-system directives:** Prefer existing directives and shared UI primitives for repeated semantic behavior and appearance, including tone, cyber surfaces, interactive cards, and cascade animation. Add or extend a shared directive/component when a pattern genuinely recurs; keep a one-off, simple treatment local rather than creating unnecessary abstractions.
+4. **Keep custom CSS for what utilities cannot express well:** Use component-scoped CSS for complex selectors, pseudo-elements, specialized animations, third-party integration, or other genuinely component-specific behavior. Keep global styles limited to the categorized shared foundation and overlay requirements in this contract.
+5. **Preserve responsive and accessible behavior:** Keep styling mobile-first, compatible with density and theme modes, keyboard/focus visible, and respectful of `prefers-reduced-motion`. Dynamic styling must use safe Angular bindings or shared directives, not interpolated class-name construction.
+
 ---
 
 ## 3. Contract 2 — Design-System Directives & Component Extraction

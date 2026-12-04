@@ -14,6 +14,8 @@ export const ProductCategorySchema = z.object({
   createdAt: ISODateSchema,
   updatedAt: ISODateSchema,
   code: z.string().uppercase(),
+  imagePath: z.string().trim().min(1).or(z.literal('')).default(''),
+  /** @deprecated Use imagePath for stored references; retained during migration. */
   imageUrl: z.string().optional().default(''),
   active: z.boolean().default(true),
 });

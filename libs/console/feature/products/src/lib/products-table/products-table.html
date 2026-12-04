@@ -20,9 +20,9 @@
               class="h-8 w-1.5 shrink-0 rounded-full"
               [style.background-color]="cat?.color ?? 'var(--pos-sys-primary)'"
             ></span>
-            @if (item.imageUrl) {
+            @if (item.imageUrl || item.imagePath) {
               <img
-                [src]="item.imageUrl"
+                [src]="item.imageUrl || item.imagePath"
                 [alt]="item.name"
                 class="border-outline-variant h-9 w-9 shrink-0 rounded-xl border object-cover"
               />

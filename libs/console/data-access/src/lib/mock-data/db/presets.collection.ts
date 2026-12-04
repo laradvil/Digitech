@@ -45,13 +45,16 @@ export class MockPresetsCollection {
     const validated = parseOrThrow(ImagePresetInputSchema, input);
     const normalizedUrl = validated.url?.trim() ?? '';
     const exists = this.images.some(
-      (x) => (x.url?.trim() ?? '') === normalizedUrl,
+      (x) =>
+        (validated.imagePath && x.imagePath === validated.imagePath) ||
+        (!validated.imagePath && (x.url?.trim() ?? '') === normalizedUrl),
     );
     if (exists) {
       throw new RepositoryError('CONFLICT', 'This image is already available');
     }
     const created: ImagePreset = {
       ...validated,
+      ...(validated.imagePath?.startsWith('mock/images/') ? { url: '' } : {}),
       id: this.ctx.nextId('img'),
       createdAt: this.ctx.now(),
     };

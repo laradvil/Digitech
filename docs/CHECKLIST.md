@@ -53,27 +53,27 @@ This phase completes authorization inside the mock backend flow before image upl
 
 ## Phase 6 — Image Upload and Image Model
 
-- [ ] Add a reusable image-upload control for browser file selection and drag/drop
-- [ ] Support image preview before upload
-- [ ] Validate file type and maximum file size in both UI and mock repository boundaries
-- [ ] Add crop controls with aspect-ratio presets for product and category images
-- [ ] Add resize controls and produce a normalized output size
-- [ ] Add zoom, pan, and reset behavior for crop preview
-- [ ] Add cancel/retry/upload-progress states and semantic notification feedback
-- [ ] Simulate upload latency and failure through mock data configuration
-- [ ] Store uploaded mock files in local browser storage or a deterministic mock blob model
-- [ ] Generate crop/resize metadata consistently without losing the original selected source
-- [ ] Extend image mock repositories with create/upload/remove contracts behind the existing provider abstraction
+- [x] Add a reusable image-upload control for browser file selection and drag/drop
+- [x] Support image preview before upload
+- [x] Validate file type and maximum file size in both UI and mock repository boundaries
+- [x] Add crop controls with aspect-ratio presets for product and category images
+- [x] Add resize controls and produce a normalized output size
+- [x] Add zoom, pan, and reset behavior for crop preview
+- [ ] Add cancel/retry/upload-progress states and semantic notification feedback (cancel, retry, processing state, and notifications are implemented; upload-specific progress remains)
+- [x] Simulate upload latency and failure through mock data configuration
+- [x] Store uploaded mock files in local browser storage or a deterministic mock blob model
+- [x] Generate crop/resize metadata consistently without losing the original selected source
+- [x] Extend image mock repositories with create/upload/remove contracts behind the existing provider abstraction
 
 ### Image model migration
 
-- [ ] Replace or supplement `url`/`imageUrl` fields with a clearer canonical `imagePath`
-- [ ] Define whether `imagePath` stores a relative asset path, blob key, Firebase Storage path, or provider-neutral identifier
-- [ ] Add image dimensions, MIME type, original name, and optional thumbnail path if needed
-- [ ] Keep `imagePath` provider-neutral so Firebase, HTTP, and mock implementations can satisfy the same repository contract
-- [ ] Define an explicit display URL resolver rather than scattering URL interpretation through components
-- [ ] Introduce migration/compatibility support while existing mock seeds and `imageUrl` fields are in use
-- [ ] Update products, categories, image presets, and image picker dialogs to consume `imagePath`
+- [x] Replace or supplement `url`/`imageUrl` fields with a clearer canonical `imagePath`
+- [x] Define whether `imagePath` stores a relative asset path, blob key, Firebase Storage path, or provider-neutral identifier
+- [x] Add image dimensions, MIME type, original name, and optional thumbnail path if needed
+- [x] Keep `imagePath` provider-neutral so Firebase, HTTP, and mock implementations can satisfy the same repository contract
+- [x] Define an explicit display URL resolver rather than scattering URL interpretation through components
+- [x] Introduce migration/compatibility support while existing mock seeds and `imageUrl` fields are in use
+- [x] Update products, categories, image presets, and image picker dialogs to consume `imagePath`
 - [ ] Remove legacy `url`/`imageUrl` fields only after all UI, seed, and repository surfaces have migrated
 
 **Exit criteria:** selecting, cropping, resizing, and mock-uploading an image works end to end, and no feature depends on a backend-specific display URL for its source model.

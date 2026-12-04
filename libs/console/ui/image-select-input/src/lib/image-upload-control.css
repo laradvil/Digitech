@@ -1,0 +1,10 @@
+.image-crop-preview img {
+  transform-origin: center;
+  transition: transform 120ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image-crop-preview img {
+    transition: none;
+  }
+}

@@ -83,4 +83,29 @@ describe('MockDatabase query semantics', () => {
     expect(() => db.getProducts(query, owner)).not.toThrow();
     expect(() => db.getProducts(query, cashier)).toThrow();
   });
+
+  it('stores uploaded image paths without embedding their preview data', () => {
+    const db = new MockDatabase(loadSeed());
+    const admin = db.users.find((user) => user.role === 'ADMIN')!;
+    const previewUrl = 'data:image/webp;base64,cHJldmlldw==';
+
+    const product = db.createProduct(
+      {
+        name: 'Image Test',
+        sku: 'IMAGE-TEST',
+        categoryIds: ['cat-001'],
+        cost: 100,
+        price: 200,
+        stock: 1,
+        isActive: true,
+        imagePath: 'mock/images/test-image',
+        imageUrl: previewUrl,
+      },
+      admin,
+    );
+
+    expect(product.imagePath).toBe('mock/images/test-image');
+    expect(product.imageUrl).toBe('');
+    expect(db.products[0].imageUrl).not.toContain('base64');
+  });
 });

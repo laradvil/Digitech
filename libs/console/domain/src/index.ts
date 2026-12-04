@@ -1,4 +1,9 @@
-import type { Order, Product } from '@lib/shared-domain';
+import type {
+  ImagePreset,
+  ImageUploadInput,
+  Order,
+  Product,
+} from '@lib/shared-domain';
 
 export interface ProductDetailDialogData {
   readonly product?: Product;
@@ -17,13 +22,22 @@ export interface OrderDetailDialogData {
 }
 
 export interface ImagePickerDialogResult {
+  readonly selectedImagePath: string;
   readonly selectedUrl: string;
 }
 
 export interface ImagePickerDialogData {
   readonly title?: string;
   readonly subtitle?: string;
+  readonly selectedImagePath: string;
   readonly selectedUrl: string;
+  readonly images: readonly ImagePreset[];
+  readonly addImage: (url: string, label: string) => Promise<ImagePreset>;
+  readonly removeImage: (url: string) => Promise<void>;
+  readonly uploadImage: (
+    input: ImageUploadInput,
+    label: string,
+  ) => Promise<ImagePreset>;
 }
 
 export type ActiveOrderSort = 'time-desc' | 'time-asc' | 'status';

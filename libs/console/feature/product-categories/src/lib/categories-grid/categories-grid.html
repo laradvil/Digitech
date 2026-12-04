@@ -1,7 +1,7 @@
 @let selected = selectedId();
 @let onEdit = editMode();
 
-<div class="grid grid-cols-1 gap-gap sm:grid-cols-2 xl:grid-cols-3">
+<div class="gap-gap grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
   @for (cat of categories(); track cat.id; let i = $index) {
     @let isSelected = selected === cat.id && onEdit;
     <mat-card
@@ -18,17 +18,19 @@
             hexToRgba(cat.color, 0.25)
           : null
       "
-      class="pos-category-card pos-card-surface flex cursor-pointer flex-col justify-between overflow-hidden rounded-card!"
+      class="pos-category-card pos-card-surface rounded-card! flex cursor-pointer flex-col justify-between overflow-hidden"
     >
       <div
         class="h-1 w-full shrink-0"
         [style.background-color]="cat.color"
       ></div>
 
-      @if (cat.imageUrl) {
-        <div class="relative h-28 w-full overflow-hidden bg-surface-container-lowest">
+      @if (cat.imageUrl || cat.imagePath) {
+        <div
+          class="bg-surface-container-lowest relative h-28 w-full overflow-hidden"
+        >
           <img
-            [src]="cat.imageUrl"
+            [src]="cat.imageUrl || cat.imagePath"
             [alt]="cat.name"
             class="card-cover-img h-full w-full object-cover opacity-85 transition-transform duration-500"
           />
@@ -62,10 +64,10 @@
         </div>
       }
 
-      <div class="flex flex-1 flex-col justify-between gap-3 p-card pt-3.5">
+      <div class="p-card flex flex-1 flex-col justify-between gap-3 pt-3.5">
         <div class="flex items-start gap-3">
           <div
-            class="category-icon-well relative z-10 -mt-8 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border shadow-1"
+            class="category-icon-well shadow-1 relative z-10 -mt-8 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border"
             [style.background-color]="cat.color"
           >
             <mat-icon class="text-[23px]!">{{ cat.icon }}</mat-icon>
