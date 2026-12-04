@@ -4,6 +4,10 @@ import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { LocalizationService, PosCurrencyPipe } from '@lib/console-core';
+import type {
+  OrderDetailAction,
+  OrderDetailDialogData,
+} from '@lib/console-domain';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
 import { Order } from '@lib/shared-domain';
 import {
@@ -18,12 +22,6 @@ import {
   orderStatusIcon,
   orderStatusTone,
 } from '../orders-helpers';
-
-export type OrderDetailAction = 'confirm' | 'cancel' | 'print';
-
-export interface OrderDetailDialogData {
-  readonly order: Order;
-}
 
 @Component({
   selector: 'pos-order-detail-dialog',

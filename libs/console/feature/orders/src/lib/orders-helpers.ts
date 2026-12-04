@@ -1,22 +1,14 @@
 import { formatPosDate } from '@lib/console-core';
+import type {
+  ActiveOrderSort,
+  DateFilterMode,
+  OrderTabCounts,
+} from '@lib/console-domain';
 import { Order, OrderStatus } from '@lib/shared-domain';
 import { PosTone } from '@lib/shared-ui';
 import { TimeUtil } from '@lib/shared-utils';
 
-export type ActiveOrderSort = 'time-desc' | 'time-asc' | 'status';
-
-export type DateFilterMode =
-  | 'today'
-  | 'yesterday'
-  | 'last_week'
-  | 'last_month'
-  | 'custom';
-
-export interface OrderTabCounts {
-  readonly active: number;
-  readonly completed: number;
-  readonly canceled: number;
-}
+export type { ActiveOrderSort, DateFilterMode, OrderTabCounts };
 
 export function getTodayString(): string {
   return localDateKey(new Date());

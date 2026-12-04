@@ -1,0 +1,32 @@
+import { fileURLToPath, URL } from 'node:url';
+
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      '@lib/console-core': fileURLToPath(
+        new URL('./libs/console/core/src/index.ts', import.meta.url),
+      ),
+      '@lib/console-data-access': fileURLToPath(
+        new URL('./libs/console/data-access/src/index.ts', import.meta.url),
+      ),
+      '@lib/console-domain': fileURLToPath(
+        new URL('./libs/console/domain/src/index.ts', import.meta.url),
+      ),
+      '@lib/shared-data-access': fileURLToPath(
+        new URL('./libs/shared/data-access/src/index.ts', import.meta.url),
+      ),
+      '@lib/shared-domain': fileURLToPath(
+        new URL('./libs/shared/domain/src/index.ts', import.meta.url),
+      ),
+      '@lib/shared-utils': fileURLToPath(
+        new URL('./libs/shared/utils/src/index.ts', import.meta.url),
+      ),
+    },
+  },
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./test/setup-angular.ts'],
+  },
+});

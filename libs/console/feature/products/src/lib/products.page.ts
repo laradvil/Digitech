@@ -16,6 +16,10 @@ import {
   ImagePresetsStore,
   ProductStore,
 } from '@lib/console-data-access';
+import type {
+  ProductDetailDialogData,
+  ProductDetailDialogResult,
+} from '@lib/console-domain';
 import { FilterPill, FilterPillOptions } from '@lib/console-ui-filter-pill';
 import { SimpleSearch } from '@lib/console-ui-simple-search';
 import { SimpleTabs, TabOptions } from '@lib/console-ui-simple-tabs';
@@ -28,11 +32,7 @@ import {
 } from '@lib/shared-ui';
 import { ObjectUtil } from '@lib/shared-utils';
 
-import type {
-  ProductDetailDialog,
-  ProductDetailDialogData,
-  ProductDetailDialogResult,
-} from './product-detail-dialog/product-detail-dialog';
+import type { ProductDetailDialog } from './product-detail-dialog/product-detail-dialog';
 import { ProductsGrid } from './products-grid/products-grid';
 import { ProductsTable } from './products-table/products-table';
 

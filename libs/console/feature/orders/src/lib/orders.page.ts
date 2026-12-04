@@ -10,6 +10,13 @@ import {
   RouteTransitionService,
 } from '@lib/console-core';
 import { AuthRepo, OrderStore } from '@lib/console-data-access';
+import type {
+  ActiveOrderSort,
+  DateFilterMode,
+  OrderDetailAction,
+  OrderDetailDialogData,
+  OrderTabCounts,
+} from '@lib/console-domain';
 import { SimpleTabs, TabOptions } from '@lib/console-ui-simple-tabs';
 import {
   Id,
@@ -25,22 +32,15 @@ import {
   PosCyberSurfaceDirective,
 } from '@lib/shared-ui';
 
-import {
-  OrderDetailAction,
-  OrderDetailDialog,
-  OrderDetailDialogData,
-} from './order-detail-dialog/order-detail-dialog';
+import { OrderDetailDialog } from './order-detail-dialog/order-detail-dialog';
 import { OrdersGrid } from './orders-grid/orders-grid';
 import {
-  ActiveOrderSort,
   computeOrderDateRange,
-  DateFilterMode,
   formatDateDisplay,
   getDisplayOrderId,
   getTodayString,
   getYesterdayString,
   localDateKey,
-  OrderTabCounts,
 } from './orders-helpers';
 import { OrdersTable } from './orders-table/orders-table';
 import { OrdersToolbar } from './orders-toolbar/orders-toolbar';

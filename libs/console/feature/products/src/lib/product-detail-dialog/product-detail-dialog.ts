@@ -31,29 +31,23 @@ import {
   ProductStore,
 } from '@lib/console-data-access';
 import type {
-  ImagePickerDialog,
+  ProductDetailDialogData,
+  ProductDetailDialogResult,
+} from '@lib/console-domain';
+import type {
   ImagePickerDialogData,
   ImagePickerDialogResult,
-} from '@lib/console-feature-image-presets';
+} from '@lib/console-domain';
 import type {
   ConfirmationDialog,
   ConfirmDialogData,
 } from '@lib/console-ui-confirmation-dialog';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
-import { AddProduct, Id, Product } from '@lib/shared-domain';
+import type { ImagePickerDialog } from '@lib/console-ui-image-presets';
+import { AddProduct, Id } from '@lib/shared-domain';
 import { PosToneDirective } from '@lib/shared-ui';
 import { StringUtil, TimeUtil } from '@lib/shared-utils';
 import { NgxMaskDirective } from 'ngx-mask';
-
-export interface ProductDetailDialogData {
-  product?: Product;
-  dialogTitle?: string;
-}
-
-export interface ProductDetailDialogResult {
-  updatedProduct?: Product;
-  deletedId?: string;
-}
 
 type FormModel = Required<AddProduct>;
 
@@ -204,7 +198,7 @@ export class ProductDetailDialog {
     const product = this.data.product;
     const selectedUrl = this.formV().imageUrl ?? product?.imageUrl ?? '';
     const { ImagePickerDialog: Dialog } =
-      await import('@lib/console-feature-image-presets');
+      await import('@lib/console-ui-image-presets');
     this.dialog
       .open<ImagePickerDialog, ImagePickerDialogData, ImagePickerDialogResult>(
         Dialog,
@@ -230,7 +224,7 @@ export class ProductDetailDialog {
 
   private getInitialFormValue(): FormModel {
     const product = this.data.product;
-    const fallbackSKU = `P-${StringUtil.randomInRange(3).toUpperCase()}`
+    const fallbackSKU = `P-${StringUtil.randomInRange(3).toUpperCase()}`;
     return {
       name: product?.name ?? '',
       sku: product?.sku ?? fallbackSKU,

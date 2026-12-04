@@ -5,19 +5,13 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { NotificationService } from '@lib/console-core';
 import { ImagePresetsStore } from '@lib/console-data-access';
+import type {
+  ImagePickerDialogData,
+  ImagePickerDialogResult,
+} from '@lib/console-domain';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
 import { ImageSelectInput } from '@lib/console-ui-image-select-input';
 import { StringUtil } from '@lib/shared-utils';
-
-export interface ImagePickerDialogResult {
-  selectedUrl: string;
-}
-
-export interface ImagePickerDialogData {
-  title?: string;
-  subtitle?: string;
-  selectedUrl: string;
-}
 
 @Component({
   selector: 'pos-console-feature-image-picker-dialog',

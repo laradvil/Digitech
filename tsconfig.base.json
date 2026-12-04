@@ -64,8 +64,8 @@
       "@lib/console-feature-examples": [
         "./libs/console/feature/examples/src/index.ts"
       ],
-      "@lib/console-feature-image-presets": [
-        "./libs/console/feature/image-presets/src/index.ts"
+      "@lib/console-ui-image-presets": [
+        "./libs/console/ui/image-presets/src/index.ts"
       ],
       "@lib/shared-data-access": ["./libs/shared/data-access/src/index.ts"],
       "@lib/console-ui-filter-pill": [
