@@ -34,7 +34,7 @@ import { productCategories } from './product-categories';
 import { products } from './products';
 import { receipts } from './receipts';
 import { transactions } from './transactions';
-import { transactionsHistory } from './transactions-history';
+import { transactionHistories } from './transactions-history';
 import { users } from './users';
 
 export interface Seed {
@@ -45,7 +45,7 @@ export interface Seed {
   orders: Order[];
   transactions: Transaction[];
   receipts: Receipt[];
-  transactionsHistory: TransactionHistory[];
+  transactionHistories: TransactionHistory[];
   posIcons: PosIcon[];
   colors: ColorPreset[];
   images: ImagePreset[];
@@ -58,10 +58,10 @@ export function loadSeed(): Seed {
     products: ProductSchema.array().parse(products),
     payments: PaymentSchema.array().parse(payments),
     orders: OrderSchema.array().parse(orders),
-    transactions: TransactionSchema.array().parse(transactions),
     receipts: ReceiptSchema.array().parse(receipts),
-    transactionsHistory:
-      TransactionHistorySchema.array().parse(transactionsHistory),
+    transactions: TransactionSchema.array().parse(transactions),
+    transactionHistories:
+      TransactionHistorySchema.array().parse(transactionHistories),
     posIcons: PosIconSchema.array().parse(POS_ICON_PRESETS),
     colors: ColorPresetSchema.array().parse(PRODUCT_CATEGORY_COLOR_PRESETS),
     images: ImagePresetSchema.array().parse(imagePresets),

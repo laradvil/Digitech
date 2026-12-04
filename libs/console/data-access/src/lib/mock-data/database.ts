@@ -4,12 +4,15 @@ import type {
   AddProduct,
   AddProductCategory,
   ColorPreset,
+  CreateOrder,
   Id,
   ImagePreset,
   ImagePresetInput,
   Order,
+  OrderQuery,
   Paginated,
   PaginatedImagePresets,
+  PaginatedOrder,
   PaginatedProduct,
   PatchProduct,
   PatchProductCategory,
@@ -24,13 +27,19 @@ import type {
   Receipt,
   Transaction,
   TransactionHistory,
+  UpdateOrdersStatus,
   User,
 } from '@lib/shared-domain';
 import {
   AddProductCategorySchema,
+  calculateOrderTotals,
+  CreateOrderSchema,
   ImagePresetInputSchema,
   ImagePresetSchema,
+  OrderQuerySchema,
+  OrderSchema,
   PaginatedImagePresetsSchema,
+  PaginatedOrderSchema,
   PaginatedProductCategorySchema,
   PaginatedProductSchema,
   PatchProductCategorySchema,
@@ -39,6 +48,7 @@ import {
   ProductQuerySchema,
   ProductSchema,
   QuerySchema,
+  UpdateOrdersStatusSchema,
 } from '@lib/shared-domain';
 import { ObjectUtil, TimeUtil } from '@lib/shared-utils';
 
@@ -54,7 +64,7 @@ export class MockDatabase {
   orders: Order[];
   transactions: Transaction[];
   receipts: Receipt[];
-  transactionsHistory: TransactionHistory[];
+  transactionHistories: TransactionHistory[];
   posIcons: PosIcon[];
   images: ImagePreset[];
   colors: ColorPreset[];
@@ -71,7 +81,7 @@ export class MockDatabase {
     this.orders = ObjectUtil.copy(seed.orders);
     this.transactions = ObjectUtil.copy(seed.transactions);
     this.receipts = ObjectUtil.copy(seed.receipts);
-    this.transactionsHistory = ObjectUtil.copy(seed.transactionsHistory);
+    this.transactionHistories = ObjectUtil.copy(seed.transactionHistories);
     this.posIcons = ObjectUtil.copy(seed.posIcons);
     this.colors = ObjectUtil.copy(seed.colors);
     this.images = ObjectUtil.copy(seed.images);
@@ -136,6 +146,122 @@ export class MockDatabase {
 
   getUser(id: Id): User {
     return ObjectUtil.copy(this.must(this.users, id, 'User'));
+  }
+
+  // ===========================================================================
+  // Orders
+  // ===========================================================================
+  getOrders(query: OrderQuery, actor: User | null = null): PaginatedOrder {
+    this.requireOwner(actor);
+    const q = OrderQuerySchema.parse(query);
+    const filteredItems = this.orders.filter((item) => {
+      const missmatchName =
+        q.search && !item.customerName?.toLowerCase().includes(q.search);
+      if (missmatchName) return false;
+      // if (q.status === 'PAID' && item.status !== 'PAID') return false;
+      // if (q.status === 'CANCELED' && item.status !== 'CANCELED') return false;
+      // if (q.status === 'PENDING' && item.status !== 'PENDING') return false;
+      return true;
+    });
+    const start = q.pageIndex * q.pageSize;
+    const resp = PaginatedOrderSchema.parse({
+      items: filteredItems
+        .slice(start, start + q.pageSize)
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+      pageSize: q.pageSize,
+      pageIndex: q.pageIndex,
+    });
+    return resp;
+  }
+
+  createPendingOrder(input: CreateOrder, actor: User | null = null): Order {
+    const cashier = this.requireOwner(actor);
+    const validatedInput = CreateOrderSchema.parse({
+      ...input,
+      cashierId: cashier.id,
+    });
+    const items = validatedInput.items.map((item) => ({
+      ...item,
+      subtotal: item.unitPrice * item.quantity,
+    }));
+    const totals = calculateOrderTotals(
+      items.map(({ unitPrice, quantity }) => ({ unitPrice, quantity })),
+      validatedInput.discount ?? 0,
+    );
+    const now = new Date().toISOString();
+    const nextOrderNumber =
+      this.orders.reduce((highest, existingOrder) => {
+        const match = /^ord-(\d+)$/.exec(existingOrder.id);
+        return match ? Math.max(highest, Number(match[1])) : highest;
+      }, 0) + 1;
+    const validatedOrder = OrderSchema.parse({
+      id: `ord-${String(nextOrderNumber).padStart(3, '0')}`,
+      customerName: validatedInput.customerName?.trim() || undefined,
+      cashierId: validatedInput.cashierId,
+      items,
+      subtotal: totals.subtotal,
+      discount: totals.discount,
+      tax: totals.tax,
+      total: totals.total,
+      status: 'PENDING',
+      createdAt: now,
+      updatedAt: now,
+    });
+    this.orders = [validatedOrder, ...this.orders];
+    return validatedOrder;
+  }
+
+  updateOrdersStatus(
+    input: UpdateOrdersStatus,
+    actor: User | null = null,
+  ): Order[] {
+    const cashier = this.requireOwner(actor);
+    const validated = UpdateOrdersStatusSchema.parse({
+      ...input,
+      cashierId: cashier.id,
+    });
+    const selectedIds = new Set(validated.orderIds);
+    const orders = this.orders;
+    const selectedOrders = orders.filter((order) => selectedIds.has(order.id));
+    if (selectedOrders.length !== selectedIds.size) {
+      throw new RepositoryError(
+        'NOT_FOUND',
+        'One or more orders could not be found.',
+      );
+    }
+    const normalizedCancelReason =
+      validated.status === 'CANCELED'
+        ? validated.cancelReason?.trim()
+        : undefined;
+    if (validated.status === 'CANCELED' && !normalizedCancelReason) {
+      throw new RepositoryError(
+        'VALIDATION',
+        'A cancellation reason is required.',
+      );
+    }
+    const now = new Date().toISOString();
+    const updates = selectedOrders.map((order) => {
+      const canTransition =
+        order.status === 'PENDING' &&
+        (validated.status === 'PAID' || validated.status === 'CANCELED');
+      if (!canTransition) {
+        throw new RepositoryError(
+          'VALIDATION',
+          `Order ${order.id} cannot transition from ${order.status} to ${validated.status}.`,
+        );
+      }
+      return OrderSchema.parse({
+        ...order,
+        status: validated.status,
+        updatedAt: now,
+        ...(normalizedCancelReason !== undefined
+          ? { cancelReason: normalizedCancelReason }
+          : {}),
+      });
+    });
+    const updatesById = new Map(updates.map((order) => [order.id, order]));
+    this.orders = orders.map((order) => updatesById.get(order.id) ?? order);
+    return OrderSchema.array().parse(updates);
   }
 
   // ===========================================================================

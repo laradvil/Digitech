@@ -5,6 +5,8 @@ import { IdSchema } from './id';
 import { MoneySchema } from './money';
 import { OrderItemSchema } from './order-item';
 import { OrderStatusSchema } from './order-status';
+import { makePaginatedSchema } from './paging';
+import { QuerySchema } from './query';
 
 export const OrderSchema = z
   .object({
@@ -54,3 +56,32 @@ export const OrderSchema = z
   });
 
 export type Order = z.infer<typeof OrderSchema>;
+
+export const OrderQuerySchema = QuerySchema.extend({
+  cashierId: IdSchema,
+  // status: OrderStatusSchema.default('PENDING'),
+});
+
+export type OrderQuery = z.infer<typeof OrderQuerySchema>;
+
+export const PaginatedOrderSchema = makePaginatedSchema(OrderSchema);
+
+export type PaginatedOrder = z.infer<typeof PaginatedOrderSchema>;
+
+export const CreateOrderSchema = z.object({
+  cashierId: IdSchema,
+  customerName: z.string().max(120).optional(),
+  items: z.array(OrderItemSchema).min(1),
+  discount: MoneySchema.optional(),
+});
+
+export type CreateOrder = z.infer<typeof CreateOrderSchema>;
+
+export const UpdateOrdersStatusSchema = z.object({
+  orderIds: IdSchema,
+  cashierId: IdSchema,
+  status: OrderStatusSchema,
+  cancelReason: z.string().optional(),
+});
+
+export type UpdateOrdersStatus = z.infer<typeof UpdateOrdersStatusSchema>;

@@ -1,30 +1,42 @@
-<div class="flex min-w-0 flex-col gap-4 md:flex-row md:items-center">
+<input
+  [matDatepicker]="datePicker"
+  [value]="selectedDateAsDate()"
+  (dateChange)="onSpecificDatePicked($event)"
+  class="sr-only"
+  tabindex="-1"
+  aria-hidden="true"
+/>
+<mat-datepicker #datePicker [touchUi]="true" />
+
+<header class="flex min-w-0 flex-col gap-4 md:flex-row md:items-start">
   <div class="w-full min-w-0">
     <div class="flex items-center gap-4">
       <h1
-        class="headline-primary text-3xl font-extrabold tracking-wider uppercase md:text-4xl"
+        class="headline-primary font-mono text-3xl font-extrabold tracking-widest uppercase md:text-5xl"
       >
         Orders
       </h1>
-      <span
-        class="bg-primary/10 text-primary border-primary/25 inline-flex items-center justify-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold tracking-widest uppercase"
+      <div
+        class="bg-primary/10 text-primary border-primary/25 inline-flex items-center justify-center gap-2 rounded-full border px-4 py-2"
       >
         <span
           aria-hidden="true"
           class="size-2 shrink-0 animate-pulse rounded-full bg-cyan-400"
         ></span>
-        POS Console
-      </span>
+        <span
+          class="font-mono text-sm leading-normal tracking-wide text-nowrap"
+        >
+          POS CONSOLE
+        </span>
+      </div>
     </div>
-    <div class="text-on-surface mt-2 flex items-center gap-2 text-sm">
-      <mat-icon
-        class="text-primary h-3.5! w-3.5! shrink-0 text-xs! leading-none"
-      >
-        badge
-      </mat-icon>
+    <div
+      class="text-on-surface mt-2 flex items-center gap-2 truncate font-mono text-sm text-nowrap"
+    >
+      <mat-icon class="text-sm!">badge</mat-icon>
       <p>
         Cashier:
-        <strong class="text-on-surface">Dewi</strong>
+        <strong class="text-on-surface">Dewi (Head Cashier)</strong>
       </p>
       <span>•</span>
       <p class="inline">
@@ -63,7 +75,7 @@
         (click)="refreshOrders()"
       >
         <mat-icon>sync</mat-icon>
-        <span>Refresh</span>
+        <span class="font-mono">REFRESH</span>
       </button>
     </div>
     <button
@@ -72,7 +84,238 @@
       class="ml-auto transition-all! active:scale-95"
     >
       <mat-icon>add</mat-icon>
-      <span class="text-nowrap">New order</span>
+      <span class="font-mono text-nowrap">NEW ORDER</span>
     </button>
   </div>
-</div>
+</header>
+
+<section
+  class="bg-surface-container-low/90 border-outline-variant/40 mt-4 flex flex-col gap-4 rounded-3xl border p-2.5 shadow-md backdrop-blur-md sm:p-3.5 md:flex-row lg:items-center lg:justify-between"
+>
+  <nav
+    class="bg-surface-container border-outline-variant/30 grid w-full grid-cols-3 items-center gap-2 rounded-full border p-1 md:gap-4 lg:flex lg:w-auto"
+    aria-label="Orders status tab"
+  >
+    @let status = selectedStatus();
+    @let btnClass =
+      'text-on-surface-variant! hover:text-on-surface! hover:bg-surface-container-high/60!';
+    <button
+      type="button"
+      matButton="text"
+      (click)="switchTab('active')"
+      [class]="
+        'uppercase! transition-all! duration-200! lg:flex-initial! ' +
+        (status === 'active'
+          ? 'scale-[1.02]! bg-linear-to-r! from-cyan-500! to-blue-600! text-white! shadow-lg! shadow-cyan-500/25'!
+          : btnClass)
+      "
+    >
+      <mat-icon>pending_actions</mat-icon>
+      <span class="hidden font-mono font-bold! tracking-widest! md:inline">
+        Active
+      </span>
+      <span
+        [class]="
+          'ml-0.5! rounded-full! px-1.5! py-0.5! font-extrabold! sm:ml-1! sm:px-2! sm:text-xs! ' +
+          (status === 'active'
+            ? 'bg-white/25 text-white'
+            : 'bg-surface-container-high text-on-surface-variant')
+        "
+      >
+        99
+      </span>
+    </button>
+
+    <button
+      type="button"
+      matButton="text"
+      (click)="switchTab('completed')"
+      [class]="
+        'uppercase! transition-all! duration-200! lg:flex-initial! ' +
+        (status === 'completed'
+          ? 'scale-[1.02]! bg-linear-to-r! from-emerald-500! to-teal-600! text-white! shadow-lg! shadow-emerald-500/25!'
+          : btnClass)
+      "
+    >
+      <mat-icon>task_alt</mat-icon>
+      <span class="hidden font-mono font-bold! tracking-widest! md:inline">
+        Completed
+      </span>
+      <span
+        [class]="
+          'ml-0.5! rounded-full! px-1.5! py-0.5! font-extrabold! sm:ml-1! sm:px-2! sm:text-xs! ' +
+          (status === 'completed'
+            ? 'bg-white/25 text-white'
+            : 'bg-surface-container-high text-on-surface-variant')
+        "
+      >
+        99
+      </span>
+    </button>
+
+    <button
+      type="button"
+      matButton="text"
+      (click)="switchTab('canceled')"
+      [class]="
+        'uppercase! transition-all! duration-200! lg:flex-initial! ' +
+        (status === 'canceled'
+          ? 'scale-[1.02]! bg-linear-to-r! from-rose-500! to-red-600! text-white! shadow-lg! shadow-rose-500/25!'
+          : btnClass)
+      "
+    >
+      <mat-icon>cancel</mat-icon>
+      <span class="hidden font-mono font-bold! tracking-widest! md:inline">
+        Canceled
+      </span>
+      <span
+        [class]="
+          'ml-0.5! rounded-full! px-1.5! py-0.5! font-extrabold! sm:ml-1! sm:px-2! sm:text-xs! ' +
+          (status === 'canceled'
+            ? 'bg-white/25 text-white'
+            : 'bg-surface-container-high text-on-surface-variant')
+        "
+      >
+        33
+      </span>
+    </button>
+  </nav>
+
+  <div
+    class="flex w-full items-center justify-between gap-1.5 sm:justify-start sm:gap-2 lg:w-auto"
+  >
+    <!-- Previous Day -->
+    <button
+      type="button"
+      title="Previous day"
+      [attr.aria-label]="'Previous day'"
+      class="bg-surface-container hover:bg-surface-container-high border-outline-variant/40 text-on-surface inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all active:scale-95 sm:size-10"
+      matIconButton
+      (click)="previousDay()"
+    >
+      <mat-icon>chevron_left</mat-icon>
+    </button>
+
+    <!-- Integrated Date Range Dropdown Trigger -->
+    <button
+      type="button"
+      matButton="outlined"
+      class="bg-surface-container hover:bg-surface-container-high border-outline-variant/50 group inline-flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-1.5 rounded-full border px-3 py-2 shadow-xs transition-colors sm:justify-start sm:gap-2 sm:px-4 lg:flex-initial"
+      [matMenuTriggerFor]="dateMenu"
+    >
+      <span
+        class="text-on-surface flex items-center justify-center gap-2 truncate text-sm font-bold"
+      >
+        <mat-icon matIconPrefix>calendar_month</mat-icon>
+        {{ displayDateLabel() }}
+        <mat-icon matIconSuffix>expand_more</mat-icon>
+      </span>
+    </button>
+
+    <!-- Next Day -->
+    <button
+      type="button"
+      title="Next day"
+      [attr.aria-label]="'Next day'"
+      class="bg-surface-container hover:bg-surface-container-high border-outline-variant/40 text-on-surface inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-all active:scale-95 sm:size-10"
+      matIconButton
+      (click)="nextDay()"
+    >
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+
+    <!-- Date Dropdown Menu with Highlighted Active Selections and Material Datepicker -->
+    <mat-menu #dateMenu="matMenu" xPosition="before" class="">
+      <div
+        class="border-outline-variant/30 text-on-surface-variant border-b px-4 py-2 text-[10px] font-bold tracking-widest uppercase"
+      >
+        Quick Timeframe
+      </div>
+
+      <div class="flex flex-col items-center gap-2 space-y-0.5 px-3 py-2">
+        <!-- Today -->
+        <button
+          mat-menu-item
+          (click)="setDateRangeMode('today')"
+          [class]="
+            'rounded-full ' +
+            (dateFilterMode() === 'today'
+              ? 'bg-primary-container! text-on-primary-container! font-extrabold shadow-xs'
+              : 'text-on-surface hover:bg-surface-container-high')
+          "
+        >
+          <mat-icon class="text-on-surface!">today</mat-icon>
+          <span class="font-mono">Today</span>
+        </button>
+
+        <!-- Yesterday -->
+        <button
+          mat-menu-item
+          (click)="setDateRangeMode('yesterday')"
+          [class]="
+            'rounded-full ' +
+            (dateFilterMode() === 'yesterday'
+              ? 'bg-primary-container! text-on-primary-container! font-extrabold shadow-xs'
+              : 'text-on-surface hover:bg-surface-container-high')
+          "
+        >
+          <mat-icon class="text-on-surface!">history</mat-icon>
+          <span class="font-mono">Yesterday</span>
+        </button>
+
+        <!-- Last Week -->
+        <button
+          mat-menu-item
+          (click)="setDateRangeMode('last_week')"
+          [class]="
+            'rounded-full ' +
+            (dateFilterMode() === 'last_week'
+              ? 'bg-primary-container! text-on-primary-container! font-extrabold shadow-xs'
+              : 'text-on-surface hover:bg-surface-container-high')
+          "
+        >
+          <mat-icon class="text-on-surface!">date_range</mat-icon>
+          <span class="font-mono">Last week</span>
+        </button>
+
+        <!-- Last Month -->
+        <button
+          mat-menu-item
+          (click)="setDateRangeMode('last_month')"
+          [class]="
+            'rounded-full ' +
+            (dateFilterMode() === 'last_month'
+              ? 'bg-primary-container! text-on-primary-container! font-extrabold shadow-xs'
+              : 'text-on-surface hover:bg-surface-container-high')
+          "
+        >
+          <mat-icon class="text-on-surface!">calendar_view_month</mat-icon>
+          <span>Last month</span>
+        </button>
+      </div>
+
+      <!-- Specific Date Trigger Opening Angular Material Datepicker Popup/Dialog -->
+      <div
+        class="border-outline-variant/30 text-on-surface-variant border-t px-4 pt-3 pb-1 text-[10px] font-bold tracking-widest uppercase"
+      >
+        Specific Date
+      </div>
+
+      <div class="p-1">
+        <button
+          mat-menu-item
+          (click)="datePicker.open()"
+          [class]="
+            'rounded-full ' +
+            (dateFilterMode() === 'custom'
+              ? 'bg-primary-container! text-on-primary-container! font-extrabold shadow-xs'
+              : 'text-on-surface hover:bg-surface-container-high')
+          "
+        >
+          <mat-icon class="text-on-surface">edit_calendar</mat-icon>
+          <span class="text-nowrap">Choose date</span>
+        </button>
+      </div>
+    </mat-menu>
+  </div>
+</section>

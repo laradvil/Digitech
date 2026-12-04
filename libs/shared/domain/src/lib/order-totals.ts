@@ -5,7 +5,7 @@ import { PricedLine } from './priced-line';
 
 // Change this one number (or load it from app settings later).
 // Use 0 if the business doesn't charge tax.
-export const DEFAULT_TAX_RATE_PERCENT = 11;
+export const DEFAULT_TAX_RATE_PERCENT = 0;
 
 export const OrderTotalsSchema = z.object({
   subtotal: MoneySchema, // before discount and tax
@@ -31,7 +31,6 @@ export function calculateOrderTotals(
   // Multiply by the percent first, divide by 100 last, round once.
   // Keeping the rate as a percent (11, not 0.11) avoids float noise like 0.11 * 3150.
   const tax = Math.round((taxableAmount * Math.max(taxRatePercent, 0)) / 100);
-
   return {
     subtotal,
     discount: safeDiscount,

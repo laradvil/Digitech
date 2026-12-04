@@ -1,6 +1,7 @@
 export * from './lib/data.config';
 
 export * from './lib/repos/auth.repo';
+export * from './lib/repos/order.repo';
 export * from './lib/repos/product-category.repo';
 export * from './lib/repos/product.repo';
 
