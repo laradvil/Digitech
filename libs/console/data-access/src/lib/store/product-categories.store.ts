@@ -14,7 +14,7 @@ import { PresetRepo } from '../repos/preset.repo';
 import { ProductCategoryRepo } from '../repos/product-category.repo';
 import { ItemsStore } from './items.store';
 
-@Service()
+@Service({ autoProvided: false })
 export class ProductCategoriesStore extends ItemsStore<
   ProductCategory,
   ProductCategoryQuery

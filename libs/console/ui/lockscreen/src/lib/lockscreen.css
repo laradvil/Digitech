@@ -182,9 +182,7 @@
 }
 
 .lockscreen-content {
-  position: relative;
   z-index: 1;
-  display: flex;
   width: min(100% - 2rem, 30rem);
   flex: 1;
   flex-direction: column;
@@ -418,9 +416,7 @@
 
 .unlock-button:hover {
   transform: translateY(-2px);
-  box-shadow:
-    var(--pos-cyber-card-shadow),
-    var(--pos-cyber-glow);
+  box-shadow: var(--pos-cyber-card-shadow), var(--pos-cyber-glow);
 }
 
 .unlock-arrow {

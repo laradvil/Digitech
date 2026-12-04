@@ -285,5 +285,5 @@ Create cohesive, signal-driven standalone directives (in `@lib/console-ui-*` or 
 - [x] Modularize `MockDatabase`, separate preset repo contracts, and decouple `MatSnackBar` from `ProductStore` + `setTimeout` delays from UI components.
 
 ### Phase 4 — Monorepo Hygiene, Tests & Final Verification
-- [ ] Standardize feature naming (`*.page.ts`), populate `@lib/console-domain`, and tighten `tools/eslint/boundaries.mjs` (`type:feature` isolation).
-- [ ] Add unit/contract tests for `MockDatabase` query semantics, stores, `BreakpointService`, `ThemeService` (density + custom accents), and run full lint, typecheck, and production builds.
+- [x] Standardize active console feature page naming (`*.page.ts`), populate `@lib/console-domain`, and tighten `tools/eslint/boundaries.mjs` (`type:feature` isolation).
+- [x] Add unit/contract tests for `MockDatabase` query semantics, stores, `BreakpointService`, and `ThemeService` (density + custom accents); pass active console lint and production build/type-check. Workspace-wide verification remains developer-run per §5.

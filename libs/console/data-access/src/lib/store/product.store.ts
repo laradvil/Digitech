@@ -11,7 +11,7 @@ import {
 import { ProductRepo } from '../repos/product.repo';
 import { ItemsStore } from './items.store';
 
-@Service()
+@Service({ autoProvided: false })
 export class ProductStore extends ItemsStore<Product, ProductQuery> {
   readonly #repo = inject(ProductRepo);
 

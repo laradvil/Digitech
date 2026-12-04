@@ -10,7 +10,7 @@ import {
 import { OrderRepo } from '../repos/order.repo';
 import { ItemsStore } from './items.store';
 
-@Service()
+@Service({ autoProvided: false })
 export class OrderStore extends ItemsStore<Order, OrderQuery> {
   readonly #repo = inject(OrderRepo);
 

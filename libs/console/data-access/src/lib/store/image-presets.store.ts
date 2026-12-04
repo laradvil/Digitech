@@ -5,7 +5,7 @@ import { EntityMap, ObjectUtil } from '@lib/shared-utils';
 import { ImagePresetRepo } from '../repos/image.repo';
 import { ItemsStore } from './items.store';
 
-@Service()
+@Service({ autoProvided: false })
 export class ImagePresetsStore extends ItemsStore<ImagePreset, Query> {
   readonly #repo = inject(ImagePresetRepo);
 

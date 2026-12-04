@@ -47,7 +47,7 @@ import type { ImagePickerDialog } from '@lib/console-ui-image-presets';
 import { AddProduct, Id } from '@lib/shared-domain';
 import { PosToneDirective } from '@lib/shared-ui';
 import { StringUtil, TimeUtil } from '@lib/shared-utils';
-import { NgxMaskDirective } from 'ngx-mask';
+import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
 
 type FormModel = Required<AddProduct>;
 
@@ -55,6 +55,13 @@ type FormModel = Required<AddProduct>;
   selector: 'pos-console-feature-product-detail',
   templateUrl: './product-detail-dialog.html',
   styleUrl: './product-detail-dialog.css',
+  providers: [
+    provideNgxMask({
+      prefix: 'Rp ',
+      thousandSeparator: '.',
+      decimalMarker: ',',
+    }),
+  ],
   imports: [
     NgxMaskDirective,
     PosCurrencyPipe,

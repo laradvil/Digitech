@@ -14,6 +14,30 @@ export default defineConfig({
       '@lib/console-domain': fileURLToPath(
         new URL('./libs/console/domain/src/index.ts', import.meta.url),
       ),
+      '@lib/console-feature-orders': fileURLToPath(
+        new URL('./libs/console/feature/orders/src/index.ts', import.meta.url),
+      ),
+      '@lib/console-feature-product-categories': fileURLToPath(
+        new URL(
+          './libs/console/feature/product-categories/src/index.ts',
+          import.meta.url,
+        ),
+      ),
+      '@lib/console-feature-products': fileURLToPath(
+        new URL(
+          './libs/console/feature/products/src/index.ts',
+          import.meta.url,
+        ),
+      ),
+      '@lib/console-feature-settings': fileURLToPath(
+        new URL(
+          './libs/console/feature/settings/src/index.ts',
+          import.meta.url,
+        ),
+      ),
+      '@lib/console-feature-shell': fileURLToPath(
+        new URL('./libs/console/feature/shell/src/index.ts', import.meta.url),
+      ),
       '@lib/shared-data-access': fileURLToPath(
         new URL('./libs/shared/data-access/src/index.ts', import.meta.url),
       ),
