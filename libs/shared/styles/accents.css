@@ -1,0 +1,135 @@
+/* ==========================================================================
+ * Semantic Color Accents & Runtime Derived Tokens
+ * --------------------------------------------------------------------------
+ * Accents:
+ * - kaya:     Blue / Info / Telemetry
+ * - sange:    Orange-ish / Secondary Highlight / Prep
+ * - yasha:    Green / Success / Active / Paid
+ * - radiance: Yellow / Warning / Caution
+ * - dagon:    Red / Danger / Error / Destructive
+ *
+ * Every role derives its container, foreground, border, and glow tokens from
+ * the seed variables in tokens.css so live user customization works with 0 rebuilds.
+ * ========================================================================== */
+
+:root {
+  /* ---- Kaya (Blue / Info) ---------------------------------------------- */
+  --pos-sys-kaya: light-dark(
+    var(--pos-seed-kaya-light),
+    var(--pos-seed-kaya-dark)
+  );
+  --pos-sys-on-kaya: light-dark(#ffffff, #04131c);
+  --pos-sys-kaya-container: light-dark(
+    color-mix(in srgb, var(--pos-sys-kaya) 12%, transparent),
+    color-mix(in srgb, var(--pos-sys-kaya) 16%, transparent)
+  );
+  --pos-sys-on-kaya-container: light-dark(
+    color-mix(in srgb, var(--pos-sys-kaya) 86%, #0f172a),
+    color-mix(in srgb, var(--pos-sys-kaya) 80%, #f8fafc)
+  );
+  --pos-sys-kaya-border: light-dark(
+    color-mix(in srgb, var(--pos-sys-kaya) 34%, transparent),
+    color-mix(in srgb, var(--pos-sys-kaya) 44%, transparent)
+  );
+  --pos-sys-kaya-glow: 0 0 20px
+    light-dark(
+      color-mix(in srgb, var(--pos-sys-kaya) 18%, transparent),
+      color-mix(in srgb, var(--pos-sys-kaya) 30%, transparent)
+    );
+
+  /* ---- Sange (Orange-ish / Secondary Accent) --------------------------- */
+  --pos-sys-sange: light-dark(
+    var(--pos-seed-sange-light),
+    var(--pos-seed-sange-dark)
+  );
+  --pos-sys-on-sange: light-dark(#ffffff, #140802);
+  --pos-sys-sange-container: light-dark(
+    color-mix(in srgb, var(--pos-sys-sange) 12%, transparent),
+    color-mix(in srgb, var(--pos-sys-sange) 16%, transparent)
+  );
+  --pos-sys-on-sange-container: light-dark(
+    color-mix(in srgb, var(--pos-sys-sange) 86%, #0f172a),
+    color-mix(in srgb, var(--pos-sys-sange) 80%, #f8fafc)
+  );
+  --pos-sys-sange-border: light-dark(
+    color-mix(in srgb, var(--pos-sys-sange) 34%, transparent),
+    color-mix(in srgb, var(--pos-sys-sange) 44%, transparent)
+  );
+  --pos-sys-sange-glow: 0 0 20px
+    light-dark(
+      color-mix(in srgb, var(--pos-sys-sange) 18%, transparent),
+      color-mix(in srgb, var(--pos-sys-sange) 30%, transparent)
+    );
+
+  /* ---- Yasha (Green / Success) ----------------------------------------- */
+  --pos-sys-yasha: light-dark(
+    var(--pos-seed-yasha-light),
+    var(--pos-seed-yasha-dark)
+  );
+  --pos-sys-on-yasha: light-dark(#ffffff, #03150d);
+  --pos-sys-yasha-container: light-dark(
+    color-mix(in srgb, var(--pos-sys-yasha) 12%, transparent),
+    color-mix(in srgb, var(--pos-sys-yasha) 16%, transparent)
+  );
+  --pos-sys-on-yasha-container: light-dark(
+    color-mix(in srgb, var(--pos-sys-yasha) 86%, #0f172a),
+    color-mix(in srgb, var(--pos-sys-yasha) 80%, #f8fafc)
+  );
+  --pos-sys-yasha-border: light-dark(
+    color-mix(in srgb, var(--pos-sys-yasha) 34%, transparent),
+    color-mix(in srgb, var(--pos-sys-yasha) 44%, transparent)
+  );
+  --pos-sys-yasha-glow: 0 0 20px
+    light-dark(
+      color-mix(in srgb, var(--pos-sys-yasha) 18%, transparent),
+      color-mix(in srgb, var(--pos-sys-yasha) 30%, transparent)
+    );
+
+  /* ---- Radiance (Yellow / Warning) ------------------------------------- */
+  --pos-sys-radiance: light-dark(
+    var(--pos-seed-radiance-light),
+    var(--pos-seed-radiance-dark)
+  );
+  --pos-sys-on-radiance: light-dark(#ffffff, #0b0f17);
+  --pos-sys-radiance-container: light-dark(
+    color-mix(in srgb, var(--pos-sys-radiance) 14%, transparent),
+    color-mix(in srgb, var(--pos-sys-radiance) 16%, transparent)
+  );
+  --pos-sys-on-radiance-container: light-dark(
+    color-mix(in srgb, var(--pos-sys-radiance) 88%, #0f172a),
+    color-mix(in srgb, var(--pos-sys-radiance) 82%, #f8fafc)
+  );
+  --pos-sys-radiance-border: light-dark(
+    color-mix(in srgb, var(--pos-sys-radiance) 38%, transparent),
+    color-mix(in srgb, var(--pos-sys-radiance) 46%, transparent)
+  );
+  --pos-sys-radiance-glow: 0 0 20px
+    light-dark(
+      color-mix(in srgb, var(--pos-sys-radiance) 18%, transparent),
+      color-mix(in srgb, var(--pos-sys-radiance) 28%, transparent)
+    );
+
+  /* ---- Dagon (Red / Danger) -------------------------------------------- */
+  --pos-sys-dagon: light-dark(
+    var(--pos-seed-dagon-light),
+    var(--pos-seed-dagon-dark)
+  );
+  --pos-sys-on-dagon: light-dark(#ffffff, #0a0608);
+  --pos-sys-dagon-container: light-dark(
+    color-mix(in srgb, var(--pos-sys-dagon) 12%, transparent),
+    color-mix(in srgb, var(--pos-sys-dagon) 16%, transparent)
+  );
+  --pos-sys-on-dagon-container: light-dark(
+    color-mix(in srgb, var(--pos-sys-dagon) 86%, #0f172a),
+    color-mix(in srgb, var(--pos-sys-dagon) 82%, #f8fafc)
+  );
+  --pos-sys-dagon-border: light-dark(
+    color-mix(in srgb, var(--pos-sys-dagon) 34%, transparent),
+    color-mix(in srgb, var(--pos-sys-dagon) 44%, transparent)
+  );
+  --pos-sys-dagon-glow: 0 0 20px
+    light-dark(
+      color-mix(in srgb, var(--pos-sys-dagon) 18%, transparent),
+      color-mix(in srgb, var(--pos-sys-dagon) 32%, transparent)
+    );
+}

@@ -1,0 +1,30 @@
+/* ==========================================================================
+ * Base Document & Big Picture Focus Ergonomics
+ * ========================================================================== */
+
+body {
+  margin: 0;
+  background-color: var(--mat-sys-background, var(--pos-sys-surface));
+  color: var(--mat-sys-on-background, var(--pos-sys-on-surface));
+  font-family: var(--pos-font-sans);
+  font: var(--mat-sys-body-large, 400 1rem / 1.5 var(--pos-font-sans));
+  letter-spacing: var(--mat-sys-body-large-tracking, normal);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: var(--pos-focus-ring-width) solid
+    var(--mat-sys-primary, var(--pos-sys-primary));
+  outline-offset: var(--pos-focus-ring-offset);
+  border-radius: var(--mat-sys-corner-small, 0.5rem);
+}
+
+.pos-form-field {
+  width: 100%;
+
+  .mat-mdc-form-field-infix {
+    display: flex;
+    align-items: center;
+  }
+}

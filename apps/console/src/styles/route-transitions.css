@@ -2,7 +2,9 @@
    SCOPED ROUTE TRANSITIONS
    --------------------------------------------------------------------------
    - Only `.route-outlet` (name: pos-route) animates.
-   - The toolbar has its own static name so it stays put and paints above the content.
+   - `.pos-toolbar` (fixed <header>) and `.pos-sidenav` (desktop sidebar)
+     keep static snapshots above `pos-route` so persistent chrome never blinks
+     or gets covered by sliding/zooming route content.
    - <html> attributes written by RouteTransitionService:
        data-rt-preset     cyber-slide | matrix-fade | holo-zoom
        data-rt-direction  forward | back | none   (none = in-page change)
@@ -17,21 +19,48 @@
   view-transition-name: pos-toolbar;
 }
 
-/* keep the page shell (and its grid background) static. */
+.pos-sidenav {
+  view-transition-name: pos-sidenav;
+}
+
+/* Keep static chrome (root, toolbar, desktop sidenav) completely still without
+   Chromium's default `plus-lighter` double-compositing flash. */
 ::view-transition-old(root),
-::view-transition-new(root) {
+::view-transition-old(pos-toolbar),
+::view-transition-old(pos-sidenav) {
+  display: none;
+}
+
+::view-transition-group(root),
+::view-transition-new(root),
+::view-transition-group(pos-toolbar),
+::view-transition-new(pos-toolbar),
+::view-transition-group(pos-sidenav),
+::view-transition-new(pos-sidenav) {
   animation: none;
   mix-blend-mode: normal;
 }
 
-::view-transition-old(pos-toolbar),
-::view-transition-new(pos-toolbar),
 ::view-transition-group(pos-toolbar) {
-  animation: none;
+  z-index: 50;
+}
+
+::view-transition-group(pos-sidenav) {
+  z-index: 40;
 }
 
 ::view-transition-group(pos-route) {
+  z-index: 10;
   animation-duration: var(--rt-duration, 360ms);
+}
+
+::view-transition-image-pair(pos-route) {
+  isolation: isolate;
+}
+
+::view-transition-old(pos-route),
+::view-transition-new(pos-route) {
+  mix-blend-mode: normal;
 }
 
 /* directional + depth tokens consumed by the keyframes below. */

@@ -1,1 +1,14 @@
-/* You can add global styles to this file, and also import other style files */
+@reference "./tw4.css";
+
+@import '../../../libs/shared/styles/density.css';
+@import '../../../libs/shared/styles/base.css';
+@import '../../../libs/shared/styles/animations.css';
+@import '../../../libs/shared/styles/cyber-effects.css';
+
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}

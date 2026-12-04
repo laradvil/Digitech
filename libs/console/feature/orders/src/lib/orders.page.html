@@ -392,7 +392,7 @@
       <!-- Steam Big Picture Cards Grid with Fluid Enter Animation -->
       <div
         [attr.data-anim-key]="tabAnimationIndex()"
-        class="pos-anim-view-switch grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"
+        class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"
       >
         @for (order of paginatedOrders(); track order.id; let i = $index) {
           <div
@@ -582,7 +582,7 @@
         }
         <div
           [attr.data-anim-key]="tabAnimationIndex()"
-          class="pos-anim-view-switch orders-table-shell w-full overflow-x-auto"
+          class="orders-table-shell w-full overflow-x-auto"
         >
           <mat-table
             class="orders-table w-full min-w-220 bg-transparent"
@@ -767,7 +767,7 @@
   } @else {
     <!-- Steam Big Picture Mode Empty State with Enter Animation -->
     <div
-      class="pos-anim-view-switch border-outline-variant/60 bg-surface-container-low/40 flex flex-col items-center justify-center space-y-4 rounded-3xl border border-dashed px-6 py-16 text-center"
+      class="border-outline-variant/60 bg-surface-container-low/40 flex flex-col items-center justify-center space-y-4 rounded-3xl border border-dashed px-6 py-16 text-center"
     >
       <div
         class="bg-surface-container-high border-outline-variant/40 text-primary flex size-16 items-center justify-center rounded-2xl border shadow-inner"

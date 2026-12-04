@@ -20,7 +20,12 @@
             "input": "apps/landing/public"
           }
         ],
-        "styles": ["apps/landing/src/styles.css"]
+        "styles": [
+          "libs/shared/styles/tokens.css",
+          "libs/shared/styles/accents.css",
+          "apps/landing/src/tw4.css",
+          "apps/landing/src/styles.css"
+        ]
       },
       "configurations": {
         "production": {

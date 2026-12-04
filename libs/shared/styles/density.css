@@ -1,0 +1,78 @@
+/* ==========================================================================
+ * Layout Density Modes (loose = Steam Big Picture | compact = Dense POS)
+ * --------------------------------------------------------------------------
+ * Driven by <html data-density="loose | compact">. Defaults to `loose`.
+ * Controls spacing, hit targets, radii, focus ring thickness, and Material
+ * component container heights automatically without TS branching.
+ * ========================================================================== */
+
+:root,
+html[data-density='loose'] {
+  --pos-space-page: clamp(1rem, 2.5vw, 2rem);
+  --pos-space-section: 1.5rem;
+  --pos-space-card: 1.25rem;
+  --pos-space-panel: 1rem;
+  --pos-space-gap: 1rem;
+  --pos-space-gap-sm: 0.625rem;
+
+  --pos-control-h: 3.25rem;
+  --pos-control-icon-h: 3.5rem;
+  --pos-control-icon-size: 1.75rem;
+  --pos-list-item-one-line-h: 4rem;
+  --pos-list-item-two-line-h: 5rem;
+  --pos-list-leading-icon-size: 1.75rem;
+  --pos-tab-h: 3.5rem;
+  --pos-chip-h: 2.5rem;
+
+  --pos-radius-card: 1.5rem;
+  --pos-radius-panel: 1.25rem;
+  --pos-radius-dialog: 2rem;
+  --pos-focus-ring-width: 3px;
+
+  /* Material component density tokens */
+  --mat-list-list-item-one-line-container-height: var(--pos-list-item-one-line-h);
+  --mat-list-list-item-two-line-container-height: var(--pos-list-item-two-line-h);
+  --mat-list-list-item-leading-icon-size: var(--pos-list-leading-icon-size);
+
+  --mat-button-filled-container-height: var(--pos-control-h);
+  --mat-button-outlined-container-height: var(--pos-control-h);
+  --mat-button-text-container-height: var(--pos-control-h);
+  --mat-button-tonal-container-height: var(--pos-control-h);
+  --mat-button-protected-container-height: var(--pos-control-h);
+  --mat-icon-button-state-layer-size: var(--pos-control-icon-h);
+  --mat-icon-button-icon-size: var(--pos-control-icon-size);
+
+  --mat-checkbox-state-layer-size: 3rem;
+  --mat-radio-state-layer-size: 3rem;
+  --mat-slide-toggle-state-layer-size: 3rem;
+  --mat-button-toggle-height: var(--pos-control-h);
+  --mat-tab-container-height: var(--pos-tab-h);
+  --mat-chip-container-height: var(--pos-chip-h);
+}
+
+html[data-density='compact'] {
+  --pos-space-page: clamp(0.75rem, 1.5vw, 1.25rem);
+  --pos-space-section: 1rem;
+  --pos-space-card: 0.875rem;
+  --pos-space-panel: 0.625rem;
+  --pos-space-gap: 0.625rem;
+  --pos-space-gap-sm: 0.375rem;
+
+  --pos-control-h: 2.375rem;
+  --pos-control-icon-h: 2.5rem;
+  --pos-control-icon-size: 1.375rem;
+  --pos-list-item-one-line-h: 2.875rem;
+  --pos-list-item-two-line-h: 3.75rem;
+  --pos-list-leading-icon-size: 1.375rem;
+  --pos-tab-h: 2.75rem;
+  --pos-chip-h: 2rem;
+
+  --pos-radius-card: 0.875rem;
+  --pos-radius-panel: 0.75rem;
+  --pos-radius-dialog: 1.25rem;
+  --pos-focus-ring-width: 2px;
+
+  --mat-checkbox-state-layer-size: 2.25rem;
+  --mat-radio-state-layer-size: 2.25rem;
+  --mat-slide-toggle-state-layer-size: 2.25rem;
+}

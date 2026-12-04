@@ -21,6 +21,8 @@
           }
         ],
         "styles": [
+          "libs/shared/styles/tokens.css",
+          "libs/shared/styles/accents.css",
           "apps/console/src/m3.scss",
           "apps/console/src/tw4.css",
           "apps/console/src/styles.css"

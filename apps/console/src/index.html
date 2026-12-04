@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-US">
+<html lang="en-US" data-density="loose">
   <head>
     <meta charset="utf-8" />
     <title>Posisu</title>
@@ -12,12 +12,8 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- <link -->
-    <!--   href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" -->
-    <!--   rel="stylesheet" -->
-    <!-- /> -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=JetBrains+Mono:wght@400..700&family=Space+Grotesk:wght@400..700&display=swap"
       rel="stylesheet"
     />
     <link
@@ -25,7 +21,7 @@
       rel="stylesheet"
     />
 
-    <!-- Apply the saved/system theme before first paint to avoid a light flash. -->
+    <!-- Apply saved/system theme and density before first paint to avoid flash. -->
     <script>
       (function () {
         try {
@@ -35,6 +31,10 @@
             (mode === 'system' &&
               window.matchMedia('(prefers-color-scheme: dark)').matches);
           document.documentElement.classList.toggle('dark', dark);
+
+          var density = localStorage.getItem('posisu.density');
+          document.documentElement.dataset.density =
+            density === 'compact' || density === 'loose' ? density : 'loose';
         } catch (e) {}
       })();
     </script>

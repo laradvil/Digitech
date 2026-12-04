@@ -1,12 +1,8 @@
 // Angular Material (M3) theme.
 //
-// Colors use CSS light-dark() driven by `color-scheme`, so one set of tokens
-// serves both modes. ThemeService toggles the `dark` class on <html>, which
-// flips `color-scheme`; Tailwind's `dark:` variant keys off the same class.
-//
-// To change the brand colors, swap the palettes below (azure, blue, cyan,
-// violet, magenta, rose, red, orange, yellow, chartreuse, green, spring-green)
-// or generate a custom one: `bunx ng generate @angular/material:theme-color`.
+// Colors consume canonical CSS tokens (`--pos-sys-*`) driven by `color-scheme`
+// (`light-dark()`) and runtime seed variables in `libs/shared/styles/tokens.css`.
+// `ThemeService` toggles `.dark` and `data-density="loose|compact"` on <html>.
 @use '@angular/material' as mat;
 
 html {
@@ -14,60 +10,84 @@ html {
     (
       color: (
         'theme-type': color-scheme,
-        'primary': mat.$violet-palette,
-        // 'secondary': mat.$azure-palette,
-        // 'tertiary': mat.$azure-palette,
+        'primary': mat.$azure-palette,
       ),
-      typography: 'Google Sans',
+      typography: (
+        'plain-family': ('Google Sans', ui-sans-serif, system-ui, sans-serif),
+        'brand-family': (
+          'Space Grotesk',
+          'Google Sans',
+          ui-sans-serif,
+          system-ui,
+          sans-serif,
+        ),
+      ),
       density: 0,
     )
   );
 
   @include mat.theme-overrides(
     (
-      primary: light-dark(#2b638c, #8dc1ef),
-      'on-primary': light-dark(#f6f9ff, #003c5e),
-      'primary-container': light-dark(#8dc1ef, #72a6d2),
-      'on-primary-container': light-dark(#003c5e, #00253c),
-      secondary: light-dark(#4f6172, #b5c9dd),
-      'on-secondary': light-dark(#f6f9ff, #304252),
-      'secondary-container': light-dark(#d1e5fa, #2b3d4d),
-      'on-secondary-container': light-dark(#415465, #aec1d5),
-      tertiary: light-dark(#785084, #f2c1fd),
-      'on-tertiary': light-dark(#fff7fb, #5f386b),
-      'tertiary-container': light-dark(#e4b3ef, #e4b3ef),
-      'on-tertiary-container': light-dark(#552f61, #552f61),
-      error: light-dark(#bb1b1b, #ff7164),
-      'on-error': light-dark(#fff7f6, #4a0002),
-      'error-container': light-dark(#fe4e44, #ac0c12),
-      'on-error-container': light-dark(#570003, #ffb8b0),
-      surface: light-dark(#f8f9fd, #0c0e11),
-      'on-surface': light-dark(#303336, #e4e5e9),
-      'on-surface-variant': light-dark(#5d5f62, #aaabaf),
-      'surface-container': light-dark(#edeef1, #171a1d),
-      'surface-container-high': light-dark(#e7e8ec, #1d2023),
-      'surface-container-highest': light-dark(#e1e2e6, #232629),
-      'surface-container-low': light-dark(#f3f3f7, #111416),
-      'surface-container-lowest': light-dark(#ffffff, #000000),
-      'surface-bright': light-dark(#f8f9fd, #2a2c2f),
-      'surface-dim': light-dark(#d9dade, #0c0e11),
-      'surface-variant': light-dark(#e1e2e6, #232629),
-      'surface-tint': light-dark(#2b638c, #8dc1ef),
-      'inverse-surface': light-dark(#0c0e11, #f8f9fd),
-      'inverse-on-surface': light-dark(#9b9da0, #535558),
-      'inverse-primary': light-dark(#8dc1ef, #2b638c),
-      outline: light-dark(#797b7e, #747579),
-      'outline-variant': light-dark(#b0b2b5, #46484b),
-      background: light-dark(#f8f9fd, #0c0e11),
-      'on-background': light-dark(#303336, #e4e5e9),
-      scrim: light-dark(#000000, #000000),
-      shadow: light-dark(#000000, #000000),
+      primary: var(--pos-sys-primary),
+      'on-primary': var(--pos-sys-on-primary),
+      'primary-container': light-dark(
+        color-mix(in srgb, var(--pos-sys-primary) 16%, #ffffff),
+        color-mix(in srgb, var(--pos-sys-primary) 24%, #080a0f)
+      ),
+      'on-primary-container': light-dark(
+        color-mix(in srgb, var(--pos-sys-primary) 88%, #0f172a),
+        color-mix(in srgb, var(--pos-sys-primary) 82%, #f8fafc)
+      ),
+      secondary: light-dark(#475569, #b4c8dc),
+      'on-secondary': light-dark(#ffffff, #1e293b),
+      'secondary-container': light-dark(#e2e8f0, #232d3f),
+      'on-secondary-container': light-dark(#334155, #cbd5e1),
+      tertiary: var(--pos-sys-sange),
+      'on-tertiary': var(--pos-sys-on-sange),
+      'tertiary-container': var(--pos-sys-sange-container),
+      'on-tertiary-container': var(--pos-sys-on-sange-container),
+      error: var(--pos-sys-dagon),
+      'on-error': var(--pos-sys-on-dagon),
+      'error-container': var(--pos-sys-dagon-container),
+      'on-error-container': var(--pos-sys-on-dagon-container),
+      surface: var(--pos-sys-surface),
+      'on-surface': var(--pos-sys-on-surface),
+      'on-surface-variant': var(--pos-sys-on-surface-variant),
+      'surface-container': var(--pos-sys-surface-container),
+      'surface-container-high': var(--pos-sys-surface-container-high),
+      'surface-container-highest': var(--pos-sys-surface-container-highest),
+      'surface-container-low': var(--pos-sys-surface-container-low),
+      'surface-container-lowest': var(--pos-sys-surface-container-lowest),
+      'surface-bright': var(--pos-sys-surface-bright),
+      'surface-dim': var(--pos-sys-surface-dim),
+      'surface-variant': var(--pos-sys-surface-variant),
+      'surface-tint': var(--pos-sys-primary),
+      'inverse-surface': light-dark(#0f172a, #f1f5f9),
+      'inverse-on-surface': light-dark(#cbd5e1, #334155),
+      'inverse-primary': light-dark(
+        var(--pos-seed-primary-dark),
+        var(--pos-seed-primary-light)
+      ),
+      outline: var(--pos-sys-outline),
+      'outline-variant': var(--pos-sys-outline-variant),
+      background: var(--pos-sys-surface),
+      'on-background': var(--pos-sys-on-surface),
+      scrim: #000000,
+      shadow: #000000,
     )
   );
 
   @include mat.sidenav-overrides(
     (
       'container-width': '250px',
+    )
+  );
+}
+
+html[data-density='compact'] {
+  @include mat.theme(
+    (
+      density: -2,
     )
   );
 }

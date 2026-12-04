@@ -13,8 +13,7 @@ const BRAND_LABEL = '🔸 P o s i s u 🔸';
   templateUrl: './shell-top-bar.html',
   providers: [provideTranslocoScope('shell')],
   host: {
-    '[style.display]': `'block'`,
-    class: 'pos-toolbar',
+    '[style.display]': `'contents'`,
   },
   imports: [
     MatToolbarModule,

@@ -9,6 +9,7 @@
 >
   <mat-sidenav-container class="h-full">
     <mat-sidenav
+      [class.pos-sidenav]="breakpoint.lg()"
       [autoFocus]="false"
       [opened]="breakpoint.lg()"
       [mode]="breakpoint.lg() ? 'side' : 'over'"
@@ -30,10 +31,8 @@
       </mat-nav-list>
     </mat-sidenav>
 
-    <mat-sidenav-content>
-      <main
-        class="min-h-full route-outlet max-w-8xl cyber-grid-bg mx-auto w-full p-4 md:p-8"
-      >
+    <mat-sidenav-content class="cyber-grid-bg">
+      <main class="min-h-full route-outlet max-w-8xl mx-auto w-full p-4 md:p-8">
         <router-outlet />
       </main>
     </mat-sidenav-content>

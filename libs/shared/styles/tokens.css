@@ -1,0 +1,110 @@
+/* ==========================================================================
+ * Canonical Design Tokens — Steam Big Picture + Cyberpunk Terminal
+ * --------------------------------------------------------------------------
+ * Single source of truth for palette seeds, semantic surfaces, typography,
+ * z-index layers, focus rings, and cyber effect tokens.
+ * Uses CSS light-dark() driven by `html { color-scheme: light | dark }`.
+ * ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+   * 1. Typography Families
+   * ---------------------------------------------------------------------- */
+  --pos-font-sans: 'Google Sans', ui-sans-serif, system-ui, sans-serif;
+  --pos-font-display:
+    'Space Grotesk', 'Google Sans', ui-sans-serif, system-ui, sans-serif;
+  --pos-font-mono:
+    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* ------------------------------------------------------------------------
+   * 2. Mutable Color Seeds (Runtime User-Customizable)
+   *    Override these on <html> via ThemeService to re-skin live.
+   * ---------------------------------------------------------------------- */
+  --pos-seed-primary-light: #0057d9;
+  --pos-seed-primary-dark: #00e5ff;
+
+  /* Semantic Accent Seeds:
+   * - kaya:     Info / Telemetry / Cool Cyan-Blue
+   * - sange:    Warm Orange / Secondary Highlight
+   * - yasha:    Success / Active / Paid
+   * - radiance: Warning / Caution / Threshold
+   * - dagon:    Danger / Error / Destructive
+   */
+  --pos-seed-kaya-light: #0284c7;
+  --pos-seed-kaya-dark: #38bdf8;
+
+  --pos-seed-sange-light: #c2410c;
+  --pos-seed-sange-dark: #ff7a2f;
+
+  --pos-seed-yasha-light: #0f764a;
+  --pos-seed-yasha-dark: #22e58b;
+
+  --pos-seed-radiance-light: #b45309;
+  --pos-seed-radiance-dark: #fbbf24;
+
+  --pos-seed-dagon-light: #be123c;
+  --pos-seed-dagon-dark: #ff4d6d;
+
+  /* ------------------------------------------------------------------------
+   * 3. Resolved Brand & Surface Tokens
+   * ---------------------------------------------------------------------- */
+  --pos-sys-primary: light-dark(
+    var(--pos-seed-primary-light),
+    var(--pos-seed-primary-dark)
+  );
+  --pos-sys-on-primary: light-dark(#ffffff, #04131c);
+
+  --pos-sys-surface: light-dark(#f4f7fb, #080a0f);
+  --pos-sys-surface-dim: light-dark(#e2e8f0, #05070b);
+  --pos-sys-surface-bright: light-dark(#ffffff, #1d2230);
+  --pos-sys-surface-container-lowest: light-dark(#ffffff, #030407);
+  --pos-sys-surface-container-low: light-dark(#eef2f8, #0d1018);
+  --pos-sys-surface-container: light-dark(#ffffff, #121622);
+  --pos-sys-surface-container-high: light-dark(#e6ecf5, #181d2c);
+  --pos-sys-surface-container-highest: light-dark(#dce4f0, #21273a);
+  --pos-sys-surface-variant: light-dark(#e2e8f0, #1e2436);
+
+  --pos-sys-on-surface: light-dark(#0f172a, #f1f5f9);
+  --pos-sys-on-surface-variant: light-dark(#475569, #94a3b8);
+
+  --pos-sys-outline: light-dark(#64748b, #64748b);
+  --pos-sys-outline-variant: light-dark(
+    rgba(15, 23, 42, 0.12),
+    rgba(255, 255, 255, 0.1)
+  );
+
+  /* ------------------------------------------------------------------------
+   * 4. Cyber Atmosphere & Big Picture Ergonomics
+   * ---------------------------------------------------------------------- */
+  --pos-cyber-border: light-dark(
+    color-mix(in srgb, var(--pos-sys-primary) 32%, transparent),
+    color-mix(in srgb, var(--pos-sys-primary) 38%, transparent)
+  );
+  --pos-cyber-glow: 0 0 24px
+    light-dark(
+      color-mix(in srgb, var(--pos-sys-primary) 16%, transparent),
+      color-mix(in srgb, var(--pos-sys-primary) 26%, transparent)
+    );
+  --pos-cyber-card-shadow: light-dark(
+    0 10px 28px rgba(15, 23, 42, 0.08),
+    0 18px 42px rgba(0, 0, 0, 0.45)
+  );
+  --pos-grid-color: light-dark(
+    color-mix(in srgb, var(--pos-sys-primary) 6%, transparent),
+    color-mix(in srgb, var(--pos-sys-primary) 5%, transparent)
+  );
+  --pos-scanline-opacity: light-dark(0.012, 0.032);
+
+  /* Backwards-compatible aliases (removed in Phase 2 once consumers migrate) */
+  --cyber-border-tech: var(--pos-cyber-border);
+  --cyber-glow: var(--pos-cyber-glow);
+  --cyber-card-shadow: var(--pos-cyber-card-shadow);
+
+  /* ------------------------------------------------------------------------
+   * 5. Layout & Container Defaults
+   * ---------------------------------------------------------------------- */
+  --pos-container-8xl: 90rem;
+  --pos-topbar-h: 4.5rem;
+  --pos-sidenav-w: 18rem;
+  --pos-focus-ring-offset: 3px;
+}

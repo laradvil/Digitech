@@ -1,0 +1,201 @@
+/* ==========================================================================
+ * Tailwind CSS v4 Shared Theme Bridge
+ * --------------------------------------------------------------------------
+ * Imported by app-specific `tw4.css` files after `@import 'tailwindcss'` and
+ * app `@source` declarations. `inline` ensures utilities emit CSS vars
+ * directly so theme/density/accent changes re-resolve instantaneously.
+ * ========================================================================== */
+
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant loose (&:where([data-density='loose'], [data-density='loose'] *));
+@custom-variant compact (&:where([data-density='compact'], [data-density='compact'] *));
+
+@theme inline {
+  /* ---- Typography ------------------------------------------------------ */
+  --font-sans: var(--pos-font-sans);
+  --font-display: var(--pos-font-display);
+  --font-mono: var(--pos-font-mono);
+
+  /* ---- M3 Surfaces & Core Colors (with --pos-sys-* fallback for non-M3 apps) */
+  --color-background: var(--mat-sys-background, var(--pos-sys-surface));
+  --color-on-background: var(
+    --mat-sys-on-background,
+    var(--pos-sys-on-surface)
+  );
+
+  --color-surface: var(--mat-sys-surface, var(--pos-sys-surface));
+  --color-on-surface: var(--mat-sys-on-surface, var(--pos-sys-on-surface));
+  --color-surface-variant: var(
+    --mat-sys-surface-variant,
+    var(--pos-sys-surface-variant)
+  );
+  --color-on-surface-variant: var(
+    --mat-sys-on-surface-variant,
+    var(--pos-sys-on-surface-variant)
+  );
+  --color-surface-container-lowest: var(
+    --mat-sys-surface-container-lowest,
+    var(--pos-sys-surface-container-lowest)
+  );
+  --color-surface-container-low: var(
+    --mat-sys-surface-container-low,
+    var(--pos-sys-surface-container-low)
+  );
+  --color-surface-container: var(
+    --mat-sys-surface-container,
+    var(--pos-sys-surface-container)
+  );
+  --color-surface-container-high: var(
+    --mat-sys-surface-container-high,
+    var(--pos-sys-surface-container-high)
+  );
+  --color-surface-container-highest: var(
+    --mat-sys-surface-container-highest,
+    var(--pos-sys-surface-container-highest)
+  );
+
+  --color-primary: var(--mat-sys-primary, var(--pos-sys-primary));
+  --color-on-primary: var(--mat-sys-on-primary, var(--pos-sys-on-primary));
+  --color-primary-container: var(
+    --mat-sys-primary-container,
+    var(--pos-sys-kaya-container)
+  );
+  --color-on-primary-container: var(
+    --mat-sys-on-primary-container,
+    var(--pos-sys-on-kaya-container)
+  );
+
+  --color-secondary: var(--mat-sys-secondary, var(--pos-sys-on-surface-variant));
+  --color-on-secondary: var(--mat-sys-on-secondary, var(--pos-sys-surface));
+  --color-secondary-container: var(
+    --mat-sys-secondary-container,
+    var(--pos-sys-surface-container-high)
+  );
+  --color-on-secondary-container: var(
+    --mat-sys-on-secondary-container,
+    var(--pos-sys-on-surface)
+  );
+
+  --color-tertiary: var(--mat-sys-tertiary, var(--pos-sys-sange));
+  --color-on-tertiary: var(--mat-sys-on-tertiary, var(--pos-sys-on-sange));
+  --color-tertiary-container: var(
+    --mat-sys-tertiary-container,
+    var(--pos-sys-sange-container)
+  );
+  --color-on-tertiary-container: var(
+    --mat-sys-on-tertiary-container,
+    var(--pos-sys-on-sange-container)
+  );
+
+  --color-error: var(--mat-sys-error, var(--pos-sys-dagon));
+  --color-on-error: var(--mat-sys-on-error, var(--pos-sys-on-dagon));
+  --color-error-container: var(
+    --mat-sys-error-container,
+    var(--pos-sys-dagon-container)
+  );
+  --color-on-error-container: var(
+    --mat-sys-on-error-container,
+    var(--pos-sys-on-dagon-container)
+  );
+
+  --color-outline: var(--mat-sys-outline, var(--pos-sys-outline));
+  --color-outline-variant: var(
+    --mat-sys-outline-variant,
+    var(--pos-sys-outline-variant)
+  );
+  --color-inverse-surface: var(
+    --mat-sys-inverse-surface,
+    var(--pos-sys-on-surface)
+  );
+  --color-inverse-on-surface: var(
+    --mat-sys-inverse-on-surface,
+    var(--pos-sys-surface)
+  );
+  --color-inverse-primary: var(
+    --mat-sys-inverse-primary,
+    var(--pos-sys-primary)
+  );
+
+  /* ---- Semantic Accents (kaya / sange / yasha / radiance / dagon) ------- */
+  --color-kaya: var(--pos-sys-kaya);
+  --color-on-kaya: var(--pos-sys-on-kaya);
+  --color-kaya-container: var(--pos-sys-kaya-container);
+  --color-on-kaya-container: var(--pos-sys-on-kaya-container);
+  --color-kaya-border: var(--pos-sys-kaya-border);
+
+  --color-sange: var(--pos-sys-sange);
+  --color-on-sange: var(--pos-sys-on-sange);
+  --color-sange-container: var(--pos-sys-sange-container);
+  --color-on-sange-container: var(--pos-sys-on-sange-container);
+  --color-sange-border: var(--pos-sys-sange-border);
+
+  --color-yasha: var(--pos-sys-yasha);
+  --color-on-yasha: var(--pos-sys-on-yasha);
+  --color-yasha-container: var(--pos-sys-yasha-container);
+  --color-on-yasha-container: var(--pos-sys-on-yasha-container);
+  --color-yasha-border: var(--pos-sys-yasha-border);
+
+  --color-radiance: var(--pos-sys-radiance);
+  --color-on-radiance: var(--pos-sys-on-radiance);
+  --color-radiance-container: var(--pos-sys-radiance-container);
+  --color-on-radiance-container: var(--pos-sys-on-radiance-container);
+  --color-radiance-border: var(--pos-sys-radiance-border);
+
+  --color-dagon: var(--pos-sys-dagon);
+  --color-on-dagon: var(--pos-sys-on-dagon);
+  --color-dagon-container: var(--pos-sys-dagon-container);
+  --color-on-dagon-container: var(--pos-sys-on-dagon-container);
+  --color-dagon-border: var(--pos-sys-dagon-border);
+
+  --color-cyber-border: var(--pos-cyber-border);
+
+  /* ---- Density-Aware Spacing & Shape Tokens ---------------------------- */
+  --spacing-page: var(--pos-space-page);
+  --spacing-section: var(--pos-space-section);
+  --spacing-card: var(--pos-space-card);
+  --spacing-panel: var(--pos-space-panel);
+  --spacing-gap: var(--pos-space-gap);
+  --spacing-gap-sm: var(--pos-space-gap-sm);
+
+  /* M3 shape scale + density-aware container radii */
+  --radius-xs: var(--mat-sys-corner-extra-small, 0.25rem);
+  --radius-sm: var(--mat-sys-corner-small, 0.5rem);
+  --radius-md: var(--mat-sys-corner-medium, 0.75rem);
+  --radius-lg: var(--mat-sys-corner-large, 1rem);
+  --radius-xl: var(--mat-sys-corner-extra-large, 1.75rem);
+  --radius-card: var(--pos-radius-card);
+  --radius-panel: var(--pos-radius-panel);
+  --radius-dialog: var(--pos-radius-dialog);
+
+  /* M3 elevation: `shadow-1` .. `shadow-3`. */
+  --shadow-1: var(--mat-sys-level1, 0 1px 3px rgba(0, 0, 0, 0.14));
+  --shadow-2: var(--mat-sys-level2, 0 4px 12px rgba(0, 0, 0, 0.2));
+  --shadow-3: var(--mat-sys-level3, 0 10px 28px rgba(0, 0, 0, 0.28));
+
+  --container-8xl: var(--pos-container-8xl);
+}
+
+/* M3 type roles as utilities: `type-headline`, `type-title`, ... */
+@utility type-display {
+  font: var(--mat-sys-display-medium, 600 2.75rem / 1.15 var(--pos-font-display));
+  letter-spacing: var(--mat-sys-display-medium-tracking, -0.02em);
+}
+@utility type-headline {
+  font: var(--mat-sys-headline-medium, 600 1.75rem / 1.25 var(--pos-font-display));
+  letter-spacing: var(--mat-sys-headline-medium-tracking, -0.01em);
+}
+@utility type-title {
+  font: var(--mat-sys-title-large, 600 1.375rem / 1.3 var(--pos-font-display));
+  letter-spacing: var(--mat-sys-title-large-tracking, normal);
+}
+@utility type-body {
+  font: var(--mat-sys-body-large, 400 1rem / 1.5 var(--pos-font-sans));
+  letter-spacing: var(--mat-sys-body-large-tracking, normal);
+}
+@utility type-label {
+  font: var(--mat-sys-label-large, 500 0.875rem / 1.25 var(--pos-font-sans));
+  letter-spacing: var(--mat-sys-label-large-tracking, 0.01em);
+}
+@utility rounded-inherit {
+  border-radius: inherit;
+}
