@@ -128,6 +128,8 @@ The product detail dialog coordinates product, category, preset, confirmation, a
 - icon, color, and image selection;
 - delete confirmation and notification feedback.
 
+**Responsive editor requirement:** On mobile and tablet widths below `lg` (1024px), category create/edit should open in a dialog so the category list remains the primary view. At desktop widths (`lg` and above), retain the persistent inspector side panel. The dialog must support create and edit states, preserve existing form validation and save behavior, and handle close/cancel accessibly.
+
 ### Settings
 
 `libs/console/feature/settings` is the appearance and localization control center. It exposes:
