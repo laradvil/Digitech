@@ -152,8 +152,8 @@ export class MockDatabase {
   // Orders
   // ===========================================================================
   getOrders(query: OrderQuery, actor: User | null = null): PaginatedOrder {
-    this.requireOwner(actor);
-    const q = OrderQuerySchema.parse(query);
+    const cashier = this.requireOwner(actor);
+    const q = OrderQuerySchema.parse({ ...query, cashierId: cashier.id });
     const filteredItems = this.orders.filter((item) => {
       const missmatchName =
         q.search && !item.customerName?.toLowerCase().includes(q.search);

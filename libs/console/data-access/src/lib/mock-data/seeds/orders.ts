@@ -74,7 +74,9 @@ export const orders: SchemaInput<typeof OrderSchema>[] = Array.from(
       })),
       0,
     );
-    const hour = 13 + Math.floor(index / 2);
+    // Two orders per hour. Starting at 10:00 keeps all 27 orders
+    // (10:00–23:00) within valid clock hours for an ISO datetime.
+    const hour = 10 + Math.floor(index / 2);
     const minute = index % 2 === 0 ? '00' : '30';
     const createdAt = TimeUtil.getRelativeIso(
       0,

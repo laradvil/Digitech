@@ -102,10 +102,10 @@
     <button
       type="button"
       matButton="text"
-      (click)="switchTab('active')"
+      (click)="switchTab('PENDING')"
       [class]="
         'uppercase! transition-all! duration-200! lg:flex-initial! ' +
-        (status === 'active'
+        (status === 'PENDING'
           ? 'scale-[1.02]! bg-linear-to-r! from-cyan-500! to-blue-600! text-white! shadow-lg! shadow-cyan-500/25'!
           : btnClass)
       "
@@ -117,7 +117,7 @@
       <span
         [class]="
           'ml-0.5! rounded-full! px-1.5! py-0.5! font-extrabold! sm:ml-1! sm:px-2! sm:text-xs! ' +
-          (status === 'active'
+          (status === 'PENDING'
             ? 'bg-white/25 text-white'
             : 'bg-surface-container-high text-on-surface-variant')
         "
@@ -129,10 +129,10 @@
     <button
       type="button"
       matButton="text"
-      (click)="switchTab('completed')"
+      (click)="switchTab('PAID')"
       [class]="
         'uppercase! transition-all! duration-200! lg:flex-initial! ' +
-        (status === 'completed'
+        (status === 'PAID'
           ? 'scale-[1.02]! bg-linear-to-r! from-emerald-500! to-teal-600! text-white! shadow-lg! shadow-emerald-500/25!'
           : btnClass)
       "
@@ -144,7 +144,7 @@
       <span
         [class]="
           'ml-0.5! rounded-full! px-1.5! py-0.5! font-extrabold! sm:ml-1! sm:px-2! sm:text-xs! ' +
-          (status === 'completed'
+          (status === 'PAID'
             ? 'bg-white/25 text-white'
             : 'bg-surface-container-high text-on-surface-variant')
         "
@@ -156,10 +156,10 @@
     <button
       type="button"
       matButton="text"
-      (click)="switchTab('canceled')"
+      (click)="switchTab('CANCELED')"
       [class]="
         'uppercase! transition-all! duration-200! lg:flex-initial! ' +
-        (status === 'canceled'
+        (status === 'CANCELED'
           ? 'scale-[1.02]! bg-linear-to-r! from-rose-500! to-red-600! text-white! shadow-lg! shadow-rose-500/25!'
           : btnClass)
       "
@@ -171,7 +171,7 @@
       <span
         [class]="
           'ml-0.5! rounded-full! px-1.5! py-0.5! font-extrabold! sm:ml-1! sm:px-2! sm:text-xs! ' +
-          (status === 'canceled'
+          (status === 'CANCELED'
             ? 'bg-white/25 text-white'
             : 'bg-surface-container-high text-on-surface-variant')
         "
@@ -317,5 +317,488 @@
         </button>
       </div>
     </mat-menu>
+  </div>
+</section>
+
+<div
+  class="mt-4 flex items-center justify-between rounded-xl px-4 py-2 text-sm font-semibold tracking-wider"
+>
+  <span class="uppercase">
+    Showing {{ currentOrders().length }}
+    {{
+      selectedStatus() === 'PENDING'
+        ? 'active'
+        : selectedStatus() === 'PAID'
+          ? 'completed'
+          : 'canceled'
+    }}
+    {{ currentOrders().length === 1 ? 'order' : 'orders' }}
+  </span>
+  <span>
+    TAB VOLUME:
+    <span class="text-primary font-bold">
+      {{ currentTotalSum() | posCurrency }}
+    </span>
+  </span>
+  @if (selectedStatus() === 'PENDING') {
+    <button
+      matButton="outlined"
+      type="button"
+      [matMenuTriggerFor]="activeSortMenu"
+      [attr.aria-label]="'Sort active orders'"
+    >
+      <mat-icon>sort</mat-icon>
+      <span class="uppercase">{{ activeOrderSortLabel() }}</span>
+    </button>
+    <mat-menu #activeSortMenu="matMenu">
+      <button
+        mat-menu-item
+        role="menuitemradio"
+        [attr.aria-checked]="activeOrderSort() === 'time-desc'"
+        [class.active-sort-option]="activeOrderSort() === 'time-desc'"
+        (click)="setActiveOrderSort('time-desc')"
+      >
+        <mat-icon>south</mat-icon>
+        <span>NEWEST FIRST</span>
+      </button>
+      <button
+        mat-menu-item
+        role="menuitemradio"
+        [attr.aria-checked]="activeOrderSort() === 'time-asc'"
+        [class.active-sort-option]="activeOrderSort() === 'time-asc'"
+        (click)="setActiveOrderSort('time-asc')"
+      >
+        <mat-icon>north</mat-icon>
+        <span>OLDEST FIRST</span>
+      </button>
+      <button
+        mat-menu-item
+        role="menuitemradio"
+        [attr.aria-checked]="activeOrderSort() === 'status'"
+        [class.active-sort-option]="activeOrderSort() === 'status'"
+        (click)="setActiveOrderSort('status')"
+      >
+        <mat-icon>sort_by_alpha</mat-icon>
+        <span>STATUS/PENDING FIRST</span>
+      </button>
+    </mat-menu>
+  }
+</div>
+
+<section>
+  <!-- Content Section: Cards Grid View OR Table View with Smooth Switch Animation -->
+  @if (currentOrders().length > 0) {
+    @if (viewLayout() === 'grid') {
+      <!-- Steam Big Picture Cards Grid with Fluid Enter Animation -->
+      <div
+        [attr.data-anim-key]="tabAnimationIndex()"
+        class="pos-anim-view-switch grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"
+      >
+        @for (order of paginatedOrders(); track order.id; let i = $index) {
+          <div
+            aria-hidden="true"
+            class="pos-anim-card-cascade group border-outline-variant/40 bg-surface-container-low/80 hover:bg-surface-container relative flex cursor-pointer flex-col justify-between rounded-3xl border p-5 backdrop-blur-md transition-all duration-200 hover:-translate-y-1.5 hover:border-cyan-500/60 hover:shadow-2xl hover:shadow-cyan-500/10 active:scale-[0.98]"
+            [style.animation-delay]="i * 45 + 'ms'"
+            (click)="openOrderDetailDialog(order)"
+          >
+            <!-- Card Header: ID, Time, Status Chip -->
+            <div class="mb-3 flex items-start justify-between gap-2">
+              <div class="flex min-w-0 items-center gap-2">
+                <span
+                  class="text-primary font-mono text-sm font-extrabold tracking-wider uppercase transition-colors group-hover:text-cyan-400"
+                  [attr.aria-label]="'Order ' + order.id"
+                  [title]="order.id"
+                >
+                  #{{ getDisplayOrderId(order.id) }}
+                </span>
+                <span
+                  class="text-on-surface-variant inline-flex items-center justify-center gap-1 text-xs font-medium"
+                >
+                  <mat-icon
+                    class="h-3.5! w-3.5! shrink-0 text-xs! leading-none"
+                  >
+                    schedule
+                  </mat-icon>
+                  <span>
+                    {{ order.createdAt | date: 'HH:mm' : undefined }}
+                  </span>
+                </span>
+              </div>
+
+              <!-- Status badge -->
+              <span
+                class="inline-flex items-center justify-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-wider uppercase"
+                [class]="getStatusClasses(order.status)"
+              >
+                <mat-icon
+                  class="h-3.5! w-3.5! shrink-0 text-xs! leading-none"
+                  >{{ getStatusIcon(order.status) }}</mat-icon
+                >
+                <span>{{ order.status }}</span>
+              </span>
+            </div>
+
+            <!-- Card Body: Customer & Items -->
+            <div class="mb-4 space-y-2">
+              <div>
+                <h3
+                  class="text-on-surface group-hover:text-primary truncate text-lg font-bold transition-colors"
+                >
+                  {{ order.customerName || 'Walking customer' }}
+                </h3>
+                <p
+                  class="text-on-surface-variant mt-0.5 flex items-center gap-1 text-xs"
+                >
+                  <mat-icon
+                    class="h-3.5! w-3.5! shrink-0 text-xs! leading-none"
+                  >
+                    badge
+                  </mat-icon>
+                  <span>Cashier</span>
+                  <span>{{ getCashierName(order.cashierId) }}</span>
+                </p>
+              </div>
+
+              <!-- Items Badges -->
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                @for (item of order.items.slice(0, 3); track item.productId) {
+                  <span
+                    class="bg-surface-container-high/90 text-on-surface border-outline-variant/30 inline-flex items-center justify-center rounded-lg border px-2 py-1 text-xs font-medium"
+                  >
+                    {{ item.name }}
+                    <span class="ml-1 opacity-70">×{{ item.quantity }}</span>
+                  </span>
+                }
+              </div>
+
+              <!-- Note snippet -->
+              @if (hasNotes(order)) {
+                <div
+                  class="flex items-center gap-1 pt-1 text-xs font-medium text-amber-500"
+                >
+                  <mat-icon
+                    class="h-3.5! w-3.5! shrink-0 text-xs! leading-none"
+                  >
+                    edit_note
+                  </mat-icon>
+                  <span class="truncate">{{ getFirstNote(order) }}</span>
+                </div>
+              }
+
+              <!-- Cancellation Reason -->
+              @if (order.status === 'CANCELED' && order.cancelReason) {
+                <div
+                  class="flex items-center gap-1 pt-1 text-xs font-medium text-rose-500"
+                >
+                  <mat-icon
+                    class="h-3.5! w-3.5! shrink-0 text-xs! leading-none"
+                  >
+                    error_outline
+                  </mat-icon>
+                  <span class="truncate">{{ order.cancelReason }}</span>
+                </div>
+              }
+            </div>
+
+            <!-- Card Footer: Total, Quick Actions & CTA -->
+            <div
+              class="border-outline-variant/30 mt-auto flex items-center justify-between border-t pt-3"
+            >
+              <div>
+                <span
+                  class="text-on-surface-variant block text-[10px] font-bold tracking-widest uppercase"
+                >
+                  Total
+                </span>
+                <span
+                  class="text-primary text-base font-extrabold transition-colors group-hover:text-cyan-400"
+                >
+                  {{ order.total | posCurrency }}
+                </span>
+              </div>
+
+              <!-- Tap card to inspect — all actions inside the detail dialog -->
+              <div
+                class="text-on-surface-variant group-hover:text-primary inline-flex items-center justify-center gap-1 text-xs font-bold tracking-wider uppercase transition-colors"
+              >
+                <span>Details</span>
+                <mat-icon
+                  class="h-4! w-4! shrink-0 text-base! leading-none transition-transform group-hover:translate-x-1"
+                >
+                  arrow_forward
+                </mat-icon>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    } @else {
+      <!-- Big Picture Table View with Horizontal Overflow Support & Enter Animation -->
+      <section class="orders-table-card" aria-label="Orders table">
+        @if (selectedCurrentOrders().length > 0) {
+          <div
+            class="bulk-actions-panel"
+            aria-label="Selected order actions"
+            animate.enter="bulk-panel-enter"
+            animate.leave="bulk-panel-leave"
+          >
+            <div class="selection-summary">
+              <span class="selection-count">
+                {{ selectedCurrentOrders().length }}
+              </span>
+              <span>SELECTED</span>
+              <button matButton="text" type="button" (click)="clearSelection()">
+                CLEAR
+              </button>
+            </div>
+            <div class="bulk-action-buttons">
+              <button
+                matButton="filled"
+                type="button"
+                [disabled]="pendingSelectedOrders().length === 0"
+                (click)="bulkConfirmSelected()"
+              >
+                <span>CONFIRM ({{ pendingSelectedOrders().length }}) </span>
+              </button>
+              <button
+                matButton="tonal"
+                type="button"
+                [disabled]="cancelableSelectedOrders().length === 0"
+                (click)="bulkCancelSelected()"
+              >
+                <span>CANCEL ({{ cancelableSelectedOrders().length }})</span>
+              </button>
+              <button
+                type="button"
+                matButton="outlined"
+                [disabled]="printableSelectedOrders().length === 0"
+                (click)="bulkPrintSelected()"
+              >
+                <mat-icon>print</mat-icon>
+                <span>PRINT ({{ printableSelectedOrders().length }}</span>
+              </button>
+            </div>
+          </div>
+        }
+        <div
+          [attr.data-anim-key]="tabAnimationIndex()"
+          class="pos-anim-view-switch orders-table-shell w-full overflow-x-auto"
+        >
+          <mat-table
+            class="orders-table w-full min-w-220 bg-transparent"
+            mat-table
+            [dataSource]="paginatedOrders()"
+          >
+            <ng-container matColumnDef="select">
+              <mat-header-cell
+                mat-header-cell
+                *matHeaderCellDef
+                class="table-select-cell"
+              >
+                <mat-checkbox
+                  [attr.aria-label]="'Select all'"
+                  [checked]="allPageOrdersSelected()"
+                  [indeterminate]="somePageOrdersSelected()"
+                  (change)="toggleAllCurrentOrders($event.checked)"
+                />
+              </mat-header-cell>
+              <mat-cell
+                mat-cell
+                *matCellDef="let order"
+                class="table-select-cell"
+              >
+                <mat-checkbox
+                  [checked]="isOrderSelected(order.id)"
+                  [attr.aria-label]="'Select order ' + order.id"
+                  (click)="$event.stopPropagation()"
+                  (change)="toggleOrderSelection(order.id)"
+                />
+              </mat-cell>
+            </ng-container>
+
+            <!-- Order ID Column -->
+            <ng-container matColumnDef="orderId">
+              <mat-header-cell
+                mat-header-cell
+                *matHeaderCellDef
+                class="flex-[0_0_120px]!"
+              >
+                <span>ID</span>
+              </mat-header-cell>
+              <mat-cell
+                mat-cell
+                *matCellDef="let order"
+                class="flex-[0_0_120px]!"
+              >
+                <span
+                  class="text-primary font-mono font-bold uppercase"
+                  [attr.aria-label]="'Order ' + order.id"
+                  [title]="order.id"
+                >
+                  #{{ getDisplayOrderId(order.id) }}
+                </span>
+              </mat-cell>
+            </ng-container>
+
+            <!-- Customer Column -->
+            <ng-container matColumnDef="customerName">
+              <mat-header-cell
+                mat-header-cell
+                *matHeaderCellDef
+                class="flex-[0_0_160px]!"
+              >
+                Customer
+              </mat-header-cell>
+              <mat-cell
+                mat-cell
+                *matCellDef="let order"
+                class="flex-[0_0_160px]!"
+              >
+                <span class="truncate font-medium">
+                  {{ order.customerName ?? 'Walking customer' }}
+                </span>
+              </mat-cell>
+            </ng-container>
+
+            <!-- Items Summary Column -->
+            <ng-container matColumnDef="items">
+              <mat-header-cell
+                mat-header-cell
+                *matHeaderCellDef
+                class="flex-[1_1_220px]!"
+              >
+                Items
+              </mat-header-cell>
+              <mat-cell
+                mat-cell
+                *matCellDef="let order"
+                class="flex-[1_1_220px]!"
+              >
+                <span class="text-on-surface-variant max-w-xs truncate text-xs">
+                  {{ order.items[0]?.name }}
+                  @if (order.items.length > 1) {
+                    +{{ order.items.length - 1 }} more
+                  }
+                </span>
+              </mat-cell>
+            </ng-container>
+
+            <!-- Created At Column -->
+            <ng-container matColumnDef="createdAt">
+              <mat-header-cell
+                mat-header-cell
+                *matHeaderCellDef
+                class="flex-[0_0_110px]!"
+              >
+                Time
+              </mat-header-cell>
+              <mat-cell
+                mat-cell
+                *matCellDef="let order"
+                class="flex-[0_0_110px]!"
+              >
+                {{ order.createdAt | date: 'HH:mm' : undefined }}
+              </mat-cell>
+            </ng-container>
+
+            <!-- Total Column -->
+            <ng-container matColumnDef="total">
+              <mat-header-cell
+                mat-header-cell
+                *matHeaderCellDef
+                class="flex-[0_0_140px]!"
+              >
+                Total
+              </mat-header-cell>
+              <mat-cell
+                mat-cell
+                *matCellDef="let order"
+                class="flex-[0_0_140px]!"
+              >
+                <span class="text-primary font-bold">
+                  {{ order.total | posCurrency }}
+                </span>
+              </mat-cell>
+            </ng-container>
+
+            <!-- Status Column -->
+            <ng-container matColumnDef="status">
+              <mat-header-cell
+                mat-header-cell
+                *matHeaderCellDef
+                class="flex-[0_0_168px]!"
+              >
+                Status
+              </mat-header-cell>
+              <mat-cell
+                mat-cell
+                *matCellDef="let order"
+                class="flex-[0_0_168px]!"
+              >
+                <span
+                  class="inline-flex items-center justify-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-wider uppercase"
+                  [class]="getStatusClasses(order.status)"
+                >
+                  <mat-icon
+                    class="h-3.5! w-3.5! shrink-0 text-xs! leading-none"
+                  >
+                    {{ getStatusIcon(order.status) }}
+                  </mat-icon>
+                  <span>{{ order.status }}</span>
+                </span>
+              </mat-cell>
+            </ng-container>
+
+            <mat-header-row
+              class="orders-table-header min-w-220"
+              *matHeaderRowDef="displayedColumns"
+            />
+            <mat-row
+              mat-ripple
+              *matRowDef="let row; columns: displayedColumns"
+              class="orders-table-row min-h-16! min-w-220 cursor-pointer"
+              [class.is-selected]="isOrderSelected(row.id)"
+              (click)="onTableRowClick(row)"
+            />
+          </mat-table>
+        </div>
+      </section>
+    }
+  } @else {
+    <!-- Steam Big Picture Mode Empty State with Enter Animation -->
+    <div
+      class="pos-anim-view-switch border-outline-variant/60 bg-surface-container-low/40 flex flex-col items-center justify-center space-y-4 rounded-3xl border border-dashed px-6 py-16 text-center"
+    >
+      <div
+        class="bg-surface-container-high border-outline-variant/40 text-primary flex size-16 items-center justify-center rounded-2xl border shadow-inner"
+      >
+        <mat-icon class="h-8! w-8! shrink-0 text-3xl! leading-none">
+          {{ selectedStatus() === 'PENDING' ? 'pending_actions' : 'cancel' }}
+        </mat-icon>
+      </div>
+
+      <div>
+        <h3
+          class="text-headline mb-1 text-xl font-bold tracking-wider uppercase"
+        >
+          {{ selectedStatus() === 'PENDING' ? 'Active' : 'Canceled' }}
+          orders
+        </h3>
+        <p class="text-on-surface-variant max-w-md text-sm">Empty items</p>
+      </div>
+    </div>
+  }
+  <div
+    class="border-outline-variant/40 bg-surface-container-low mt-4 rounded-2xl border p-2 shadow-xs"
+  >
+    <mat-paginator
+      [attr.aria-label]="'Orders pagination'"
+      class="bg-transparent!"
+      [length]="resultRange().total"
+      [pageIndex]="currentPageIndex()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="pageSizeOptions"
+      (page)="store.patchQuery($event)"
+    />
   </div>
 </section>
