@@ -1,1 +1,1 @@
-export * from './lib/console-feature-inventory';
+export * from './lib/terminal-feature-inventory';

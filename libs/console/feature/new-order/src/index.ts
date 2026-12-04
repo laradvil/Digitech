@@ -1,1 +1,1 @@
-export * from './lib/console-feature-new-order';
+export * from './lib/terminal-feature-new-order';

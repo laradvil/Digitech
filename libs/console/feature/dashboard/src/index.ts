@@ -1,1 +1,1 @@
-export * from './lib/console-feature-dashboard';
+export * from './lib/terminal-feature-dashboard';

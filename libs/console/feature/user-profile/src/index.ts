@@ -1,1 +1,1 @@
-export * from './lib/console-feature-user-profile';
+export * from './lib/terminal-feature-user-profile';
