@@ -1,13 +1,13 @@
 @let mode = displayStyle();
 
-<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="flex flex-wrap items-center justify-between gap-gap-sm">
   @defer (when mode === 'capsule') {
     @if (mode === 'capsule') {
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-center gap-gap-sm">
         @for (chip of options(); track chip.value) {
           <button
             matRipple
-            class="cursor-pointer rounded-full border px-6 py-3 text-sm font-semibold transition-all"
+            class="filter-chip cursor-pointer rounded-full border text-sm font-semibold transition-all"
             (click)="active.set(chip.value)"
             [class.filter-chip-active]="active() === chip.value"
             [class.filter-chip-idle]="active() !== chip.value"

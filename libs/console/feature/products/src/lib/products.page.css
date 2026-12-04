@@ -1,19 +1,20 @@
-pos-console-feature-products-page {
-  .pos-chip-option {
-    --pos-chip-color: inherit;
-    --mat-chip-elevated-container-color: inherit;
-    --mat-chip-container-shape-radius: 2rem;
-    /* --mat-chip-container-height: 2rem; */
-    --mat-chip-label-text-color: var(--pos-chip-color);
-    --mat-chip-with-trailing-icon-trailing-icon-color: var(--pos-chip-color);
-    padding-block: 0.25rem;
-    padding-inline: 1rem;
-  }
+:host {
+  display: block;
+}
 
-  .btn-clear {
-    --mat-icon-button-state-layer-size: 3rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
+.pos-chip-option {
+  --pos-chip-color: inherit;
+  --mat-chip-elevated-container-color: inherit;
+  --mat-chip-container-shape-radius: 2rem;
+  --mat-chip-label-text-color: var(--pos-chip-color);
+  --mat-chip-with-trailing-icon-trailing-icon-color: var(--pos-chip-color);
+  padding-block: 0.25rem;
+  padding-inline: 1rem;
+}
+
+.btn-clear {
+  --mat-icon-button-state-layer-size: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }

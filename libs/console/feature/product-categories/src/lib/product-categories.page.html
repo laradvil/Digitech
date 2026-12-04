@@ -1,151 +1,152 @@
 @let q = store.query();
 @let categories = store.items();
 
-<ng-template #emptyState>
-  <div
-    class="pos-card-surface flex flex-col items-center justify-center gap-3 rounded-3xl p-12 text-center"
+<div class="flex flex-col gap-section">
+  <pos-page-header
+    title="Product Categories"
+    subtitle="Configure POS routing, icons, accent colors, and category visibility."
+    tag="TAXONOMY // ROUTING"
+    tagTone="kaya"
+    icon="category"
   >
-    <div
-      class="bg-sys-surface-container-high text-on-surface-variant flex h-14 w-14 items-center justify-center rounded-full"
-    >
-      <mat-icon class="text-[28px]!">search_off</mat-icon>
-    </div>
-    <h3 class="font-display text-on-surface text-base font-bold">
-      No matching category nodes
-    </h3>
-    <p class="text-on-surface-variant max-w-xs text-xs">
-      Clear your search query or click "Add Category" in the aside inspector.
-    </p>
-  </div>
-</ng-template>
-
-<ng-template #filterPanel>
-  <div class="pos-card-surface mb-4 flex flex-col gap-4 rounded-3xl p-4 sm:p-5">
-    <div
-      class="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center"
-    >
-      <pos-console-ui-simple-search
-        iconName="search"
-        placeholder="Filter by category name, POS code, or printer route..."
-        [searchQuery]="q.search"
-        (searchQueryChange)="store.patchQuery({ search: $event })"
-        (clear)="this.store.patchQuery({ search: '' })"
-      />
+    <div posPageActions>
       <pos-console-ui-simple-tabs
         size="medium"
         ariaLabel="Category View Mode"
+        [iconOnly]="!bp.md()"
         [options]="tabOptions"
         [active]="viewLayout()"
         (activeChange)="toggleLayout($event)"
       />
     </div>
+  </pos-page-header>
 
-    <div class="flex items-center">
-      <pos-console-ui-filter-pill
-        class="w-full"
-        inputLabel="Select category"
-        [options]="filterOptions"
-        [active]="q.visibility"
-        (activeChange)="store.patchQuery({ visibility: $any($event) })"
-        [displayStyle]="bp.lg() ? 'capsule' : 'dropdown'"
-      />
+  <div class="flex flex-col items-start gap-section lg:flex-row">
+    <section class="flex w-full min-w-0 flex-col gap-gap lg:flex-1">
+      <div posCyberSurface="panel" class="flex flex-col gap-gap">
+        <pos-console-ui-simple-search
+          iconName="search"
+          placeholder="Filter by category name, POS code, or printer route..."
+          [searchQuery]="q.search"
+          (searchQueryChange)="store.patchQuery({ search: $event })"
+          (clear)="store.patchQuery({ search: '' })"
+        />
 
-      <div class="ml-4">
-        <span
-          class="text-on-surface-variant font-mono text-xs whitespace-nowrap"
-        >
-          {{ categories.length }} of
-          {{ totalItems() }}
-        </span>
-      </div>
-    </div>
-  </div>
-</ng-template>
-
-<div class="flex flex-col items-start gap-6 lg:flex-row">
-  <section class="flex w-full min-w-0 flex-col lg:flex-1">
-    <ng-template [ngTemplateOutlet]="filterPanel" />
-    @if (categories.length === 0) {
-      <ng-template [ngTemplateOutlet]="emptyState" />
-    } @else if (viewLayout() === 'grid') {
-      <pos-console-feature-product-categories-grid
-        [categories]="categories"
-        [(selectedId)]="selectedCategoryId"
-        [(editMode)]="editMode"
-      />
-    } @else {
-      <pos-console-feature-product-categories-table
-        [categories]="categories"
-        [(selectedId)]="selectedCategoryId"
-        [(editMode)]="editMode"
-      />
-    }
-  </section>
-
-  <aside
-    class="w-full shrink-0 lg:sticky lg:top-[84px] lg:w-[420px] xl:w-[440px]"
-  >
-    <div
-      class="pos-card-surface relative flex flex-col gap-4 rounded-[28px] p-4 shadow-xl sm:p-6"
-    >
-      <div
-        class="border-outline-variant flex items-center justify-between gap-4 border-b pb-4"
-      >
-        <div>
+        <div class="flex flex-wrap items-center justify-between gap-gap-sm">
+          <pos-console-ui-filter-pill
+            class="min-w-0 flex-1"
+            inputLabel="Select category"
+            [options]="filterOptions"
+            [active]="q.visibility"
+            (activeChange)="store.patchQuery({ visibility: $any($event) })"
+            [displayStyle]="bp.lg() ? 'capsule' : 'dropdown'"
+          />
           <span
-            class="bg-surface-container-high text-primary mb-1 inline-block rounded border border-(--cyber-border-tech) px-2 py-0.5 font-mono text-[10px] font-bold tracking-widest uppercase"
+            class="text-on-surface-variant font-mono text-xs whitespace-nowrap"
           >
-            {{ editMode() ? 'INSPECTOR // EDIT' : 'NEW NODE // CREATE' }}
+            {{ categories.length }} of {{ totalItems() }}
           </span>
-          <h2
-            class="font-display text-on-surface mt-2 ml-1 text-lg leading-tight font-bold"
-          >
-            {{ !editMode() ? 'Add New Category' : 'Edit Category' }}
-          </h2>
         </div>
+      </div>
 
-        @if (editMode()) {
-          <button
-            type="button"
-            matButton="filled"
-            (click)="enterCreateMode()"
-            class="text-xs! font-semibold! sm:text-sm!"
-          >
-            <mat-icon matTextPrefix>add</mat-icon>
+      @if (store.resource.isLoading() && !store.resource.hasValue()) {
+        <pos-loading-state
+          [variant]="viewLayout() === 'grid' ? 'cards' : 'rows'"
+          [count]="6"
+          label="Loading category nodes..."
+        />
+      } @else if (categories.length === 0) {
+        <pos-empty-state
+          title="No matching category nodes"
+          description="Clear your search query or click Add Category in the inspector."
+          icon="search_off"
+          tone="kaya"
+        >
+          <button type="button" matButton="filled" (click)="enterCreateMode()">
+            <mat-icon>add</mat-icon>
             <span>Add Category</span>
           </button>
-        } @else {
-          <button
-            type="button"
-            matButton="tonal"
-            (click)="cancelCreateMode()"
-            class="text-xs! font-semibold!"
-          >
-            <mat-icon matTextPrefix>close</mat-icon>
-            <span>Cancel</span>
-          </button>
-        }
-      </div>
+        </pos-empty-state>
+      } @else if (viewLayout() === 'grid') {
+        <pos-console-feature-product-categories-grid
+          [categories]="categories"
+          [(selectedId)]="selectedCategoryId"
+          [(editMode)]="editMode"
+        />
+      } @else {
+        <pos-console-feature-product-categories-table
+          [categories]="categories"
+          [(selectedId)]="selectedCategoryId"
+          [(editMode)]="editMode"
+        />
+      }
+    </section>
 
-      <!-- TODO: possibly move this to form instead? -->
-      <div class="flex items-center justify-between">
-        <span
-          class="text-on-surface-variant flex items-center gap-1.5 font-mono text-xs tracking-wider uppercase"
+    <aside
+      class="w-full shrink-0 lg:sticky lg:top-[84px] lg:w-[420px] xl:w-[440px]"
+    >
+      <div
+        posCyberSurface="card"
+        class="relative flex flex-col gap-gap shadow-2"
+      >
+        <div
+          class="border-outline-variant flex items-center justify-between gap-4 border-b pb-4"
         >
-          <mat-icon class="text-primary h-min! w-min! text-[15px]!">
-            visibility
-          </mat-icon>
-          <span>Product category preview</span>
-        </span>
-        <span class="text-on-surface-variant font-mono text-xs">
-          {{ selectedCategory()?.code }}
-        </span>
-      </div>
+          <div>
+            <pos-status-badge
+              [tone]="editMode() ? 'kaya' : 'sange'"
+              [label]="editMode() ? 'INSPECTOR // EDIT' : 'NEW NODE // CREATE'"
+              size="sm"
+            />
+            <h2
+              class="font-display text-on-surface mt-2 text-lg leading-tight font-bold"
+            >
+              {{ !editMode() ? 'Add New Category' : 'Edit Category' }}
+            </h2>
+          </div>
 
-      <pos-console-feature-product-category-form
-        [category]="selectedCategory()"
-        (categoryChange)="$event && selectCategory($event)"
-      />
-    </div>
-  </aside>
+          @if (editMode()) {
+            <button
+              type="button"
+              matButton="filled"
+              (click)="enterCreateMode()"
+              class="text-xs! font-semibold! sm:text-sm!"
+            >
+              <mat-icon>add</mat-icon>
+              <span>Add Category</span>
+            </button>
+          } @else {
+            <button
+              type="button"
+              matButton="tonal"
+              (click)="cancelCreateMode()"
+              class="text-xs! font-semibold!"
+            >
+              <mat-icon>close</mat-icon>
+              <span>Cancel</span>
+            </button>
+          }
+        </div>
+
+        <div class="flex items-center justify-between">
+          <span
+            class="text-on-surface-variant flex items-center gap-1.5 font-mono text-xs tracking-wider uppercase"
+          >
+            <mat-icon class="text-primary h-min! w-min! text-[15px]!">
+              visibility
+            </mat-icon>
+            <span>Product category preview</span>
+          </span>
+          <span class="text-on-surface-variant font-mono text-xs">
+            {{ selectedCategory()?.code }}
+          </span>
+        </div>
+
+        <pos-console-feature-product-category-form
+          [category]="selectedCategory()"
+          (categoryChange)="$event && selectCategory($event)"
+        />
+      </div>
+    </aside>
+  </div>
 </div>

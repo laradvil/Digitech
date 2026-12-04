@@ -7,7 +7,13 @@ Responsive Baseline: **Mobile-First → Tablet → Desktop**
 Density Modes: **`loose` (Steam Big Picture / Touch / 10-foot) & `compact` (High-Density POS Terminal)**  
 Localization Policy: **English-first (`en` / `en-US`) — keep existing `apps/console/public/i18n/*.json` as-is; defer new JSON translation files while enforcing localization best practices**
 
-This document is the binding refactoring contract for `@app/console`, `@app/landing`, and `libs/*`. All refactoring work must satisfy the contracts below and pass `ng build` plus Nx lint/typecheck gates.
+This document is the binding refactoring contract for `@app/console` and its active `libs/console/*` and `libs/shared/*` dependencies. All refactoring work must follow the contracts below.
+
+### Ignored / Out-of-Scope Projects (Do Not Affect `@app/console`)
+Do not spend agent turns inspecting, refactoring, linting, or building these unless explicitly requested:
+- `@app/landing` and `libs/landing/*` (`landing-data-access`, `landing-ui`, `landing-feature-home`, `landing-feature-about`)
+- Unwired placeholder console features: `console-feature-dashboard`, `console-feature-inventory`, `console-feature-new-order`, `console-feature-user-profile`
+- Unused/empty console libs: `console-ui-receipt`, `console-ui-image-presets`, `console-domain` (until Phase 4)
 
 ---
 
@@ -246,7 +252,7 @@ Create cohesive, signal-driven standalone directives (in `@lib/console-ui-*` or 
    - **Future-ready copy**: avoid brittle string concatenation in templates/TS so keys can be moved into `i18n/*.json` later without structural rewrites.
 3. **Naming Consistency**: Standardize feature page files/classes to `*.page.ts` (`dashboard`, `new-order`, `inventory`, `user-profile` aligned with `orders`, `products`, `product-categories`, `settings`).
 4. **Domain & ESLint Boundaries**: Populate `@lib/console-domain` for console-specific UI/view models and remove `type:feature -> type:feature` from `tools/eslint/boundaries.mjs` (decoupling `product-detail-dialog` from `@lib/console-feature-image-presets`).
-5. **Verification Gate**: Every phase must pass `pnpm nx run-many -t lint typecheck` and `pnpm nx build @app/console` (and `@app/landing` once shared styles are wired).
+5. **Verification Policy (Local-First)**: **Skip full builds, workspace-wide linting, and typechecks in agent turns** — the developer runs `pnpm nx serve @app/console`, `nx affected`, and builds locally and shares any errors if needed. Ignore all out-of-scope projects listed above (`@app/landing`, `libs/landing/*`, unwired feature stubs, and unused UI libs).
 
 ---
 
@@ -259,18 +265,18 @@ Create cohesive, signal-driven standalone directives (in `@lib/console-ui-*` or 
 - [x] Update `apps/console/src/m3.scss` and `apps/console/src/tw4.css` (`@theme inline`, `@custom-variant dark/loose/compact`, semantic spacing/radii/colors/fonts).
 - [x] Load verified fonts in `apps/console/src/index.html`, wire `apps/landing/src/styles.css`, and verify builds for `@app/console` and `@app/landing`.
 
-### Phase 1 — Core Services, Design-System Directives & Shared UI Primitives
+### Phase 1 — Core Services, Design-System Directives & Shared UI Primitives (Completed)
 - [x] Refactor `BreakpointService` to mobile-first Tailwind v4 breakpoints (`640/768/1024/1280/1536`) + `isMobile` / `isTablet` / `isDesktop`.
-- [ ] Keep `LocalizationService` + existing `i18n/*.json` intact (English default); refactor `PosCurrencyPipe` to use `formatCurrency` and ensure date/number helpers honor `LocalizationService.locale()` cleanly.
-- [ ] Extend `ThemeService` (or add `DensityService`) to manage `mode` (`light | dark | system`), `density` (`loose | compact`), and `accentPreset` / `customAccents` persisted in `localStorage`.
-- [ ] Implement `NotificationService` mapped to `kaya`, `sange`, `yasha`, `radiance`, `dagon` overlay panels.
-- [ ] Build design-system directives (`PosToneDirective`, `PosCyberSurfaceDirective`, `PosInteractiveCardDirective`, `PosCascadeItemDirective`) and shared UI primitives (`StatusBadge`, `PageHeader`, `EmptyState`, `LoadingState`).
-- [ ] Refactor `@lib/console-ui-*` (`dialog-shell`, `confirmation-dialog`, `simple-tabs`, `filter-pill`, `simple-item-card`, `lockscreen`) to mobile-first CSS, `ViewEncapsulation.Emulated`, tokenized colors, fixed class typos, and no `HexToRgbaPipe` DI.
+- [x] Keep `LocalizationService` + existing `i18n/*.json` intact (English default); refactor `PosCurrencyPipe` to use `formatCurrency` and ensure date/number helpers honor `LocalizationService.locale()` cleanly.
+- [x] Extend `ThemeService` (or add `DensityService`) to manage `mode` (`light | dark | system`), `density` (`loose | compact`), and `accentPreset` / `customAccents` persisted in `localStorage`.
+- [x] Implement `NotificationService` mapped to `kaya`, `sange`, `yasha`, `radiance`, `dagon` overlay panels.
+- [x] Build design-system directives (`PosToneDirective`, `PosCyberSurfaceDirective`, `PosInteractiveCardDirective`, `PosCascadeItemDirective`) and shared UI primitives (`StatusBadge`, `PageHeader`, `EmptyState`, `LoadingState`).
+- [x] Refactor `@lib/console-ui-*` (`dialog-shell`, `confirmation-dialog`, `simple-tabs`, `filter-pill`, `simple-item-card`, `lockscreen`) to mobile-first CSS, `ViewEncapsulation.Emulated`, tokenized colors, fixed class typos, and no `HexToRgbaPipe` DI.
 
-### Phase 2 — Feature Component Extraction & Mobile-First Styling
-- [ ] Extract `OrdersPage` (804-line template / 557-line TS) into `orders-toolbar`, `orders-bulk-bar`, `orders-grid`, `orders-table`, and `order-detail-dialog`.
-- [ ] Convert `orders`, `products`, `product-categories`, `image-presets`, `settings`, and `shell` to mobile-first layouts (`base → sm/md → lg/xl`), `ViewEncapsulation.Emulated`, design-system directives, and `NotificationService`.
-- [ ] Expose density mode (`loose` / `compact`) and accent/theme customization controls in `SettingsPage`.
+### Phase 2 — Feature Component Extraction & Mobile-First Styling (Completed)
+- [x] Extract `OrdersPage` (804-line template / 557-line TS) into `orders-toolbar`, `orders-bulk-bar`, `orders-grid`, `orders-table`, and `order-detail-dialog`.
+- [x] Convert `orders`, `products`, `product-categories`, `image-presets`, `settings`, and `shell` to mobile-first layouts (`base → sm/md → lg/xl`), `ViewEncapsulation.Emulated`, design-system directives, and `NotificationService`.
+- [x] Expose density mode (`loose` / `compact`) and accent/theme customization controls in `SettingsPage`.
 
 ### Phase 3 — Data Mocking & Store Refactoring
 - [ ] Wire `latencyMs`, `failureRate`, `persistDb`, and `AbortSignal` into `MockBase` / `ConsoleDataConfig`.

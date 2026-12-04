@@ -1,52 +1,48 @@
-<div class="pos-card-surface overflow-hidden rounded-3xl">
+<div posCyberSurface="panel" class="overflow-hidden p-0!">
   <div class="w-full max-w-full overflow-x-auto">
     <mat-table [dataSource]="store.items()" class="pos-mat-table">
       <ng-container matColumnDef="index">
-        <mat-header-cell mat-header-cell *matHeaderCellDef>
+        <mat-header-cell *matHeaderCellDef>
           <span class="text-nowrap"># No.</span>
         </mat-header-cell>
-        <mat-cell mat-cell *matCellDef="let i = index">
+        <mat-cell *matCellDef="let i = index">
           {{ i + 1 }}
         </mat-cell>
       </ng-container>
+
       <ng-container matColumnDef="name">
-        <mat-header-cell mat-header-cell *matHeaderCellDef>
-          Product
-        </mat-header-cell>
-        <mat-cell mat-cell *matCellDef="let item">
+        <mat-header-cell *matHeaderCellDef>Product</mat-header-cell>
+        <mat-cell *matCellDef="let item">
           <div class="flex items-center gap-3 py-1">
+            @let catMap = catStore.itemsMap();
+            @let cat = catMap[item.categoryIds[0]];
             <span
               class="h-8 w-1.5 shrink-0 rounded-full"
-              [style.background-color]="item.color"
+              [style.background-color]="cat?.color ?? 'var(--pos-sys-primary)'"
             ></span>
             @if (item.imageUrl) {
               <img
                 [src]="item.imageUrl"
                 [alt]="item.name"
-                class="h-9 w-9 shrink-0 rounded-xl border border-white/15 object-cover"
+                class="border-outline-variant h-9 w-9 shrink-0 rounded-xl border object-cover"
               />
-            } @else {
-              @let catMap = catStore.itemsMap();
-              @if (catMap[item.categoryIds[0]]; as cat) {
-                <div
-                  class="border-outline-variant flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border"
-                  [style.background-color]="hexToRgba(cat.color, 0.16)"
-                  [style.colorcatitem.color"
-                >
-                  <mat-icon>{{ cat.icon }}</mat-icon>
-                </div>
-              }
+            } @else if (cat) {
+              <div
+                class="border-outline-variant flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border"
+                [style.background-color]="hexToRgba(cat.color, 0.16)"
+                [style.color]="cat.color"
+              >
+                <mat-icon>{{ cat.icon }}</mat-icon>
+              </div>
             }
-            <span>{{ item.name }}</span>
+            <span class="truncate font-medium">{{ item.name }}</span>
           </div>
         </mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="price">
-        <mat-header-cell mat-header-cell *matHeaderCellDef>
-          Price
-        </mat-header-cell>
-        <mat-cell mat-cell *matCellDef="let item">
+        <mat-header-cell *matHeaderCellDef>Price</mat-header-cell>
+        <mat-cell *matCellDef="let item">
           <span
             class="bg-surface-container-high text-on-surface-variant rounded-lg px-2.5 py-1 font-mono text-xs whitespace-nowrap"
           >
@@ -56,22 +52,19 @@
       </ng-container>
 
       <ng-container matColumnDef="description">
-        <mat-header-cell mat-header-cell *matHeaderCellDef>
-          Description
-        </mat-header-cell>
-        <mat-cell mat-cell *matCellDef="let item">
-          <span class="text-on-surface-variant line-clamp-3 font-mono text-xs">
+        <mat-header-cell *matHeaderCellDef>Description</mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <span class="text-on-surface-variant line-clamp-2 font-mono text-xs">
             {{ item.description ?? 'No description available' }}
           </span>
         </mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="sku">
-        <mat-header-cell mat-header-cell *matHeaderCellDef class="text-right!">
+        <mat-header-cell *matHeaderCellDef class="text-right!">
           SKU
         </mat-header-cell>
         <mat-cell
-          mat-cell
           *matCellDef="let item"
           class="text-on-surface text-right! font-mono text-xs font-bold"
         >
@@ -80,37 +73,26 @@
       </ng-container>
 
       <ng-container matColumnDef="status">
-        <mat-header-cell mat-header-cell *matHeaderCellDef>
-          Status
-        </mat-header-cell>
-        <mat-cell mat-cell *matCellDef="let cat">
-          @if (cat.isActive) {
-            <span
-              class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-500"
-            >
-              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-              ACTIVE
-            </span>
-          } @else {
-            <span
-              class="text-on-surface-variant inline-flex items-center gap-1.5 rounded-full bg-slate-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold"
-            >
-              HIDDEN
-            </span>
-          }
+        <mat-header-cell *matHeaderCellDef>Status</mat-header-cell>
+        <mat-cell *matCellDef="let item">
+          <pos-status-badge
+            [tone]="item.isActive ? 'yasha' : 'radiance'"
+            [pulse]="item.isActive"
+            [label]="item.isActive ? 'ACTIVE' : 'HIDDEN'"
+            size="sm"
+          />
         </mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="createdAt">
-        <mat-header-cell mat-header-cell *matHeaderCellDef class="text-right!">
+        <mat-header-cell *matHeaderCellDef class="text-right!">
           Created at
         </mat-header-cell>
         <mat-cell
-          mat-cell
           *matCellDef="let item"
           class="text-on-surface text-right! font-mono text-xs font-bold"
         >
-          {{ item.createdAt | date: 'dd MMM yyyy' }}
+          {{ item.createdAt | date: 'dd MMM yyyy' : undefined : i18n.locale() }}
         </mat-cell>
       </ng-container>
 

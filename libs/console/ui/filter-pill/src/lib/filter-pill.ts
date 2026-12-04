@@ -1,4 +1,4 @@
-import { Component, input, model, ViewEncapsulation } from '@angular/core';
+import { Component, input, model } from '@angular/core';
 import { MatOptionModule, MatRipple } from '@angular/material/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
@@ -12,7 +12,6 @@ type DisplayStyle = 'capsule' | 'dropdown';
   selector: 'pos-console-ui-filter-pill',
   templateUrl: './filter-pill.html',
   styleUrl: './filter-pill.css',
-  encapsulation: ViewEncapsulation.None,
   imports: [MatRipple, MatFormFieldModule, MatSelectModule, MatOptionModule],
 })
 export class FilterPill {

@@ -1,33 +1,35 @@
-<div class="pos-dialog-shell relative flex flex-col gap-4 px-5 py-4">
+<div
+  class="pos-dialog-shell relative flex flex-col gap-panel p-card"
+  [posTone]="resolvedTone()"
+>
   @if (headerTag(); as tag) {
-    <div
-      class="w-max inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-widest border tone-badge-{{
-        tone()
-      }}"
-    >
-      <span class="pos-anim-pulse h-1.5 w-1.5 rounded-full bg-current"></span>
-      <span>{{ tag }}</span>
-    </div>
+    <pos-status-badge
+      [tone]="resolvedTone()"
+      [label]="tag"
+      [pulse]="true"
+      size="sm"
+    />
   }
 
-  <div class="absolute top-0 right-0">
+  <div class="absolute top-3 right-3">
     <button
       type="button"
       matIconButton
       aria-label="Close dialog"
-      class="text-on-surface-variant hover:text-sys-on-surface hover:bg-surface-container-high cursor-pointer transition-colors"
+      class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high cursor-pointer transition-colors"
       (click)="closeDialog.emit()"
     >
       <mat-icon>close</mat-icon>
     </button>
   </div>
 
-  <div class="flex items-start gap-4">
+  <div class="flex items-start gap-gap pr-10">
     @if (iconName(); as icon) {
       <div
-        class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border shadow-sm tone-badge-{{
-          tone()
-        }}"
+        class="dialog-icon-well"
+        [posTone]="resolvedTone()"
+        posToneVariant="soft"
+        aria-hidden="true"
       >
         <mat-icon>{{ icon }}</mat-icon>
       </div>
@@ -35,7 +37,7 @@
 
     <div class="min-w-0 flex-1">
       <h2
-        class="font-display text--on-surface text-lg leading-snug font-bold sm:text-xl"
+        class="font-display text-on-surface text-lg leading-snug font-bold sm:text-xl"
       >
         {{ dialogTitle() }}
       </h2>
@@ -50,28 +52,4 @@
   <main>
     <ng-content />
   </main>
-
-  <!-- <div class="flex items-center justify-end gap-3 pt-1"> -->
-  <!--   <button -->
-  <!--     type="button" -->
-  <!--     matButton="tonal" -->
-  <!--     (click)="closeDialog.emit()" -->
-  <!--     class="font-semibold! text-xs! sm:text-sm!" -->
-  <!--   > -->
-  <!--     <span>{{ data.cancelText || 'Cancel' }}</span> -->
-  <!--   </button> -->
-  <!---->
-  <!--   <button -->
-  <!--     type="button" -->
-  <!--     matButton="elevated" -->
-  <!--     (click)="close(true)" -->
-  <!--     class="font-bold! text-xs! sm:text-sm!" -->
-  <!--     [class.cyber-danger-fill]="tone === 'danger'" -->
-  <!--     [class.cyber-warning-fill]="tone === 'warning'" -->
-  <!--     [class.cyber-primary-btn]="tone === 'info'" -->
-  <!--   > -->
-  <!--     <mat-icon matIconPrefix>{{ iconName }}</mat-icon> -->
-  <!--     <span>{{ data.confirmText || 'Confirm' }}</span> -->
-  <!--   </button> -->
-  <!-- </div> -->
 </div>

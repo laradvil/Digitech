@@ -1,3 +1,8 @@
-pos-console-ui-confirmation-dialog {
+:host {
   display: block;
+}
+
+.confirm-action-btn {
+  --mat-button-protected-container-color: var(--pos-tone);
+  --mat-button-protected-label-text-color: var(--pos-on-tone);
 }

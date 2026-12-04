@@ -76,7 +76,8 @@
     @if (isEditMode) {
       <button
         type="button"
-        class="shrink-0 text-red-500/80!"
+        class="pos-danger-btn shrink-0"
+        [posTone]="'dagon'"
         matTooltip="Delete Category"
         matIconButton="filled"
         (click)="removeCategory(category()?.id)"

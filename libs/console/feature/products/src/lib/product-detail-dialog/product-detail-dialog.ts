@@ -1,11 +1,5 @@
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
-import {
-  Component,
-  computed,
-  inject,
-  signal,
-  ViewEncapsulation,
-} from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import {
   form,
   FormField,
@@ -26,8 +20,11 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { PosCurrencyPipe } from '@lib/console-core';
+import {
+  LocalizationService,
+  NotificationService,
+  PosCurrencyPipe,
+} from '@lib/console-core';
 import {
   ImagePresetsStore,
   ProductCategoriesStore,
@@ -44,6 +41,7 @@ import type {
 } from '@lib/console-ui-confirmation-dialog';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
 import { AddProduct, Id, Product } from '@lib/shared-domain';
+import { PosToneDirective } from '@lib/shared-ui';
 import { StringUtil, TimeUtil } from '@lib/shared-utils';
 import { NgxMaskDirective } from 'ngx-mask';
 
@@ -63,10 +61,10 @@ type FormModel = Required<AddProduct>;
   selector: 'pos-console-feature-product-detail',
   templateUrl: './product-detail-dialog.html',
   styleUrl: './product-detail-dialog.css',
-  encapsulation: ViewEncapsulation.None,
   imports: [
     NgxMaskDirective,
     PosCurrencyPipe,
+    PosToneDirective,
     DatePipe,
     FormField,
     NgTemplateOutlet,
@@ -87,7 +85,8 @@ export class ProductDetailDialog {
       MatDialogRef,
     );
   readonly dialog = inject(MatDialog);
-  readonly snackBar = inject(MatSnackBar);
+  protected readonly i18n = inject(LocalizationService);
+  private readonly notify = inject(NotificationService);
   readonly store = inject(ProductStore);
   readonly catStore = inject(ProductCategoriesStore);
   readonly imageStore = inject(ImagePresetsStore);
@@ -127,11 +126,11 @@ export class ProductDetailDialog {
     try {
       await new Promise<void>((resolve) => setTimeout(resolve, 800));
       const product = await this.store.addItem(this.formV());
-      this.notify('Successfully update product');
+      this.notify.success('Product created successfully.');
       this.close({ updatedProduct: product });
       this.loaderState.set(null);
     } catch (e) {
-      this.notify(e);
+      this.notify.error(e);
       this.loaderState.set(null);
     }
   }
@@ -142,11 +141,11 @@ export class ProductDetailDialog {
     try {
       await new Promise<void>((resolve) => setTimeout(resolve, 800));
       const updated = await this.store.patchItem(id, this.formV());
-      this.notify('Successfully update product');
+      this.notify.success('Product updated successfully.');
       this.close({ updatedProduct: updated });
       this.loaderState.set(null);
     } catch (e) {
-      this.notify(e);
+      this.notify.error(e);
       this.loaderState.set(null);
     }
   }
@@ -156,10 +155,10 @@ export class ProductDetailDialog {
       this.loaderState.set('removing');
       await new Promise<void>((resolve) => setTimeout(resolve, 500));
       await this.store.removeItem(id);
-      this.notify('Product removed successfully!');
+      this.notify.success('Product removed successfully!');
       this.close({ deletedId: id });
     } catch (e) {
-      this.notify(e);
+      this.notify.error(e);
     } finally {
       this.loaderState.set(null);
     }
@@ -248,22 +247,5 @@ export class ProductDetailDialog {
       description: product?.description ?? '',
       imageUrl: product?.imageUrl ?? '',
     };
-  }
-
-  private notify(input: string | unknown): void {
-    const message =
-      typeof input === 'string'
-        ? input
-        : input instanceof Error
-          ? input.message
-          : 'Unknown error';
-    const containerClass =
-      input instanceof Error ? 'container-error' : 'container-primary';
-    this.snackBar.open(message, 'OK', {
-      duration: 5_000,
-      panelClass: ['pos-snack-bar-panel', containerClass],
-      horizontalPosition: 'center',
-      verticalPosition: 'bottom',
-    });
   }
 }

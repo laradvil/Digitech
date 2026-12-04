@@ -1,76 +1,22 @@
 .lockscreen {
-  --mat-button-filled-container-height: 3.5rem;
+  color-scheme: dark;
+
+  --mat-button-filled-container-height: var(--pos-control-h, 3.5rem);
   --mat-button-filled-container-shape: 999px;
   --mat-button-filled-horizontal-padding: 1.6rem;
   --mat-button-filled-label-text-size: 0.9rem;
   --mat-button-filled-label-text-weight: 650;
   --mat-button-filled-icon-spacing: 0.65rem;
-  --mat-button-filled-container-color: #c2e5ff;
-  --mat-button-filled-label-text-color: #172033;
-  --mat-button-filled-state-layer-color: #172033;
-  --mat-button-filled-ripple-color: rgba(23, 32, 51, 0.18);
+  --mat-button-filled-container-color: var(--pos-sys-primary);
+  --mat-button-filled-label-text-color: var(--pos-sys-on-primary);
+  --mat-button-filled-state-layer-color: var(--pos-sys-on-primary);
+  --mat-button-filled-ripple-color: color-mix(
+    in srgb,
+    var(--pos-sys-on-primary) 20%,
+    transparent
+  );
 }
 
 .lockscreen[data-appearance='light'] {
-  color: #172033;
-  background:
-    radial-gradient(
-      ellipse at 18% 18%,
-      rgba(63, 124, 245, 0.18),
-      transparent 39%
-    ),
-    radial-gradient(
-      ellipse at 84% 78%,
-      rgba(124, 68, 222, 0.16),
-      transparent 40%
-    ),
-    linear-gradient(135deg, #f4f7ff 0%, #edf2fb 48%, #f5efff 100%);
-  --mat-button-filled-container-color: #315b9a;
-  --mat-button-filled-label-text-color: #fff;
-  --mat-button-filled-state-layer-color: #fff;
-  --mat-button-filled-ripple-color: rgba(255, 255, 255, 0.24);
-}
-
-.lockscreen[data-appearance='light'] .lockscreen-status,
-.lockscreen[data-appearance='light'] .lockscreen-content,
-.lockscreen[data-appearance='light'] .lockscreen-footer {
-  color: #293851;
-}
-.lockscreen[data-appearance='light'] .lockscreen-brand,
-.lockscreen[data-appearance='light'] .widget-value,
-.lockscreen[data-appearance='light'] .ticker-item {
-  color: #172033;
-}
-.lockscreen[data-appearance='light'] .lockscreen-caption,
-.lockscreen[data-appearance='light'] .eyebrow,
-.lockscreen[data-appearance='light'] .widget-footnote,
-.lockscreen[data-appearance='light'] .unlock-hint {
-  color: #34435d;
-}
-.lockscreen[data-appearance='light'] .order-count {
-  color: #176044;
-}
-.lockscreen[data-appearance='light'] .shift-summary-stats {
-  color: #34435d;
-}
-.lockscreen[data-appearance='light'] .ticker-separator,
-.lockscreen[data-appearance='light'] .ticker-spacer {
-  color: #53647f;
-}
-.lockscreen[data-appearance='light'] .status-pill,
-.lockscreen[data-appearance='light'] .lock-widget {
-  border-color: rgba(34, 50, 82, 0.14);
-  background: rgba(255, 255, 255, 0.68);
-  box-shadow: 0 18px 48px rgba(45, 60, 92, 0.12);
-}
-.lockscreen[data-appearance='light'] .lockscreen-clock {
-  background-image: linear-gradient(
-    145deg,
-    #20375c 15%,
-    #2876b9 55%,
-    #6952a8 100%
-  );
-}
-.lockscreen[data-appearance='light'] .ticker-window {
-  border-color: rgba(34, 50, 82, 0.12);
+  color-scheme: light;
 }

@@ -1,21 +1,28 @@
-pos-console-feature-product-categories-grid {
-  .pos-category-card:hover .card-cover-img {
-    transform: scale(1.05);
-  }
+:host {
+  display: block;
+}
 
-  .no-image-cyber-mesh {
-    background-image:
-      radial-gradient(
-        circle at 85% 20%,
-        var(--cat-color-alpha) 0%,
-        transparent 55%
-      ),
-      repeating-linear-gradient(
-        -45deg,
-        transparent,
-        transparent 8px,
-        var(--cat-color-faint) 8px,
-        var(--cat-color-faint) 9px
-      );
-  }
+.category-icon-well {
+  border-color: rgba(255, 255, 255, 0.22);
+  color: var(--pos-sys-on-primary);
+}
+
+.pos-category-card:hover .card-cover-img {
+  transform: scale(1.05);
+}
+
+.no-image-cyber-mesh {
+  background-image:
+    radial-gradient(
+      circle at 85% 20%,
+      var(--cat-color-alpha) 0%,
+      transparent 55%
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 8px,
+      var(--cat-color-faint) 8px,
+      var(--cat-color-faint) 9px
+    );
 }

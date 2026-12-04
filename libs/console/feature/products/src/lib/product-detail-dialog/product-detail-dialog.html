@@ -40,7 +40,7 @@
         @let createdAt = data.product?.createdAt ?? now;
         <p class="mt-0.5 font-mono text-xs text-slate-300">
           <span>• STATION: {{ station }}</span>
-          <span>• ADDED {{ createdAt | date: 'mediumDate' }}</span>
+          <span>• ADDED {{ createdAt | date: 'mediumDate' : undefined : i18n.locale() }}</span>
         </p>
       </div>
       <div
@@ -51,8 +51,8 @@
         </span>
         <span
           class="font-mono text-sm font-bold"
-          [class.text-emerald-400]="profit() >= 0"
-          [class.text-rose-400]="profit() < 0"
+          [posTone]="profit() >= 0 ? 'yasha' : 'dagon'"
+          style="color: var(--pos-tone)"
         >
           {{ marginPercent() }}% ({{ profit() | posCurrency }})
         </span>
@@ -233,7 +233,7 @@
         <button
           type="button"
           matButton="elevated"
-          class="cyber-danger-btn cyber-danger-fill"
+          class="pos-fill-dagon"
           (click)="removeItem(productId)"
           [showProgress]="isRemoving"
           [disabled]="isRemoving"

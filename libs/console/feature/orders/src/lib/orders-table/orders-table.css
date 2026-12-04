@@ -1,0 +1,80 @@
+:host {
+  display: block;
+}
+
+.orders-table-card {
+  border-color: var(--pos-cyber-border);
+  box-shadow: var(--pos-cyber-card-shadow);
+}
+
+.orders-table-shell {
+  scrollbar-color: color-mix(
+      in srgb,
+      var(--pos-sys-primary) 40%,
+      var(--pos-sys-outline-variant)
+    )
+    transparent;
+}
+
+.orders-table {
+  min-width: 62rem;
+  color: var(--pos-sys-on-surface);
+}
+
+.orders-table-header {
+  min-height: 3.5rem;
+  border-bottom: 1px solid var(--pos-cyber-border);
+  background: var(--pos-sys-surface-container-high);
+}
+
+.orders-table-header mat-header-cell {
+  color: var(--pos-sys-on-surface-variant);
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.orders-table-row {
+  min-height: 4.25rem;
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--pos-sys-outline-variant) 55%, transparent);
+  background: transparent;
+  transition:
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.orders-table-row:hover {
+  background: color-mix(
+    in srgb,
+    var(--pos-sys-primary) 6%,
+    var(--pos-sys-surface-container-low)
+  );
+}
+
+.orders-table-row.is-selected {
+  background: color-mix(
+    in srgb,
+    var(--pos-sys-primary) 12%,
+    var(--pos-sys-surface-container-low)
+  );
+  box-shadow: inset 3px 0 0 var(--pos-sys-primary);
+}
+
+.orders-table-row mat-cell {
+  color: var(--pos-sys-on-surface);
+  font-size: 0.82rem;
+}
+
+.orders-table .table-select-cell {
+  flex: 0 0 3.75rem;
+  justify-content: center;
+  padding-inline: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orders-table-row {
+    transition: none;
+  }
+}

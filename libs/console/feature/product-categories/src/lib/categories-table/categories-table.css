@@ -1,68 +1,46 @@
-pos-console-feature-product-categories-table {
+:host {
+  display: block;
   --mat-table-row-item-container-height: 4.5rem;
+  --mat-table-background-color: transparent;
+  --mat-table-header-headline-font: var(--pos-font-mono);
+  --mat-table-header-headline-size: 0.6875rem;
+  --mat-table-header-headline-color: var(--pos-sys-on-surface-variant);
+  --mat-table-row-item-outline-color: var(--pos-sys-outline-variant);
+}
 
-  .pos-mat-table {
-    background: transparent !important;
+.pos-mat-table {
+  width: 100%;
+  min-width: 40rem;
+  background: transparent;
+}
 
-    .mat-mdc-header-row {
-      background-color: var(--mat-sys-surface-container-high) !important;
-      height: 44px !important;
-    }
+.pos-mat-table .mat-mdc-header-row {
+  background-color: var(--pos-sys-surface-container-high);
+  height: 2.75rem;
+}
 
-    .mat-mdc-header-cell {
-      color: var(--mat-sys-on-surface-variant) !important;
-      font-family: 'JetBrains Mono', monospace !important;
-      font-size: 11px !important;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      border-bottom-color: var(--mat-sys-outline-variant) !important;
-    }
+.pos-mat-table .mat-mdc-header-cell {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
 
-    .mat-mdc-row:hover {
-      background-color: color-mix(
-        in srgb,
-        var(--mat-sys-primary) 6%,
-        transparent
-      ) !important;
-    }
+.pos-mat-table .mat-mdc-row:hover {
+  background-color: color-mix(in srgb, var(--pos-sys-primary) 6%, transparent);
+}
 
-    .mat-mdc-cell {
-      border-bottom-color: var(--mat-sys-outline-variant) !important;
-      position: relative;
+.pos-mat-table .mat-mdc-cell {
+  position: relative;
+}
 
-      .badge {
-        position: absolute;
-        right: 0.5rem;
-      }
-    }
+.pos-mat-table .mat-mdc-cell .badge {
+  position: absolute;
+  right: 0.5rem;
+}
 
-    .selected-table-row {
-      background-color: color-mix(
-        in srgb,
-        var(--mat-sys-primary) 11%,
-        transparent
-      ) !important;
-    }
-
-    .mat-column-category {
-      /* min-width: 320px; */
-      min-width: 20rem;
-    }
-
-    .mat-column-code {
-      max-width: 10rem;
-    }
-
-    .mat-column-skus {
-      max-width: 4rem;
-    }
-
-    .mat-column-visual {
-      min-width: 10rem;
-    }
-
-    .mat-column-status {
-      max-width: 8rem;
-    }
-  }
+.selected-table-row {
+  background-color: color-mix(
+    in srgb,
+    var(--pos-sys-primary) 11%,
+    transparent
+  ) !important;
 }

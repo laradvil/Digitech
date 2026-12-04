@@ -3,13 +3,13 @@
   (change)="active.set($event.value)"
   [hideSingleSelectionIndicator]="true"
   [aria-label]="ariaLabel()"
-  class="pos-button-toggle-group w-full self-start sm:self-auto md:w-auto"
+  class="pos-button-toggle-group w-full self-start sm:w-auto sm:self-auto"
 >
   @for (tab of options(); track tab.value) {
     <mat-button-toggle
       [value]="tab.value"
       [attr.data-size]="size()"
-      class="w-1/2 rounded-full border-l-0! md:w-auto"
+      class="pos-button-toggle flex-1 rounded-full border-l-0! sm:flex-initial"
       [class.icon-only]="iconOnly()"
     >
       <span class="toggle-inner-content">

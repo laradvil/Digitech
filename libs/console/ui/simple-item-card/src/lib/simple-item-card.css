@@ -1,39 +1,63 @@
-pos-console-ui-simple-item-card {
+:host {
   display: block;
   width: 100%;
+}
 
-  .status-success {
-    background-color: #34d399;
-    box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.25);
-  }
+.icon-badge {
+  color: var(--pos-sys-on-primary);
+}
 
-  .status-mute {
-    background-color: #94a3b8;
-    box-shadow: 0 0 0 4px rgba(148, 163, 184, 0.2);
-  }
+.badge-chip {
+  border-color: var(--pos-sys-outline-variant);
+  background-color: color-mix(
+    in srgb,
+    var(--pos-sys-surface-container-lowest) 60%,
+    transparent
+  );
+  color: var(--pos-sys-on-surface);
+}
 
-  .no-image-cyber-mesh {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-inline: 1.25rem;
-    background-image:
-      radial-gradient(
-        circle at 85% 20%,
-        var(--cat-color-alpha) 0%,
-        transparent 50%
-      ),
-      repeating-linear-gradient(
-        -45deg,
-        transparent,
-        transparent 8px,
-        var(--cat-color-faint) 8px,
-        var(--cat-color-faint) 9px
-      );
-  }
+.status-dot[data-tone='yasha'] {
+  background-color: var(--pos-sys-yasha);
+  box-shadow: 0 0 0 4px var(--pos-sys-yasha-container);
+}
+
+.status-dot[data-tone='kaya'] {
+  background-color: var(--pos-sys-kaya);
+  box-shadow: 0 0 0 4px var(--pos-sys-kaya-container);
+}
+
+.status-dot[data-tone='radiance'] {
+  background-color: var(--pos-sys-radiance);
+  box-shadow: 0 0 0 4px var(--pos-sys-radiance-container);
+}
+
+.status-dot[data-tone='dagon'] {
+  background-color: var(--pos-sys-dagon);
+  box-shadow: 0 0 0 4px var(--pos-sys-dagon-container);
+}
+
+.status-dot[data-tone='mute'] {
+  background-color: var(--pos-sys-outline);
+  box-shadow: 0 0 0 4px var(--pos-sys-outline-variant);
+}
+
+.no-image-cyber-mesh {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-image:
+    radial-gradient(
+      circle at 85% 20%,
+      var(--cat-color-alpha) 0%,
+      transparent 50%
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 8px,
+      var(--cat-color-faint) 8px,
+      var(--cat-color-faint) 9px
+    );
 }

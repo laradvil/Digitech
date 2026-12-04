@@ -1,4 +1,4 @@
-import { Component, inject, ViewEncapsulation } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import {
   MAT_DIALOG_DATA,
@@ -7,6 +7,7 @@ import {
 } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
+import { PosTone, PosToneDirective } from '@lib/shared-ui';
 
 export interface ConfirmDialogData {
   title: string;
@@ -23,8 +24,13 @@ export interface ConfirmDialogData {
   selector: 'pos-console-ui-confirmation-dialog',
   templateUrl: './confirmation-dialog.html',
   styleUrl: './confirmation-dialog.css',
-  encapsulation: ViewEncapsulation.None,
-  imports: [MatDialogModule, MatButtonModule, MatIcon, DialogShell],
+  imports: [
+    MatDialogModule,
+    MatButtonModule,
+    MatIcon,
+    DialogShell,
+    PosToneDirective,
+  ],
 })
 export class ConfirmationDialog {
   readonly dialogRef = inject(MatDialogRef<ConfirmationDialog, boolean>);
@@ -33,6 +39,17 @@ export class ConfirmationDialog {
   get tone(): 'danger' | 'warning' | 'info' {
     return this.data.tone ?? 'info';
   }
+
+  readonly resolvedTone = computed<PosTone>(() => {
+    switch (this.tone) {
+      case 'danger':
+        return 'dagon';
+      case 'warning':
+        return 'radiance';
+      default:
+        return 'kaya';
+    }
+  });
 
   get iconName(): string {
     if (this.data.icon) return this.data.icon;

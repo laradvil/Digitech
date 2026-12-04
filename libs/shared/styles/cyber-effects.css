@@ -115,3 +115,106 @@
   background-color: var(--pos-sys-dagon) !important;
   color: var(--pos-sys-on-dagon) !important;
 }
+
+/* ==========================================================================
+ * Design-System Directive Primitives
+ * ========================================================================== */
+
+/* PosToneDirective variants (consumes --pos-tone* set by [posTone]) */
+.pos-tone-soft {
+  background-color: var(--pos-tone-container, var(--pos-sys-kaya-container));
+  border-color: var(--pos-tone-border, var(--pos-sys-kaya-border));
+  color: var(--pos-on-tone-container, var(--pos-sys-on-kaya-container));
+}
+
+.pos-tone-solid {
+  background-color: var(--pos-tone, var(--pos-sys-kaya));
+  border-color: var(--pos-tone, var(--pos-sys-kaya));
+  color: var(--pos-on-tone, var(--pos-sys-on-kaya));
+  box-shadow: var(--pos-tone-glow, var(--pos-sys-kaya-glow));
+}
+
+.pos-tone-outline {
+  background-color: transparent;
+  border-color: var(--pos-tone-border, var(--pos-sys-kaya-border));
+  color: var(--pos-on-tone-container, var(--pos-sys-on-kaya-container));
+}
+
+/* PosCyberSurfaceDirective */
+.pos-cyber-surface {
+  border: 1px solid
+    var(--mat-sys-outline-variant, var(--pos-sys-outline-variant));
+  color: var(--mat-sys-on-surface, var(--pos-sys-on-surface));
+}
+
+.pos-cyber-surface[data-surface='panel'] {
+  background-color: var(
+    --mat-sys-surface-container-low,
+    var(--pos-sys-surface-container-low)
+  );
+  border-radius: var(--pos-radius-panel);
+  padding: var(--pos-space-panel);
+}
+
+.pos-cyber-surface[data-surface='card'] {
+  background-color: var(
+    --mat-sys-surface-container,
+    var(--pos-sys-surface-container)
+  );
+  border-radius: var(--pos-radius-card);
+  padding: var(--pos-space-card);
+}
+
+.pos-cyber-surface[data-surface='raised'] {
+  background-color: var(
+    --mat-sys-surface-container-high,
+    var(--pos-sys-surface-container-high)
+  );
+  border-radius: var(--pos-radius-card);
+  padding: var(--pos-space-card);
+  box-shadow: var(--pos-cyber-card-shadow);
+}
+
+/* PosInteractiveCardDirective (Steam Big Picture focus/hover/press lift) */
+.pos-interactive-card {
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+  cursor: pointer;
+}
+
+.pos-interactive-card:hover,
+.pos-interactive-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--pos-tone-border, var(--pos-cyber-border));
+  box-shadow:
+    var(--pos-cyber-card-shadow),
+    var(--pos-tone-glow, var(--pos-cyber-glow));
+}
+
+.pos-interactive-card:active {
+  transform: scale(0.985);
+}
+
+.pos-interactive-card.is-selected {
+  border-color: var(--pos-tone, var(--pos-sys-primary));
+  box-shadow:
+    0 0 0 1px var(--pos-tone, var(--pos-sys-primary)),
+    var(--pos-tone-glow, var(--pos-cyber-glow));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pos-interactive-card {
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .pos-interactive-card:hover,
+  .pos-interactive-card:focus-visible,
+  .pos-interactive-card:active {
+    transform: none;
+  }
+}

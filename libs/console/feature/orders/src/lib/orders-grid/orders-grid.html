@@ -1,0 +1,130 @@
+<div
+  [attr.data-anim-key]="animKey()"
+  class="grid grid-cols-1 gap-gap md:grid-cols-2 xl:grid-cols-3"
+>
+  @for (order of orders(); track order.id; let i = $index) {
+    <article
+      posCyberSurface="card"
+      posInteractiveCard
+      [posTone]="statusTone(order.status)"
+      [posCascadeItem]="i"
+      class="group flex flex-col justify-between"
+      tabindex="0"
+      role="button"
+      [attr.aria-label]="'Inspect order ' + order.id"
+      (click)="selectOrder.emit(order)"
+      (keydown.enter)="selectOrder.emit(order)"
+    >
+      <div class="mb-3 flex items-start justify-between gap-2">
+        <div class="flex min-w-0 items-center gap-2">
+          <span
+            class="text-primary font-mono text-sm font-extrabold tracking-wider uppercase"
+            [title]="order.id"
+          >
+            #{{ displayOrderId(order.id) }}
+          </span>
+          <span
+            class="text-on-surface-variant inline-flex items-center gap-1 text-xs font-medium"
+          >
+            <mat-icon class="meta-icon" aria-hidden="true">schedule</mat-icon>
+            <span>
+              {{ order.createdAt | date: 'HH:mm' : undefined : i18n.locale() }}
+            </span>
+          </span>
+        </div>
+
+        <pos-status-badge
+          [tone]="statusTone(order.status)"
+          [icon]="statusIcon(order.status)"
+          [label]="order.status"
+          size="sm"
+        />
+      </div>
+
+      <div class="mb-4 space-y-2">
+        <div>
+          <h3
+            class="font-display text-on-surface group-hover:text-primary truncate text-lg font-bold transition-colors"
+          >
+            {{ order.customerName || 'Walking customer' }}
+          </h3>
+          <p
+            class="text-on-surface-variant mt-0.5 flex items-center gap-1 text-xs"
+          >
+            <mat-icon class="meta-icon" aria-hidden="true">badge</mat-icon>
+            <span>Cashier: {{ cashierName(order.cashierId) }}</span>
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5 pt-1">
+          @for (item of order.items.slice(0, 3); track item.productId) {
+            <span
+              class="bg-surface-container-high text-on-surface border-outline-variant inline-flex items-center rounded-lg border px-2 py-1 text-xs font-medium"
+            >
+              {{ item.name }}
+              <span class="ml-1 opacity-70">×{{ item.quantity }}</span>
+            </span>
+          }
+          @if (order.items.length > 3) {
+            <span
+              class="text-on-surface-variant inline-flex items-center px-1.5 py-1 font-mono text-xs"
+            >
+              +{{ order.items.length - 3 }}
+            </span>
+          }
+        </div>
+
+        @if (firstNote(order); as note) {
+          <div
+            class="flex items-center gap-1 pt-1 text-xs font-medium"
+            [posTone]="'radiance'"
+            style="color: var(--pos-on-tone-container)"
+          >
+            <mat-icon class="meta-icon" aria-hidden="true">edit_note</mat-icon>
+            <span class="truncate">{{ note }}</span>
+          </div>
+        }
+
+        @if (order.status === 'CANCELED' && order.cancelReason) {
+          <div
+            class="flex items-center gap-1 pt-1 text-xs font-medium"
+            [posTone]="'dagon'"
+            style="color: var(--pos-on-tone-container)"
+          >
+            <mat-icon class="meta-icon" aria-hidden="true">
+              error_outline
+            </mat-icon>
+            <span class="truncate">{{ order.cancelReason }}</span>
+          </div>
+        }
+      </div>
+
+      <div
+        class="border-outline-variant mt-auto flex items-center justify-between border-t pt-3"
+      >
+        <div>
+          <span
+            class="text-on-surface-variant block text-[10px] font-bold tracking-widest uppercase"
+          >
+            Total
+          </span>
+          <span class="text-primary font-mono text-base font-extrabold">
+            {{ order.total | posCurrency }}
+          </span>
+        </div>
+
+        <div
+          class="text-on-surface-variant group-hover:text-primary inline-flex items-center gap-1 text-xs font-bold tracking-wider uppercase transition-colors"
+        >
+          <span>Details</span>
+          <mat-icon
+            class="detail-arrow transition-transform group-hover:translate-x-1"
+            aria-hidden="true"
+          >
+            arrow_forward
+          </mat-icon>
+        </div>
+      </div>
+    </article>
+  }
+</div>

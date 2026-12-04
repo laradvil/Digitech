@@ -1,0 +1,130 @@
+<pos-console-ui-dialog-shell
+  (closeDialog)="close()"
+  [dialogTitle]="order.customerName || 'Walking customer'"
+  [dialogSubtitle]="'Order #' + displayId + ' · Cashier ' + cashierName"
+  [headerTag]="'ORDER // ' + order.status"
+  [iconName]="statusIcon()"
+  [tone]="tone()"
+>
+  <div class="flex flex-col gap-panel">
+    <div class="flex flex-wrap items-center justify-between gap-gap-sm">
+      <pos-status-badge
+        [tone]="tone()"
+        [icon]="statusIcon()"
+        [label]="order.status"
+        size="md"
+      />
+      <span class="text-on-surface-variant font-mono text-xs">
+        {{ order.createdAt | date: 'medium' : undefined : i18n.locale() }}
+      </span>
+    </div>
+
+    @if (order.status === 'CANCELED' && order.cancelReason) {
+      <div
+        class="rounded-panel border p-panel text-xs font-medium"
+        [posTone]="'dagon'"
+        posToneVariant="soft"
+      >
+        <span class="font-mono font-bold uppercase">Cancel Reason:</span>
+        {{ order.cancelReason }}
+      </div>
+    }
+
+    <div posCyberSurface="panel" class="flex flex-col gap-2">
+      <span
+        class="text-on-surface-variant font-mono text-[11px] font-bold tracking-widest uppercase"
+      >
+        Line Items ({{ order.items.length }})
+      </span>
+      <ul class="divide-outline-variant divide-y">
+        @for (item of order.items; track item.productId) {
+          <li class="flex items-start justify-between gap-3 py-2">
+            <div class="min-w-0">
+              <p class="text-on-surface truncate text-sm font-semibold">
+                {{ item.name }}
+              </p>
+              <p class="text-on-surface-variant font-mono text-xs">
+                {{ item.unitPrice | posCurrency }} × {{ item.quantity }}
+              </p>
+              @if (item.note) {
+                <p
+                  class="mt-0.5 text-xs"
+                  [posTone]="'radiance'"
+                  style="color: var(--pos-on-tone-container)"
+                >
+                  Note: "{{ item.note }}"
+                </p>
+              }
+            </div>
+            <span class="text-on-surface shrink-0 font-mono text-sm font-bold">
+              {{ item.subtotal | posCurrency }}
+            </span>
+          </li>
+        }
+      </ul>
+    </div>
+
+    <div posCyberSurface="panel" class="space-y-1.5 font-mono text-xs">
+      <div class="text-on-surface-variant flex justify-between">
+        <span>Subtotal</span>
+        <span>{{ order.subtotal | posCurrency }}</span>
+      </div>
+      @if (order.discount > 0) {
+        <div
+          class="flex justify-between"
+          [posTone]="'yasha'"
+          style="color: var(--pos-on-tone-container)"
+        >
+          <span>Discount</span>
+          <span>-{{ order.discount | posCurrency }}</span>
+        </div>
+      }
+      <div class="text-on-surface-variant flex justify-between">
+        <span>Tax</span>
+        <span>{{ order.tax | posCurrency }}</span>
+      </div>
+      <div
+        class="border-outline-variant text-on-surface flex justify-between border-t pt-2 text-sm font-extrabold"
+      >
+        <span>TOTAL</span>
+        <span class="text-primary">{{ order.total | posCurrency }}</span>
+      </div>
+    </div>
+
+    <div
+      class="mt-2 flex flex-col-reverse gap-gap-sm sm:flex-row sm:items-center sm:justify-end"
+    >
+      <button type="button" matButton="text" (click)="close()">Close</button>
+
+      @if (order.status === 'PENDING') {
+        <button
+          type="button"
+          matButton="tonal"
+          [posTone]="'dagon'"
+          (click)="close('cancel')"
+        >
+          <mat-icon>cancel</mat-icon>
+          <span>Cancel Order</span>
+        </button>
+        <button
+          type="button"
+          matButton="filled"
+          [posTone]="'yasha'"
+          (click)="close('confirm')"
+        >
+          <mat-icon>task_alt</mat-icon>
+          <span>Confirm Payment</span>
+        </button>
+      } @else if (order.status === 'PAID') {
+        <button
+          type="button"
+          matButton="filled"
+          (click)="close('print')"
+        >
+          <mat-icon>print</mat-icon>
+          <span>Print Receipt</span>
+        </button>
+      }
+    </div>
+  </div>
+</pos-console-ui-dialog-shell>

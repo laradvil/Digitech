@@ -1,0 +1,19 @@
+:host {
+  display: block;
+}
+
+.header-icon-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: var(--pos-radius-panel);
+}
+
+.stats-slot:empty {
+  display: none;
+}

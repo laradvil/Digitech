@@ -1,8 +1,5 @@
-import { NgTemplateOutlet } from '@angular/common';
-import { Component, inject, signal, ViewEncapsulation } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatButtonToggleModule } from '@angular/material/button-toggle';
-import { MatCardModule } from '@angular/material/card';
 import {
   MatChipSelectionChange,
   MatChipsModule,
@@ -10,10 +7,8 @@ import {
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { BreakpointService, RouteTransitionService } from '@lib/console-core';
 import {
@@ -25,6 +20,12 @@ import { FilterPill, FilterPillOptions } from '@lib/console-ui-filter-pill';
 import { SimpleSearch } from '@lib/console-ui-simple-search';
 import { SimpleTabs, TabOptions } from '@lib/console-ui-simple-tabs';
 import { Product, ViewLayout } from '@lib/shared-domain';
+import {
+  EmptyState,
+  LoadingState,
+  PageHeader,
+  PosCyberSurfaceDirective,
+} from '@lib/shared-ui';
 import { ObjectUtil } from '@lib/shared-utils';
 
 import type {
@@ -39,25 +40,23 @@ import { ProductsTable } from './products-table/products-table';
   selector: 'pos-console-feature-products-page',
   templateUrl: './products.page.html',
   styleUrl: './products.page.css',
-  encapsulation: ViewEncapsulation.None,
   imports: [
-    NgTemplateOutlet,
+    EmptyState,
+    FilterPill,
+    LoadingState,
     MatButtonModule,
-    MatButtonToggleModule,
-    MatCardModule,
+    MatChipsModule,
     MatFormFieldModule,
     MatIconModule,
-    MatInputModule,
     MatPaginatorModule,
     MatSelectModule,
     MatTooltipModule,
-    MatChipsModule,
-
-    FilterPill,
-    SimpleTabs,
-    SimpleSearch,
+    PageHeader,
+    PosCyberSurfaceDirective,
     ProductsGrid,
     ProductsTable,
+    SimpleSearch,
+    SimpleTabs,
   ],
 })
 export class ProductsPage {
@@ -67,7 +66,6 @@ export class ProductsPage {
   readonly catStore = inject(CategoryStore);
   readonly imageStore = inject(ImagePresetsStore);
   readonly dialog = inject(MatDialog);
-  readonly snackBar = inject(MatSnackBar);
   readonly viewLayout = signal<ViewLayout>('grid');
 
   readonly tabOptions: TabOptions = [
@@ -83,17 +81,11 @@ export class ProductsPage {
 
   protected toggleLayout(): void {
     this.transitions.run(() =>
-      this.viewLayout.update((x) => {
-        return x === 'compact' ? 'grid' : 'compact';
-      }),
+      this.viewLayout.update((x) => (x === 'compact' ? 'grid' : 'compact')),
     );
   }
 
-  protected tint(color: string, percent: number): string {
-    return `color-mix(in srgb, ${color} ${percent}%, transparent)`;
-  }
-
-  categoryChanges(e: MatChipSelectionChange) {
+  categoryChanges(e: MatChipSelectionChange): void {
     const selectedId = e.source.value;
     this.store.patchQuery((query) => {
       if (e.selected) {

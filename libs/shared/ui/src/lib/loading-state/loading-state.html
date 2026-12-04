@@ -1,0 +1,54 @@
+<div class="w-full" role="status" [attr.aria-label]="label()" [posTone]="tone()">
+  @switch (variant()) {
+    @case ('spinner') {
+      <div
+        posCyberSurface="panel"
+        class="flex flex-col items-center justify-center gap-3 py-10 text-center"
+      >
+        <mat-spinner diameter="36" />
+        <p class="text-on-surface-variant font-mono text-xs uppercase tracking-widest">
+          {{ label() }}
+        </p>
+      </div>
+    }
+
+    @case ('rows') {
+      <div class="flex flex-col gap-gap-sm">
+        @for (item of placeholders(); track item) {
+          <div
+            posCyberSurface="panel"
+            class="flex items-center justify-between gap-4"
+          >
+            <div class="flex min-w-0 flex-1 items-center gap-3">
+              <div class="skeleton-block h-10 w-10 shrink-0 rounded-xl"></div>
+              <div class="min-w-0 flex-1 space-y-2">
+                <div class="skeleton-block h-3.5 w-2/5 rounded"></div>
+                <div class="skeleton-block h-2.5 w-3/5 rounded"></div>
+              </div>
+            </div>
+            <div class="skeleton-block h-6 w-20 shrink-0 rounded-full"></div>
+          </div>
+        }
+      </div>
+    }
+
+    @default {
+      <div
+        class="grid grid-cols-1 gap-gap sm:grid-cols-2 lg:grid-cols-3"
+      >
+        @for (item of placeholders(); track item) {
+          <div posCyberSurface="card" class="flex flex-col gap-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="skeleton-block h-11 w-11 rounded-2xl"></div>
+              <div class="skeleton-block h-5 w-16 rounded-full"></div>
+            </div>
+            <div class="space-y-2">
+              <div class="skeleton-block h-4 w-3/4 rounded"></div>
+              <div class="skeleton-block h-3 w-1/2 rounded"></div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>

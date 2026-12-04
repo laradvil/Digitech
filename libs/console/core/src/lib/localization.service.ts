@@ -1,14 +1,22 @@
 import { DOCUMENT, registerLocaleData } from '@angular/common';
 import localeEn from '@angular/common/locales/en';
 import localeId from '@angular/common/locales/id';
-import { Service, computed, inject } from '@angular/core';
+import { Service, computed, inject, signal } from '@angular/core';
 import { DateAdapter } from '@angular/material/core';
 import { TranslocoService } from '@jsverse/transloco';
+
+import {
+  AppCurrencyCode,
+  formatPosCurrency,
+  formatPosDate,
+  formatPosNumber,
+} from './formatters';
 
 export type AppLanguage = 'en' | 'id';
 export type AppLocale = 'en-US' | 'id-ID';
 
 const languageStorageKey = 'posisu.language';
+const currencyStorageKey = 'posisu.currency';
 
 registerLocaleData(localeEn, 'en-US');
 registerLocaleData(localeId, 'id-ID');
@@ -22,6 +30,15 @@ export function getInitialLanguage(): AppLanguage {
   }
 }
 
+export function getInitialCurrency(): AppCurrencyCode {
+  try {
+    const savedCurrency = globalThis.localStorage?.getItem(currencyStorageKey);
+    return savedCurrency === 'USD' ? 'USD' : 'IDR';
+  } catch {
+    return 'IDR';
+  }
+}
+
 @Service()
 export class LocalizationService {
   private readonly document = inject(DOCUMENT);
@@ -32,6 +49,7 @@ export class LocalizationService {
   readonly locale = computed<AppLocale>(() =>
     this.language() === 'id' ? 'id-ID' : 'en-US',
   );
+  readonly currencyCode = signal<AppCurrencyCode>(getInitialCurrency());
 
   setLanguage(language: AppLanguage): void {
     this.transloco.setActiveLang(language);
@@ -41,6 +59,38 @@ export class LocalizationService {
     } catch {
       // Keep the in-memory choice if browser storage is unavailable.
     }
+  }
+
+  setCurrencyCode(currency: AppCurrencyCode): void {
+    this.currencyCode.set(currency);
+    try {
+      globalThis.localStorage?.setItem(currencyStorageKey, currency);
+    } catch {
+      // Keep the in-memory choice if browser storage is unavailable.
+    }
+  }
+
+  formatCurrency(
+    value: number | string | null | undefined,
+    digitsInfo?: string,
+    currencyCode = this.currencyCode(),
+  ): string | null {
+    return formatPosCurrency(value, this.locale(), currencyCode, digitsInfo);
+  }
+
+  formatDate(
+    value: string | number | Date | null | undefined,
+    format = 'mediumDate',
+    timezone?: string,
+  ): string {
+    return formatPosDate(value, format, this.locale(), timezone);
+  }
+
+  formatNumber(
+    value: number | string | null | undefined,
+    digitsInfo?: string,
+  ): string | null {
+    return formatPosNumber(value, this.locale(), digitsInfo);
   }
 
   t(key: string, params: Record<string, string | number> = {}): string {

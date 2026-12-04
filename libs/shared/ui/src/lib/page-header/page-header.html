@@ -1,0 +1,47 @@
+<header class="flex flex-col gap-panel">
+  <div
+    class="flex flex-col gap-panel md:flex-row md:items-end md:justify-between"
+  >
+    <div class="min-w-0 flex-1 space-y-2">
+      @if (tag(); as telemetryTag) {
+        <pos-status-badge
+          [tone]="tagTone()"
+          [label]="telemetryTag"
+          [pulse]="true"
+          size="sm"
+        />
+      }
+
+      <div class="flex items-center gap-3">
+        @if (icon(); as iconName) {
+          <div
+            class="header-icon-box"
+            [posTone]="tagTone()"
+            posToneVariant="soft"
+            aria-hidden="true"
+          >
+            <mat-icon>{{ iconName }}</mat-icon>
+          </div>
+        }
+        <div class="min-w-0">
+          <h1 class="type-headline truncate font-bold tracking-tight">
+            {{ title() }}
+          </h1>
+          @if (subtitle(); as sub) {
+            <p class="text-on-surface-variant mt-0.5 text-sm">
+              {{ sub }}
+            </p>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-gap-sm md:shrink-0">
+      <ng-content select="[posPageActions]" />
+    </div>
+  </div>
+
+  <div class="stats-slot flex flex-wrap items-center gap-gap-sm">
+    <ng-content select="[posPageStats]" />
+  </div>
+</header>

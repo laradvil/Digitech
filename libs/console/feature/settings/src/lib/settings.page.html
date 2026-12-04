@@ -1,30 +1,49 @@
 <ng-container *transloco="let t">
-  <div class="settings-page">
-    <h1 class="type-headline settings-title">{{ t('settings.title') }}</h1>
+  <div class="settings-page flex flex-col gap-section">
+    <pos-page-header
+      [title]="t('settings.title')"
+      subtitle="Personalize display density, cyberpunk accents, locale, and terminal behavior."
+      tag="SYSTEM // PREFERENCES"
+      tagTone="kaya"
+      icon="tune"
+    />
 
-    <section class="settings-card">
+    <section posCyberSurface="card" class="flex flex-col gap-gap">
       <div class="section-heading">
         <h2 class="type-title">{{ t('settings.language') }}</h2>
         <p class="type-body text-on-surface-variant">
           {{ t('settings.languageDescription') }}
         </p>
       </div>
-      <mat-button-toggle-group
-        class="language-mode-group"
-        [attr.aria-label]="t('settings.language')"
-        (change)="onLanguageChange($event.value)"
-        [value]="i18n.language()"
-      >
-        <mat-button-toggle value="en">
-          {{ t('settings.english') }}
-        </mat-button-toggle>
-        <mat-button-toggle value="id">
-          {{ t('settings.indonesian') }}
-        </mat-button-toggle>
-      </mat-button-toggle-group>
+
+      <div class="flex flex-col gap-gap sm:flex-row sm:flex-wrap sm:items-center">
+        <mat-button-toggle-group
+          class="responsive-toggle-group two-up"
+          [attr.aria-label]="t('settings.language')"
+          (change)="onLanguageChange($event.value)"
+          [value]="i18n.language()"
+        >
+          <mat-button-toggle value="en">
+            {{ t('settings.english') }}
+          </mat-button-toggle>
+          <mat-button-toggle value="id">
+            {{ t('settings.indonesian') }}
+          </mat-button-toggle>
+        </mat-button-toggle-group>
+
+        <mat-button-toggle-group
+          class="responsive-toggle-group two-up"
+          aria-label="Store currency"
+          (change)="onCurrencyChange($event.value)"
+          [value]="i18n.currencyCode()"
+        >
+          <mat-button-toggle value="IDR">IDR (Rp)</mat-button-toggle>
+          <mat-button-toggle value="USD">USD ($)</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
     </section>
 
-    <section class="settings-card">
+    <section posCyberSurface="card" class="flex flex-col gap-gap">
       <div class="section-heading">
         <h2 class="type-title">{{ t('settings.appearance') }}</h2>
         <p class="type-body text-on-surface-variant">
@@ -35,44 +54,152 @@
           }}
         </p>
       </div>
+
       <mat-button-toggle-group
-        class="theme-mode-group"
+        class="responsive-toggle-group three-up"
         [attr.aria-label]="t('settings.appearance')"
         [value]="theme.mode()"
         (change)="onChange($event.value)"
       >
         <mat-button-toggle value="light">
-          <mat-icon>light_mode</mat-icon>&nbsp;
-          <span>{{ t('settings.light') }}</span>
+          <mat-icon>light_mode</mat-icon>
+          <span class="ml-1.5">{{ t('settings.light') }}</span>
         </mat-button-toggle>
         <mat-button-toggle value="dark">
-          <mat-icon>dark_mode</mat-icon>&nbsp;
-          <span>{{ t('settings.dark') }}</span>
+          <mat-icon>dark_mode</mat-icon>
+          <span class="ml-1.5">{{ t('settings.dark') }}</span>
         </mat-button-toggle>
         <mat-button-toggle value="system">
-          <mat-icon>brightness_auto</mat-icon>&nbsp;
-          <span>{{ t('settings.system') }}</span>
+          <mat-icon>brightness_auto</mat-icon>
+          <span class="ml-1.5">{{ t('settings.system') }}</span>
         </mat-button-toggle>
       </mat-button-toggle-group>
     </section>
 
-    <section class="settings-card">
+    <section posCyberSurface="card" class="flex flex-col gap-gap">
+      <div class="flex flex-wrap items-start justify-between gap-gap-sm">
+        <div class="section-heading mb-0!">
+          <h2 class="type-title">Layout Density</h2>
+          <p class="type-body text-on-surface-variant">
+            Switch between Steam Big Picture touch ergonomics and high-density POS workstation mode.
+          </p>
+        </div>
+        <pos-status-badge
+          [tone]="theme.isLoose() ? 'kaya' : 'sange'"
+          [label]="theme.isLoose() ? 'LOOSE // BIG PICTURE' : 'COMPACT // TERMINAL'"
+          size="sm"
+        />
+      </div>
+
+      <mat-button-toggle-group
+        class="responsive-toggle-group two-up"
+        aria-label="Layout density"
+        [value]="theme.density()"
+        (change)="onDensityChange($event.value)"
+      >
+        <mat-button-toggle value="loose">
+          <mat-icon>view_cozy</mat-icon>
+          <span class="ml-1.5">Loose (Touch)</span>
+        </mat-button-toggle>
+        <mat-button-toggle value="compact">
+          <mat-icon>view_compact</mat-icon>
+          <span class="ml-1.5">Compact (Dense)</span>
+        </mat-button-toggle>
+      </mat-button-toggle-group>
+    </section>
+
+    <section posCyberSurface="card" class="flex flex-col gap-gap">
+      <div class="flex flex-wrap items-start justify-between gap-gap-sm">
+        <div class="section-heading mb-0!">
+          <h2 class="type-title">Cyber Accents &amp; Telemetry Colors</h2>
+          <p class="type-body text-on-surface-variant">
+            Select a preset or override individual semantic seed colors live without rebuilding.
+          </p>
+        </div>
+        @if (hasCustomAccents()) {
+          <button type="button" matButton="outlined" (click)="onResetAccents()">
+            <mat-icon>restart_alt</mat-icon>
+            <span>Reset Accents</span>
+          </button>
+        }
+      </div>
+
+      <div class="grid grid-cols-1 gap-gap-sm sm:grid-cols-2">
+        @for (preset of accentPresets; track preset.id) {
+          <button
+            type="button"
+            posCyberSurface="panel"
+            class="preset-btn flex items-center justify-between gap-3 text-left transition-colors"
+            [class.is-active]="theme.accentPreset() === preset.id"
+            (click)="onPresetChange(preset.id)"
+          >
+            <span class="font-display text-sm font-bold">
+              {{ preset.label }}
+            </span>
+            @if (theme.accentPreset() === preset.id) {
+              <pos-status-badge tone="yasha" label="ACTIVE" size="sm" />
+            }
+          </button>
+        }
+      </div>
+
+      <div class="grid grid-cols-1 gap-gap-sm sm:grid-cols-2 lg:grid-cols-3">
+        @for (item of accentRoles; track item.role) {
+          <label
+            posCyberSurface="panel"
+            class="flex cursor-pointer items-center justify-between gap-3"
+          >
+            <div class="min-w-0">
+              <span class="block truncate font-mono text-xs font-bold uppercase">
+                {{ item.label }}
+              </span>
+              <span class="text-on-surface-variant font-mono text-[11px]">
+                {{ currentAccentValue(item) }}
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              @if (item.tone) {
+                <span
+                  class="h-3 w-3 rounded-full border"
+                  [posTone]="item.tone"
+                  posToneVariant="solid"
+                  aria-hidden="true"
+                ></span>
+              }
+              <input
+                type="color"
+                class="accent-color-input"
+                [value]="currentAccentValue(item)"
+                (input)="onCustomAccentPick(item.role, $any($event.target).value)"
+                [attr.aria-label]="'Customize ' + item.label + ' color'"
+              />
+            </div>
+          </label>
+        }
+      </div>
+    </section>
+
+    <section posCyberSurface="card" class="flex flex-col gap-gap">
       @let config = transitions.config();
-      <h2 class="type-title mb-2">{{ t('settings.routeAnimation') }}</h2>
-      <p class="type-body text-on-surface-variant">
-        <span>Currently</span>
-        <span
-          class="px-1 font-semibold text-green-500 uppercase"
-          [class.text-red-500]="!config.enabled"
-        >
-          {{ config.enabled ? 'enabled' : 'disabled' }}</span
-        >
-        <span class="text-on-surface font-semibold">
-          {{ config.preset.toUpperCase() }}
-        </span>
-      </p>
+      <div class="flex flex-wrap items-center justify-between gap-gap-sm">
+        <h2 class="type-title">{{ t('settings.routeAnimation') }}</h2>
+        <div class="flex items-center gap-2">
+          <pos-status-badge
+            [tone]="config.enabled ? 'yasha' : 'dagon'"
+            [label]="config.enabled ? 'ENABLED' : 'DISABLED'"
+            size="sm"
+          />
+          <pos-status-badge
+            tone="kaya"
+            [label]="config.preset"
+            size="sm"
+          />
+        </div>
+      </div>
+
       <div
-        class="border-outline-variant bg-surface mt-2 flex items-center justify-between rounded-md border p-4"
+        posCyberSurface="panel"
+        class="flex items-center justify-between gap-4"
       >
         <p class="text-on-surface-variant text-sm">
           {{ t('settings.toggleRouteAnimationLabel') }}
@@ -80,14 +207,15 @@
         <mat-slide-toggle
           [attr.aria-label]="t('settings.toggleRouteAnimationLabel')"
           [matTooltip]="t('settings.toggleRouteAnimationLabel')"
-          (change)="transitions.toggleEnabled()"
+          (change)="toggleTransitions()"
           [checked]="config.enabled"
         />
       </div>
+
       @if (config.enabled) {
         <mat-button-toggle-group
-          class="theme-mode-group mt-4"
-          [attr.aria-label]="t('settings.appearance')"
+          class="responsive-toggle-group three-up"
+          [attr.aria-label]="t('settings.routeAnimation')"
           [value]="config.preset"
           (change)="transitions.switchPreset($event.value)"
         >
@@ -100,7 +228,7 @@
       }
     </section>
 
-    <section class="settings-card lockscreen-settings-card">
+    <section posCyberSurface="card" class="flex flex-col gap-gap">
       <div class="section-heading">
         <h2 class="type-title">{{ t('settings.lockScreen') }}</h2>
         <p class="type-body text-on-surface-variant">
@@ -109,7 +237,7 @@
       </div>
 
       <div class="lockscreen-setting-list">
-        <div class="lockscreen-setting-row">
+        <div posCyberSurface="panel" class="lockscreen-setting-row">
           <div class="setting-copy">
             <h3>{{ t('settings.activeQueue') }}</h3>
             <p>{{ t('settings.activeQueueDescription') }}</p>
@@ -120,7 +248,7 @@
             (change)="lockscreen.showQueue.set($event.checked)"
           />
         </div>
-        <div class="lockscreen-setting-row">
+        <div posCyberSurface="panel" class="lockscreen-setting-row">
           <div class="setting-copy">
             <h3>{{ t('settings.shiftSummary') }}</h3>
             <p>{{ t('settings.shiftSummaryDescription') }}</p>
@@ -131,7 +259,7 @@
             (change)="lockscreen.showShiftSummary.set($event.checked)"
           />
         </div>
-        <div class="lockscreen-setting-row">
+        <div posCyberSurface="panel" class="lockscreen-setting-row">
           <div class="setting-copy">
             <h3>{{ t('settings.neonGrid') }}</h3>
             <p>{{ t('settings.neonGridDescription') }}</p>
@@ -142,7 +270,7 @@
             (change)="lockscreen.showGrid.set($event.checked)"
           />
         </div>
-        <div class="lockscreen-setting-row">
+        <div posCyberSurface="panel" class="lockscreen-setting-row">
           <div class="setting-copy">
             <h3>{{ t('settings.globe') }}</h3>
             <p>{{ t('settings.globeDescription') }}</p>

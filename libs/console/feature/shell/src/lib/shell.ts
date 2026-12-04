@@ -80,8 +80,4 @@ export class Shell {
       this.sidenav().close();
     }
   }
-
-  constructor() {
-    console.log('USER', this.auth.currentUser());
-  }
 }

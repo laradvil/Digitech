@@ -1,10 +1,13 @@
 @let selected = selectedId();
 @let onEdit = editMode();
 
-<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-  @for (cat of categories(); track cat.id) {
+<div class="grid grid-cols-1 gap-gap sm:grid-cols-2 xl:grid-cols-3">
+  @for (cat of categories(); track cat.id; let i = $index) {
     @let isSelected = selected === cat.id && onEdit;
     <mat-card
+      posInteractiveCard
+      [selected]="isSelected"
+      [posCascadeItem]="i"
       (click)="selectedId.set(cat.id)"
       [style.border-color]="isSelected ? cat.color : null"
       [style.box-shadow]="
@@ -15,7 +18,7 @@
             hexToRgba(cat.color, 0.25)
           : null
       "
-      class="pos-category-card pos-card-surface flex cursor-pointer flex-col justify-between overflow-hidden rounded-3xl! transition-all duration-200 hover:-translate-y-0.5"
+      class="pos-category-card pos-card-surface flex cursor-pointer flex-col justify-between overflow-hidden rounded-card!"
     >
       <div
         class="h-1 w-full shrink-0"
@@ -23,7 +26,7 @@
       ></div>
 
       @if (cat.imageUrl) {
-        <div class="relative h-28 w-full overflow-hidden bg-slate-950">
+        <div class="relative h-28 w-full overflow-hidden bg-surface-container-lowest">
           <img
             [src]="cat.imageUrl"
             [alt]="cat.name"
@@ -59,13 +62,11 @@
         </div>
       }
 
-      <!-- Card Content -->
-      <div class="flex flex-1 flex-col justify-between gap-3 p-4 pt-3.5">
+      <div class="flex flex-1 flex-col justify-between gap-3 p-card pt-3.5">
         <div class="flex items-start gap-3">
           <div
-            class="relative z-10 -mt-8 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/20 shadow-md"
+            class="category-icon-well relative z-10 -mt-8 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border shadow-1"
             [style.background-color]="cat.color"
-            style="color: #07090f"
           >
             <mat-icon class="text-[23px]!">{{ cat.icon }}</mat-icon>
           </div>
@@ -79,34 +80,24 @@
             <p
               class="text-on-surface-variant mt-0.5 truncate font-mono text-[11px]"
             >
-              "ROUTING"
+              ROUTING
             </p>
           </div>
         </div>
 
-        <!-- Card Footer -->
         <div
           class="border-outline-variant flex items-center justify-between border-t pt-2.5"
         >
           <span class="text-on-surface-variant font-mono text-xs font-semibold">
-            999 SKUs
+            {{ cat.code }}
           </span>
 
-          @if (cat.active) {
-            <span
-              class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-500"
-            >
-              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-              ACTIVE
-            </span>
-          } @else {
-            <p
-              class="inline-flex items-center gap-1.5 rounded-full bg-slate-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold"
-            >
-              <span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>
-              HIDDEN
-            </p>
-          }
+          <pos-status-badge
+            [tone]="cat.active ? 'yasha' : 'radiance'"
+            [pulse]="cat.active"
+            [label]="cat.active ? 'ACTIVE' : 'HIDDEN'"
+            size="sm"
+          />
         </div>
       </div>
     </mat-card>

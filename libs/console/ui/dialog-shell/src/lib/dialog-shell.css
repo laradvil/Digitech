@@ -1,95 +1,22 @@
-.pos-cyber-dialog {
-  --mat-dialog-container-shape: 2rem;
-
-  .mat-mdc-dialog-container .mdc-dialog__surface {
-    background-color: var(--mat-sys-surface-container) !important;
-    color: var(--mat-sys-on-surface) !important;
-    border: 1px solid var(--cyber-border-tech) !important;
-    box-shadow:
-      0 24px 60px rgba(0, 0, 0, 0.65),
-      /* var(--cyber-glow) !important; */
-    var(--mat-sys-primary) !important;
-    padding: 0 !important;
-    overflow: hidden !important;
-  }
-}
-
-.pos-dialog-backdrop-blur {
-  backdrop-filter: blur(18px);
-}
-
-pos-console-ui-dialog-shell {
+:host {
   display: block;
+}
 
-  .pos-dialog-shell {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    color: var(--mat-sys-on-surface);
-    border-radius: var(--mat-dialog-container-shape);
-  }
+.pos-dialog-shell {
+  font-family: var(--pos-font-sans);
+  color: var(--mat-sys-on-surface, var(--pos-sys-on-surface));
+  border-radius: var(--mat-dialog-container-shape, var(--pos-radius-dialog));
+}
 
-  .tone-badge-danger {
-    background-color: rgba(244, 63, 94, 0.14);
-    border-color: rgba(244, 63, 94, 0.45);
-    color: #fb7185;
-  }
-
-  .tone-badge-warning {
-    background-color: rgba(245, 158, 11, 0.14);
-    border-color: rgba(245, 158, 11, 0.45);
-    color: #fbbf24;
-  }
-
-  .tone-badge-info {
-    background-color: color-mix(
-      in srgb,
-      var(--mat-sys-primary) 14%,
-      transparent
-    );
-    border-color: var(--cyber-border-tech);
-    color: var(--mat-sys-primary);
-  }
-
-  .tone-icon-danger {
-    background-color: rgba(244, 63, 94, 0.15);
-    border-color: rgba(244, 63, 94, 0.4);
-    color: #f43f5e;
-  }
-
-  .tone-icon-warning {
-    background-color: rgba(245, 158, 11, 0.15);
-    border-color: rgba(245, 158, 11, 0.4);
-    color: #f59e0b;
-  }
-
-  .tone-icon-info {
-    background-color: color-mix(
-      in srgb,
-      var(--mat-sys-primary) 15%,
-      transparent
-    );
-    border-color: var(--cyber-border-tech);
-    color: var(--mat-sys-primary);
-  }
-
-  .cyber-primary-btn {
-    background-color: var(--mat-sys-primary) !important;
-    color: var(--mat-sys-on-primary) !important;
-    box-shadow: var(--cyber-glow) !important;
-  }
-
-  .cyber-primary-btn:disabled {
-    opacity: 0.4 !important;
-    box-shadow: none !important;
-  }
-
-  .cyber-danger-fill {
-    background-color: #f43f5e !important;
-    color: #ffffff !important;
-    box-shadow: 0 0 20px rgba(244, 63, 94, 0.32) !important;
-  }
-
-  .cyber-warning-fill {
-    background-color: #f59e0b !important;
-    color: #090d16 !important;
-  }
+.dialog-icon-well {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  flex-shrink: 0;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: var(--pos-radius-panel);
+  box-shadow: var(--shadow-1);
 }

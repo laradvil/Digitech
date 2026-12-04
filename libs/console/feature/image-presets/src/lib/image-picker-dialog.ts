@@ -1,9 +1,9 @@
-import { Component, inject, signal, ViewEncapsulation } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { form } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { NotificationService } from '@lib/console-core';
 import { ImagePresetsStore } from '@lib/console-data-access';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
 import { ImageSelectInput } from '@lib/console-ui-image-select-input';
@@ -23,13 +23,12 @@ export interface ImagePickerDialogData {
   selector: 'pos-console-feature-image-picker-dialog',
   templateUrl: './image-picker-dialog.html',
   styleUrl: './image-picker-dialog.css',
-  encapsulation: ViewEncapsulation.None,
   imports: [ImageSelectInput, DialogShell, MatIcon, MatButtonModule],
 })
 export class ImagePickerDialog {
   readonly data = inject<ImagePickerDialogData>(MAT_DIALOG_DATA);
   readonly store = inject(ImagePresetsStore);
-  readonly snackBar = inject(MatSnackBar);
+  private readonly notify = inject(NotificationService);
   readonly dialogRef =
     inject<MatDialogRef<ImagePickerDialog, ImagePickerDialogResult>>(
       MatDialogRef,
@@ -39,20 +38,20 @@ export class ImagePickerDialog {
 
   onAddImage = async (url: string) => {
     try {
-      const label = `${this.title}-${StringUtil.randomInRange(3)}`;
+      const label = `${this.title()}-${StringUtil.randomInRange(3)}`;
       await this.store.addItem({ url, label });
-      this.notify('Image added!');
+      this.notify.success('Image added!');
     } catch (e) {
-      this.notify(e);
+      this.notify.error(e);
     }
   };
 
   onRemoveImage = async (url: string) => {
     try {
       await this.store.removeItem(url);
-      this.notify('Image removed!');
+      this.notify.success('Image removed!');
     } catch (e) {
-      this.notify(e);
+      this.notify.error(e);
     }
   };
 
@@ -66,22 +65,5 @@ export class ImagePickerDialog {
     } else {
       this.dialogRef.close({ selectedUrl: this.form().value() });
     }
-  }
-
-  private notify(input: string | unknown): void {
-    const message =
-      typeof input === 'string'
-        ? input
-        : input instanceof Error
-          ? input.message
-          : 'Unknown error';
-    const containerClass =
-      input instanceof Error ? 'container-error' : 'container-primary';
-    this.snackBar.open(message, 'OK', {
-      duration: 5_000,
-      panelClass: ['pos-snack-bar-panel', containerClass],
-      horizontalPosition: 'center',
-      verticalPosition: 'bottom',
-    });
   }
 }

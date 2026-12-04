@@ -1,0 +1,233 @@
+<input
+  [matDatepicker]="datePicker"
+  [value]="selectedDateAsDate()"
+  (dateChange)="onDatePicked($event)"
+  class="sr-only"
+  tabindex="-1"
+  aria-hidden="true"
+/>
+<mat-datepicker #datePicker [touchUi]="true" />
+
+<section
+  posCyberSurface="panel"
+  class="flex flex-col gap-gap md:flex-row md:items-center md:justify-between"
+>
+  <nav
+    class="bg-surface-container border-outline-variant grid w-full grid-cols-3 items-center gap-gap-sm rounded-full border p-1 lg:flex lg:w-auto"
+    aria-label="Orders status tab"
+  >
+    @let status = selectedStatus();
+    <button
+      type="button"
+      matButton="text"
+      (click)="statusChange.emit('PENDING')"
+      class="status-tab-btn uppercase!"
+      [posTone]="'kaya'"
+      [posToneVariant]="status === 'PENDING' ? 'solid' : null"
+      [class.is-active]="status === 'PENDING'"
+    >
+      <mat-icon>pending_actions</mat-icon>
+      <span class="hidden font-mono font-bold tracking-widest md:inline">
+        Active
+      </span>
+      <span class="tab-count font-mono">{{ counts().active }}</span>
+    </button>
+
+    <button
+      type="button"
+      matButton="text"
+      (click)="statusChange.emit('PAID')"
+      class="status-tab-btn uppercase!"
+      [posTone]="'yasha'"
+      [posToneVariant]="status === 'PAID' ? 'solid' : null"
+      [class.is-active]="status === 'PAID'"
+    >
+      <mat-icon>task_alt</mat-icon>
+      <span class="hidden font-mono font-bold tracking-widest md:inline">
+        Completed
+      </span>
+      <span class="tab-count font-mono">{{ counts().completed }}</span>
+    </button>
+
+    <button
+      type="button"
+      matButton="text"
+      (click)="statusChange.emit('CANCELED')"
+      class="status-tab-btn uppercase!"
+      [posTone]="'dagon'"
+      [posToneVariant]="status === 'CANCELED' ? 'solid' : null"
+      [class.is-active]="status === 'CANCELED'"
+    >
+      <mat-icon>cancel</mat-icon>
+      <span class="hidden font-mono font-bold tracking-widest md:inline">
+        Canceled
+      </span>
+      <span class="tab-count font-mono">{{ counts().canceled }}</span>
+    </button>
+  </nav>
+
+  <div
+    class="flex w-full items-center justify-between gap-gap-sm sm:justify-start lg:w-auto"
+  >
+    <button
+      type="button"
+      title="Previous day"
+      aria-label="Previous day"
+      class="bg-surface-container hover:bg-surface-container-high border-outline-variant text-on-surface shrink-0 rounded-full border"
+      matIconButton
+      (click)="previousDay.emit()"
+    >
+      <mat-icon>chevron_left</mat-icon>
+    </button>
+
+    <button
+      type="button"
+      matButton="outlined"
+      class="bg-surface-container hover:bg-surface-container-high border-outline-variant min-w-0 flex-1 rounded-full! lg:flex-initial"
+      [matMenuTriggerFor]="dateMenu"
+    >
+      <span class="text-on-surface flex items-center gap-2 truncate font-bold">
+        <mat-icon matIconPrefix>calendar_month</mat-icon>
+        <span class="truncate">{{ displayDateLabel() }}</span>
+        <mat-icon matIconSuffix>expand_more</mat-icon>
+      </span>
+    </button>
+
+    <button
+      type="button"
+      title="Next day"
+      aria-label="Next day"
+      class="bg-surface-container hover:bg-surface-container-high border-outline-variant text-on-surface shrink-0 rounded-full border"
+      matIconButton
+      (click)="nextDay.emit()"
+    >
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+
+    <mat-menu #dateMenu="matMenu" xPosition="before">
+      <div
+        class="border-outline-variant text-on-surface-variant border-b px-4 py-2 text-[10px] font-bold tracking-widest uppercase"
+      >
+        Quick Timeframe
+      </div>
+
+      <div class="flex flex-col gap-1 px-2 py-2">
+        <button
+          mat-menu-item
+          (click)="dateRangeModeChange.emit('today')"
+          [class.active-menu-option]="dateFilterMode() === 'today'"
+        >
+          <mat-icon>today</mat-icon>
+          <span class="font-mono">Today</span>
+        </button>
+
+        <button
+          mat-menu-item
+          (click)="dateRangeModeChange.emit('yesterday')"
+          [class.active-menu-option]="dateFilterMode() === 'yesterday'"
+        >
+          <mat-icon>history</mat-icon>
+          <span class="font-mono">Yesterday</span>
+        </button>
+
+        <button
+          mat-menu-item
+          (click)="dateRangeModeChange.emit('last_week')"
+          [class.active-menu-option]="dateFilterMode() === 'last_week'"
+        >
+          <mat-icon>date_range</mat-icon>
+          <span class="font-mono">Last week</span>
+        </button>
+
+        <button
+          mat-menu-item
+          (click)="dateRangeModeChange.emit('last_month')"
+          [class.active-menu-option]="dateFilterMode() === 'last_month'"
+        >
+          <mat-icon>calendar_view_month</mat-icon>
+          <span class="font-mono">Last month</span>
+        </button>
+      </div>
+
+      <div
+        class="border-outline-variant text-on-surface-variant border-t px-4 pt-3 pb-1 text-[10px] font-bold tracking-widest uppercase"
+      >
+        Specific Date
+      </div>
+
+      <div class="p-1">
+        <button
+          mat-menu-item
+          (click)="datePicker.open()"
+          [class.active-menu-option]="dateFilterMode() === 'custom'"
+        >
+          <mat-icon>edit_calendar</mat-icon>
+          <span class="font-mono text-nowrap">Choose date</span>
+        </button>
+      </div>
+    </mat-menu>
+  </div>
+</section>
+
+<div
+  class="mt-gap flex flex-col gap-gap-sm px-2 text-xs font-semibold tracking-wider sm:flex-row sm:items-center sm:justify-between sm:text-sm"
+>
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+    <span class="text-on-surface-variant uppercase">
+      Showing {{ visibleCount() }} {{ statusSummaryLabel() }}
+      {{ visibleCount() === 1 ? 'order' : 'orders' }}
+    </span>
+    <span class="text-on-surface-variant">
+      TAB VOLUME:
+      <span class="text-primary font-mono font-bold">
+        {{ totalVolume() | posCurrency }}
+      </span>
+    </span>
+  </div>
+
+  @if (selectedStatus() === 'PENDING') {
+    <div>
+      <button
+        matButton="outlined"
+        type="button"
+        [matMenuTriggerFor]="activeSortMenu"
+        aria-label="Sort active orders"
+      >
+        <mat-icon>sort</mat-icon>
+        <span class="uppercase">{{ activeOrderSortLabel() }}</span>
+      </button>
+      <mat-menu #activeSortMenu="matMenu">
+        <button
+          mat-menu-item
+          role="menuitemradio"
+          [attr.aria-checked]="activeOrderSort() === 'time-desc'"
+          [class.active-menu-option]="activeOrderSort() === 'time-desc'"
+          (click)="sortChange.emit('time-desc')"
+        >
+          <mat-icon>south</mat-icon>
+          <span>NEWEST FIRST</span>
+        </button>
+        <button
+          mat-menu-item
+          role="menuitemradio"
+          [attr.aria-checked]="activeOrderSort() === 'time-asc'"
+          [class.active-menu-option]="activeOrderSort() === 'time-asc'"
+          (click)="sortChange.emit('time-asc')"
+        >
+          <mat-icon>north</mat-icon>
+          <span>OLDEST FIRST</span>
+        </button>
+        <button
+          mat-menu-item
+          role="menuitemradio"
+          [attr.aria-checked]="activeOrderSort() === 'status'"
+          [class.active-menu-option]="activeOrderSort() === 'status'"
+          (click)="sortChange.emit('status')"
+        >
+          <mat-icon>sort_by_alpha</mat-icon>
+          <span>STATUS/PENDING FIRST</span>
+        </button>
+      </mat-menu>
+    </div>
+  }
+</div>

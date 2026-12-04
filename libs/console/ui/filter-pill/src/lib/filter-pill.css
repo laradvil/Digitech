@@ -1,25 +1,39 @@
-pos-console-ui-filter-pill {
-  --mat-form-field-outlined-container-shape: 1.8rem;
-
+:host {
+  --mat-form-field-outlined-container-shape: var(--pos-radius-dialog);
   display: block;
+}
 
-  .filter-chip-active {
-    background-color: color-mix(
-      in srgb,
-      var(--mat-sys-primary) 16%,
-      transparent
-    );
-    color: var(--mat-sys-primary);
-    border-color: var(--mat-sys-primary);
-  }
+.filter-chip {
+  min-height: var(--pos-chip-h, 2.5rem);
+  padding-inline: 1.25rem;
+  padding-block: 0.5rem;
+}
 
-  .filter-chip-idle {
-    background-color: var(--mat-sys-surface-container-high);
-    color: var(--mat-sys-on-surface-variant);
-    border-color: var(--mat-sys-outline-variant);
-  }
+.filter-chip-active {
+  background-color: color-mix(
+    in srgb,
+    var(--mat-sys-primary, var(--pos-sys-primary)) 16%,
+    transparent
+  );
+  color: var(--mat-sys-primary, var(--pos-sys-primary));
+  border-color: var(--mat-sys-primary, var(--pos-sys-primary));
+}
 
-  .filter-chip-idle:hover {
-    color: var(--mat-sys-on-surface);
-  }
+.filter-chip-idle {
+  background-color: var(
+    --mat-sys-surface-container-high,
+    var(--pos-sys-surface-container-high)
+  );
+  color: var(
+    --mat-sys-on-surface-variant,
+    var(--pos-sys-on-surface-variant)
+  );
+  border-color: var(
+    --mat-sys-outline-variant,
+    var(--pos-sys-outline-variant)
+  );
+}
+
+.filter-chip-idle:hover {
+  color: var(--mat-sys-on-surface, var(--pos-sys-on-surface));
 }

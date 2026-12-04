@@ -1,16 +1,22 @@
-import { Component, input, model, ViewEncapsulation } from '@angular/core';
+import { Component, input, model } from '@angular/core';
 import { MatRipple } from '@angular/material/core';
 import { MatIcon } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
 import { ProductCategory } from '@lib/shared-domain';
+import { PosCyberSurfaceDirective, StatusBadge } from '@lib/shared-ui';
 import { StringUtil } from '@lib/shared-utils';
 
 @Component({
   selector: 'pos-console-feature-product-categories-table',
   styleUrl: './categories-table.css',
   templateUrl: './categories-table.html',
-  encapsulation: ViewEncapsulation.None,
-  imports: [MatIcon, MatRipple, MatTableModule],
+  imports: [
+    MatIcon,
+    MatRipple,
+    MatTableModule,
+    PosCyberSurfaceDirective,
+    StatusBadge,
+  ],
 })
 export class CategoriesTable {
   readonly categories = input.required<ProductCategory[]>();
@@ -19,7 +25,7 @@ export class CategoriesTable {
 
   readonly displayedColumns = ['category', 'code', 'visual', 'skus', 'status'];
 
-  hexToRgba(hex: string, alpha: number) {
+  hexToRgba(hex: string, alpha: number): string {
     return StringUtil.hexToRgba(hex, alpha);
   }
 }

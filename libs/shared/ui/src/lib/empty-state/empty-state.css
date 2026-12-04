@@ -1,0 +1,35 @@
+:host {
+  display: block;
+}
+
+.empty-state-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--pos-space-gap);
+  padding-block: clamp(2rem, 6vh, 3.5rem);
+  padding-inline: var(--pos-space-card);
+}
+
+.empty-icon-well {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: var(--pos-radius-panel);
+}
+
+.empty-icon-well mat-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 1.75rem;
+}
+
+.actions-slot:empty {
+  display: none;
+}

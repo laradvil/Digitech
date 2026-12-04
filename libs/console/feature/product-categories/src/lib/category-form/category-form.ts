@@ -5,7 +5,6 @@ import {
   inject,
   model,
   signal,
-  ViewEncapsulation,
 } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
@@ -15,8 +14,8 @@ import { MatIcon } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { NotificationService } from '@lib/console-core';
 import {
   ImagePresetsStore,
   ProductCategoriesStore,
@@ -41,6 +40,7 @@ import {
   PRODUCT_CATEGORY_COLOR_PRESETS,
 } from '@lib/shared-domain';
 import { ObjectUtil } from '@lib/shared-utils';
+import { PosToneDirective } from '@lib/shared-ui';
 
 type FormValue = AddProductCategory;
 
@@ -48,7 +48,6 @@ type FormValue = AddProductCategory;
   selector: 'pos-console-feature-product-category-form',
   styleUrl: 'category-form.css',
   templateUrl: 'category-form.html',
-  encapsulation: ViewEncapsulation.None,
   imports: [
     MatFormFieldModule,
     MatInputModule,
@@ -58,6 +57,7 @@ type FormValue = AddProductCategory;
     MatProgressSpinner,
     MatIcon,
     FormField,
+    PosToneDirective,
     SimpleItemCard,
     ImageSelectInput,
     ColorInput,
@@ -68,7 +68,7 @@ export class CategoryForm {
   readonly repo = inject(ProductCategoryRepo);
   readonly store = inject(ProductCategoriesStore);
   readonly imageStore = inject(ImagePresetsStore);
-  readonly snackBar = inject(MatSnackBar);
+  private readonly notify = inject(NotificationService);
 
   readonly category = model.required<ProductCategory | null>();
   readonly editMode = computed(() => Boolean(this.category()?.id));
@@ -93,27 +93,27 @@ export class CategoryForm {
   async addColor(input: ColorPreset) {
     await this.store.addColor(input);
     this.form.color().value.set(input.hex);
-    this.notify('Color added.');
+    this.notify.success('Color added.');
   }
 
   async removeIcon(input: string) {
     await this.store.removeIcon(input);
     const newSelected = this.store.icons()[0];
     this.form.icon().value.set(newSelected);
-    this.notify('Icon removed.');
+    this.notify.info('Icon removed.');
   }
 
   async addIcon(input: PosIcon) {
     await this.store.addIcon(input);
-    this.form.color().value.set(input);
-    this.notify('Icon added.');
+    this.form.icon().value.set(input);
+    this.notify.success('Icon added.');
   }
 
   async removeColor(hex: string) {
     await this.store.removeColor(hex);
     const newSelected = this.store.colors()[0].hex;
     this.form.color().value.set(newSelected);
-    this.notify('Color removed.');
+    this.notify.info('Color removed.');
   }
 
   async onAddImage(url: string) {
@@ -121,14 +121,14 @@ export class CategoryForm {
     await this.imageStore.addItem({ url, label });
     this.form.imageUrl().value.set(url);
     this.form.imageUrl().markAsDirty();
-    this.notify('Image added!');
+    this.notify.success('Image added!');
   }
 
   async onRemoveImage(url: string) {
     await this.imageStore.removeItem(url);
     this.form.imageUrl().value.set('');
     this.form.imageUrl().markAsDirty();
-    this.notify('Image removed!');
+    this.notify.info('Image removed!');
   }
 
   async submit(e: Event) {
@@ -139,13 +139,13 @@ export class CategoryForm {
     if (this.editMode() && id) {
       await this.store.patchItem(id, formValue);
       this.isSubmitting.set(false);
-      this.notify('Item updated successfully!');
+      this.notify.success('Item updated successfully!');
     } else {
       // TODO: adjust payload on BE
       const resp = await this.store.addItem(formValue);
       this.category.set(resp);
       this.isSubmitting.set(false);
-      this.notify('Item added successfully!');
+      this.notify.success('Item added successfully!');
     }
   }
 
@@ -187,28 +187,11 @@ export class CategoryForm {
       const list = this.store.items();
       if (list.length) this.category.set(list[0]);
       this.isSubmitting.set(false);
-      this.notify('Item removed successfully!');
+      this.notify.success('Item removed successfully!');
     } catch (error) {
       this.isSubmitting.set(false);
-      this.notify(error);
+      this.notify.error(error);
     }
-  }
-
-  private notify(input: string | unknown): void {
-    const message =
-      typeof input === 'string'
-        ? input
-        : input instanceof Error
-          ? input.message
-          : 'Unknown error';
-    const containerClass =
-      input instanceof Error ? 'container-error' : 'container-primary';
-    this.snackBar.open(message, 'OK', {
-      duration: 5_000,
-      panelClass: ['pos-snack-bar-panel', containerClass],
-      horizontalPosition: 'center',
-      verticalPosition: 'bottom',
-    });
   }
 
   #setDefaultValue(): void {

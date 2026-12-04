@@ -1,10 +1,4 @@
-import {
-  booleanAttribute,
-  Component,
-  input,
-  model,
-  ViewEncapsulation,
-} from '@angular/core';
+import { booleanAttribute, Component, input, model } from '@angular/core';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIcon } from '@angular/material/icon';
 import { ViewLayout } from '@lib/shared-domain';
@@ -23,7 +17,6 @@ export type TabOptions = readonly TabOption[];
   selector: 'pos-console-ui-simple-tabs',
   styleUrl: './simple-tabs.css',
   templateUrl: './simple-tabs.html',
-  encapsulation: ViewEncapsulation.None,
   imports: [MatIcon, MatButtonToggleModule],
 })
 export class SimpleTabs {

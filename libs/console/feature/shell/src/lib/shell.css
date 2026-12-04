@@ -1,11 +1,14 @@
 :host {
-  --topbar-h: 4.5rem;
+  --topbar-h: var(--pos-topbar-h, 4.5rem);
 
   /* Toolbar and navigation drawer */
   --mat-toolbar-standard-height: var(--topbar-h);
   --mat-toolbar-mobile-height: var(--topbar-h);
-  --mat-toolbar-container-background-color: var(--mat-sys-surface-container);
-  --mat-sidenav-container-width: 20rem;
+  --mat-toolbar-container-background-color: var(
+    --mat-sys-surface-container,
+    var(--pos-sys-surface-container)
+  );
+  --mat-sidenav-container-width: min(82vw, var(--pos-sidenav-w, 18rem));
 
   mat-sidenav {
     --mat-sidenav-container-shape: 0;

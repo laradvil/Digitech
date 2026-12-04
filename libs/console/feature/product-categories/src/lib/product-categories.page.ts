@@ -1,25 +1,11 @@
-import { NgTemplateOutlet } from '@angular/common';
-import {
-  Component,
-  computed,
-  inject,
-  signal,
-  ViewEncapsulation,
-} from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatButtonToggleModule } from '@angular/material/button-toggle';
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatTableModule } from '@angular/material/table';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { BreakpointService, RouteTransitionService } from '@lib/console-core';
+import {
+  BreakpointService,
+  NotificationService,
+  RouteTransitionService,
+} from '@lib/console-core';
 import { ProductCategoriesStore } from '@lib/console-data-access';
 import { FilterPill } from '@lib/console-ui-filter-pill';
 import { SimpleSearch } from '@lib/console-ui-simple-search';
@@ -29,6 +15,13 @@ import {
   ProductCategoryVisibility,
   ViewLayout,
 } from '@lib/shared-domain';
+import {
+  EmptyState,
+  LoadingState,
+  PageHeader,
+  PosCyberSurfaceDirective,
+  StatusBadge,
+} from '@lib/shared-ui';
 
 import { CategoriesGrid } from './categories-grid/categories-grid';
 import { CategoriesTable } from './categories-table/categories-table';
@@ -43,45 +36,38 @@ type FilterOptions = readonly {
   selector: 'pos-console-feature-product-categories-page',
   templateUrl: './product-categories.page.html',
   styleUrl: './product-categories.page.css',
-  encapsulation: ViewEncapsulation.None,
   imports: [
-    NgTemplateOutlet,
-    ReactiveFormsModule,
-    MatToolbarModule,
-    MatButtonModule,
-    MatIconModule,
-    MatButtonToggleModule,
-    MatTableModule,
-    MatCardModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-    MatSlideToggleModule,
-    MatTooltipModule,
-    MatSnackBarModule,
-
-    FilterPill,
-    SimpleTabs,
-    SimpleSearch,
     CategoriesGrid,
     CategoriesTable,
     CategoryForm,
+    EmptyState,
+    FilterPill,
+    LoadingState,
+    MatButtonModule,
+    MatIconModule,
+    PageHeader,
+    PosCyberSurfaceDirective,
+    SimpleSearch,
+    SimpleTabs,
+    StatusBadge,
   ],
 })
 export class ProductCategoriesPage {
   readonly bp = inject(BreakpointService);
-  readonly snackBar = inject(MatSnackBar);
+  private readonly notify = inject(NotificationService);
   readonly transitions = inject(RouteTransitionService);
   readonly store = inject(ProductCategoriesStore);
+
   readonly totalItems = computed(() => {
     if (!this.store.resource.hasValue()) return 0;
-    // TODO: get total from all categories without fitler;
     return this.store.resource.value().items.length;
   });
+
   readonly tabOptions: TabOptions = [
     { label: 'Grid', value: 'grid', icon: 'grid_view' },
     { label: 'Compact', value: 'compact', icon: 'table_rows' },
   ];
+
   readonly filterOptions: FilterOptions = [
     { label: 'All Categories', value: 'all' },
     { label: 'Active', value: 'active' },
@@ -93,55 +79,50 @@ export class ProductCategoriesPage {
   readonly editMode = signal(false);
   readonly selectedCategoryId = signal<string>('cat-101');
 
-  protected toggleLayout(mode: ViewLayout): void {
-    this.transitions.run(() => this.viewLayout.set(mode));
-  }
-
   readonly selectedCategory = computed(
     () =>
       this.store.items().find((c) => c.id === this.selectedCategoryId()) ??
       null,
   );
 
+  private cachedPrevious?: ProductCategory | null;
+
+  constructor() {
+    if (this.store.resource.hasValue()) {
+      const first = this.store.resource.value().items[0];
+      if (first) {
+        this.selectCategory(first);
+      }
+    }
+  }
+
+  protected toggleLayout(mode: ViewLayout): void {
+    this.transitions.run(() => this.viewLayout.set(mode));
+  }
+
   selectCategory(cat: ProductCategory): void {
     this.selectedCategoryId.set(cat.id);
     this.editMode.set(true);
   }
 
-  private __cachedPrevious?: ProductCategory | null;
-
   enterCreateMode(): void {
-    this.__cachedPrevious = this.selectedCategory();
+    this.cachedPrevious = this.selectedCategory();
     this.selectedCategoryId.set('');
     this.editMode.set(false);
   }
 
   cancelCreateMode(): void {
-    const previousSelected = this.__cachedPrevious || this.store.items()[0];
-    this.selectCategory(previousSelected);
-    this.__cachedPrevious = null;
+    const previousSelected = this.cachedPrevious || this.store.items()[0];
+    if (previousSelected) {
+      this.selectCategory(previousSelected);
+    }
+    this.cachedPrevious = null;
   }
 
   deleteSelectedCategory(): void {
     const target = this.selectedCategory();
     if (!this.store.resource.hasValue() || !target?.id) return;
     this.store.removeItem(target.id);
-    this.notify(`REMOVED: ${target?.name.toUpperCase() ?? 'NODE'}`);
-  }
-
-  // TODO: move to form comp
-  private notify(message: string): void {
-    this.snackBar.open(message, 'OK', {
-      duration: 2600,
-      horizontalPosition: 'center',
-      verticalPosition: 'bottom',
-    });
-  }
-
-  constructor() {
-    if (this.store.resource.hasValue()) {
-      const first = this.store.resource.value().items[0];
-      this.selectCategory(first);
-    }
+    this.notify.success(`Removed: ${target.name.toUpperCase()}`);
   }
 }

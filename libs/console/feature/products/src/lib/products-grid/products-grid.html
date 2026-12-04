@@ -1,5 +1,5 @@
 <div
-  class="pos-corner-bracket grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4"
+  class="pos-corner-bracket grid grid-cols-1 gap-gap sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
 >
   @for (item of store.items(); track item.id; let i = $index) {
     @defer (on viewport; when i < 4) {
@@ -7,14 +7,18 @@
         tabindex="0"
         role="button"
         appearance="outlined"
+        posInteractiveCard
+        [posCascadeItem]="i"
         (keydown.enter)="open.emit(item)"
         [class.opacity-75]="!item.isActive"
         [class.grayscale-85]="!item.isActive"
         (click)="open.emit(item)"
         matRipple
-        class="pos-product-card group transform-color flex h-80 cursor-pointer flex-col justify-between overflow-hidden duration-200"
+        class="pos-product-card group flex h-80 cursor-pointer flex-col justify-between overflow-hidden rounded-card!"
       >
-        <div class="relative h-44 w-full overflow-hidden bg-slate-950">
+        <div
+          class="relative h-44 w-full overflow-hidden bg-surface-container-lowest"
+        >
           @if (item.imageUrl; as imageUrl) {
             <img
               [src]="imageUrl"
@@ -25,22 +29,23 @@
           } @else {
             @let cat = catStore.itemsMap()[item.categoryIds[0]];
             @if (cat?.icon) {
-              <div class="flex items-center gap-1.5">
+              <div class="flex h-full items-center justify-center">
                 <mat-icon
                   class="icon-placeholder transition-transform duration-200 group-hover:scale-110"
-                  >{{ cat.icon }}</mat-icon
                 >
+                  {{ cat.icon }}
+                </mat-icon>
               </div>
             }
           }
-          <div
-            class="absolute inset-0 bg-linear-to-t from-[#090B12] via-black/25 to-transparent"
-          ></div>
+          <div class="card-scrim absolute inset-0"></div>
+
           <span
-            class="absolute top-3 left-3 rounded-lg border border-white/15 bg-black/65 px-2.5 py-1 font-mono text-[10px] font-bold text-white backdrop-blur-md"
+            class="sku-chip absolute top-3 left-3 rounded-lg border px-2.5 py-1 font-mono text-[10px] font-bold backdrop-blur-md"
           >
             {{ item.sku }}
           </span>
+
           <button
             type="button"
             (click)="$event.stopPropagation(); store.toggleItemVisibility(item)"
@@ -49,17 +54,17 @@
                 ? 'Product active — click to hide'
                 : 'Product hidden — click to activate'
             "
-            class="absolute top-3 right-3 flex cursor-pointer items-center gap-1.5 rounded-full border border-white px-3 py-1.25 font-mono text-xs font-bold text-white backdrop-blur-md transition-all"
-            [class.bg-emerald-500/40]="item.isActive"
-            [class.bg-amber-500/40]="!item.isActive"
+            class="absolute top-3 right-3 cursor-pointer"
           >
-            <span
-              class="size-1.5 rounded-full"
-              [class.bg-emerald-400]="item.isActive"
-              [class.bg-amber-400]="!item.isActive"
-            ></span>
-            <span>{{ item.isActive ? 'ACTIVE' : 'HIDDEN' }}</span>
+            <pos-status-badge
+              [tone]="item.isActive ? 'yasha' : 'radiance'"
+              variant="solid"
+              [pulse]="item.isActive"
+              [label]="item.isActive ? 'ACTIVE' : 'HIDDEN'"
+              size="sm"
+            />
           </button>
+
           <div
             class="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2"
           >
@@ -70,15 +75,15 @@
             </span>
             <span
               class="rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold backdrop-blur-md"
-              [class.stock-pill-normal]="item.stock > 10"
-              [class.stock-pill-low]="item.stock <= 10"
+              [posTone]="item.stock > 10 ? 'yasha' : 'radiance'"
+              posToneVariant="soft"
             >
               {{ item.stock }} IN STOCK
             </span>
           </div>
         </div>
 
-        <div class="flex flex-1 flex-col justify-between gap-3 p-4">
+        <div class="flex flex-1 flex-col justify-between gap-3 p-card">
           <div>
             <h3
               class="font-display text-on-surface group-hover:text-primary line-clamp-1 text-base font-bold transition-colors"
@@ -93,7 +98,7 @@
           </div>
 
           <div
-            class="border-outline-variant flex flex-col gap-2.5 border-t pt-2.5"
+            class="border-outline-variant flex flex-col gap-2 border-t pt-2.5"
           >
             <div class="flex flex-wrap items-center gap-1.5">
               @let catMap = catStore.itemsMap();
@@ -117,7 +122,9 @@
             <div
               class="text-on-surface-variant flex items-center justify-between font-mono text-[11px]"
             >
-              <span>{{ item.createdAt | date: 'MMM d, y' }}</span>
+              <span>
+                {{ item.createdAt | date: 'MMM d, y' : undefined : i18n.locale() }}
+              </span>
               <span
                 class="text-primary inline-flex items-center gap-0.5 font-semibold"
               >
@@ -134,7 +141,7 @@
       <mat-card
         appearance="outlined"
         aria-hidden="true"
-        class="m3-card-surface min-h-80 animate-pulse rounded-3xl!"
+        class="bg-surface-container min-h-80 animate-pulse rounded-card!"
       />
     }
   }

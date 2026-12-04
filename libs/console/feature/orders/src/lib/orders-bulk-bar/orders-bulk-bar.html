@@ -1,0 +1,41 @@
+<div class="bulk-actions-panel" aria-label="Selected order actions">
+  <div class="selection-summary">
+    <span class="selection-count font-mono" [posTone]="'kaya'" posToneVariant="soft">
+      {{ selectedCount() }}
+    </span>
+    <span>SELECTED</span>
+    <button matButton="text" type="button" (click)="clearSelection.emit()">
+      CLEAR
+    </button>
+  </div>
+
+  <div class="bulk-action-buttons">
+    <button
+      matButton="filled"
+      type="button"
+      [posTone]="'yasha'"
+      [disabled]="pendingCount() === 0"
+      (click)="confirmSelected.emit()"
+    >
+      <span>CONFIRM ({{ pendingCount() }})</span>
+    </button>
+    <button
+      matButton="tonal"
+      type="button"
+      [posTone]="'dagon'"
+      [disabled]="cancelableCount() === 0"
+      (click)="cancelSelected.emit()"
+    >
+      <span>CANCEL ({{ cancelableCount() }})</span>
+    </button>
+    <button
+      type="button"
+      matButton="outlined"
+      [disabled]="printableCount() === 0"
+      (click)="printSelected.emit()"
+    >
+      <mat-icon>print</mat-icon>
+      <span>PRINT ({{ printableCount() }})</span>
+    </button>
+  </div>
+</div>

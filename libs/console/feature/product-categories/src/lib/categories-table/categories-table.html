@@ -1,14 +1,12 @@
 @let selected = selectedId();
 @let onEdit = editMode() === true;
 
-<div class="pos-card-surface overflow-hidden rounded-3xl">
+<div posCyberSurface="panel" class="overflow-hidden p-0!">
   <div class="overflow-x-auto">
     <mat-table [dataSource]="categories()" class="pos-mat-table">
       <ng-container matColumnDef="category">
-        <mat-header-cell mat-header-cell *matHeaderCellDef>
-          Category
-        </mat-header-cell>
-        <mat-cell mat-cell *matCellDef="let cat">
+        <mat-header-cell *matHeaderCellDef>Category</mat-header-cell>
+        <mat-cell *matCellDef="let cat">
           <div class="flex items-center gap-3 py-1">
             <span
               class="h-8 w-1.5 shrink-0 rounded-full"
@@ -18,7 +16,7 @@
               <img
                 [src]="cat.imageUrl"
                 [alt]="cat.name"
-                class="h-9 w-9 shrink-0 rounded-xl border border-white/15 object-cover"
+                class="border-outline-variant h-9 w-9 shrink-0 rounded-xl border object-cover"
               />
             } @else {
               <div
@@ -26,9 +24,9 @@
                 [style.background-color]="hexToRgba(cat.color, 0.16)"
                 [style.color]="cat.color"
               >
-                <mat-icon class="h-min! w-min! text-[18px]!">{{
-                  cat.icon
-                }}</mat-icon>
+                <mat-icon class="h-min! w-min! text-[18px]!">
+                  {{ cat.icon }}
+                </mat-icon>
               </div>
             }
             <div class="min-w-0">
@@ -55,14 +53,10 @@
       </ng-container>
 
       <ng-container matColumnDef="code">
-        <mat-header-cell
-          mat-header-cell
-          *matHeaderCellDef
-          class="hidden sm:table-cell"
-        >
+        <mat-header-cell *matHeaderCellDef class="hidden sm:table-cell">
           Code
         </mat-header-cell>
-        <mat-cell mat-cell *matCellDef="let cat" class="hidden sm:table-cell">
+        <mat-cell *matCellDef="let cat" class="hidden sm:table-cell">
           <span
             class="bg-surface-container-high text-on-surface-variant rounded-lg px-2.5 py-1 font-mono text-xs whitespace-nowrap"
           >
@@ -71,30 +65,11 @@
         </mat-cell>
       </ng-container>
 
-      <ng-container matColumnDef="routing">
-        <mat-header-cell
-          mat-header-cell
-          *matHeaderCellDef
-          class="hidden xl:table-cell"
-        >
-          POS Routing
-        </mat-header-cell>
-        <mat-cell mat-cell *matCellDef="let cat" class="hidden xl:table-cell">
-          <span class="font-mono text-xs text-(--mat-sys-on-surface-variant)">
-            {{ cat.routing }}
-          </span>
-        </mat-cell>
-      </ng-container>
-
       <ng-container matColumnDef="visual">
-        <mat-header-cell
-          mat-header-cell
-          *matHeaderCellDef
-          class="hidden md:table-cell"
-        >
+        <mat-header-cell *matHeaderCellDef class="hidden md:table-cell">
           Visual Mode
         </mat-header-cell>
-        <mat-cell mat-cell *matCellDef="let cat" class="hidden md:table-cell">
+        <mat-cell *matCellDef="let cat" class="hidden md:table-cell">
           <div
             class="text-on-surface-variant flex items-center gap-1.5 font-mono text-xs"
           >
@@ -104,19 +79,18 @@
             >
               {{ cat.icon }}
             </mat-icon>
-            <span class="text-nowrap">{{
-              cat.imageUrl ? 'IMG + ICON' : 'ICON ONLY'
-            }}</span>
+            <span class="text-nowrap">
+              {{ cat.imageUrl ? 'IMG + ICON' : 'ICON ONLY' }}
+            </span>
           </div>
         </mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="skus">
-        <mat-header-cell mat-header-cell *matHeaderCellDef class="text-right!">
+        <mat-header-cell *matHeaderCellDef class="text-right!">
           SKUs
         </mat-header-cell>
         <mat-cell
-          mat-cell
           *matCellDef="let cat"
           class="text-on-surface text-right! font-mono text-xs font-bold"
         >
@@ -125,24 +99,14 @@
       </ng-container>
 
       <ng-container matColumnDef="status">
-        <mat-header-cell mat-header-cell *matHeaderCellDef>
-          Status
-        </mat-header-cell>
-        <mat-cell mat-cell *matCellDef="let cat">
-          @if (cat.active) {
-            <span
-              class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-500"
-            >
-              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-              ACTIVE
-            </span>
-          } @else {
-            <span
-              class="text-on-surface-variant inline-flex items-center gap-1.5 rounded-full bg-slate-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold"
-            >
-              HIDDEN
-            </span>
-          }
+        <mat-header-cell *matHeaderCellDef>Status</mat-header-cell>
+        <mat-cell *matCellDef="let cat">
+          <pos-status-badge
+            [tone]="cat.active ? 'yasha' : 'radiance'"
+            [pulse]="cat.active"
+            [label]="cat.active ? 'ACTIVE' : 'HIDDEN'"
+            size="sm"
+          />
         </mat-cell>
       </ng-container>
 

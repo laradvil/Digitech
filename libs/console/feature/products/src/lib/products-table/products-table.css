@@ -1,60 +1,29 @@
-pos-console-feature-products-table {
+:host {
+  display: block;
   --mat-table-row-item-container-height: 4.5rem;
+  --mat-table-background-color: transparent;
+  --mat-table-header-headline-font: var(--pos-font-mono);
+  --mat-table-header-headline-size: 0.6875rem;
+  --mat-table-header-headline-color: var(--pos-sys-on-surface-variant);
+  --mat-table-row-item-outline-color: var(--pos-sys-outline-variant);
+}
 
-  .pos-mat-table {
-    width: max-content;
-    background: transparent !important;
+.pos-mat-table {
+  width: 100%;
+  min-width: 56rem;
+  background: transparent;
+}
 
-    .mat-mdc-header-row {
-      background-color: var(--mat-sys-surface-container-high) !important;
-      height: 44px !important;
-    }
+.pos-mat-table .mat-mdc-header-row {
+  background-color: var(--pos-sys-surface-container-high);
+  height: 2.75rem;
+}
 
-    .mat-mdc-header-cell {
-      color: var(--mat-sys-on-surface-variant) !important;
-      font-family: 'JetBrains Mono', monospace !important;
-      font-size: 11px !important;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      border-bottom-color: var(--mat-sys-outline-variant) !important;
-    }
+.pos-mat-table .mat-mdc-header-cell {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
 
-    .mat-mdc-row:hover {
-      background-color: color-mix(in srgb,
-          var(--mat-sys-primary) 6%,
-          transparent) !important;
-    }
-
-    .mat-mdc-cell {
-      border-bottom-color: var(--mat-sys-outline-variant) !important;
-    }
-
-    .mat-column-index {
-      max-width: 5rem;
-    }
-
-    .mat-column-name {
-      max-width: 18rem;
-    }
-
-    .mat-column-price {
-      max-width: 10rem;
-    }
-
-    .mat-column-description {
-      min-width: 10rem;
-    }
-
-    .mat-column-sku {
-      max-width: 8rem;
-    }
-
-    .mat-column-status {
-      max-width: 10rem;
-    }
-
-    .mat-column-createdAt {
-      width: 5rem;
-    }
-  }
+.pos-mat-table .mat-mdc-row:hover {
+  background-color: color-mix(in srgb, var(--pos-sys-primary) 6%, transparent);
 }

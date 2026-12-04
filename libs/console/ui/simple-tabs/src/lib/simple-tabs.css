@@ -1,142 +1,99 @@
-pos-console-ui-simple-tabs {
+:host {
   display: block;
 }
 
-/* Segmented View Toggle Overrides */
 .pos-button-toggle-group {
-  display: inline-flex !important;
-  align-items: center !important;
-  border-radius: 9999px !important;
-  border: 1px solid var(--mat-sys-outline-variant) !important;
-  background-color: var(--mat-sys-surface-container-high) !important;
-  padding: 4px !important;
-  gap: 4px !important;
-  overflow: visible !important;
-  --mat-standard-button-toggle-divider-color: transparent;
-  --mat-standard-button-toggle-state-layer-color: transparent;
-  --mat-standard-button-toggle-hover-state-layer-opacity: 0;
-  --mat-standard-button-toggle-focus-state-layer-opacity: 0;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  border: 1px solid
+    var(--mat-sys-outline-variant, var(--pos-sys-outline-variant));
+  background-color: var(
+    --mat-sys-surface-container-high,
+    var(--pos-sys-surface-container-high)
+  );
+  padding: 0.25rem;
+  gap: 0.25rem;
+  overflow: visible;
 
-  [data-size='small'] {
-    padding-inline: 0 !important;
-    padding-block: 0 !important;
-  }
+  --mat-button-toggle-shape: 9999px;
+  --mat-button-toggle-divider-color: transparent;
+  --mat-button-toggle-background-color: transparent;
+  --mat-button-toggle-text-color: var(
+    --mat-sys-on-surface-variant,
+    var(--pos-sys-on-surface-variant)
+  );
+  --mat-button-toggle-selected-state-background-color: var(
+    --mat-sys-primary,
+    var(--pos-sys-primary)
+  );
+  --mat-button-toggle-selected-state-text-color: var(
+    --mat-sys-on-primary,
+    var(--pos-sys-on-primary)
+  );
+  --mat-button-toggle-state-layer-color: var(
+    --mat-sys-primary,
+    var(--pos-sys-primary)
+  );
+  --mat-button-toggle-hover-state-layer-opacity: 0.1;
+  --mat-button-toggle-focus-state-layer-opacity: 0.14;
+  --mat-button-toggle-label-text-font: var(--pos-font-sans);
+  --mat-button-toggle-label-text-weight: 700;
+}
 
-  [data-size='medium'] {
-    padding-inline: 0.5rem !important;
-    padding-block: 0.25rem !important;
-  }
+.pos-button-toggle {
+  border-radius: 9999px;
+  overflow: hidden;
+  --mat-focus-indicator-border-radius: 9999px;
+}
 
-  [data-size='large'] {
-    padding-inline: 1rem !important;
-    padding-block: 0.5rem !important;
-  }
+.pos-button-toggle[data-size='small'] {
+  --mat-button-toggle-height: 2.25rem;
+  padding-inline: 0.25rem;
+}
 
-  .mat-button-toggle:not(.mat-button-toggle-checked):hover {
-    background-color: color-mix(
-      in srgb,
-      var(--mat-sys-primary) 12%,
-      transparent
-    ) !important;
-    color: var(--mat-sys-on-surface) !important;
-  }
+.pos-button-toggle[data-size='medium'] {
+  --mat-button-toggle-height: var(--pos-control-h, 2.75rem);
+  padding-inline: 0.5rem;
+}
 
-  .mat-button-toggle-checked {
-    background-color: var(--mat-sys-primary) !important;
-    color: var(--mat-sys-on-primary) !important;
-    box-shadow: var(--cyber-glow) !important;
-  }
+.pos-button-toggle[data-size='large'] {
+  --mat-button-toggle-height: 3.5rem;
+  padding-inline: 0.875rem;
+}
 
-  .mat-button-toggle-checked:hover {
-    background-color: var(--mat-sys-primary) !important;
-    color: var(--mat-sys-on-primary) !important;
-    filter: brightness(1.06);
-  }
+.pos-button-toggle.icon-only[data-size='small'] {
+  width: 2.25rem;
+  padding-inline: 0;
+}
 
-  .mat-button-toggle-label-content {
-    padding: 0 !important;
-    line-height: 1 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-  }
+.pos-button-toggle.icon-only[data-size='medium'] {
+  width: var(--pos-control-h, 2.75rem);
+  padding-inline: 0;
+}
 
-  .toggle-inner-content {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-weight: 700;
-    line-height: 1;
-  }
+.pos-button-toggle.icon-only[data-size='large'] {
+  width: 3.5rem;
+  padding-inline: 0;
+}
 
-  .toggle-inner-content mat-icon {
-    width: 18px !important;
-    height: 18px !important;
-    font-size: 18px !important;
-    line-height: 18px !important;
-  }
+.pos-button-toggle.mat-button-toggle-checked {
+  box-shadow: var(--pos-cyber-glow);
+}
 
-  .mat-button-toggle-focus-overlay,
-  .mat-ripple {
-    display: none !important;
-  }
+.toggle-inner-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--pos-font-sans);
+  font-weight: 700;
+  line-height: 1;
+}
 
-  .mat-button-toggle {
-    .mat-button-toggle-button {
-      height: 36px !important;
-      min-width: 96px !important;
-      padding: 0 16px !important;
-      display: inline-flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-    }
-
-    &.icon-only {
-      padding-inline: unset !important;
-      padding-block: unset !important;
-      &[data-size='small'] {
-        .mat-button-toggle-button {
-          height: 2rem !important;
-          width: 2rem !important;
-          min-width: unset !important;
-        }
-        .toggle-inner-content mat-icon {
-          width: 1.2rem !important;
-          height: 1.2rem !important;
-          font-size: 1.2rem !important;
-          line-height: 1.2rem !important;
-        }
-      }
-
-      &[data-size='medium'] {
-        .mat-button-toggle-button {
-          height: 3rem !important;
-          width: 3rem !important;
-          min-width: unset !important;
-        }
-        .toggle-inner-content mat-icon {
-          width: 1.4rem !important;
-          height: 1.4rem !important;
-          font-size: 1.4rem !important;
-          line-height: 1.4rem !important;
-        }
-      }
-
-      &[data-size='large'] {
-        .mat-button-toggle-button {
-          height: 3.6rem !important;
-          width: 3.6rem !important;
-          min-width: unset !important;
-        }
-        .toggle-inner-content mat-icon {
-          width: 1.6rem !important;
-          height: 1.6rem !important;
-          font-size: 1.6rem !important;
-          line-height: 1.6rem !important;
-        }
-      }
-    }
-  }
+.toggle-inner-content mat-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  font-size: 1.125rem;
+  line-height: 1.125rem;
 }

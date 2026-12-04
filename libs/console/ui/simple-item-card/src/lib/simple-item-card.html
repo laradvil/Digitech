@@ -1,8 +1,9 @@
 @let cat = config();
 
 <div
-  class="relative flex h-40 flex-col justify-between overflow-hidden rounded-3xl border p-4 shadow-md transition-all duration-300 select-none"
-  [style.border-color]="cat.hexColor | hexToRgba: 0.6"
+  posInteractiveCard
+  class="item-card-frame relative flex h-40 flex-col justify-between overflow-hidden rounded-card border p-card shadow-1 transition-all duration-300 select-none"
+  [style.border-color]="borderColor()"
 >
   @if (cat.imageUrl) {
     <img
@@ -13,9 +14,9 @@
   } @else {
     <div
       class="no-image-cyber-mesh"
-      [style.--cat-color-alpha]="cat.hexColor | hexToRgba: 0.26"
-      [style.--cat-color-faint]="cat.hexColor | hexToRgba: 0.08"
-      [style.background-color]="cat.hexColor | hexToRgba: 0.07"
+      [style.--cat-color-alpha]="meshAlpha()"
+      [style.--cat-color-faint]="meshFaint()"
+      [style.background-color]="meshBg()"
     ></div>
   }
   <div
@@ -25,15 +26,14 @@
 
   <div class="relative z-10 flex items-start justify-between">
     <div
-      class="flex h-11 w-11 items-center justify-center rounded-2xl shadow-sm"
-      [style.background-color]="cat.hexColor"
-      style="color: #07090f"
+      class="icon-badge flex h-11 w-11 items-center justify-center rounded-panel shadow-1"
+      [style.background-color]="resolvedAccent()"
     >
       <mat-icon class="text-[24px]!">{{ cat.iconName }}</mat-icon>
     </div>
     @if (cat.badgeLabel) {
       <span
-        class="rounded-full border border-white/15 bg-black/45 px-2.5 py-1 font-mono text-[11px] font-bold text-white backdrop-blur-md"
+        class="badge-chip rounded-full border px-2.5 py-1 font-mono text-[11px] font-bold backdrop-blur-md"
       >
         {{ cat.badgeLabel }}
       </span>
@@ -43,18 +43,17 @@
   <div class="relative z-10 flex items-end justify-between gap-2">
     <div class="min-w-0">
       <h3
-        class="font-display truncate text-base font-bold text-white drop-shadow-sm"
+        class="font-display text-on-surface truncate text-base font-bold drop-shadow-sm"
       >
         {{ cat.title }}
       </h3>
-      <p class="truncate font-mono text-[11px] text-white/80">
+      <p class="text-on-surface-variant truncate font-mono text-[11px]">
         {{ cat.subtitle }}
       </p>
     </div>
     <span
-      class="w-2.5 h-2.5 rounded-full shrink-0 mb-1 status-{{
-        cat.status ?? 'success'
-      }}"
+      class="status-dot mb-1 h-2.5 w-2.5 shrink-0 rounded-full"
+      [attr.data-tone]="statusTone() ?? 'mute'"
     ></span>
   </div>
 </div>

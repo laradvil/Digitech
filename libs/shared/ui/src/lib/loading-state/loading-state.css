@@ -1,0 +1,29 @@
+:host {
+  display: block;
+}
+
+.skeleton-block {
+  background: linear-gradient(
+    90deg,
+    var(--pos-sys-surface-container-high) 25%,
+    var(--pos-tone-container, var(--pos-sys-surface-container-highest)) 50%,
+    var(--pos-sys-surface-container-high) 75%
+  );
+  background-size: 200% 100%;
+  animation: posSkeletonShimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes posSkeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block {
+    animation: none;
+  }
+}

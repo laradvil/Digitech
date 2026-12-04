@@ -1,24 +1,29 @@
-pos-console-feature-products-grid {
-  .icon-placeholder {
-    height: unset;
-    width: unset;
-    font-size: 8rem;
-    margin: auto;
-  }
+:host {
+  display: block;
+}
 
-  .badge-button {
-    --mat-button-outlined-container-height: 2rem;
-    --mat-button-outlined-label-text-size: 14px;
-    --mat-button-outlined-label-text-weight: bold;
-    --mat-button-outlined-horizontal-padding: 1rem;
-    --mat-button-outlined-label-text-color: white;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
+.icon-placeholder {
+  height: unset;
+  width: unset;
+  font-size: 6rem;
+  color: var(--pos-sys-on-surface-variant);
+}
 
-  .pos-product-card:hover {
-    --mat-card-outlined-outline-color: var(--mat-sys-primary);
-    box-shadow: var(--cyber-glow), var(--cyber-card-shadow);
-  }
+.card-scrim {
+  background: linear-gradient(
+    to top,
+    rgba(6, 9, 17, 0.92),
+    rgba(6, 9, 17, 0.25),
+    transparent
+  );
+}
+
+.sku-chip {
+  border-color: rgba(255, 255, 255, 0.16);
+  background-color: rgba(6, 9, 17, 0.68);
+  color: #ffffff;
+}
+
+.pos-product-card:hover {
+  --mat-card-outlined-outline-color: var(--pos-sys-primary);
 }

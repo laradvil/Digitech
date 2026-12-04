@@ -1,26 +1,36 @@
-import { CommonModule } from '@angular/common';
-import {
-  Component,
-  input,
-  model,
-  output,
-  ViewEncapsulation,
-} from '@angular/core';
+import { Component, computed, input, model, output } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
+import {
+  PosTone,
+  PosToneDirective,
+  StatusBadge,
+} from '@lib/shared-ui';
 
-type DialogShellTone = 'danger' | 'warning' | 'info';
+export type DialogShellTone = 'danger' | 'warning' | 'info' | PosTone;
 
 const stringOrNull = (v: unknown) => {
   return typeof v === 'string' ? v : null;
 };
 
+function mapToneToSemantic(tone: DialogShellTone): PosTone {
+  switch (tone) {
+    case 'danger':
+      return 'dagon';
+    case 'warning':
+      return 'radiance';
+    case 'info':
+      return 'kaya';
+    default:
+      return tone;
+  }
+}
+
 @Component({
   selector: 'pos-console-ui-dialog-shell',
   templateUrl: './dialog-shell.html',
   styleUrl: './dialog-shell.css',
-  encapsulation: ViewEncapsulation.None,
-  imports: [MatIconButton, MatIcon, CommonModule],
+  imports: [MatIconButton, MatIcon, PosToneDirective, StatusBadge],
 })
 export class DialogShell {
   readonly tone = model<DialogShellTone>('info');
@@ -32,4 +42,8 @@ export class DialogShell {
   });
 
   readonly closeDialog = output<void>();
+
+  protected readonly resolvedTone = computed<PosTone>(() =>
+    mapToneToSemantic(this.tone()),
+  );
 }

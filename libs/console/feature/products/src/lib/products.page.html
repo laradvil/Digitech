@@ -1,160 +1,160 @@
 @let q = store.query();
 
-<ng-template #emptyState>
-  <div
-    class="pos-card-surface flex flex-col items-center justify-center gap-3 rounded-3xl p-12 text-center"
+<div class="flex flex-col gap-section">
+  <pos-page-header
+    title="Products"
+    subtitle="Manage catalog pricing, stock thresholds, and category tags."
+    tag="CATALOG // INVENTORY"
+    tagTone="kaya"
+    icon="inventory_2"
   >
-    <div
-      class="bg-sys-surface-container-high text-on-surface-variant flex h-14 w-14 items-center justify-center rounded-full"
-    >
-      <mat-icon class="text-[28px]!">search_off</mat-icon>
-    </div>
-    <h3 class="font-display text-on-surface text-base font-bold">
-      No matching category nodes
-    </h3>
-    <p class="text-on-surface-variant max-w-xs text-xs">
-      Clear your search query or click "Add product".
-    </p>
-  </div>
-</ng-template>
+    <div posPageActions class="flex items-center gap-gap-sm">
+      <pos-console-ui-simple-tabs
+        ariaLabel="Products View Mode"
+        size="medium"
+        [iconOnly]="!bp.md()"
+        [options]="tabOptions"
+        [active]="viewLayout()"
+        (activeChange)="toggleLayout()"
+      />
 
-<ng-template #filterPanel>
-  <div class="pos-card-surface mb-4 flex flex-col gap-4 rounded-3xl p-4 sm:p-5">
-    <div class="flex flex-col items-stretch justify-between gap-4">
-      <div class="flex items-center gap-4">
-        <pos-console-ui-simple-search
-          iconName="search"
-          placeholder="Search by product's name..."
-          (clear)="this.store.patchQuery({ search: '' })"
-          (searchQueryChange)="store.patchQuery({ search: $event })"
-          [searchQuery]="q.search"
-        />
-        <div class="hidden sm:inline">
-          <button
-            type="button"
-            matButton="filled"
-            matTooltip="Add new product"
-            (click)="openProductForm()"
-          >
-            <mat-icon>add</mat-icon>
-            <span class="text-nowrap">Add new product</span>
-          </button>
-        </div>
-        <div class="inline sm:hidden">
-          <button matMiniFab type="button" (click)="openProductForm()">
-            <mat-icon>add</mat-icon>
-          </button>
-        </div>
-      </div>
-      <div class="flex flex-col gap-4 md:flex-row">
-        <div class="flex w-full items-center gap-4">
-          <pos-console-ui-simple-tabs
-            ariaLabel="Category View Mode"
-            size="medium"
-            [iconOnly]="!bp.md()"
-            [options]="tabOptions"
-            [active]="viewLayout()"
-            (activeChange)="toggleLayout()"
-          />
-          <pos-console-ui-filter-pill
-            class="w-full"
-            inputLabel="Switch visibility"
-            [active]="q.visibility"
-            (activeChange)="store.patchQuery({ visibility: $any($event) })"
-            [displayStyle]="bp.md() ? 'capsule' : 'dropdown'"
-            [options]="visibilityOptions"
-          />
-        </div>
-      </div>
-      <div class="flex w-full items-center gap-4">
-        <div class="hidden md:block">
-          <mat-chip-set aria-label="Product category chips">
-            @for (cat of catStore.items(); track cat.id) {
-              <mat-chip-option
-                class="pos-chip-option"
-                [style.--pos-chip-color]="cat.color"
-                (selectionChange)="categoryChanges($event)"
-                [selected]="q.categoryIds.includes(cat.id)"
-                [value]="cat.id"
-              >
-                <mat-icon matChipTrailingIcon>{{ cat.icon }}</mat-icon>
-                <span>{{ cat.name }}</span>
-              </mat-chip-option>
-            }
-          </mat-chip-set>
-        </div>
-        <mat-form-field
-          appearance="outline"
-          subscriptSizing="dynamic"
-          class="pos-form-field md:hidden! lg:max-w-xs"
+      @if (bp.sm()) {
+        <button
+          type="button"
+          matButton="filled"
+          matTooltip="Add new product"
+          (click)="openProductForm()"
         >
-          <mat-label>Categories</mat-label>
-          <mat-select
-            multiple
-            panelClass="pos-select-panel"
-            placeholder="Select category filter..."
-            [value]="q.categoryIds"
-            (selectionChange)="store.patchQuery({ categoryIds: $event.value })"
-          >
-            @for (cat of catStore.items(); track cat.id) {
-              <mat-option [value]="cat.id">
-                <span class="inline-flex items-center gap-4">
-                  <mat-icon class="m-0!" [style.color]="cat.color">
-                    {{ cat.icon }}
-                  </mat-icon>
-                  <span matTextSuffix>{{ cat.name }}</span>
-                </span>
-              </mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-        @if (q.categoryIds.length) {
-          <button
-            type="button"
-            matIconButton
-            class="btn-clear"
-            matTooltip="Clear categories"
-            (click)="store.patchQuery({ categoryIds: [] })"
-          >
-            <mat-icon matIconSuffix>cancel</mat-icon>
-          </button>
-        }
-      </div>
+          <mat-icon>add</mat-icon>
+          <span class="text-nowrap">Add product</span>
+        </button>
+      } @else {
+        <button
+          matMiniFab
+          type="button"
+          aria-label="Add new product"
+          (click)="openProductForm()"
+        >
+          <mat-icon>add</mat-icon>
+        </button>
+      }
     </div>
-  </div>
-</ng-template>
+  </pos-page-header>
 
-<div class="flex flex-col items-start gap-6 lg:flex-row">
-  <section class="flex w-full min-w-0 flex-col lg:flex-1">
-    <ng-template [ngTemplateOutlet]="filterPanel" />
-    @if (store.itemsCount() === 0) {
-      <ng-template [ngTemplateOutlet]="emptyState" />
+  <section posCyberSurface="panel" class="flex flex-col gap-gap">
+    <pos-console-ui-simple-search
+      iconName="search"
+      placeholder="Search by product name or SKU..."
+      (clear)="store.patchQuery({ search: '' })"
+      (searchQueryChange)="store.patchQuery({ search: $event })"
+      [searchQuery]="q.search"
+    />
+
+    <pos-console-ui-filter-pill
+      class="w-full"
+      inputLabel="Switch visibility"
+      [active]="q.visibility"
+      (activeChange)="store.patchQuery({ visibility: $any($event) })"
+      [displayStyle]="bp.md() ? 'capsule' : 'dropdown'"
+      [options]="visibilityOptions"
+    />
+
+    <div class="flex w-full items-center gap-gap-sm">
+      <div class="hidden md:block">
+        <mat-chip-set aria-label="Product category chips">
+          @for (cat of catStore.items(); track cat.id) {
+            <mat-chip-option
+              class="pos-chip-option"
+              [style.--pos-chip-color]="cat.color"
+              (selectionChange)="categoryChanges($event)"
+              [selected]="q.categoryIds.includes(cat.id)"
+              [value]="cat.id"
+            >
+              <mat-icon matChipTrailingIcon>{{ cat.icon }}</mat-icon>
+              <span>{{ cat.name }}</span>
+            </mat-chip-option>
+          }
+        </mat-chip-set>
+      </div>
+
+      <mat-form-field
+        appearance="outline"
+        subscriptSizing="dynamic"
+        class="pos-form-field md:hidden! lg:max-w-xs"
+      >
+        <mat-label>Categories</mat-label>
+        <mat-select
+          multiple
+          panelClass="pos-select-panel"
+          placeholder="Select category filter..."
+          [value]="q.categoryIds"
+          (selectionChange)="store.patchQuery({ categoryIds: $event.value })"
+        >
+          @for (cat of catStore.items(); track cat.id) {
+            <mat-option [value]="cat.id">
+              <span class="inline-flex items-center gap-3">
+                <mat-icon class="m-0!" [style.color]="cat.color">
+                  {{ cat.icon }}
+                </mat-icon>
+                <span>{{ cat.name }}</span>
+              </span>
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      @if (q.categoryIds.length) {
+        <button
+          type="button"
+          matIconButton
+          class="btn-clear"
+          matTooltip="Clear categories"
+          (click)="store.patchQuery({ categoryIds: [] })"
+        >
+          <mat-icon>cancel</mat-icon>
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="flex w-full min-w-0 flex-col gap-gap">
+    @if (store.resource.isLoading() && !store.resource.hasValue()) {
+      <pos-loading-state
+        [variant]="viewLayout() === 'grid' ? 'cards' : 'rows'"
+        [count]="8"
+        label="Loading products..."
+      />
+    } @else if (store.itemsCount() === 0) {
+      <pos-empty-state
+        title="No matching products"
+        description="Clear your search query or filters, or add a new product."
+        icon="search_off"
+        tone="kaya"
+      >
+        <button type="button" matButton="filled" (click)="openProductForm()">
+          <mat-icon>add</mat-icon>
+          <span>Add product</span>
+        </button>
+      </pos-empty-state>
     } @else if (viewLayout() === 'grid') {
       <pos-console-feature-products-grid (open)="openProductForm($event)" />
     } @else {
       <pos-console-feature-products-table (open)="openProductForm($event)" />
     }
+
+    @if (store.itemsCount() > 0) {
+      <div posCyberSurface="panel" class="p-2!">
+        <mat-paginator
+          showFirstLastButtons
+          aria-label="Select product page"
+          class="bg-transparent!"
+          [pageSize]="q.pageSize"
+          [pageIndex]="q.pageIndex"
+          [length]="store.stats().total"
+          [pageSizeOptions]="store.pageSizeOptions"
+          (page)="store.patchQuery($event)"
+        />
+      </div>
+    }
   </section>
 </div>
-
-@if (store.itemsCount() > 0) {
-  @defer (on viewport) {
-    <mat-card appearance="outlined" class="mt-6 overflow-hidden px-4 py-2">
-      <mat-paginator
-        showFirstLastButtons
-        aria-label="Select product page"
-        [pageSize]="q.pageSize"
-        [pageIndex]="q.pageIndex"
-        [length]="store.stats().total"
-        [pageSizeOptions]="store.pageSizeOptions"
-        (page)="store.patchQuery($event)"
-      />
-    </mat-card>
-  } @placeholder (minimum 150ms) {
-    <mat-card
-      aria-hidden="true"
-      appearance="outlined"
-      class="m3-card-surface h-14 rounded-3xl!"
-    />
-  }
-}

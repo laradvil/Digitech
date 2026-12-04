@@ -1,0 +1,136 @@
+<section
+  posCyberSurface="panel"
+  class="orders-table-card overflow-hidden p-0!"
+  aria-label="Orders table"
+>
+  @if (selectedCurrentOrders().length > 0) {
+    <pos-orders-bulk-bar
+      [selectedCount]="selectedCurrentOrders().length"
+      [pendingCount]="pendingCount()"
+      [cancelableCount]="cancelableCount()"
+      [printableCount]="printableCount()"
+      (clearSelection)="clearSelection.emit()"
+      (confirmSelected)="confirmSelected.emit()"
+      (cancelSelected)="cancelSelected.emit()"
+      (printSelected)="printSelected.emit()"
+    />
+  }
+
+  <div
+    [attr.data-anim-key]="animKey()"
+    class="orders-table-shell w-full overflow-x-auto"
+  >
+    <mat-table
+      class="orders-table w-full min-w-220 bg-transparent"
+      [dataSource]="orders()"
+    >
+      <ng-container matColumnDef="select">
+        <mat-header-cell
+          *matHeaderCellDef
+          class="table-select-cell"
+        >
+          <mat-checkbox
+            aria-label="Select all"
+            [checked]="allSelected()"
+            [indeterminate]="someSelected()"
+            (change)="toggleSelectAll.emit($event.checked)"
+          />
+        </mat-header-cell>
+        <mat-cell *matCellDef="let order" class="table-select-cell">
+          <mat-checkbox
+            [checked]="isSelected(order.id)"
+            [attr.aria-label]="'Select order ' + order.id"
+            (click)="$event.stopPropagation()"
+            (change)="toggleOrderSelect.emit(order.id)"
+          />
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="orderId">
+        <mat-header-cell *matHeaderCellDef class="flex-[0_0_120px]!">
+          <span>ID</span>
+        </mat-header-cell>
+        <mat-cell *matCellDef="let order" class="flex-[0_0_120px]!">
+          <span
+            class="text-primary font-mono font-bold uppercase"
+            [attr.aria-label]="'Order ' + order.id"
+            [title]="order.id"
+          >
+            #{{ displayOrderId(order.id) }}
+          </span>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="customerName">
+        <mat-header-cell *matHeaderCellDef class="flex-[0_0_160px]!">
+          Customer
+        </mat-header-cell>
+        <mat-cell *matCellDef="let order" class="flex-[0_0_160px]!">
+          <span class="truncate font-medium">
+            {{ order.customerName ?? 'Walking customer' }}
+          </span>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="items">
+        <mat-header-cell *matHeaderCellDef class="flex-[1_1_220px]!">
+          Items
+        </mat-header-cell>
+        <mat-cell *matCellDef="let order" class="flex-[1_1_220px]!">
+          <span class="text-on-surface-variant max-w-xs truncate text-xs">
+            {{ order.items[0]?.name }}
+            @if (order.items.length > 1) {
+              +{{ order.items.length - 1 }} more
+            }
+          </span>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="createdAt">
+        <mat-header-cell *matHeaderCellDef class="flex-[0_0_110px]!">
+          Time
+        </mat-header-cell>
+        <mat-cell *matCellDef="let order" class="flex-[0_0_110px]!">
+          {{ order.createdAt | date: 'HH:mm' : undefined : i18n.locale() }}
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="total">
+        <mat-header-cell *matHeaderCellDef class="flex-[0_0_140px]!">
+          Total
+        </mat-header-cell>
+        <mat-cell *matCellDef="let order" class="flex-[0_0_140px]!">
+          <span class="text-primary font-mono font-bold">
+            {{ order.total | posCurrency }}
+          </span>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <mat-header-cell *matHeaderCellDef class="flex-[0_0_168px]!">
+          Status
+        </mat-header-cell>
+        <mat-cell *matCellDef="let order" class="flex-[0_0_168px]!">
+          <pos-status-badge
+            [tone]="statusTone(order.status)"
+            [icon]="statusIcon(order.status)"
+            [label]="order.status"
+            size="sm"
+          />
+        </mat-cell>
+      </ng-container>
+
+      <mat-header-row
+        class="orders-table-header min-w-220"
+        *matHeaderRowDef="displayedColumns"
+      />
+      <mat-row
+        mat-ripple
+        *matRowDef="let row; columns: displayedColumns"
+        class="orders-table-row min-h-16! min-w-220 cursor-pointer"
+        [class.is-selected]="isSelected(row.id)"
+        (click)="rowClick.emit(row)"
+      />
+    </mat-table>
+  </div>
+</section>

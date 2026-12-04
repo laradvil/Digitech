@@ -1,37 +1,29 @@
-import { CurrencyPipe } from '@angular/common';
 import { Pipe, PipeTransform, inject } from '@angular/core';
 
+import { AppCurrencyCode, formatPosCurrency } from '../formatters';
 import { LocalizationService } from '../localization.service';
 
+/**
+ * Formats monetary amounts using the active locale and store currency
+ * (decoupled from language switching).
+ */
 @Pipe({
   name: 'posCurrency',
-  pure: false, // required so it reacts when the signal changes
+  pure: false, // required so it reacts when locale() or currencyCode() signals change
 })
-/**
- * TODO:
- * Connect this with NgxPipe config
-*/
 export class PosCurrencyPipe implements PipeTransform {
-  private i18n = inject(LocalizationService);
-  private currencyPipe = new CurrencyPipe('en-US'); // idk, leave en-US as default;
+  private readonly i18n = inject(LocalizationService);
 
-  /**
-   * @param value - number price
-   * @param digitsInfo - fraction digits - uses the locale's default fraction digits (e.g., 2 decimals)
-   * @returns value in string | null
-   */
   transform(
     value: number | string | null | undefined,
     digitsInfo?: string,
+    currencyCode?: AppCurrencyCode,
   ): string | null {
-    const currentLocale = this.i18n.locale(); // e.g., 'id-ID' or 'en-US'
-    const currencyCode = currentLocale === 'id-ID' ? 'IDR' : 'USD';
-    return this.currencyPipe.transform(
+    return formatPosCurrency(
       value,
-      currencyCode,
-      'symbol',
+      this.i18n.locale(),
+      currencyCode ?? this.i18n.currencyCode(),
       digitsInfo,
-      currentLocale,
     );
   }
 }

@@ -1,0 +1,34 @@
+<section
+  class="empty-state-card"
+  posCyberSurface="panel"
+  [posBrackets]="brackets()"
+  role="status"
+>
+  <div
+    class="empty-icon-well"
+    [posTone]="tone()"
+    posToneVariant="soft"
+    aria-hidden="true"
+  >
+    <mat-icon>{{ icon() }}</mat-icon>
+  </div>
+
+  @if (tag(); as telemetryTag) {
+    <pos-status-badge [tone]="tone()" [label]="telemetryTag" size="sm" />
+  }
+
+  <div class="space-y-1">
+    <h3 class="font-display text-on-surface text-base font-bold sm:text-lg">
+      {{ title() }}
+    </h3>
+    @if (description(); as desc) {
+      <p class="text-on-surface-variant mx-auto max-w-md text-sm">
+        {{ desc }}
+      </p>
+    }
+  </div>
+
+  <div class="actions-slot flex flex-wrap items-center justify-center gap-gap-sm">
+    <ng-content />
+  </div>
+</section>
