@@ -12,9 +12,9 @@ import {
 } from '@lib/shared-ui';
 
 import {
-  getCashierName,
   getDisplayOrderId,
   getFirstOrderNote,
+  getOrderCashierDisplay,
   orderStatusIcon,
   orderStatusTone,
 } from '../orders-helpers';
@@ -45,6 +45,6 @@ export class OrdersGrid {
   protected readonly statusTone = orderStatusTone;
   protected readonly statusIcon = orderStatusIcon;
   protected readonly displayOrderId = getDisplayOrderId;
-  protected readonly cashierName = getCashierName;
+  protected readonly cashierName = getOrderCashierDisplay;
   protected readonly firstNote = getFirstOrderNote;
 }

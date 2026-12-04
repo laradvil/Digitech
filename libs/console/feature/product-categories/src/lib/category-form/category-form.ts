@@ -19,7 +19,6 @@ import { NotificationService } from '@lib/console-core';
 import {
   ImagePresetsStore,
   ProductCategoriesStore,
-  ProductCategoryRepo,
 } from '@lib/console-data-access';
 import { ColorInput } from '@lib/console-ui-color-input';
 import {
@@ -65,7 +64,6 @@ type FormValue = AddProductCategory;
   ],
 })
 export class CategoryForm {
-  readonly repo = inject(ProductCategoryRepo);
   readonly store = inject(ProductCategoriesStore);
   readonly imageStore = inject(ImagePresetsStore);
   private readonly notify = inject(NotificationService);
@@ -117,18 +115,26 @@ export class CategoryForm {
   }
 
   async onAddImage(url: string) {
-    const label = `${this.category()?.name}-${crypto.randomUUID()}`;
-    await this.imageStore.addItem({ url, label });
-    this.form.imageUrl().value.set(url);
-    this.form.imageUrl().markAsDirty();
-    this.notify.success('Image added!');
+    try {
+      const label = `${this.category()?.name ?? 'category'}-${crypto.randomUUID()}`;
+      await this.imageStore.addItem({ url, label });
+      this.form.imageUrl().value.set(url);
+      this.form.imageUrl().markAsDirty();
+      this.notify.success('Image added!');
+    } catch (e) {
+      this.notify.error(e);
+    }
   }
 
   async onRemoveImage(url: string) {
-    await this.imageStore.removeItem(url);
-    this.form.imageUrl().value.set('');
-    this.form.imageUrl().markAsDirty();
-    this.notify.info('Image removed!');
+    try {
+      await this.imageStore.removeByUrl(url);
+      this.form.imageUrl().value.set('');
+      this.form.imageUrl().markAsDirty();
+      this.notify.info('Image removed!');
+    } catch (e) {
+      this.notify.error(e);
+    }
   }
 
   async submit(e: Event) {
@@ -136,16 +142,19 @@ export class CategoryForm {
     const id = this.category()?.id;
     this.isSubmitting.set(true);
     const formValue = this.form().value();
-    if (this.editMode() && id) {
-      await this.store.patchItem(id, formValue);
+    try {
+      if (this.editMode() && id) {
+        await this.store.patchItem(id, formValue);
+        this.notify.success('Item updated successfully!');
+      } else {
+        const resp = await this.store.addItem(formValue);
+        this.category.set(resp);
+        this.notify.success('Item added successfully!');
+      }
+    } catch (err) {
+      this.notify.error(err);
+    } finally {
       this.isSubmitting.set(false);
-      this.notify.success('Item updated successfully!');
-    } else {
-      // TODO: adjust payload on BE
-      const resp = await this.store.addItem(formValue);
-      this.category.set(resp);
-      this.isSubmitting.set(false);
-      this.notify.success('Item added successfully!');
     }
   }
 

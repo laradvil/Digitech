@@ -1,5 +1,4 @@
 import { computed, inject, resource, Service, signal } from '@angular/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import {
   AddProduct,
   Id,
@@ -15,12 +14,12 @@ import { ItemsStore } from './items.store';
 @Service()
 export class ProductStore extends ItemsStore<Product, ProductQuery> {
   readonly #repo = inject(ProductRepo);
-  readonly #snackBar = inject(MatSnackBar);
 
   constructor() {
     super({
       debounceTime: 200,
-      loader: async (opts) => await this.#repo.list(opts.params),
+      loader: ({ params, abortSignal }) =>
+        this.#repo.list(params, { signal: abortSignal }),
       query: signal({
         search: '',
         categoryIds: [],
@@ -35,8 +34,9 @@ export class ProductStore extends ItemsStore<Product, ProductQuery> {
   readonly query = this._query.asReadonly();
   readonly resource = this._resource.asReadonly();
   readonly statsResource = resource<ProductStats, ProductQuery>({
-    params: this.query,
-    loader: async (x) => await this.#repo.stats(x.params),
+    params: () => this._debouncedQuery.value(),
+    loader: ({ params, abortSignal }) =>
+      this.#repo.stats(params, { signal: abortSignal }),
     defaultValue: {
       total: 0,
       active: 0,
@@ -54,52 +54,46 @@ export class ProductStore extends ItemsStore<Product, ProductQuery> {
     );
   });
 
-  reloadItems(): void {
-    this._resource.reload();
-  }
-
   reloadStats(): void {
     this.statsResource.reload();
   }
 
-  async addItem(item: AddProduct) {
+  async addItem(item: AddProduct): Promise<Product> {
     const newItem = await this.#repo.create(item);
-    this.create(newItem);
+    this.reload();
+    this.reloadStats();
     return newItem;
   }
 
-  async patchItem(id: Id, changes: PatchProduct) {
+  async patchItem(id: Id, changes: PatchProduct): Promise<Product> {
     const updated = await this.#repo.patch(id, changes);
     this.update(updated);
+    this.reloadStats();
     return updated;
   }
 
-  async removeItem(id: Id) {
+  async removeItem(id: Id): Promise<Product> {
     const removed = await this.#repo.remove(id);
-    this.remove(removed.id);
+    this.reload();
+    this.reloadStats();
     return removed;
   }
 
-  async toggleItemVisibility(
-    product: Product,
-    callback?: (item: Product) => void,
-  ) {
+  async toggleItemVisibility(product: Product): Promise<Product> {
     const next = !product.isActive;
     const updated = await this.#repo.patchActive(product.id, next);
-    this.reloadItems();
+    this.reload();
     this.reloadStats();
-    if (callback) return callback(updated);
-    const msg = `${product.name} marked as ${next ? 'ACTIVE' : 'HIDDEN'}`;
-    this.#snackBar.open(msg, 'OK', { duration: 2000 });
+    return updated;
   }
 
-  toggleItemCategory(id: string) {
+  toggleItemCategory(id: string): void {
     this.patchQuery((query) => {
       const ids = query.categoryIds;
       const categoryIds = ids.includes(id)
         ? ids.filter((x) => x !== id)
         : [...ids, id];
-      return { ...query, categoryIds };
+      return { ...query, categoryIds, pageIndex: 0 };
     });
   }
 }

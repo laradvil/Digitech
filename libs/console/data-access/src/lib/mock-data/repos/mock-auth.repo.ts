@@ -1,7 +1,6 @@
 import { inject, Injectable, Signal, signal } from '@angular/core';
 import { Id, User } from '@lib/shared-domain';
 import { ObjectUtil } from '@lib/shared-utils';
-import { Observable, of } from 'rxjs';
 
 import { AuthRepo } from '../../repos/auth.repo';
 import { MOCK_DB } from '../database';
@@ -32,10 +31,9 @@ export class MockAuthRepo extends AuthRepo {
     }
   }
 
-  signOut(): Observable<void> {
+  async signOut(): Promise<void> {
     this.user.set(null);
     this.persist('');
-    return of(undefined);
   }
 
   // Mock only (not part of the AuthRepository contract) ----------------------

@@ -1,5 +1,4 @@
 import { InjectionToken } from '@angular/core';
-import { parseOrThrow, RepositoryError } from '@lib/shared-data-access';
 import type {
   AddProduct,
   AddProductCategory,
@@ -10,6 +9,7 @@ import type {
   ImagePresetInput,
   Order,
   OrderQuery,
+  OrderStats,
   Paginated,
   PaginatedImagePresets,
   PaginatedOrder,
@@ -30,114 +30,97 @@ import type {
   UpdateOrdersStatus,
   User,
 } from '@lib/shared-domain';
-import {
-  AddProductCategorySchema,
-  calculateOrderTotals,
-  CreateOrderSchema,
-  ImagePresetInputSchema,
-  ImagePresetSchema,
-  OrderQuerySchema,
-  OrderSchema,
-  PaginatedImagePresetsSchema,
-  PaginatedOrderSchema,
-  PaginatedProductCategorySchema,
-  PaginatedProductSchema,
-  PatchProductCategorySchema,
-  ProductCategoryQuerySchema,
-  ProductCategorySchema,
-  ProductQuerySchema,
-  ProductSchema,
-  QuerySchema,
-  UpdateOrdersStatusSchema,
-} from '@lib/shared-domain';
-import { ObjectUtil, TimeUtil } from '@lib/shared-utils';
+import { ObjectUtil } from '@lib/shared-utils';
 
-import { Seed } from './seeds';
+import { MockCategoriesCollection } from './db/categories.collection';
+import { MockStoreContext } from './db/mock-store-context';
+import { MockOrdersCollection } from './db/orders.collection';
+import { MockPresetsCollection } from './db/presets.collection';
+import { MockProductsCollection } from './db/products.collection';
+import type { Seed } from './seeds';
 
 export const MOCK_DB = new InjectionToken<MockDatabase>('MOCK_DB');
 
+const DEFAULT_STORAGE_KEY = 'console.mockDb.v1';
+
+export interface MockDatabaseOptions {
+  readonly clock?: () => Date;
+  readonly persistDb?: boolean;
+  readonly storageKey?: string;
+}
+
+interface PersistedSnapshot {
+  readonly seq: number;
+  readonly data: Seed;
+}
+
 export class MockDatabase {
-  users: User[];
-  products: Product[];
-  productCategories: ProductCategory[];
-  payments: Payment[];
-  orders: Order[];
-  transactions: Transaction[];
-  receipts: Receipt[];
-  transactionHistories: TransactionHistory[];
-  posIcons: PosIcon[];
-  images: ImagePreset[];
-  colors: ColorPreset[];
-  private seq = 1000;
+  private readonly initialSeed: Seed;
+  private readonly clock: () => Date;
+  private readonly persistDb: boolean;
+  private readonly storageKey: string;
 
-  constructor(
-    seed: Seed,
-    private readonly clock: () => Date = () => new Date(),
-  ) {
-    this.users = ObjectUtil.copy(seed.users);
-    this.products = ObjectUtil.copy(seed.products);
-    this.productCategories = ObjectUtil.copy(seed.productCategories);
-    this.payments = ObjectUtil.copy(seed.payments);
-    this.orders = ObjectUtil.copy(seed.orders);
-    this.transactions = ObjectUtil.copy(seed.transactions);
-    this.receipts = ObjectUtil.copy(seed.receipts);
-    this.transactionHistories = ObjectUtil.copy(seed.transactionHistories);
-    this.posIcons = ObjectUtil.copy(seed.posIcons);
-    this.colors = ObjectUtil.copy(seed.colors);
-    this.images = ObjectUtil.copy(seed.images);
+  private ctx!: MockStoreContext;
+  private ordersCol!: MockOrdersCollection;
+  private productsCol!: MockProductsCollection;
+  private categoriesCol!: MockCategoriesCollection;
+  private presetsCol!: MockPresetsCollection;
+
+  payments!: Payment[];
+  transactions!: Transaction[];
+  receipts!: Receipt[];
+  transactionHistories!: TransactionHistory[];
+
+  constructor(seed: Seed, options: MockDatabaseOptions = {}) {
+    this.initialSeed = ObjectUtil.copy(seed);
+    this.clock = options.clock ?? (() => new Date());
+    this.persistDb = options.persistDb ?? false;
+    this.storageKey = options.storageKey ?? DEFAULT_STORAGE_KEY;
+
+    const restored = this.readSnapshot();
+    this.hydrate(
+      restored ? restored.data : ObjectUtil.copy(this.initialSeed),
+      restored?.seq ?? 1000,
+    );
   }
 
-  // ===========================================================================
-  // Small helpers
-  // ===========================================================================
-
-  private now(): string {
-    return TimeUtil.toUTCNoMs(this.clock());
+  get users(): User[] {
+    return this.ctx.users;
   }
 
-  private nextId(prefix: string): Id {
-    return `${prefix}-${++this.seq}`;
+  get orders(): Order[] {
+    return this.ordersCol.items;
   }
 
-  private must<T extends { id: Id }>(list: T[], id: Id, label: string): T {
-    const found = list.find((x) => x.id === id);
-    if (!found)
-      throw new RepositoryError('NOT_FOUND', `${label} "${id}" not found`);
-    return found;
+  get products(): Product[] {
+    return this.productsCol.items;
   }
 
-  /** Re-read the actor from the store so a stale client copy can never grant a role. */
-  private actorFromStore(actor: User | null): User | null {
-    return actor ? (this.users.find((u) => u.id === actor.id) ?? null) : null;
+  get productCategories(): ProductCategory[] {
+    return this.categoriesCol.items;
   }
 
-  private requireUser(actor: User | null): User {
-    const user = this.actorFromStore(actor);
-    if (!user)
-      throw new RepositoryError('UNAUTHENTICATED', 'Sign in to do this');
-    return user;
+  get images(): ImagePreset[] {
+    return this.presetsCol.images;
   }
 
-  private requireOwner(actor: User | null): User {
-    const user = this.requireUser(actor);
-    if (user.role !== 'OWNER')
-      throw new RepositoryError('FORBIDDEN', 'Owners only');
-    return user;
+  get colors(): ColorPreset[] {
+    return this.presetsCol.colors;
   }
 
-  private isCashier(actor: User | null): boolean {
-    const user = this.actorFromStore(actor);
-    return !!user && user.role === 'CASHIER';
+  get posIcons(): PosIcon[] {
+    return this.presetsCol.posIcons;
   }
 
-  private isOwner(actor: User | null): boolean {
-    const user = this.actorFromStore(actor);
-    return !!user && user.role === 'OWNER';
-  }
-
-  private isAdmin(actor: User | null): boolean {
-    const user = this.actorFromStore(actor);
-    return !!user && user.role === 'ADMIN';
+  reset(): void {
+    if (this.persistDb) {
+      try {
+        localStorage.removeItem(this.storageKey);
+      } catch {
+        // ignore storage errors
+      }
+    }
+    this.hydrate(ObjectUtil.copy(this.initialSeed), 1000);
   }
 
   // ===========================================================================
@@ -145,195 +128,50 @@ export class MockDatabase {
   // ===========================================================================
 
   getUser(id: Id): User {
-    return ObjectUtil.copy(this.must(this.users, id, 'User'));
+    return this.ctx.getUser(id);
   }
 
   // ===========================================================================
   // Orders
   // ===========================================================================
+
   getOrders(query: OrderQuery, actor: User | null = null): PaginatedOrder {
-    const cashier = this.requireOwner(actor);
-    const q = OrderQuerySchema.parse({ ...query, cashierId: cashier.id });
-    const filteredItems = this.orders.filter((item) => {
-      const missmatchName =
-        q.search && !item.customerName?.toLowerCase().includes(q.search);
-      if (missmatchName) return false;
-      // if (q.status === 'PAID' && item.status !== 'PAID') return false;
-      // if (q.status === 'CANCELED' && item.status !== 'CANCELED') return false;
-      // if (q.status === 'PENDING' && item.status !== 'PENDING') return false;
-      return true;
-    });
-    const start = q.pageIndex * q.pageSize;
-    const resp = PaginatedOrderSchema.parse({
-      items: filteredItems
-        .slice(start, start + q.pageSize)
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-      pageSize: q.pageSize,
-      pageIndex: q.pageIndex,
-    });
-    return resp;
+    return this.ordersCol.list(query, actor);
+  }
+
+  getOrderStats(query: OrderQuery, actor: User | null = null): OrderStats {
+    return this.ordersCol.stats(query, actor);
   }
 
   createPendingOrder(input: CreateOrder, actor: User | null = null): Order {
-    const cashier = this.requireOwner(actor);
-    const validatedInput = CreateOrderSchema.parse({
-      ...input,
-      cashierId: cashier.id,
-    });
-    const items = validatedInput.items.map((item) => ({
-      ...item,
-      subtotal: item.unitPrice * item.quantity,
-    }));
-    const totals = calculateOrderTotals(
-      items.map(({ unitPrice, quantity }) => ({ unitPrice, quantity })),
-      validatedInput.discount ?? 0,
-    );
-    const now = new Date().toISOString();
-    const nextOrderNumber =
-      this.orders.reduce((highest, existingOrder) => {
-        const match = /^ord-(\d+)$/.exec(existingOrder.id);
-        return match ? Math.max(highest, Number(match[1])) : highest;
-      }, 0) + 1;
-    const validatedOrder = OrderSchema.parse({
-      id: `ord-${String(nextOrderNumber).padStart(3, '0')}`,
-      customerName: validatedInput.customerName?.trim() || undefined,
-      cashierId: validatedInput.cashierId,
-      items,
-      subtotal: totals.subtotal,
-      discount: totals.discount,
-      tax: totals.tax,
-      total: totals.total,
-      status: 'PENDING',
-      createdAt: now,
-      updatedAt: now,
-    });
-    this.orders = [validatedOrder, ...this.orders];
-    return validatedOrder;
+    return this.ordersCol.createPending(input, actor);
   }
 
   updateOrdersStatus(
     input: UpdateOrdersStatus,
     actor: User | null = null,
   ): Order[] {
-    const cashier = this.requireOwner(actor);
-    const validated = UpdateOrdersStatusSchema.parse({
-      ...input,
-      cashierId: cashier.id,
-    });
-    const selectedIds = new Set(validated.orderIds);
-    const orders = this.orders;
-    const selectedOrders = orders.filter((order) => selectedIds.has(order.id));
-    if (selectedOrders.length !== selectedIds.size) {
-      throw new RepositoryError(
-        'NOT_FOUND',
-        'One or more orders could not be found.',
-      );
-    }
-    const normalizedCancelReason =
-      validated.status === 'CANCELED'
-        ? validated.cancelReason?.trim()
-        : undefined;
-    if (validated.status === 'CANCELED' && !normalizedCancelReason) {
-      throw new RepositoryError(
-        'VALIDATION',
-        'A cancellation reason is required.',
-      );
-    }
-    const now = new Date().toISOString();
-    const updates = selectedOrders.map((order) => {
-      const canTransition =
-        order.status === 'PENDING' &&
-        (validated.status === 'PAID' || validated.status === 'CANCELED');
-      if (!canTransition) {
-        throw new RepositoryError(
-          'VALIDATION',
-          `Order ${order.id} cannot transition from ${order.status} to ${validated.status}.`,
-        );
-      }
-      return OrderSchema.parse({
-        ...order,
-        status: validated.status,
-        updatedAt: now,
-        ...(normalizedCancelReason !== undefined
-          ? { cancelReason: normalizedCancelReason }
-          : {}),
-      });
-    });
-    const updatesById = new Map(updates.map((order) => [order.id, order]));
-    this.orders = orders.map((order) => updatesById.get(order.id) ?? order);
-    return OrderSchema.array().parse(updates);
+    return this.ordersCol.updateStatus(input, actor);
   }
 
   // ===========================================================================
   // Products
   // ===========================================================================
-  getProducts(
-    query: ProductQuery,
-    actor: User | null = null,
-  ): PaginatedProduct {
-    this.requireOwner(actor);
-    // console.log('BE', query);
-    const q = ProductQuerySchema.parse(query);
-    const filteredItems = this.products.filter((item) => {
-      const missmatchName =
-        q.search && !item.name.toLowerCase().includes(q.search);
-      const missmatchCategories =
-        q.categoryIds.length > 0 &&
-        !q.categoryIds.some((id) => item.categoryIds.includes(id));
-      if (missmatchName || missmatchCategories) return false;
-      if (q.visibility === 'active' && !item.isActive) return false;
-      if (q.visibility === 'hidden' && item.isActive) return false;
-      return true;
-    });
-    const start = q.pageIndex * q.pageSize;
-    return PaginatedProductSchema.parse({
-      items: filteredItems
-        .slice(start, start + q.pageSize)
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-      pageSize: q.pageSize,
-      pageIndex: q.pageIndex,
-    });
+
+  getProducts(query: ProductQuery, actor: User | null = null): PaginatedProduct {
+    return this.productsCol.list(query, actor);
   }
 
   getStats(query: ProductQuery, actor: User | null = null): ProductStats {
-    const resp = this.getProducts(
-      { ...query, pageIndex: 0, pageSize: 1_000 },
-      actor,
-    );
-    const total = resp.items.length;
-    const active = resp.items.filter((x) => x.isActive === true).length;
-    return {
-      total,
-      active,
-      hidden: total - active,
-    };
+    return this.productsCol.stats(query, actor);
   }
 
   createProduct(input: AddProduct, actor: User | null = null): Product {
-    this.requireOwner(actor);
-    const created = ProductSchema.parse({
-      ...input,
-      id: crypto.randomUUID(),
-      createdAt: this.now(),
-      updatedAt: this.now(),
-    });
-    this.products = [created, ...this.products];
-    return created;
+    return this.productsCol.create(input, actor);
   }
 
   updateProduct(input: Product, actor: User | null = null): Product {
-    this.requireOwner(actor);
-    const found = this.must(this.products, input.id, 'Products');
-    const updated: Product = {
-      ...found,
-      ...input,
-      updatedAt: this.now(),
-    };
-    this.products = this.products.map((item) => {
-      if (item.id === input.id) item = updated;
-      return item;
-    });
-    return updated;
+    return this.productsCol.update(input, actor);
   }
 
   patchProduct(
@@ -341,86 +179,33 @@ export class MockDatabase {
     input: PatchProduct,
     actor: User | null = null,
   ): Product {
-    this.requireOwner(actor);
-    const found = this.must(this.products, id, 'Products');
-    const updated: Product = {
-      ...found,
-      ...input,
-      updatedAt: this.now(),
-    };
-    this.products = this.products.map((item) => {
-      if (item.id === id) item = updated;
-      return item;
-    });
-    return updated;
+    return this.productsCol.patch(id, input, actor);
   }
 
   deleteProduct(id: Id, actor: User | null = null): Product {
-    this.requireOwner(actor);
-    const deleted = this.must(this.products, id, 'Products');
-    this.products = this.products.filter((p) => p.id !== id);
-    return deleted;
+    return this.productsCol.remove(id, actor);
   }
 
   // ===========================================================================
   // Product Categories
   // ===========================================================================
 
-  private resolveCategory(
-    input: AddProductCategory,
-    actor: User,
-  ): ProductCategory {
-    this.requireOwner(actor);
-    const exists = this.productCategories.find((x) => x.name === input.name);
-    if (exists) {
-      throw new RepositoryError('CONFLICT', 'This name already exists!');
-    }
-    return parseOrThrow(ProductCategorySchema, <ProductCategory>{
-      id: this.nextId('category'),
-      createdAt: this.now(),
-      updatedAt: this.now(),
-      ...input,
-    });
-  }
-
   getProductCategories(
     query: ProductCategoryQuery,
     actor: User | null = null,
   ): Paginated<ProductCategory> {
-    this.requireOwner(actor);
-    const q = ProductCategoryQuerySchema.parse(query);
-    const filteredItems = this.productCategories.filter((item) => {
-      if (q.visibility === 'active' && !item.active) return false;
-      if (q.visibility === 'with-image' && !item.imageUrl) return false;
-      if (q.visibility === 'no-image' && item.imageUrl) return false;
-      const name = item.name.toLowerCase();
-      if (q.search) return name.includes(q.search);
-      return true;
-    });
-    const start = q.pageIndex * q.pageSize;
-    return PaginatedProductCategorySchema.parse({
-      items: filteredItems
-        .slice(start, start + q.pageSize)
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-      pageSize: q.pageSize,
-      pageIndex: q.pageIndex,
-    });
+    return this.categoriesCol.list(query, actor);
   }
 
   getProductCategory(id: Id): ProductCategory {
-    return ObjectUtil.copy(
-      this.must(this.productCategories, id, 'ProductCategory'),
-    );
+    return this.categoriesCol.byId(id);
   }
 
   addProductCategory(
     raw: AddProductCategory,
     actor: User | null,
   ): ProductCategory {
-    const input = parseOrThrow(AddProductCategorySchema, raw);
-    const resolved = this.resolveCategory(input, this.requireUser(actor));
-    this.productCategories.push(resolved);
-    return ObjectUtil.copy(resolved);
+    return this.categoriesCol.create(raw, actor);
   }
 
   updateProductCategory(
@@ -428,141 +213,124 @@ export class MockDatabase {
     raw: PatchProductCategory,
     actor: User | null,
   ): ProductCategory {
-    const user = this.requireUser(actor);
-    if (!this.isOwner(user)) {
-      throw new RepositoryError(
-        'FORBIDDEN',
-        "You're now allowed for such action!",
-      );
-    }
-    const category = this.must(this.productCategories, id, 'ProductCategory');
-    Object.assign(
-      category,
-      parseOrThrow(PatchProductCategorySchema, { ...raw }),
-    );
-    const index = this.productCategories.findIndex((x) => x.id === category.id);
-    if (index !== -1) {
-      this.productCategories[index] = category;
-    }
-    return ObjectUtil.copy(category);
+    return this.categoriesCol.update(id, raw, actor);
   }
 
-  removeProductCategory(id: string, actor: User | null): ProductCategory {
-    this.requireOwner(actor);
-    const hasItems = !!this.products.find((p) => p.categoryIds.includes(id));
-    if (hasItems) {
-      throw new RepositoryError(
-        'CONFLICT',
-        'This category has products assigned to it',
-        [
-          'Remove or change all product assigned to such category and retry this!',
-        ],
-      );
-    }
-    const found = this.productCategories.find((x) => x.id === id);
-    if (found) {
-      const copied = ObjectUtil.copy(found);
-      this.productCategories = this.productCategories.filter(
-        (x) => x.id !== found.id,
-      );
-      return copied;
-    } else {
-      throw new RepositoryError('NOT_FOUND', "This category doesn't exist!");
-    }
+  removeProductCategory(id: Id, actor: User | null): ProductCategory {
+    return this.categoriesCol.remove(id, actor, (categoryId) =>
+      this.productsCol.hasAssignedCategory(categoryId),
+    );
+  }
+
+  // ===========================================================================
+  // Presets (Images, Colors, Icons)
+  // ===========================================================================
+
+  getImagePresets(query: Query): PaginatedImagePresets {
+    return this.presetsCol.listImages(query);
   }
 
   addImagePreset(input: ImagePresetInput, actor: User | null): ImagePreset {
-    this.requireOwner(actor);
-    ImagePresetInputSchema.parse(input);
-    const found = !!this.images.find(
-      (x) => x.url?.trim() === input.url?.trim(),
-    );
-    if (found) {
-      throw new RepositoryError('CONFLICT', 'This image has been available');
-    }
-    const newImagePreset = ImagePresetSchema.parse({
-      ...input,
-      id: crypto.randomUUID(),
-      createdAt: this.now(),
-    });
-    this.images.push(newImagePreset);
-    return newImagePreset;
+    return this.presetsCol.addImage(input, actor);
   }
 
-  // TODO: paginate images later!
-  getImagePresets(query: Query): PaginatedImagePresets {
-    const q = QuerySchema.parse(query);
-    const filteredItems = this.images.filter((item) => {
-      return q.search ? item.label?.toLowerCase().includes(q.search) : item;
-    });
-    const start = q.pageIndex * q.pageSize;
-    return PaginatedImagePresetsSchema.parse({
-      items: filteredItems
-        .slice(start, start + q.pageSize)
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-      pageSize: q.pageSize,
-      pageIndex: q.pageIndex,
-    });
+  removeImagePreset(id: Id, actor: User | null): ImagePreset {
+    return this.presetsCol.removeImage(id, actor);
   }
 
-  removeImagePreset(url: string, actor: User | null): ImagePreset {
-    this.requireOwner(actor);
-    const index = this.images.findIndex((x) => x.url?.trim() === url.trim());
-    if (index === -1) {
-      throw new RepositoryError('NOT_FOUND', "This image doesn't exist!");
-    }
-    const copied = ObjectUtil.copy(this.images[index]);
-    this.images = this.images.filter((x) => x.url !== url);
-    return copied;
-  }
-
-  addProductCategoryColor(input: ColorPreset, actor: User | null): ColorPreset {
-    this.requireOwner(actor);
-    const found = !!this.colors.find((x) => x.hex.trim() === input.hex.trim());
-    if (found) {
-      throw new RepositoryError('CONFLICT', 'This color has already available');
-    }
-    this.colors.push(input);
-    return input;
-  }
-
-  removeProductCategoryColor(hex: string, actor: User | null): ColorPreset {
-    this.requireOwner(actor);
-    const found = this.colors.find(
-      (x) => x.hex.toLowerCase() === hex.toLowerCase(),
-    );
-    if (!found) {
-      throw new RepositoryError('NOT_FOUND', "This color doesn't exist!");
-    }
-    const copied = ObjectUtil.copy(found);
-    this.colors = this.colors.filter(
-      (x) => x.hex.toLowerCase() !== hex.toLowerCase(),
-    );
-    return copied;
+  getIconPresets(): PosIcon[] {
+    return this.presetsCol.getIcons();
   }
 
   addProductCategoryIcon(input: PosIcon, actor: User | null): PosIcon {
-    this.requireOwner(actor);
-    const found = !!this.posIcons.find((x) => x.trim() === input.trim());
-    if (found) {
-      throw new RepositoryError('CONFLICT', 'This icon has already available');
-    }
-    this.posIcons.push(input);
-    return input;
+    return this.presetsCol.addIcon(input, actor);
   }
 
   removeProductCategoryIcon(iconName: PosIcon, actor: User | null): PosIcon {
-    this.requireOwner(actor);
-    const found = this.posIcons.find(
-      (x) => x.trim().toLowerCase() === iconName.trim().toLowerCase(),
+    return this.presetsCol.removeIcon(iconName, actor);
+  }
+
+  getColorPresets(): ColorPreset[] {
+    return this.presetsCol.getColors();
+  }
+
+  addProductCategoryColor(input: ColorPreset, actor: User | null): ColorPreset {
+    return this.presetsCol.addColor(input, actor);
+  }
+
+  removeProductCategoryColor(hex: string, actor: User | null): ColorPreset {
+    return this.presetsCol.removeColor(hex, actor);
+  }
+
+  // ===========================================================================
+  // Hydration & Persistence
+  // ===========================================================================
+
+  private hydrate(data: Seed, seq: number): void {
+    this.payments = data.payments;
+    this.transactions = data.transactions;
+    this.receipts = data.receipts;
+    this.transactionHistories = data.transactionHistories;
+
+    this.ctx = new MockStoreContext(data.users, this.clock, seq, () =>
+      this.writeSnapshot(),
     );
-    if (!found) {
-      throw new RepositoryError('NOT_FOUND', "This icon doesn't exist!");
+    this.ordersCol = new MockOrdersCollection(data.orders, this.ctx);
+    this.productsCol = new MockProductsCollection(data.products, this.ctx);
+    this.categoriesCol = new MockCategoriesCollection(
+      data.productCategories,
+      this.ctx,
+    );
+    this.presetsCol = new MockPresetsCollection(
+      data.images,
+      data.colors,
+      data.posIcons,
+      this.ctx,
+    );
+  }
+
+  private readSnapshot(): PersistedSnapshot | null {
+    if (!this.persistDb) return null;
+    try {
+      const raw = localStorage.getItem(this.storageKey);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as Partial<PersistedSnapshot>;
+      if (
+        typeof parsed.seq !== 'number' ||
+        !parsed.data ||
+        !Array.isArray(parsed.data.orders) ||
+        !Array.isArray(parsed.data.products)
+      ) {
+        return null;
+      }
+      return parsed as PersistedSnapshot;
+    } catch {
+      return null;
     }
-    const copied = ObjectUtil.copy(found);
-    this.posIcons = this.posIcons.filter(
-      (x) => x.trim().toLowerCase() !== iconName.trim().toLowerCase(),
-    );
-    return copied;
+  }
+
+  private writeSnapshot(): void {
+    if (!this.persistDb) return;
+    try {
+      const snapshot: PersistedSnapshot = {
+        seq: this.ctx.currentSeq,
+        data: {
+          users: this.users,
+          products: this.products,
+          productCategories: this.productCategories,
+          payments: this.payments,
+          orders: this.orders,
+          transactions: this.transactions,
+          receipts: this.receipts,
+          transactionHistories: this.transactionHistories,
+          posIcons: this.posIcons,
+          colors: this.colors,
+          images: this.images,
+        },
+      };
+      localStorage.setItem(this.storageKey, JSON.stringify(snapshot));
+    } catch {
+      // ignore: persistence is a convenience only
+    }
   }
 }

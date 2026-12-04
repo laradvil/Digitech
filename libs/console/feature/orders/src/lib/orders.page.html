@@ -1,7 +1,12 @@
 <div class="flex flex-col gap-section">
   <pos-page-header
     title="Orders"
-    [subtitle]="'Cashier: Dewi (Head Cashier) · ' + displayDateLabel()"
+    [subtitle]="
+      'Operator: ' +
+      (auth.currentUser()?.handle ?? 'Guest') +
+      ' · ' +
+      displayDateLabel()
+    "
     tag="POS CONSOLE"
     tagTone="kaya"
     icon="receipt_long"
@@ -58,7 +63,7 @@
     [dateFilterMode]="dateFilterMode()"
     [selectedDateAsDate]="selectedDateAsDate()"
     [displayDateLabel]="displayDateLabel()"
-    [visibleCount]="currentOrders().length"
+    [visibleCount]="store.total()"
     [totalVolume]="currentTotalSum()"
     [activeOrderSort]="activeOrderSort()"
     (statusChange)="switchTab($event)"
@@ -76,7 +81,7 @@
         [count]="6"
         label="Loading order queue..."
       />
-    } @else if (currentOrders().length > 0) {
+    } @else if (store.itemsCount() > 0) {
       @if (viewLayout() === 'grid') {
         <pos-orders-grid
           [orders]="paginatedOrders()"
@@ -132,7 +137,7 @@
       <mat-paginator
         aria-label="Orders pagination"
         class="bg-transparent!"
-        [length]="resultRange().total"
+        [length]="store.total()"
         [pageIndex]="currentPageIndex()"
         [pageSize]="pageSize()"
         [pageSizeOptions]="pageSizeOptions"

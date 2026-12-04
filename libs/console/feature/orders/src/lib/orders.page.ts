@@ -9,9 +9,15 @@ import {
   NotificationService,
   RouteTransitionService,
 } from '@lib/console-core';
-import { OrderStore } from '@lib/console-data-access';
+import { AuthRepo, OrderStore } from '@lib/console-data-access';
 import { SimpleTabs, TabOptions } from '@lib/console-ui-simple-tabs';
-import { Id, Order, OrderStatus, ViewLayout } from '@lib/shared-domain';
+import {
+  Id,
+  Order,
+  OrderQuery,
+  OrderStatus,
+  ViewLayout,
+} from '@lib/shared-domain';
 import {
   EmptyState,
   LoadingState,
@@ -27,6 +33,7 @@ import {
 import { OrdersGrid } from './orders-grid/orders-grid';
 import {
   ActiveOrderSort,
+  computeOrderDateRange,
   DateFilterMode,
   formatDateDisplay,
   getDisplayOrderId,
@@ -58,6 +65,7 @@ import { OrdersToolbar } from './orders-toolbar/orders-toolbar';
 })
 export class OrdersPage {
   readonly store = inject(OrderStore);
+  readonly auth = inject(AuthRepo);
   readonly bp = inject(BreakpointService);
   readonly i18n = inject(LocalizationService);
   readonly transitions = inject(RouteTransitionService);
@@ -76,7 +84,7 @@ export class OrdersPage {
   readonly selectedDate = signal<string>(getTodayString());
   readonly activeOrderSort = signal<ActiveOrderSort>('time-desc');
   readonly pageSizeOptions = [10, 25, 50, 100];
-  readonly pageSize = signal(100);
+  readonly pageSize = signal(10);
   readonly pageIndex = signal(0);
   readonly tabAnimationIndex = signal(0);
 
@@ -85,117 +93,30 @@ export class OrdersPage {
     return new Date(year, month - 1, day);
   });
 
-  readonly dateFilteredOrders = computed(() => {
-    const list = this.store.items();
-    const mode = this.dateFilterMode();
-    const todayStr = getTodayString();
-    const yesterdayStr = getYesterdayString();
-    const todayEnd = new Date();
-    todayEnd.setHours(23, 59, 59, 999);
-
-    if (mode === 'today') {
-      return list.filter(
-        (order) => localDateKey(new Date(order.createdAt)) === todayStr,
-      );
-    }
-    if (mode === 'yesterday') {
-      return list.filter(
-        (order) => localDateKey(new Date(order.createdAt)) === yesterdayStr,
-      );
-    }
-    if (mode === 'last_week') {
-      const sevenDaysAgo = new Date();
-      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-      sevenDaysAgo.setHours(0, 0, 0, 0);
-      return list.filter((order) => {
-        const orderDate = new Date(order.createdAt);
-        return orderDate >= sevenDaysAgo && orderDate <= todayEnd;
-      });
-    }
-    if (mode === 'last_month') {
-      const thirtyDaysAgo = new Date();
-      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-      thirtyDaysAgo.setHours(0, 0, 0, 0);
-      return list.filter((order) => {
-        const orderDate = new Date(order.createdAt);
-        return orderDate >= thirtyDaysAgo && orderDate <= todayEnd;
-      });
-    }
-
-    const customDate = this.selectedDate();
-    return list.filter(
-      (order) => localDateKey(new Date(order.createdAt)) === customDate,
-    );
+  readonly counts = computed<OrderTabCounts>(() => {
+    const stats = this.store.stats();
+    return {
+      active: stats.active,
+      completed: stats.completed,
+      canceled: stats.canceled,
+    };
   });
 
-  readonly activeOrders = computed<Order[]>(() => {
-    const sort = this.activeOrderSort();
-    return [
-      ...this.dateFilteredOrders().filter((o) => o.status === 'PENDING'),
-    ].sort((a, b) => {
-      if (sort === 'status') {
-        return Date.parse(b.createdAt) - Date.parse(a.createdAt);
-      }
-      const timeOrder = Date.parse(a.createdAt) - Date.parse(b.createdAt);
-      return sort === 'time-asc' ? timeOrder : -timeOrder;
-    });
-  });
+  readonly currentTotalSum = computed(() => this.store.stats().totalVolume);
 
-  readonly completedOrders = computed(() =>
-    this.dateFilteredOrders().filter((o) => o.status === 'PAID'),
-  );
-
-  readonly canceledOrders = computed(() =>
-    this.dateFilteredOrders().filter((o) => o.status === 'CANCELED'),
-  );
-
-  readonly counts = computed<OrderTabCounts>(() => ({
-    active: this.activeOrders().length,
-    completed: this.completedOrders().length,
-    canceled: this.canceledOrders().length,
-  }));
-
-  readonly currentOrders = computed(() => {
-    switch (this.selectedStatus()) {
-      case 'PENDING':
-        return this.activeOrders();
-      case 'PAID':
-        return this.completedOrders();
-      case 'CANCELED':
-        return this.canceledOrders();
-    }
-  });
-
-  readonly currentTotalSum = computed(() =>
-    this.currentOrders().reduce((sum, o) => sum + o.total, 0),
-  );
+  readonly paginatedOrders = this.store.items;
 
   readonly pageCount = computed(() =>
-    Math.max(1, Math.ceil(this.currentOrders().length / this.pageSize())),
+    Math.max(1, Math.ceil(this.store.total() / this.pageSize())),
   );
 
   readonly currentPageIndex = computed(() =>
     Math.min(this.pageIndex(), this.pageCount() - 1),
   );
 
-  readonly paginatedOrders = computed(() => {
-    const start = this.currentPageIndex() * this.pageSize();
-    return this.currentOrders().slice(start, start + this.pageSize());
-  });
-
-  readonly resultRange = computed(() => {
-    const total = this.currentOrders().length;
-    const start = total ? this.currentPageIndex() * this.pageSize() + 1 : 0;
-    return {
-      start,
-      end: Math.min(start + this.pageSize() - 1, total),
-      total,
-    };
-  });
-
   readonly selectedCurrentOrders = computed(() => {
     const selected = this.selectedOrderIds();
-    return this.currentOrders().filter((order) =>
+    return this.paginatedOrders().filter((order) =>
       selected.some((x) => x === order.id),
     );
   });
@@ -229,11 +150,7 @@ export class OrdersPage {
   });
 
   constructor() {
-    this.store.patchQuery({
-      search: '',
-      pageIndex: this.pageIndex(),
-      pageSize: this.pageSize(),
-    });
+    this.syncStoreQuery();
   }
 
   toggleLayout(): void {
@@ -243,7 +160,7 @@ export class OrdersPage {
   }
 
   refreshOrders(): void {
-    this.store.reloadItems();
+    this.store.reloadAll();
     this.tabAnimationIndex.update((i) => i + 1);
     this.notify.info('Refreshing order queue...');
   }
@@ -258,6 +175,7 @@ export class OrdersPage {
       this.clearSelection();
       this.selectedStatus.set(tab);
       this.pageIndex.set(0);
+      this.syncStoreQuery();
     });
   }
 
@@ -268,6 +186,7 @@ export class OrdersPage {
     this.selectedDate.set(newDateStr);
     this.dateFilterMode.set('custom');
     this.tabAnimationIndex.update((i) => i + 1);
+    this.syncStoreQuery();
   }
 
   previousDay(): void {
@@ -288,17 +207,20 @@ export class OrdersPage {
       this.selectedDate.set(getYesterdayString());
     }
     this.tabAnimationIndex.update((i) => i + 1);
+    this.syncStoreQuery();
   }
 
   setActiveOrderSort(sort: ActiveOrderSort): void {
     this.activeOrderSort.set(sort);
     this.pageIndex.set(0);
+    this.syncStoreQuery();
   }
 
   onPageChange(event: PageEvent): void {
     this.pageIndex.set(event.pageIndex);
     this.pageSize.set(event.pageSize);
-    this.store.patchQuery(event);
+    this.clearSelection();
+    this.syncStoreQuery();
   }
 
   openOrderDetailDialog(order: Order): void {
@@ -318,26 +240,44 @@ export class OrdersPage {
       if (!action) return;
       const shortId = getDisplayOrderId(order.id);
       if (action === 'confirm') {
-        this.notify.success(`Order #${shortId} marked for payment confirmation.`);
+        void this.applyStatusChange(
+          [order.id],
+          'PAID',
+          `Order #${shortId} payment confirmed.`,
+        );
       } else if (action === 'cancel') {
-        this.notify.warning(`Order #${shortId} cancellation queued.`);
+        void this.applyStatusChange(
+          [order.id],
+          'CANCELED',
+          `Order #${shortId} canceled.`,
+          'Canceled from order detail dialog',
+        );
       } else if (action === 'print') {
         this.notify.info(`Printing receipt for #${shortId}...`);
       }
     });
   }
 
-  bulkConfirmSelected(): void {
-    const count = this.pendingSelectedOrders().length;
-    if (!count) return;
-    this.notify.success(`Confirmed ${count} pending order(s).`);
+  async bulkConfirmSelected(): Promise<void> {
+    const ids = this.pendingSelectedOrders().map((o) => o.id);
+    if (!ids.length) return;
+    await this.applyStatusChange(
+      ids,
+      'PAID',
+      `Confirmed ${ids.length} pending order(s).`,
+    );
     this.clearSelection();
   }
 
-  bulkCancelSelected(): void {
-    const count = this.cancelableSelectedOrders().length;
-    if (!count) return;
-    this.notify.warning(`Canceled ${count} pending order(s).`);
+  async bulkCancelSelected(): Promise<void> {
+    const ids = this.cancelableSelectedOrders().map((o) => o.id);
+    if (!ids.length) return;
+    await this.applyStatusChange(
+      ids,
+      'CANCELED',
+      `Canceled ${ids.length} pending order(s).`,
+      'Bulk canceled from POS console',
+    );
     this.clearSelection();
   }
 
@@ -370,6 +310,44 @@ export class OrdersPage {
     this.openOrderDetailDialog(order);
   }
 
+  private async applyStatusChange(
+    orderIds: Id[],
+    status: OrderStatus,
+    successMessage: string,
+    cancelReason?: string,
+  ): Promise<void> {
+    try {
+      await this.store.updateOrdersStatus({
+        orderIds,
+        status,
+        ...(cancelReason ? { cancelReason } : {}),
+      });
+      if (status === 'CANCELED') {
+        this.notify.warning(successMessage);
+      } else {
+        this.notify.success(successMessage);
+      }
+    } catch (e) {
+      this.notify.error(e);
+    }
+  }
+
+  private syncStoreQuery(overrides: Partial<OrderQuery> = {}): void {
+    const { dateFrom, dateTo } = computeOrderDateRange(
+      this.dateFilterMode(),
+      this.selectedDate(),
+    );
+    this.store.patchQuery({
+      status: this.selectedStatus(),
+      dateFrom,
+      dateTo,
+      sort: this.activeOrderSort(),
+      pageIndex: this.pageIndex(),
+      pageSize: this.pageSize(),
+      ...overrides,
+    });
+  }
+
   private shiftDay(delta: number): void {
     this.clearSelection();
     this.pageIndex.set(0);
@@ -393,5 +371,6 @@ export class OrdersPage {
       this.dateFilterMode.set('custom');
     }
     this.tabAnimationIndex.update((i) => i + 1);
+    this.syncStoreQuery();
   }
 }

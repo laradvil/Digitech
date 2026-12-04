@@ -278,11 +278,11 @@ Create cohesive, signal-driven standalone directives (in `@lib/console-ui-*` or 
 - [x] Convert `orders`, `products`, `product-categories`, `image-presets`, `settings`, and `shell` to mobile-first layouts (`base → sm/md → lg/xl`), `ViewEncapsulation.Emulated`, design-system directives, and `NotificationService`.
 - [x] Expose density mode (`loose` / `compact`) and accent/theme customization controls in `SettingsPage`.
 
-### Phase 3 — Data Mocking & Store Refactoring
-- [ ] Wire `latencyMs`, `failureRate`, `persistDb`, and `AbortSignal` into `MockBase` / `ConsoleDataConfig`.
-- [ ] Make `seeds/orders.ts` deterministic and unify `MockDatabase` clock/ID helpers.
-- [ ] Fix filter → sort → slice ordering across all mock repos, add `total` to `Paginated<T>`, move `OrdersPage` filtering/sorting to `OrderRepo` / `MockDatabase`, and drop redundant response `.parse()`.
-- [ ] Modularize `MockDatabase`, separate preset repo contracts, and decouple `MatSnackBar` from `ProductStore` + `setTimeout` delays from UI components.
+### Phase 3 — Data Mocking & Store Refactoring (Completed)
+- [x] Wire `latencyMs`, `failureRate`, `persistDb`, and `AbortSignal` into `MockBase` / `ConsoleDataConfig`.
+- [x] Make `seeds/orders.ts` deterministic and unify `MockDatabase` clock/ID helpers.
+- [x] Fix filter → sort → slice ordering across all mock repos, add `total` to `Paginated<T>`, move `OrdersPage` filtering/sorting to `OrderRepo` / `MockDatabase`, and drop redundant response `.parse()`.
+- [x] Modularize `MockDatabase`, separate preset repo contracts, and decouple `MatSnackBar` from `ProductStore` + `setTimeout` delays from UI components.
 
 ### Phase 4 — Monorepo Hygiene, Tests & Final Verification
 - [ ] Standardize feature naming (`*.page.ts`), populate `@lib/console-domain`, and tighten `tools/eslint/boundaries.mjs` (`type:feature` isolation).

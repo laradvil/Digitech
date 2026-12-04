@@ -1,0 +1,209 @@
+import { parseOrThrow, RepositoryError } from '@lib/shared-data-access';
+import {
+  calculateOrderTotals,
+  CreateOrder,
+  CreateOrderSchema,
+  Order,
+  OrderQuery,
+  OrderQuerySchema,
+  OrderStats,
+  OrderStatus,
+  PaginatedOrder,
+  UpdateOrdersStatus,
+  UpdateOrdersStatusSchema,
+  User,
+} from '@lib/shared-domain';
+import { ObjectUtil } from '@lib/shared-utils';
+
+import { MockStoreContext } from './mock-store-context';
+import { paginate } from './paginate';
+
+const STATUS_RANK: Record<OrderStatus, number> = {
+  PENDING: 0,
+  PAID: 1,
+  CANCELED: 2,
+};
+
+export class MockOrdersCollection {
+  constructor(
+    public items: Order[],
+    private readonly ctx: MockStoreContext,
+  ) {}
+
+  list(query: OrderQuery, actor: User | null = null): PaginatedOrder {
+    this.ctx.requireOwner(actor);
+    const q = parseOrThrow(OrderQuerySchema, query);
+
+    const filtered = this.filterBase(q).filter(
+      (order) => !q.status || order.status === q.status,
+    );
+
+    const sorted = this.sortOrders(filtered, q.sort).map((order) =>
+      this.withCashierName(order),
+    );
+
+    return paginate(sorted, q.pageIndex, q.pageSize);
+  }
+
+  stats(query: OrderQuery, actor: User | null = null): OrderStats {
+    this.ctx.requireOwner(actor);
+    const q = parseOrThrow(OrderQuerySchema, query);
+    const base = this.filterBase(q);
+
+    let active = 0;
+    let completed = 0;
+    let canceled = 0;
+    let totalVolume = 0;
+
+    for (const order of base) {
+      if (order.status === 'PENDING') active++;
+      else if (order.status === 'PAID') completed++;
+      else if (order.status === 'CANCELED') canceled++;
+
+      if (!q.status || order.status === q.status) {
+        totalVolume += order.total;
+      }
+    }
+
+    return { active, completed, canceled, totalVolume };
+  }
+
+  createPending(input: CreateOrder, actor: User | null = null): Order {
+    const cashier = this.ctx.requireOwner(actor);
+    const validatedInput = parseOrThrow(CreateOrderSchema, {
+      ...input,
+      cashierId: input.cashierId || cashier.id,
+    });
+
+    const items = validatedInput.items.map((item) => ({
+      ...item,
+      subtotal: item.unitPrice * item.quantity,
+    }));
+    const totals = calculateOrderTotals(
+      items.map(({ unitPrice, quantity }) => ({ unitPrice, quantity })),
+      validatedInput.discount ?? 0,
+    );
+    const now = this.ctx.now();
+
+    const created: Order = {
+      id: this.ctx.nextId('ord'),
+      customerName: validatedInput.customerName?.trim() || undefined,
+      cashierId: validatedInput.cashierId ?? cashier.id,
+      items,
+      subtotal: totals.subtotal,
+      discount: totals.discount,
+      tax: totals.tax,
+      total: totals.total,
+      status: 'PENDING',
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    this.items = [created, ...this.items];
+    this.ctx.persist();
+    return ObjectUtil.copy(this.withCashierName(created));
+  }
+
+  updateStatus(
+    input: UpdateOrdersStatus,
+    actor: User | null = null,
+  ): Order[] {
+    const cashier = this.ctx.requireOwner(actor);
+    const validated = parseOrThrow(UpdateOrdersStatusSchema, {
+      ...input,
+      cashierId: input.cashierId || cashier.id,
+    });
+
+    const selectedIds = new Set(validated.orderIds);
+    const selectedOrders = this.items.filter((order) =>
+      selectedIds.has(order.id),
+    );
+    if (selectedOrders.length !== selectedIds.size) {
+      throw new RepositoryError(
+        'NOT_FOUND',
+        'One or more orders could not be found.',
+      );
+    }
+
+    const normalizedCancelReason =
+      validated.status === 'CANCELED'
+        ? validated.cancelReason?.trim()
+        : undefined;
+    if (validated.status === 'CANCELED' && !normalizedCancelReason) {
+      throw new RepositoryError(
+        'VALIDATION',
+        'A cancellation reason is required.',
+      );
+    }
+
+    const now = this.ctx.now();
+    const updates = selectedOrders.map((order): Order => {
+      const canTransition =
+        order.status === 'PENDING' &&
+        (validated.status === 'PAID' || validated.status === 'CANCELED');
+      if (!canTransition) {
+        throw new RepositoryError(
+          'VALIDATION',
+          `Order ${order.id} cannot transition from ${order.status} to ${validated.status}.`,
+        );
+      }
+      return {
+        ...order,
+        status: validated.status,
+        updatedAt: now,
+        ...(normalizedCancelReason !== undefined
+          ? { cancelReason: normalizedCancelReason }
+          : {}),
+      };
+    });
+
+    const updatesById = new Map(updates.map((order) => [order.id, order]));
+    this.items = this.items.map((order) => updatesById.get(order.id) ?? order);
+    this.ctx.persist();
+    return ObjectUtil.copy(updates.map((order) => this.withCashierName(order)));
+  }
+
+  private filterBase(q: OrderQuery): Order[] {
+    const fromMs = q.dateFrom ? Date.parse(q.dateFrom) : null;
+    const toMs = q.dateTo ? Date.parse(q.dateTo) : null;
+
+    return this.items.filter((item) => {
+      if (q.cashierId && item.cashierId !== q.cashierId) {
+        return false;
+      }
+      if (q.search) {
+        const matchesCustomer =
+          item.customerName?.toLowerCase().includes(q.search) ?? false;
+        const matchesId = item.id.toLowerCase().includes(q.search);
+        if (!matchesCustomer && !matchesId) return false;
+      }
+      if (fromMs !== null || toMs !== null) {
+        const createdMs = Date.parse(item.createdAt);
+        if (fromMs !== null && createdMs < fromMs) return false;
+        if (toMs !== null && createdMs > toMs) return false;
+      }
+      return true;
+    });
+  }
+
+  private sortOrders(list: readonly Order[], sort: OrderQuery['sort']): Order[] {
+    return [...list].sort((a, b) => {
+      if (sort === 'time-asc') {
+        return Date.parse(a.createdAt) - Date.parse(b.createdAt);
+      }
+      if (sort === 'status') {
+        const rankDiff = STATUS_RANK[a.status] - STATUS_RANK[b.status];
+        if (rankDiff !== 0) return rankDiff;
+      }
+      return Date.parse(b.createdAt) - Date.parse(a.createdAt);
+    });
+  }
+
+  private withCashierName(order: Order): Order {
+    return {
+      ...order,
+      cashierName:
+        order.cashierName ?? this.ctx.resolveUserHandle(order.cashierId),
+    };
+  }
+}

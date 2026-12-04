@@ -10,6 +10,7 @@ import type {
 } from '@lib/shared-domain';
 import { EntityMap, ObjectUtil } from '@lib/shared-utils';
 
+import { PresetRepo } from '../repos/preset.repo';
 import { ProductCategoryRepo } from '../repos/product-category.repo';
 import { ItemsStore } from './items.store';
 
@@ -19,11 +20,13 @@ export class ProductCategoriesStore extends ItemsStore<
   ProductCategoryQuery
 > {
   readonly #repo = inject(ProductCategoryRepo);
+  readonly #presetRepo = inject(PresetRepo);
 
   constructor() {
     super({
       debounceTime: 200,
-      loader: async (opts) => await this.#repo.list(opts.params),
+      loader: ({ params, abortSignal }) =>
+        this.#repo.list(params, { signal: abortSignal }),
       resourceId: 'product-categories',
       query: signal({
         visibility: 'all',
@@ -45,12 +48,14 @@ export class ProductCategoriesStore extends ItemsStore<
 
   readonly iconsResource = resource({
     id: 'product-category-icons',
-    loader: async () => await this.#repo.getIconPresets(),
+    loader: ({ abortSignal }) =>
+      this.#presetRepo.getIconPresets({ signal: abortSignal }),
   });
 
   readonly colorsResource = resource({
     id: 'product-category-colors',
-    loader: async () => await this.#repo.getColorPresets(),
+    loader: ({ abortSignal }) =>
+      this.#presetRepo.getColorPresets({ signal: abortSignal }),
   });
 
   readonly icons = computed(() => {
@@ -65,57 +70,58 @@ export class ProductCategoriesStore extends ItemsStore<
     return this.items().filter((c) => c.active).length;
   });
 
-  async addItem(item: AddProductCategory) {
+  async addItem(item: AddProductCategory): Promise<ProductCategory> {
     const newItem = await this.#repo.create(item);
-    this.create(newItem);
+    this.reload();
     return newItem;
   }
 
-  async patchItem(id: Id, changes: PatchProductCategory) {
+  async patchItem(
+    id: Id,
+    changes: PatchProductCategory,
+  ): Promise<ProductCategory> {
     const updated = await this.#repo.patch(id, changes);
     this.update(updated);
     return updated;
   }
 
-  async removeItem(id: Id) {
+  async removeItem(id: Id): Promise<ProductCategory> {
     const removed = await this.#repo.remove(id);
-    this.remove(removed.id);
+    this.reload();
     return removed;
   }
 
-  addIcon = async (input: PosIcon) => {
-    const newIcon = await this.#repo.addIconPreset(input);
+  addIcon = async (input: PosIcon): Promise<PosIcon> => {
+    const newIcon = await this.#presetRepo.addIconPreset(input);
     if (this.iconsResource.hasValue()) {
       this.iconsResource.update((icons) => [...icons, newIcon]);
     }
     return newIcon;
   };
 
-  removeIcon = async (iconName: string) => {
-    const removedIcon = await this.#repo.removeIconPreset(iconName);
+  removeIcon = async (iconName: string): Promise<void> => {
+    const removedIcon = await this.#presetRepo.removeIconPreset(iconName);
     if (this.iconsResource.hasValue()) {
-      this.iconsResource.update((icons) => {
-        return icons.filter((x) => x !== removedIcon);
-      });
+      this.iconsResource.update((icons) =>
+        icons.filter((x) => x !== removedIcon),
+      );
     }
   };
 
-  addColor = async (input: ColorPreset) => {
-    const newItem = await this.#repo.addColorPreset(input);
+  addColor = async (input: ColorPreset): Promise<ColorPreset> => {
+    const newItem = await this.#presetRepo.addColorPreset(input);
     if (this.colorsResource.hasValue()) {
-      this.colorsResource.update((colors) => {
-        return [...colors, newItem];
-      });
+      this.colorsResource.update((colors) => [...colors, newItem]);
     }
     return newItem;
   };
 
-  removeColor = async (hex: string) => {
-    const removedItem = await this.#repo.removeColorPreset(hex);
+  removeColor = async (hex: string): Promise<void> => {
+    const removedItem = await this.#presetRepo.removeColorPreset(hex);
     if (this.colorsResource.hasValue()) {
-      this.colorsResource.update((colors) => {
-        return colors.filter((x) => x.hex !== removedItem.hex);
-      });
+      this.colorsResource.update((colors) =>
+        colors.filter((x) => x.hex !== removedItem.hex),
+      );
     }
   };
 }

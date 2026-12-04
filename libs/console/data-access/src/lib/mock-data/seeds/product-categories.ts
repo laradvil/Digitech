@@ -1,10 +1,10 @@
 import {
-  PRODUCT_CATEGORY_COLOR_PRESETS as colors,
   POS_ICON_PRESETS,
+  PRODUCT_CATEGORY_COLOR_PRESETS as colors,
   ProductCategorySchema,
   SchemaInput,
 } from '@lib/shared-domain';
-import { ObjectUtil, TimeUtil } from '@lib/shared-utils';
+import { TimeUtil } from '@lib/shared-utils';
 
 import { imagePresets } from './image-presets';
 
@@ -15,9 +15,9 @@ export const productCategories: SchemaInput<typeof ProductCategorySchema>[] = [
     code: 'CAT-001',
     createdAt: TimeUtil.getRelativeIso(4, '08:00:00Z'),
     updatedAt: TimeUtil.getRelativeIso(4, '08:00:00Z'),
-    imageUrl: ObjectUtil.randomFrom(imagePresets).url,
+    imageUrl: imagePresets[2].url,
     color: colors[0].hex,
-    icon: ObjectUtil.randomFrom(POS_ICON_PRESETS),
+    icon: POS_ICON_PRESETS[12],
     active: true,
   },
   {
@@ -26,9 +26,9 @@ export const productCategories: SchemaInput<typeof ProductCategorySchema>[] = [
     code: 'CAT-002',
     createdAt: TimeUtil.getRelativeIso(3, '08:00:00Z'),
     updatedAt: TimeUtil.getRelativeIso(3, '08:00:00Z'),
-    imageUrl: ObjectUtil.randomFrom(imagePresets).url,
+    imageUrl: imagePresets[1].url,
     color: colors[1].hex,
-    icon: ObjectUtil.randomFrom(POS_ICON_PRESETS),
+    icon: POS_ICON_PRESETS[3],
   },
   {
     id: 'cat-003',
@@ -36,9 +36,9 @@ export const productCategories: SchemaInput<typeof ProductCategorySchema>[] = [
     code: 'CAT-003',
     createdAt: TimeUtil.getRelativeIso(2, '08:00:00Z'),
     updatedAt: TimeUtil.getRelativeIso(2, '08:00:00Z'),
-    imageUrl: ObjectUtil.randomFrom(imagePresets).url,
+    imageUrl: imagePresets[4].url,
     color: colors[2].hex,
-    icon: ObjectUtil.randomFrom(POS_ICON_PRESETS),
+    icon: POS_ICON_PRESETS[8],
     active: true,
   },
   {
@@ -47,9 +47,9 @@ export const productCategories: SchemaInput<typeof ProductCategorySchema>[] = [
     code: 'CAT-004',
     createdAt: TimeUtil.getRelativeIso(1, '08:00:00Z'),
     updatedAt: TimeUtil.getRelativeIso(1, '08:00:00Z'),
-    imageUrl: ObjectUtil.randomFrom(imagePresets).url,
+    imageUrl: imagePresets[3].url,
     color: colors[3].hex,
-    icon: ObjectUtil.randomFrom(POS_ICON_PRESETS),
+    icon: POS_ICON_PRESETS[6],
   },
   {
     id: 'cat-005',
@@ -57,9 +57,9 @@ export const productCategories: SchemaInput<typeof ProductCategorySchema>[] = [
     code: 'CAT-005',
     createdAt: TimeUtil.getRelativeIso(1, '08:00:00Z'),
     updatedAt: TimeUtil.getRelativeIso(1, '08:00:00Z'),
-    imageUrl: ObjectUtil.randomFrom(imagePresets).url,
+    imageUrl: imagePresets[0].url,
     color: colors[4].hex,
-    icon: ObjectUtil.randomFrom(POS_ICON_PRESETS),
+    icon: POS_ICON_PRESETS[0],
   },
   {
     id: 'cat-006',
@@ -67,9 +67,9 @@ export const productCategories: SchemaInput<typeof ProductCategorySchema>[] = [
     code: 'CAT-006',
     createdAt: TimeUtil.getRelativeIso(1, '08:00:00Z'),
     updatedAt: TimeUtil.getRelativeIso(1, '08:00:00Z'),
-    imageUrl: ObjectUtil.randomFrom(imagePresets).url,
+    imageUrl: imagePresets[5].url,
     color: colors[5].hex,
-    icon: ObjectUtil.randomFrom(POS_ICON_PRESETS),
+    icon: POS_ICON_PRESETS[2],
     active: false,
   },
 ];

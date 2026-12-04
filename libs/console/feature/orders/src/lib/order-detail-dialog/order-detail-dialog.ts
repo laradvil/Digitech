@@ -13,8 +13,8 @@ import {
 } from '@lib/shared-ui';
 
 import {
-  getCashierName,
   getDisplayOrderId,
+  getOrderCashierDisplay,
   orderStatusIcon,
   orderStatusTone,
 } from '../orders-helpers';
@@ -53,7 +53,7 @@ export class OrderDetailDialog {
     orderStatusIcon(this.order.status),
   );
   protected readonly displayId = getDisplayOrderId(this.order.id);
-  protected readonly cashierName = getCashierName(this.order.cashierId);
+  protected readonly cashierName = getOrderCashierDisplay(this.order);
 
   protected close(action: OrderDetailAction | null = null): void {
     this.dialogRef.close(action);

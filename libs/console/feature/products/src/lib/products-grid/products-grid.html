@@ -48,7 +48,7 @@
 
           <button
             type="button"
-            (click)="$event.stopPropagation(); store.toggleItemVisibility(item)"
+            (click)="$event.stopPropagation(); toggleVisibility(item)"
             [matTooltip]="
               item.isActive
                 ? 'Product active — click to hide'

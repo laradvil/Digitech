@@ -120,7 +120,7 @@ export class ProductsPage {
       .afterClosed()
       .subscribe((result) => {
         if (result?.updatedProduct || result?.deletedId) {
-          this.store.reloadItems();
+          this.store.reload();
         }
       });
   }

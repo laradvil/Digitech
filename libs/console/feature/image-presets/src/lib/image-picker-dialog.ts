@@ -48,7 +48,7 @@ export class ImagePickerDialog {
 
   onRemoveImage = async (url: string) => {
     try {
-      await this.store.removeItem(url);
+      await this.store.removeByUrl(url);
       this.notify.success('Image removed!');
     } catch (e) {
       this.notify.error(e);

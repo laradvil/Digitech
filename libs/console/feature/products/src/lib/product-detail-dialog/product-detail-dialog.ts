@@ -124,7 +124,6 @@ export class ProductDetailDialog {
     if (this.form().invalid()) return;
     this.loaderState.set('submitting');
     try {
-      await new Promise<void>((resolve) => setTimeout(resolve, 800));
       const product = await this.store.addItem(this.formV());
       this.notify.success('Product created successfully.');
       this.close({ updatedProduct: product });
@@ -139,7 +138,6 @@ export class ProductDetailDialog {
     if (this.form().invalid()) return;
     this.loaderState.set('submitting');
     try {
-      await new Promise<void>((resolve) => setTimeout(resolve, 800));
       const updated = await this.store.patchItem(id, this.formV());
       this.notify.success('Product updated successfully.');
       this.close({ updatedProduct: updated });
@@ -153,7 +151,6 @@ export class ProductDetailDialog {
   async submitRemoval(id: Id) {
     try {
       this.loaderState.set('removing');
-      await new Promise<void>((resolve) => setTimeout(resolve, 500));
       await this.store.removeItem(id);
       this.notify.success('Product removed successfully!');
       this.close({ deletedId: id });

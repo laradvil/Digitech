@@ -7,7 +7,7 @@ export const AddProductCategorySchema = ProductCategorySchema.omit({
   createdAt: true,
   updatedAt: true,
 });
-export const PatchProductCategorySchema = AddProductCategorySchema.optional();
+export const PatchProductCategorySchema = AddProductCategorySchema.partial();
 
 export type AddProductCategory = z.infer<typeof AddProductCategorySchema>;
 export type PatchProductCategory = z.infer<typeof PatchProductCategorySchema>;

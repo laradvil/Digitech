@@ -1,0 +1,136 @@
+import { parseOrThrow, RepositoryError } from '@lib/shared-data-access';
+import type {
+  ColorPreset,
+  Id,
+  ImagePreset,
+  ImagePresetInput,
+  PaginatedImagePresets,
+  PosIcon,
+  Query,
+  User,
+} from '@lib/shared-domain';
+import {
+  ColorPresetSchema,
+  ImagePresetInputSchema,
+  PosIconSchema,
+  QuerySchema,
+} from '@lib/shared-domain';
+import { ObjectUtil } from '@lib/shared-utils';
+
+import { MockStoreContext } from './mock-store-context';
+import { paginate } from './paginate';
+
+export class MockPresetsCollection {
+  constructor(
+    public images: ImagePreset[],
+    public colors: ColorPreset[],
+    public posIcons: PosIcon[],
+    private readonly ctx: MockStoreContext,
+  ) {}
+
+  listImages(query: Query): PaginatedImagePresets {
+    const q = parseOrThrow(QuerySchema, query);
+    const filtered = this.images.filter((item) =>
+      q.search ? (item.label?.toLowerCase().includes(q.search) ?? false) : true,
+    );
+    const sorted = [...filtered].sort((a, b) =>
+      b.createdAt.localeCompare(a.createdAt),
+    );
+    return paginate(sorted, q.pageIndex, q.pageSize);
+  }
+
+  addImage(input: ImagePresetInput, actor: User | null): ImagePreset {
+    this.ctx.requireOwner(actor);
+    const validated = parseOrThrow(ImagePresetInputSchema, input);
+    const normalizedUrl = validated.url?.trim() ?? '';
+    const exists = this.images.some(
+      (x) => (x.url?.trim() ?? '') === normalizedUrl,
+    );
+    if (exists) {
+      throw new RepositoryError('CONFLICT', 'This image is already available');
+    }
+    const created: ImagePreset = {
+      ...validated,
+      id: this.ctx.nextId('img'),
+      createdAt: this.ctx.now(),
+    };
+    this.images = [created, ...this.images];
+    this.ctx.persist();
+    return ObjectUtil.copy(created);
+  }
+
+  removeImage(id: Id, actor: User | null): ImagePreset {
+    this.ctx.requireOwner(actor);
+    const found = this.ctx.must(this.images, id, 'ImagePreset');
+    this.images = this.images.filter((x) => x.id !== id);
+    this.ctx.persist();
+    return ObjectUtil.copy(found);
+  }
+
+  getIcons(): PosIcon[] {
+    return ObjectUtil.copy(this.posIcons);
+  }
+
+  addIcon(input: PosIcon, actor: User | null): PosIcon {
+    this.ctx.requireOwner(actor);
+    const validated = parseOrThrow(PosIconSchema, input);
+    const trimmed = validated.trim();
+    const exists = this.posIcons.some((x) => x.trim() === trimmed);
+    if (exists) {
+      throw new RepositoryError('CONFLICT', 'This icon is already available');
+    }
+    this.posIcons = [...this.posIcons, validated];
+    this.ctx.persist();
+    return validated;
+  }
+
+  removeIcon(iconName: PosIcon, actor: User | null): PosIcon {
+    this.ctx.requireOwner(actor);
+    const normalized = iconName.trim().toLowerCase();
+    const found = this.posIcons.find(
+      (x) => x.trim().toLowerCase() === normalized,
+    );
+    if (!found) {
+      throw new RepositoryError('NOT_FOUND', "This icon doesn't exist!");
+    }
+    this.posIcons = this.posIcons.filter(
+      (x) => x.trim().toLowerCase() !== normalized,
+    );
+    this.ctx.persist();
+    return found;
+  }
+
+  getColors(): ColorPreset[] {
+    return ObjectUtil.copy(this.colors);
+  }
+
+  addColor(input: ColorPreset, actor: User | null): ColorPreset {
+    this.ctx.requireOwner(actor);
+    const validated = parseOrThrow(ColorPresetSchema, input);
+    const exists = this.colors.some(
+      (x) => x.hex.trim().toLowerCase() === validated.hex.trim().toLowerCase(),
+    );
+    if (exists) {
+      throw new RepositoryError('CONFLICT', 'This color is already available');
+    }
+    this.colors = [...this.colors, validated];
+    this.ctx.persist();
+    return ObjectUtil.copy(validated);
+  }
+
+  removeColor(hex: string, actor: User | null): ColorPreset {
+    this.ctx.requireOwner(actor);
+    const normalized = hex.trim().toLowerCase();
+    const found = this.colors.find(
+      (x) => x.hex.trim().toLowerCase() === normalized,
+    );
+    if (!found) {
+      throw new RepositoryError('NOT_FOUND', "This color doesn't exist!");
+    }
+    this.colors = this.colors.filter(
+      (x) => x.hex.trim().toLowerCase() !== normalized,
+    );
+    this.ctx.persist();
+    return ObjectUtil.copy(found);
+  }
+}

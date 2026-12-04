@@ -1,4 +1,5 @@
-import {
+import type { RepoRequestOptions } from '@lib/shared-data-access';
+import type {
   AddProduct,
   Id,
   PaginatedProduct,
@@ -9,8 +10,14 @@ import {
 } from '@lib/shared-domain';
 
 export abstract class ProductRepo {
-  abstract list(query: ProductQuery): Promise<PaginatedProduct>;
-  abstract stats(query: ProductQuery): Promise<ProductStats>;
+  abstract list(
+    query: ProductQuery,
+    opts?: RepoRequestOptions,
+  ): Promise<PaginatedProduct>;
+  abstract stats(
+    query: ProductQuery,
+    opts?: RepoRequestOptions,
+  ): Promise<ProductStats>;
   abstract create(input: AddProduct): Promise<Product>;
   abstract patch(id: Id, input: PatchProduct): Promise<Product>;
   abstract update(input: Product): Promise<Product>;

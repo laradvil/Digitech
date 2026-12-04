@@ -58,10 +58,7 @@ export class ProductCategoriesPage {
   readonly transitions = inject(RouteTransitionService);
   readonly store = inject(ProductCategoriesStore);
 
-  readonly totalItems = computed(() => {
-    if (!this.store.resource.hasValue()) return 0;
-    return this.store.resource.value().items.length;
-  });
+  readonly totalItems = this.store.total;
 
   readonly tabOptions: TabOptions = [
     { label: 'Grid', value: 'grid', icon: 'grid_view' },
@@ -119,10 +116,14 @@ export class ProductCategoriesPage {
     this.cachedPrevious = null;
   }
 
-  deleteSelectedCategory(): void {
+  async deleteSelectedCategory(): Promise<void> {
     const target = this.selectedCategory();
     if (!this.store.resource.hasValue() || !target?.id) return;
-    this.store.removeItem(target.id);
-    this.notify.success(`Removed: ${target.name.toUpperCase()}`);
+    try {
+      await this.store.removeItem(target.id);
+      this.notify.success(`Removed: ${target.name.toUpperCase()}`);
+    } catch (e) {
+      this.notify.error(e);
+    }
   }
 }

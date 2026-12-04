@@ -13,6 +13,7 @@ export const OrderSchema = z
     id: IdSchema,
     customerName: z.string().optional(),
     cashierId: IdSchema,
+    cashierName: z.string().optional(),
     items: z.array(OrderItemSchema).min(1),
     subtotal: MoneySchema,
     discount: MoneySchema,
@@ -57,19 +58,37 @@ export const OrderSchema = z
 
 export type Order = z.infer<typeof OrderSchema>;
 
+export const OrderSortSchema = z
+  .enum(['time-desc', 'time-asc', 'status', 'createdAt'])
+  .default('time-desc');
+
+export type OrderSort = z.infer<typeof OrderSortSchema>;
+
 export const OrderQuerySchema = QuerySchema.extend({
-  cashierId: IdSchema,
-  // status: OrderStatusSchema.default('PENDING'),
+  cashierId: z.string().trim().default(''),
+  status: z.enum(['PENDING', 'PAID', 'CANCELED']).optional(),
+  dateFrom: ISODateSchema.optional(),
+  dateTo: ISODateSchema.optional(),
+  sort: OrderSortSchema,
 });
 
 export type OrderQuery = z.infer<typeof OrderQuerySchema>;
+
+export const OrderStatsSchema = z.object({
+  active: z.int().nonnegative(),
+  completed: z.int().nonnegative(),
+  canceled: z.int().nonnegative(),
+  totalVolume: z.number().nonnegative(),
+});
+
+export type OrderStats = z.infer<typeof OrderStatsSchema>;
 
 export const PaginatedOrderSchema = makePaginatedSchema(OrderSchema);
 
 export type PaginatedOrder = z.infer<typeof PaginatedOrderSchema>;
 
 export const CreateOrderSchema = z.object({
-  cashierId: IdSchema,
+  cashierId: IdSchema.optional(),
   customerName: z.string().max(120).optional(),
   items: z.array(OrderItemSchema).min(1),
   discount: MoneySchema.optional(),
@@ -78,8 +97,8 @@ export const CreateOrderSchema = z.object({
 export type CreateOrder = z.infer<typeof CreateOrderSchema>;
 
 export const UpdateOrdersStatusSchema = z.object({
-  orderIds: IdSchema,
-  cashierId: IdSchema,
+  orderIds: z.array(IdSchema).min(1),
+  cashierId: IdSchema.optional(),
   status: OrderStatusSchema,
   cancelReason: z.string().optional(),
 });

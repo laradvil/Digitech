@@ -12,7 +12,8 @@ export class ImagePresetsStore extends ItemsStore<ImagePreset, Query> {
   constructor() {
     super({
       debounceTime: 200,
-      loader: async (opts) => await this.#repo.list(opts.params),
+      loader: ({ params, abortSignal }) =>
+        this.#repo.list(params, { signal: abortSignal }),
       resourceId: 'image-presets',
       query: signal({
         sort: 'createdAt',
@@ -31,15 +32,24 @@ export class ImagePresetsStore extends ItemsStore<ImagePreset, Query> {
     return ObjectUtil.arrayToEntityMap(imagePresets, (x) => x.id);
   });
 
-  async addItem(item: ImagePresetInput) {
+  async addItem(item: ImagePresetInput): Promise<ImagePreset> {
     const newItem = await this.#repo.create(item);
-    this.create(newItem);
+    this.reload();
     return newItem;
   }
 
-  async removeItem(id: Id) {
+  async removeItem(id: Id): Promise<ImagePreset> {
     const removed = await this.#repo.remove(id);
-    this.remove(removed.id);
+    this.reload();
     return removed;
+  }
+
+  async removeByUrl(url: string): Promise<ImagePreset | null> {
+    const normalized = url.trim();
+    const match = this.items().find(
+      (x) => (x.url?.trim() ?? '') === normalized,
+    );
+    if (!match) return null;
+    return this.removeItem(match.id);
   }
 }

@@ -1,8 +1,9 @@
-import { computed, inject, Service, signal } from '@angular/core';
+import { computed, inject, resource, Service, signal } from '@angular/core';
 import {
   CreateOrder,
   Order,
   OrderQuery,
+  OrderStats,
   UpdateOrdersStatus,
 } from '@lib/shared-domain';
 
@@ -16,45 +17,57 @@ export class OrderStore extends ItemsStore<Order, OrderQuery> {
   constructor() {
     super({
       debounceTime: 200,
-      loader: async (opts) => await this.#repo.list(opts.params),
+      loader: ({ params, abortSignal }) =>
+        this.#repo.list(params, { signal: abortSignal }),
       query: signal<OrderQuery>({
         search: '',
         cashierId: '',
+        status: 'PENDING',
         pageIndex: 0,
-        pageSize: 5,
-        sort: 'createdAt',
+        pageSize: 10,
+        sort: 'time-desc',
       }),
     });
   }
 
   readonly query = this._query.asReadonly();
   readonly resource = this._resource.asReadonly();
+  readonly statsResource = resource<OrderStats, OrderQuery>({
+    params: () => this._debouncedQuery.value(),
+    loader: ({ params, abortSignal }) =>
+      this.#repo.stats(params, { signal: abortSignal }),
+    defaultValue: {
+      active: 0,
+      completed: 0,
+      canceled: 0,
+      totalVolume: 0,
+    },
+  });
+  readonly stats = computed(this.statsResource.value);
 
   readonly hasActiveQuery = computed(() => {
     const query = this.query();
-    return query.search.trim() || query.cashierId.length > 0;
+    return Boolean(query.search.trim() || query.cashierId.length > 0);
   });
 
-  reloadItems(): void {
-    this._resource.reload();
+  reloadStats(): void {
+    this.statsResource.reload();
   }
 
-  async addItem(item: CreateOrder) {
+  reloadAll(): void {
+    this.reload();
+    this.reloadStats();
+  }
+
+  async addItem(item: CreateOrder): Promise<Order> {
     const newItem = await this.#repo.create(item);
-    this.create(newItem);
+    this.reloadAll();
     return newItem;
   }
 
   async updateOrdersStatus(input: UpdateOrdersStatus): Promise<Order[]> {
     const orders = await this.#repo.updateOrdersStatus(input);
-    const updatesById = new Map(orders.map((x) => [x.id, x]));
-    if (!this._resource.hasValue()) return [];
-    this._resource.update((resource) => {
-      const items = resource.items.map(
-        (item) => updatesById.get(item.id) ?? item,
-      );
-      return { ...resource, items };
-    });
+    this.reloadAll();
     return orders;
   }
 }

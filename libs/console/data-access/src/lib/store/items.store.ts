@@ -24,7 +24,6 @@ export class ItemsStore<T extends { id: Id }, Q extends Query> {
   protected readonly _loader: ResourceLoader<Paginated<T>, Q>;
   protected readonly _resource: WritableResource<Paginated<T> | undefined>;
   readonly initialQuery: Q;
-  readonly _debounceTime = 100;
 
   constructor(options: StoreLoaderOptions<T, Q>) {
     this.initialQuery = options.query();
@@ -43,7 +42,19 @@ export class ItemsStore<T extends { id: Id }, Q extends Query> {
     return this._resource.value().items;
   });
 
+  readonly total = computed(() => {
+    if (!this._resource.hasValue()) return 0;
+    return this._resource.value().total;
+  });
+
   readonly itemsCount = computed(() => this.items().length);
+  readonly isLoading = computed(() => this._resource.isLoading());
+  readonly error = computed(() => this._resource.error());
+  readonly hasValue = computed(() => this._resource.hasValue());
+
+  reload(): void {
+    this._resource.reload();
+  }
 
   patchQuery(patchUpdate: Partial<Q> | ((v: Q) => Q)): void {
     const updateFn =
@@ -59,43 +70,37 @@ export class ItemsStore<T extends { id: Id }, Q extends Query> {
 
   protected create(input: T): void {
     if (!this._resource.hasValue()) return;
-    this._resource.update((resource) => {
-      const items = [...resource.items, input];
-      return { ...resource, items };
+    this._resource.update((res) => {
+      const items = [input, ...res.items];
+      return { ...res, items, total: res.total + 1 };
     });
   }
 
   protected update(input: T): void {
     if (!this._resource.hasValue()) return;
-    this._resource.update((resource) => {
-      const items = resource.items.map((item) => {
-        if (item.id === input.id) {
-          item = { ...item, ...input };
-        }
-        return item;
-      });
-      return { ...resource, items };
+    this._resource.update((res) => {
+      const items = res.items.map((item) =>
+        item.id === input.id ? { ...item, ...input } : item,
+      );
+      return { ...res, items };
     });
   }
 
   protected patch(id: Id, input: Partial<Omit<T, 'id'>>): void {
     if (!this._resource.hasValue()) return;
-    this._resource.update((resource) => {
-      const items = resource.items.map((item) => {
-        if (item.id === id) {
-          item = { ...item, ...input };
-        }
-        return item;
-      });
-      return { ...resource, items };
+    this._resource.update((res) => {
+      const items = res.items.map((item) =>
+        item.id === id ? { ...item, ...input } : item,
+      );
+      return { ...res, items };
     });
   }
 
   protected remove(id: Id): void {
     if (!this._resource.hasValue()) return;
-    this._resource.update((resource) => {
-      const items = resource.items.filter((item) => item.id !== id);
-      return { ...resource, items };
+    this._resource.update((res) => {
+      const items = res.items.filter((item) => item.id !== id);
+      return { ...res, items, total: Math.max(0, res.total - 1) };
     });
   }
 }
