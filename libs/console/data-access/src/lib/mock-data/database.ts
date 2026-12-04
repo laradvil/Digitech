@@ -226,8 +226,11 @@ export class MockDatabase {
   // Presets (Images, Colors, Icons)
   // ===========================================================================
 
-  getImagePresets(query: Query): PaginatedImagePresets {
-    return this.presetsCol.listImages(query);
+  getImagePresets(
+    query: Query,
+    actor: User | null = null,
+  ): PaginatedImagePresets {
+    return this.presetsCol.listImages(query, actor);
   }
 
   addImagePreset(input: ImagePresetInput, actor: User | null): ImagePreset {

@@ -26,18 +26,18 @@ The checklist is additive: completed items stay for auditability, and new work s
 
 This phase completes authorization inside the mock backend flow before image uploads or Firebase work begins.
 
-- [ ] Define one canonical authorization matrix for `CASHIER`, `ADMIN`, and `OWNER`
-- [ ] Add route guards for terminal routes based on the signed-in user's role
-- [ ] Allow only `CASHIER` users to access `/terminal/orders`
-- [ ] Restrict `Products` and `Product Categories` to `ADMIN`/`OWNER`, or another approved management role
-- [ ] Restrict Settings to `ADMIN`/`OWNER` unless a specific setting is intentionally user-specific
-- [ ] Hide inaccessible shell navigation items instead of displaying routes that immediately reject
-- [ ] Add mock sign-in/sign-out UI or a lock-screen user switch integrated with `AuthRepo`
-- [ ] Make mock sign-in resolve the current user through `MOCK_DB` and persist the same user contract used by repositories
-- [ ] Re-read actor role and permissions inside mock collection/repository methods; do not trust the calling component
-- [ ] Add owner/cashier/admin checks to order creation, order status changes, product mutations, category mutations, and image mutations
-- [ ] Replace lock-screen placeholder unlock behavior with the mock authentication flow
-- [ ] Add guard and mock-backend tests for guest, cashier, admin, and owner sessions
+- [x] Define one canonical authorization matrix for `CASHIER`, `ADMIN`, and `OWNER`
+- [x] Add route guards for terminal routes based on the signed-in user's role
+- [x] Allow only `CASHIER` users to access `/terminal/orders`
+- [x] Restrict `Products` and `Product Categories` to `ADMIN`/`OWNER`, or another approved management role
+- [x] Restrict Settings to `ADMIN`/`OWNER` unless a specific setting is intentionally user-specific
+- [x] Hide inaccessible shell navigation items instead of displaying routes that immediately reject
+- [x] Add mock sign-in/sign-out UI or a lock-screen user switch integrated with `AuthRepo`
+- [x] Make mock sign-in resolve the current user through `MOCK_DB` and persist the same user contract used by repositories
+- [x] Re-read actor role and permissions inside mock collection/repository methods; do not trust the calling component
+- [x] Add owner/cashier/admin checks to order creation, order status changes, product mutations, category mutations, and image mutations
+- [x] Replace lock-screen placeholder unlock behavior with the mock authentication flow
+- [x] Add guard and mock-backend tests for guest, cashier, admin, and owner sessions
 
 **Role baseline:**
 
@@ -109,6 +109,7 @@ Plan the QRIS flow in two distinct stages: preparing an order and recording a pa
 ## Phase 8 — Quality and Workflow Verification
 
 - [ ] Complete lock-screen and mock-authentication session transitions
+- [ ] Investigate and fix the reported product detail dialog opening issue in `ProductsPage.openProductForm`
 - [ ] Add targeted route, store, repository, image, QRIS, theme, breakpoint, and role tests
 - [ ] Verify keyboard navigation, screen-reader labels, touch targets, focus restoration, and reduced motion
 - [ ] Add end-to-end coverage for order status changes, product editing, category editing, image upload/crop/resize, and settings persistence

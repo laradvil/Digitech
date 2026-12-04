@@ -63,6 +63,22 @@ export class MockStoreContext {
     return user;
   }
 
+  requireManagement(actor: User | null): User {
+    const user = this.requireUser(actor);
+    if (user.role !== 'OWNER' && user.role !== 'ADMIN') {
+      throw new RepositoryError('FORBIDDEN', 'Administrators only');
+    }
+    return user;
+  }
+
+  requireCashier(actor: User | null): User {
+    const user = this.requireUser(actor);
+    if (user.role !== 'CASHIER') {
+      throw new RepositoryError('FORBIDDEN', 'Cashiers only');
+    }
+    return user;
+  }
+
   getUser(id: Id): User {
     return ObjectUtil.copy(this.must(this.users, id, 'User'));
   }

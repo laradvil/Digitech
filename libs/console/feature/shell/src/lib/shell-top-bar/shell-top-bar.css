@@ -1,0 +1,91 @@
+.profile-capsule {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 48px;
+  align-items: center;
+  gap: 0.625rem;
+  margin-left: 0.25rem;
+  padding: 0 0.125rem 0 0.75rem;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background:
+    linear-gradient(
+        var(--pos-sys-surface-container),
+        var(--pos-sys-surface-container)
+      )
+      padding-box,
+    linear-gradient(
+        115deg,
+        var(--pos-sys-kaya),
+        var(--pos-sys-sange),
+        var(--pos-sys-yasha),
+        var(--pos-sys-kaya)
+      )
+      border-box;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--pos-sys-kaya) 30%, transparent);
+  transition:
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.profile-capsule:hover {
+  box-shadow:
+    0 0 18px color-mix(in srgb, var(--pos-sys-kaya) 38%, transparent),
+    0 0 26px color-mix(in srgb, var(--pos-sys-sange) 20%, transparent);
+}
+
+.profile-capsule:focus-visible {
+  outline: 2px solid var(--pos-sys-kaya);
+  outline-offset: 3px;
+}
+
+.profile-capsule__avatar {
+  display: inline-flex;
+  width: 2.625rem;
+  height: 2.625rem;
+  flex: 0 0 2.625rem;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--pos-sys-kaya) 55%, transparent);
+  border-radius: 50%;
+  background: var(--pos-sys-surface-container-high);
+  color: var(--pos-sys-on-surface);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.profile-capsule__name {
+  max-width: 5rem;
+  overflow: hidden;
+  color: var(--pos-sys-on-surface);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-right: 0.5rem;
+}
+
+@media (min-width: 640px) {
+  .profile-capsule {
+    margin-left: 0.5rem;
+    padding-left: 1rem;
+  }
+
+  .profile-capsule__name {
+    max-width: 9rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .profile-capsule__name {
+    max-width: 12rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-capsule {
+    transition: none;
+  }
+}

@@ -12,10 +12,10 @@ describe('MockDatabase query semantics', () => {
       pageSize: 1,
       sort: 'time-desc' as const,
     };
-    const owner = db.users.find((user) => user.role === 'OWNER');
-    expect(owner).toBeDefined();
+    const cashier = db.users.find((user) => user.role === 'CASHIER');
+    expect(cashier).toBeDefined();
 
-    const page = db.getOrders(seedQuery, owner!);
+    const page = db.getOrders(seedQuery, cashier!);
 
     expect(page.items).toHaveLength(1);
     expect(page.total).toBeGreaterThanOrEqual(1);
@@ -24,8 +24,8 @@ describe('MockDatabase query semantics', () => {
   it('uses the same fixed clock for deterministic created timestamps', () => {
     const clock = () => new Date('2026-01-02T03:04:05.000Z');
     const db = new MockDatabase(loadSeed(), { clock });
-    const owner = db.users.find((user) => user.role === 'OWNER');
-    expect(owner).toBeDefined();
+    const cashier = db.users.find((user) => user.role === 'CASHIER');
+    expect(cashier).toBeDefined();
     const product = db.products[0];
 
     const order = db.createPendingOrder(
@@ -40,9 +40,47 @@ describe('MockDatabase query semantics', () => {
           },
         ],
       },
-      owner!,
+      cashier!,
     );
 
     expect(order.createdAt).toBe('2026-01-02T03:04:05Z');
+  });
+
+  it('allows only cashiers to read and create orders', () => {
+    const db = new MockDatabase(loadSeed());
+    const cashier = db.users.find((user) => user.role === 'CASHIER')!;
+    const owner = db.users.find((user) => user.role === 'OWNER')!;
+
+    expect(() =>
+      db.getOrders(
+        { search: '', pageIndex: 0, pageSize: 10, sort: 'time-desc' },
+        cashier,
+      ),
+    ).not.toThrow();
+    expect(() =>
+      db.getOrders(
+        { search: '', pageIndex: 0, pageSize: 10, sort: 'time-desc' },
+        owner,
+      ),
+    ).toThrow();
+  });
+
+  it('allows admins and owners to manage products', () => {
+    const db = new MockDatabase(loadSeed());
+    const admin = db.users.find((user) => user.role === 'ADMIN')!;
+    const owner = db.users.find((user) => user.role === 'OWNER')!;
+    const cashier = db.users.find((user) => user.role === 'CASHIER')!;
+    const query = {
+      search: '',
+      categoryIds: [],
+      visibility: 'all' as const,
+      pageIndex: 0,
+      pageSize: 10,
+      sort: 'createdAt' as const,
+    };
+
+    expect(() => db.getProducts(query, admin)).not.toThrow();
+    expect(() => db.getProducts(query, owner)).not.toThrow();
+    expect(() => db.getProducts(query, cashier)).toThrow();
   });
 });

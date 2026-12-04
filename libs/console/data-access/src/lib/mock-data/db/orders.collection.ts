@@ -31,7 +31,7 @@ export class MockOrdersCollection {
   ) {}
 
   list(query: OrderQuery, actor: User | null = null): PaginatedOrder {
-    this.ctx.requireOwner(actor);
+    this.ctx.requireCashier(actor);
     const q = parseOrThrow(OrderQuerySchema, query);
 
     const filtered = this.filterBase(q).filter(
@@ -46,7 +46,7 @@ export class MockOrdersCollection {
   }
 
   stats(query: OrderQuery, actor: User | null = null): OrderStats {
-    this.ctx.requireOwner(actor);
+    this.ctx.requireCashier(actor);
     const q = parseOrThrow(OrderQuerySchema, query);
     const base = this.filterBase(q);
 
@@ -69,7 +69,7 @@ export class MockOrdersCollection {
   }
 
   createPending(input: CreateOrder, actor: User | null = null): Order {
-    const cashier = this.ctx.requireOwner(actor);
+    const cashier = this.ctx.requireCashier(actor);
     const validatedInput = parseOrThrow(CreateOrderSchema, {
       ...input,
       cashierId: input.cashierId || cashier.id,
@@ -108,7 +108,7 @@ export class MockOrdersCollection {
     input: UpdateOrdersStatus,
     actor: User | null = null,
   ): Order[] {
-    const cashier = this.ctx.requireOwner(actor);
+    const cashier = this.ctx.requireCashier(actor);
     const validated = parseOrThrow(UpdateOrdersStatusSchema, {
       ...input,
       cashierId: input.cashierId || cashier.id,

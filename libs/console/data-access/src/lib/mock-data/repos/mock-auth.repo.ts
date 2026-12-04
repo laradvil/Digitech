@@ -36,6 +36,10 @@ export class MockAuthRepo extends AuthRepo {
     this.persist('');
   }
 
+  async signIn(userId: Id): Promise<void> {
+    this.signInAs(userId);
+  }
+
   // Mock only (not part of the AuthRepository contract) ----------------------
 
   signInAs(userId: Id): void {

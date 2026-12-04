@@ -8,6 +8,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { BreakpointService } from '@lib/console-core';
 import { AuthRepo } from '@lib/console-data-access';
+import type { UserRole } from '@lib/shared-domain';
 
 import { ScrollRuler } from './scroll-ruler/scroll-ruler';
 import { ShellLockscreen } from './shell-lockscreen/shell-lockscreen';
@@ -18,6 +19,7 @@ interface NavItem {
   readonly path: string;
   readonly labelKey: string;
   readonly icon: string;
+  readonly roles: readonly UserRole[];
 }
 
 @Component({
@@ -45,35 +47,38 @@ interface NavItem {
 export class Shell {
   readonly auth = inject(AuthRepo);
   protected breakpoint = inject(BreakpointService);
-  protected readonly isLocked = signal(false);
+  protected readonly isLocked = signal(this.auth.currentUser() === null);
   protected readonly sidenav = viewChild.required(MatSidenav);
-  protected readonly navItems = computed<readonly NavItem[]>(() => [
-    {
-      path: '/terminal/home',
-      labelKey: 'shell.nav.home',
-      icon: 'home',
-    },
-    {
-      path: '/terminal/orders',
-      labelKey: 'shell.nav.orders',
-      icon: 'point_of_sale',
-    },
-    {
-      path: '/terminal/products',
-      labelKey: 'shell.nav.product-catalog',
-      icon: 'inventory_2',
-    },
-    {
-      path: '/terminal/product-categories',
-      labelKey: 'shell.nav.product-categories',
-      icon: 'category',
-    },
-    {
-      path: '/terminal/settings',
-      labelKey: 'shell.nav.settings',
-      icon: 'settings',
-    },
-  ]);
+  protected readonly navItems = computed<readonly NavItem[]>(() => {
+    const items: readonly NavItem[] = [
+      {
+        path: '/terminal/orders',
+        labelKey: 'shell.nav.orders',
+        icon: 'point_of_sale',
+        roles: ['CASHIER'],
+      },
+      {
+        path: '/terminal/products',
+        labelKey: 'shell.nav.product-catalog',
+        icon: 'inventory_2',
+        roles: ['ADMIN', 'OWNER'],
+      },
+      {
+        path: '/terminal/product-categories',
+        labelKey: 'shell.nav.product-categories',
+        icon: 'category',
+        roles: ['ADMIN', 'OWNER'],
+      },
+      {
+        path: '/terminal/settings',
+        labelKey: 'shell.nav.settings',
+        icon: 'settings',
+        roles: ['ADMIN', 'OWNER', 'CASHIER'],
+      },
+    ];
+    const role = this.auth.currentUser()?.role;
+    return items.filter((item) => role !== undefined && item.roles.includes(role));
+  });
 
   protected onNavigate(): void {
     if (!this.breakpoint.lg()) {

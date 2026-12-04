@@ -11,3 +11,4 @@ export * from './lib/mock-data';
 export * from './lib/store';
 
 export * from './lib/options';
+export * from './lib/role.guard';

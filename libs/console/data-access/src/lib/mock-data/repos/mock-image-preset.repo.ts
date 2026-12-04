@@ -18,7 +18,7 @@ export class MockImagePresetRepo extends MockBase implements ImagePresetRepo {
     opts?: RepoRequestOptions,
   ): Promise<Paginated<ImagePreset>> {
     return this.respondInPromise(
-      () => this.db.getImagePresets(query),
+      () => this.db.getImagePresets(query, this.actor),
       opts?.signal,
     );
   }

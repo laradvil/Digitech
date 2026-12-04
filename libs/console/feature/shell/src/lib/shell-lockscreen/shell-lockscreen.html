@@ -1,4 +1,27 @@
 <ng-container *transloco="let t; scope: 'shell'">
+  <div class="fixed right-6 top-20 z-200 flex items-end gap-3">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Mock user</mat-label>
+      <mat-select
+        [value]="selectedUserId()"
+        (selectionChange)="switchMockUser($event.value)"
+      >
+        @for (user of mockUsers; track user.id) {
+          <mat-option [value]="user.id">
+            {{ user.handle }} · {{ user.role }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <button
+      type="button"
+      matButton="outlined"
+      (click)="signOut()"
+    >
+      Sign out
+    </button>
+  </div>
+
   <pos-console-ui-lockscreen
     [config]="lockscreenConfig()"
     [busy]="unlocking()"

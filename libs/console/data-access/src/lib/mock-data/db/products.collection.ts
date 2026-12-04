@@ -25,7 +25,7 @@ export class MockProductsCollection {
   ) {}
 
   list(query: ProductQuery, actor: User | null = null): PaginatedProduct {
-    this.ctx.requireOwner(actor);
+    this.ctx.requireManagement(actor);
     const q = parseOrThrow(ProductQuerySchema, query);
     const filtered = this.filterProducts(q);
     const sorted = [...filtered].sort((a, b) =>
@@ -35,7 +35,7 @@ export class MockProductsCollection {
   }
 
   stats(query: ProductQuery, actor: User | null = null): ProductStats {
-    this.ctx.requireOwner(actor);
+    this.ctx.requireManagement(actor);
     const q = parseOrThrow(ProductQuerySchema, query);
     const filtered = this.filterProducts(q);
     const total = filtered.length;
@@ -48,7 +48,7 @@ export class MockProductsCollection {
   }
 
   create(input: AddProduct, actor: User | null = null): Product {
-    this.ctx.requireOwner(actor);
+    this.ctx.requireManagement(actor);
     const validated = parseOrThrow(AddProductSchema, input);
     const now = this.ctx.now();
     const created: Product = {
@@ -63,7 +63,7 @@ export class MockProductsCollection {
   }
 
   update(input: Product, actor: User | null = null): Product {
-    this.ctx.requireOwner(actor);
+    this.ctx.requireManagement(actor);
     const validated = parseOrThrow(ProductSchema, input);
     const found = this.ctx.must(this.items, validated.id, 'Product');
     const updated: Product = {
@@ -79,7 +79,7 @@ export class MockProductsCollection {
   }
 
   patch(id: Id, input: PatchProduct, actor: User | null = null): Product {
-    this.ctx.requireOwner(actor);
+    this.ctx.requireManagement(actor);
     const validated = parseOrThrow(PatchProductSchema, input);
     const found = this.ctx.must(this.items, id, 'Product');
     const updated: Product = {
@@ -93,7 +93,7 @@ export class MockProductsCollection {
   }
 
   remove(id: Id, actor: User | null = null): Product {
-    this.ctx.requireOwner(actor);
+    this.ctx.requireManagement(actor);
     const deleted = this.ctx.must(this.items, id, 'Product');
     this.items = this.items.filter((p) => p.id !== id);
     this.ctx.persist();

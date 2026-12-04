@@ -28,7 +28,7 @@ export class MockCategoriesCollection {
     query: ProductCategoryQuery,
     actor: User | null = null,
   ): Paginated<ProductCategory> {
-    this.ctx.requireOwner(actor);
+    this.ctx.requireManagement(actor);
     const q = parseOrThrow(ProductCategoryQuerySchema, query);
     const filtered = this.items.filter((item) => {
       if (q.visibility === 'active' && !item.active) return false;
@@ -55,7 +55,7 @@ export class MockCategoriesCollection {
     raw: AddProductCategory,
     actor: User | null,
   ): ProductCategory {
-    this.ctx.requireOwner(actor);
+    this.ctx.requireManagement(actor);
     const input = parseOrThrow(AddProductCategorySchema, raw);
     const exists = this.items.some(
       (x) => x.name.toLowerCase() === input.name.toLowerCase(),
@@ -80,7 +80,7 @@ export class MockCategoriesCollection {
     raw: PatchProductCategory,
     actor: User | null,
   ): ProductCategory {
-    this.ctx.requireOwner(actor);
+    this.ctx.requireManagement(actor);
     const patch = parseOrThrow(PatchProductCategorySchema, raw);
     const found = this.ctx.must(this.items, id, 'ProductCategory');
     const updated: ProductCategory = {
@@ -98,7 +98,7 @@ export class MockCategoriesCollection {
     actor: User | null,
     hasAssignedProducts: (categoryId: Id) => boolean,
   ): ProductCategory {
-    this.ctx.requireOwner(actor);
+    this.ctx.requireManagement(actor);
     if (hasAssignedProducts(id)) {
       throw new RepositoryError(
         'CONFLICT',

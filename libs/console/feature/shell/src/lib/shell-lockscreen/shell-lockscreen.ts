@@ -6,8 +6,13 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { Router } from '@angular/router';
 import { LocalizationService, ThemeService } from '@lib/console-core';
+import { MockAuthRepo } from '@lib/console-data-access';
 import { Lockscreen, LockscreenConfig } from '@lib/console-ui-lockscreen';
 import {
   CyberGlobe,
@@ -47,11 +52,25 @@ export const LOCKSCREEN_LOCATIONS = [
   selector: 'pos-console-feature-shell-lockscreen',
   templateUrl: './shell-lockscreen.html',
   providers: [provideTranslocoScope('shell')],
-  imports: [CyberGlobe, CyberGridBg, Lockscreen, TranslocoDirective],
+  imports: [
+    CyberGlobe,
+    CyberGridBg,
+    Lockscreen,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatSelectModule,
+    TranslocoDirective,
+  ],
 })
 export class ShellLockscreen {
   protected readonly i18n = inject(LocalizationService);
   protected readonly theme = inject(ThemeService);
+  protected readonly auth = inject(MockAuthRepo);
+  private readonly router = inject(Router);
+  protected readonly mockUsers = this.auth.mockUsers();
+  protected readonly selectedUserId = signal(
+    this.auth.currentUser()?.id ?? this.mockUsers[0]?.id ?? '',
+  );
 
   protected readonly unlocking = signal(false);
   protected readonly unlockFading = signal(false);
@@ -112,6 +131,8 @@ export class ShellLockscreen {
   private readonly cyberGlobe = viewChild(CyberGlobe);
 
   protected async unlockScreen(): Promise<void> {
+    if (!this.selectedUserId()) return;
+    await this.auth.signIn(this.selectedUserId());
     this.unlocking.set(true);
     await this.cyberGlobe()?.playUnlockAnimation();
     this.unlockFading.set(true);
@@ -120,9 +141,22 @@ export class ShellLockscreen {
     this.unlockFading.set(false);
     this.unlockWidgetsFading.set(false);
     this.unlockedDone.emit();
+    const role = this.auth.currentUser()?.role;
+    await this.router.navigateByUrl(
+      role === 'CASHIER' ? '/terminal/orders' : '/terminal/products',
+    );
   }
 
   beginUnlockWidgetsFade(): void {
-    console.log('TODO: // unlock process');
+    this.unlockWidgetsFading.set(true);
+  }
+
+  protected switchMockUser(userId: string): void {
+    this.selectedUserId.set(userId);
+  }
+
+  protected async signOut(): Promise<void> {
+    await this.auth.signOut();
+    this.unlocking.set(false);
   }
 }
