@@ -144,7 +144,7 @@ export class CategoryForm {
     }
   }
 
-  async onUploadImage(input: ImageUploadInput): Promise<void> {
+  readonly onUploadImage = async (input: ImageUploadInput): Promise<void> => {
     try {
       const asset = await this.imageStorage.upload(input);
       const label = `${this.category()?.name ?? 'category'}-${crypto.randomUUID()}`;
@@ -160,8 +160,9 @@ export class CategoryForm {
       this.notify.success('Image uploaded!');
     } catch (e) {
       this.notify.error(e);
+      throw e;
     }
-  }
+  };
 
   async submit(e: Event) {
     e.preventDefault();

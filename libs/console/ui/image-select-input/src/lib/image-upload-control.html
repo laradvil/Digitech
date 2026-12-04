@@ -1,5 +1,6 @@
 <section
   class="border-outline-variant bg-surface-container-low mb-4 rounded-2xl border p-3 sm:p-4"
+  [attr.aria-busy]="isBusy()"
   (dragover)="onDragOver($event)"
   (drop)="onDrop($event)"
 >
@@ -11,7 +12,10 @@
       </p>
     </div>
     <label
-      class="border-outline-variant inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-semibold"
+      class="border-outline-variant inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold"
+      [class.cursor-not-allowed]="isBusy()"
+      [class.cursor-pointer]="!isBusy()"
+      [class.opacity-60]="isBusy()"
     >
       <mat-icon>add_photo_alternate</mat-icon>
       Choose file
@@ -20,6 +24,7 @@
         type="file"
         accept="image/jpeg,image/png,image/webp"
         aria-label="Choose an image to upload"
+        [disabled]="isBusy()"
         #fileInput
         (change)="selectFile($event)"
       />
@@ -27,109 +32,150 @@
   </div>
 
   @if (file(); as selectedFile) {
-    <div
-      class="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,0.8fr)]"
-    >
-      <div
-        class="image-crop-preview bg-surface-container-high mx-auto w-full max-w-72 overflow-hidden rounded-xl"
-        [style.aspect-ratio]="previewAspectRatio()"
-      >
-        <img
-          [style.transform]="previewTransform()"
-          [src]="previewUrl()"
-          [alt]="'Crop preview for ' + selectedFile.name"
-          class="size-full object-cover"
-        />
-      </div>
-
-      <div class="flex flex-col gap-3">
-        <label class="flex flex-col gap-1 text-sm">
-          Crop shape
-          <select
-            class="border-outline-variant bg-surface-container min-h-11 rounded-lg border px-3"
-            [value]="aspect()"
-            (change)="setAspect($event)"
-          >
-            <option value="square">Square</option>
-            <option value="landscape">Landscape 4:3</option>
-            <option value="portrait">Portrait 3:4</option>
-          </select>
-        </label>
-
-        <label class="flex flex-col gap-1 text-sm">
-          Zoom {{ zoom() }}×
-          <input
-            type="range"
-            min="1"
-            max="3"
-            step="0.1"
-            [value]="zoom()"
-            aria-label="Crop zoom"
-            (input)="setZoom($event)"
+    <div class="relative mt-4 min-h-80" [attr.aria-busy]="uploading()">
+      <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,0.8fr)]">
+        <div
+          class="image-crop-preview bg-surface-container-high mx-auto w-full max-w-72 overflow-hidden rounded-xl"
+          [style.aspect-ratio]="previewAspectRatio()"
+        >
+          <img
+            [style.transform]="previewTransform()"
+            [src]="previewUrl()"
+            [alt]="'Crop preview for ' + selectedFile.name"
+            class="size-full object-cover"
           />
-        </label>
+        </div>
 
-        <label class="flex flex-col gap-1 text-sm">
-          Horizontal position
-          <input
-            type="range"
-            min="-100"
-            max="100"
-            step="1"
-            [value]="horizontalPan()"
-            aria-label="Crop horizontal position"
-            (input)="setHorizontalPan($event)"
-          />
-        </label>
+        <div class="flex flex-col gap-3">
+          <label class="flex flex-col gap-1 text-sm">
+            Crop shape
+            <select
+              class="border-outline-variant bg-surface-container min-h-11 rounded-lg border px-3"
+              [value]="aspect()"
+              [disabled]="isBusy()"
+              (change)="setAspect($event)"
+            >
+              <option value="square">Square</option>
+              <option value="landscape">Landscape 4:3</option>
+              <option value="portrait">Portrait 3:4</option>
+            </select>
+          </label>
 
-        <label class="flex flex-col gap-1 text-sm">
-          Vertical position
-          <input
-            type="range"
-            min="-100"
-            max="100"
-            step="1"
-            [value]="verticalPan()"
-            aria-label="Crop vertical position"
-            (input)="setVerticalPan($event)"
-          />
-        </label>
+          <label class="flex flex-col gap-1 text-sm">
+            Zoom {{ zoom() }}×
+            <input
+              type="range"
+              min="1"
+              max="3"
+              step="0.1"
+              [value]="zoom()"
+              aria-label="Crop zoom"
+              [disabled]="isBusy()"
+              (input)="setZoom($event)"
+            />
+          </label>
 
-        <div class="mt-auto flex flex-wrap justify-end gap-2">
-          <button
-            type="button"
-            matButton="text"
-            class="min-h-11"
-            [disabled]="processing()"
-            (click)="resetCrop()"
-          >
-            Reset crop
-          </button>
-          <button
-            type="button"
-            matButton="text"
-            class="min-h-11"
-            [disabled]="processing()"
-            (click)="cancelSelection()"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            matButton="filled"
-            class="min-h-11"
-            [disabled]="processing()"
-            (click)="processImage()"
-          >
-            <mat-icon>crop</mat-icon>
-            {{ processing() ? 'Processing…' : 'Upload' }}
-          </button>
+          <label class="flex flex-col gap-1 text-sm">
+            Horizontal position
+            <input
+              type="range"
+              min="-100"
+              max="100"
+              step="1"
+              [value]="horizontalPan()"
+              aria-label="Crop horizontal position"
+              [disabled]="isBusy()"
+              (input)="setHorizontalPan($event)"
+            />
+          </label>
+
+          <label class="flex flex-col gap-1 text-sm">
+            Vertical position
+            <input
+              type="range"
+              min="-100"
+              max="100"
+              step="1"
+              [value]="verticalPan()"
+              aria-label="Crop vertical position"
+              [disabled]="isBusy()"
+              (input)="setVerticalPan($event)"
+            />
+          </label>
+
+          <div class="mt-auto flex flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              matButton="text"
+              class="min-h-11"
+              [disabled]="isBusy()"
+              (click)="resetCrop()"
+            >
+              Reset crop
+            </button>
+            <button
+              type="button"
+              matButton="text"
+              class="min-h-11"
+              [disabled]="isBusy()"
+              (click)="cancelSelection()"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              matButton="filled"
+              class="min-h-11 min-w-52 justify-center"
+              [disabled]="isBusy()"
+              (click)="processImage()"
+            >
+              <mat-icon>crop</mat-icon>
+              @if (processing()) {
+                Processing…
+              } @else if (uploading()) {
+                Uploading…
+              } @else {
+                Crop, resize & upload
+              }
+            </button>
+          </div>
         </div>
       </div>
+
+      @if (uploading()) {
+        <div
+          class="bg-surface/95 absolute inset-0 z-10 grid grid-cols-1 gap-4 rounded-xl p-3 backdrop-blur-sm sm:grid-cols-[minmax(0,1fr)_minmax(12rem,0.8fr)] sm:p-0"
+          role="status"
+          aria-live="polite"
+        >
+          <div
+            class="bg-surface-container-high min-h-56 rounded-xl motion-safe:animate-pulse sm:min-h-0"
+          ></div>
+          <div class="flex flex-col gap-4 py-2">
+            <div
+              class="bg-surface-container-high h-11 rounded-lg motion-safe:animate-pulse"
+            ></div>
+            <div
+              class="bg-surface-container-high h-5 w-3/4 rounded motion-safe:animate-pulse"
+            ></div>
+            <div
+              class="bg-surface-container-high h-5 w-2/3 rounded motion-safe:animate-pulse"
+            ></div>
+            <div
+              class="bg-surface-container-high h-5 w-1/2 rounded motion-safe:animate-pulse"
+            ></div>
+            <p
+              class="text-on-surface-variant mt-auto text-center text-sm font-medium"
+            >
+              Uploading image…
+            </p>
+          </div>
+        </div>
+      }
     </div>
   }
 
-  @if (error()) {
-    <p class="text-dagon mt-3 text-sm" role="alert">{{ error() }}</p>
-  }
+  <p class="text-dagon mt-3 min-h-5 text-sm" role="alert" aria-live="polite">
+    {{ error() }}
+  </p>
 </section>

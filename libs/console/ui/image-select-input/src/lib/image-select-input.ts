@@ -5,6 +5,7 @@ import {
   DestroyRef,
   ElementRef,
   inject,
+  input,
   model,
   output,
   ViewChild,
@@ -56,10 +57,11 @@ export class ImageSelectInput implements AfterViewInit {
   readonly selectedUrl = model<string>('');
   readonly selectedPath = model<string>('');
   protected readonly selectedDistinct = output<string>();
+  readonly uploadImage =
+    input.required<(image: ImageUploadInput) => Promise<void>>();
 
   readonly remove = output<string>();
   readonly add = output<string>();
-  readonly upload = output<ImageUploadInput>();
 
   x = 1;
 

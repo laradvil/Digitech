@@ -60,7 +60,9 @@ export class ImagePickerDialog {
     }
   };
 
-  protected async onUploadImage(input: ImageUploadInput): Promise<void> {
+  protected readonly onUploadImage = async (
+    input: ImageUploadInput,
+  ): Promise<void> => {
     try {
       const label = `${this.title()}-${StringUtil.randomInRange(3)}`;
       const image = await this.data.uploadImage(input, label);
@@ -70,8 +72,9 @@ export class ImagePickerDialog {
       this.notify.success('Image uploaded!');
     } catch (e) {
       this.notify.error(e);
+      throw e;
     }
-  }
+  };
 
   title(): string {
     return this.data.title ?? 'Image Picker';

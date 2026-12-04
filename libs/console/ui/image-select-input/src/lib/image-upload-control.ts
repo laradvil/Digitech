@@ -2,8 +2,8 @@ import {
   Component,
   computed,
   ElementRef,
+  input,
   OnDestroy,
-  output,
   signal,
   ViewChild,
 } from '@angular/core';
@@ -26,7 +26,8 @@ type CropAspect = 'square' | 'landscape' | 'portrait';
   imports: [MatButtonModule, MatIconModule],
 })
 export class ImageUploadControl implements OnDestroy {
-  readonly imageProcessed = output<ImageUploadInput>();
+  readonly uploadImage =
+    input.required<(image: ImageUploadInput) => Promise<void>>();
   protected readonly file = signal<File | null>(null);
   protected readonly previewUrl = signal('');
   protected readonly aspect = signal<CropAspect>('square');
@@ -35,6 +36,10 @@ export class ImageUploadControl implements OnDestroy {
   protected readonly verticalPan = signal(0);
   protected readonly error = signal('');
   protected readonly processing = signal(false);
+  protected readonly uploading = signal(false);
+  protected readonly isBusy = computed(
+    () => this.processing() || this.uploading(),
+  );
 
   @ViewChild('fileInput') private fileInput?: ElementRef<HTMLInputElement>;
 
@@ -68,7 +73,7 @@ export class ImageUploadControl implements OnDestroy {
       return;
     }
     if (file.size > MAX_SOURCE_IMAGE_BYTES) {
-      this.error.set('The selected image must be smaller than 2 MB.');
+      this.error.set('The selected image must be no larger than 5 MB.');
       if (input) input.value = '';
       return;
     }
@@ -83,11 +88,13 @@ export class ImageUploadControl implements OnDestroy {
   }
 
   protected onDragOver(event: DragEvent): void {
+    if (this.isBusy()) return;
     event.preventDefault();
   }
 
   protected onDrop(event: DragEvent): void {
     event.preventDefault();
+    if (this.isBusy()) return;
     const file = event.dataTransfer?.files[0];
     if (file) this.loadFile(file);
   }
@@ -124,12 +131,13 @@ export class ImageUploadControl implements OnDestroy {
     this.previewUrl.set('');
     this.file.set(null);
     this.error.set('');
+    this.resetCrop();
     if (this.fileInput) this.fileInput.nativeElement.value = '';
   }
 
   protected async processImage(): Promise<void> {
     const file = this.file();
-    if (!file || this.processing()) return;
+    if (!file || this.isBusy()) return;
 
     this.processing.set(true);
     this.error.set('');
@@ -180,7 +188,7 @@ export class ImageUploadControl implements OnDestroy {
           throw new Error('The processed image is larger than 8 MB.');
         }
         const dataUrl = await this.toDataUrl(blob);
-        this.imageProcessed.emit({
+        const uploadInput: ImageUploadInput = {
           fileName: file.name,
           contentType:
             blob.type === 'image/png'
@@ -192,7 +200,10 @@ export class ImageUploadControl implements OnDestroy {
           sizeBytes: blob.size,
           width,
           height,
-        });
+        };
+        this.uploading.set(true);
+        await this.uploadImage()(uploadInput);
+        this.cancelSelection();
       } finally {
         bitmap.close();
       }
@@ -202,6 +213,7 @@ export class ImageUploadControl implements OnDestroy {
       );
     } finally {
       this.processing.set(false);
+      this.uploading.set(false);
     }
   }
 

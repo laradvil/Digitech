@@ -1,7 +1,7 @@
 <div>
   @let image = selectedUrl;
 
-  <pos-console-ui-image-upload-control (imageProcessed)="upload.emit($event)" />
+  <pos-console-ui-image-upload-control [uploadImage]="uploadImage()" />
 
   <div class="mb-2 flex items-center justify-between">
     <span class="text-sm font-semibold">
