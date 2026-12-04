@@ -11,6 +11,7 @@ import { AuthRepo } from '@lib/console-data-access';
 
 import { ShellLockscreen } from './shell-lockscreen/shell-lockscreen';
 import { ShellTopBar } from './shell-top-bar/shell-top-bar';
+import { SmoothScroll } from './smooth-scroll';
 
 interface NavItem {
   readonly path: string;
@@ -36,6 +37,7 @@ interface NavItem {
     TranslocoDirective,
     ShellTopBar,
     ShellLockscreen,
+    SmoothScroll,
   ],
 })
 export class Shell {

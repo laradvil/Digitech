@@ -11,6 +11,20 @@
     --mat-sidenav-container-shape: 0;
   }
 
+  /* Hide the native scrollbar so route changes never add/remove a gutter
+     (which is what shifts the shell horizontally). Scrolling itself is
+     handled natively and smoothed by the [posSmoothScroll] directive. */
+  mat-sidenav-content {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  mat-sidenav-content::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
   mat-nav-list {
     --mat-list-active-indicator-shape: 0;
     --mat-list-list-item-container-shape: 0;
