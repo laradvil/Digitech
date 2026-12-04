@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ViewContainerRef } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import {
   MatChipSelectionChange,
@@ -62,6 +62,7 @@ import { ProductsTable } from './products-table/products-table';
 export class ProductsPage {
   readonly bp = inject(BreakpointService);
   readonly store = inject(ProductStore);
+  private readonly viewContainerRef = inject(ViewContainerRef);
   readonly transitions = inject(RouteTransitionService);
   readonly catStore = inject(CategoryStore);
   readonly imageStore = inject(ImagePresetsStore);
@@ -109,6 +110,7 @@ export class ProductsPage {
       >(Dialog, {
         width: '680px',
         maxWidth: '95vw',
+        viewContainerRef: this.viewContainerRef,
         panelClass: 'pos-cyber-dialog',
         backdropClass: 'pos-dialog-backdrop-blur',
         disableClose: true,
