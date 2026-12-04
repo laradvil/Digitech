@@ -78,6 +78,19 @@ This phase completes authorization inside the mock backend flow before image upl
 
 **Exit criteria:** selecting, cropping, resizing, and mock-uploading an image works end to end, and no feature depends on a backend-specific display URL for its source model.
 
+### Potential Follow-On — Configurable Image Editor UI Library
+
+Explore this as a reusable custom UI library after the current upload flow is stable; it is an expansion, not a prerequisite for the Phase 6 exit criteria.
+
+- [ ] Define a typed configuration API for accepted formats, crop aspect presets, output dimensions, size limits, and output format/quality
+- [ ] Support direct drag-to-position crop adjustment with consistent mouse, touch, and keyboard controls
+- [ ] Add configurable crop and resize presets while keeping the preview and exported image in sync
+- [ ] Support horizontal/vertical flip and mirror operations; define whether mirror is a preview-only mode or an export transform
+- [ ] Provide reset and undo behavior for crop, resize, flip, and mirror adjustments
+- [ ] Package the editor as a reusable UI library that accepts configuration and callbacks without depending on feature data-access implementations
+- [ ] Integrate the editor with product/category uploads and evaluate reuse in the QRIS gallery-image flow
+- [ ] Verify accessibility, reduced-motion behavior, responsive layouts, and stable geometry while processing/upload states change
+
 ## Phase 7 — QRIS Payment Scanning
 
 Plan the QRIS flow in two distinct stages: preparing an order and recording a payment.
