@@ -24,9 +24,11 @@
       <span>CASH CONFIRM ({{ pendingCount() }})</span>
     </button>
     <button
-      matButton="tonal"
+      matButton="filled"
       type="button"
+      class="pos-fill-dagon"
       [posTone]="'dagon'"
+      posToneVariant="solid"
       [disabled]="cancelableCount() === 0"
       (click)="cancelSelected.emit()"
     >

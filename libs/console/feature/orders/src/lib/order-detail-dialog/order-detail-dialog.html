@@ -99,8 +99,10 @@
       @if (order.status === 'PENDING') {
         <button
           type="button"
-          matButton="tonal"
+          matButton="filled"
+          class="pos-fill-dagon"
           [posTone]="'dagon'"
+          posToneVariant="solid"
           (click)="close('cancel')"
         >
           <mat-icon>cancel</mat-icon>

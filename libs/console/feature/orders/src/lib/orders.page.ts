@@ -23,6 +23,10 @@ import type {
   OrderDetailDialogData,
   OrderTabCounts,
 } from '@lib/console-domain';
+import type {
+  ConfirmationDialog,
+  ConfirmDialogData,
+} from '@lib/console-ui-confirmation-dialog';
 import { SimpleTabs, TabOptions } from '@lib/console-ui-simple-tabs';
 import {
   Id,
@@ -37,6 +41,7 @@ import {
   PageHeader,
   PosCyberSurfaceDirective,
 } from '@lib/shared-ui';
+import { firstValueFrom } from 'rxjs';
 
 import { OrderDetailDialog } from './order-detail-dialog/order-detail-dialog';
 import { OrdersGrid } from './orders-grid/orders-grid';
@@ -278,12 +283,12 @@ export class OrdersPage {
   async bulkCancelSelected(): Promise<void> {
     const ids = this.cancelableSelectedOrders().map((o) => o.id);
     if (!ids.length) return;
-    await this.applyCancellation(
+    const canceled = await this.applyCancellation(
       ids,
       `Canceled ${ids.length} pending order(s).`,
       'Bulk canceled from POS console',
     );
-    this.clearSelection();
+    if (canceled) this.clearSelection();
   }
 
   bulkPrintSelected(): void {
@@ -319,16 +324,53 @@ export class OrdersPage {
     orderIds: Id[],
     successMessage: string,
     cancelReason: string,
-  ): Promise<void> {
+  ): Promise<boolean> {
+    if (!orderIds.length) return false;
+
     try {
+      const { ConfirmationDialog } =
+        await import('@lib/console-ui-confirmation-dialog');
+      const isBatch = orderIds.length > 1;
+      const firstOrderId = orderIds[0];
+      const orderLabel =
+        isBatch || !firstOrderId
+          ? `${orderIds.length} pending orders`
+          : `order #${getDisplayOrderId(firstOrderId)}`;
+      const data: ConfirmDialogData = {
+        title: isBatch ? 'Cancel selected orders?' : 'Cancel this order?',
+        subtitle: 'This action cannot be undone',
+        message: `Cancel ${orderLabel}? The order will be marked canceled and will not be available for payment.`,
+        confirmText: isBatch ? 'Cancel orders' : 'Cancel order',
+        cancelText: isBatch ? 'Keep orders' : 'Keep order',
+        icon: 'warning',
+        tone: 'danger',
+      };
+      const confirmationRef = this.dialog.open<
+        ConfirmationDialog,
+        ConfirmDialogData,
+        boolean
+      >(ConfirmationDialog, {
+        width: '480px',
+        maxWidth: '96vw',
+        panelClass: 'pos-cyber-dialog',
+        backdropClass: 'pos-dialog-backdrop-blur',
+        data,
+        viewContainerRef: this.viewContainerRef,
+      });
+      if ((await firstValueFrom(confirmationRef.afterClosed())) !== true) {
+        return false;
+      }
+
       await this.store.updateOrdersStatus({
         orderIds,
         status: 'CANCELED',
         cancelReason,
       });
       this.notify.warning(successMessage);
+      return true;
     } catch (e) {
       this.notify.error(e);
+      return false;
     }
   }
 
@@ -340,6 +382,7 @@ export class OrdersPage {
       maxWidth: '96vw',
       panelClass: 'pos-cyber-dialog',
       backdropClass: 'pos-dialog-backdrop-blur',
+      disableClose: true,
       data: order,
       viewContainerRef: this.viewContainerRef,
     });

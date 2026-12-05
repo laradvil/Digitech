@@ -1,8 +1,10 @@
 <pos-console-ui-dialog-shell
-  (closeDialog)="close()"
+  (closeDialog)="requestCancel()"
   [dialogTitle]="completion() ? 'Payment recorded' : 'Take payment'"
   [dialogSubtitle]="'Order #' + order.id"
-  [headerTag]="completion() ? 'PAYMENT // SUCCESS' : 'PAYMENT // MOCK'"
+  [headerTag]="
+    completion() ? 'PAYMENT // RECORDED' : 'PAYMENT // ' + formModel().method
+  "
   [iconName]="completion() ? 'task_alt' : 'payments'"
   [tone]="completion() ? 'yasha' : 'kaya'"
 >
@@ -14,10 +16,10 @@
         posToneVariant="soft"
         role="status"
       >
-        <p class="m-0 text-sm font-bold">Mock payment completed</p>
+        <p class="m-0 text-sm font-bold">Payment recorded</p>
         <p class="text-on-surface-variant mt-1 mb-0 text-xs">
-          This records a mock settlement only; no bank or payment provider was
-          contacted.
+          This is a local record only. Cash, card, and e-wallet settlement was
+          confirmed manually; scanning a QR code does not verify funds.
         </p>
       </div>
 
@@ -62,20 +64,16 @@
         </ul>
       </div>
 
-      <div class="flex justify-end">
-        <button
-          type="button"
-          matButton="filled"
-          cdkFocusInitial
-          (click)="close()"
-        >
-          <mat-icon>check</mat-icon>
-          Done
+      <div class="flex flex-col-reverse justify-end gap-2 sm:flex-row">
+        <button type="button" matButton="text" (click)="close()">Close</button>
+        <button type="button" matButton="filled" (click)="printReceipt()">
+          <mat-icon>print</mat-icon>
+          Print receipt
         </button>
       </div>
     </div>
   } @else {
-    <form class="gap-section flex flex-col" (submit)="submitPayment($event)">
+    <form class="gap-section flex flex-col" (submit)="confirmPayment($event)">
       <div posCyberSurface="panel" class="space-y-panel">
         <div class="flex justify-between gap-3 text-sm">
           <span class="text-on-surface-variant">Cashier</span>
@@ -115,7 +113,10 @@
         class="pos-form-field w-full"
       >
         <mat-label>Payment method</mat-label>
-        <mat-select [formField]="form.method">
+        <mat-select
+          [formField]="form.method"
+          (selectionChange)="resetPaymentAttestations()"
+        >
           <mat-option value="CASH">Cash</mat-option>
           <mat-option value="CARD">Card</mat-option>
           <mat-option value="E_WALLET">E-wallet</mat-option>
@@ -124,26 +125,62 @@
       </mat-form-field>
 
       @if (formModel().method === 'CASH') {
-        <mat-form-field
-          appearance="outline"
-          subscriptSizing="dynamic"
-          class="pos-form-field w-full"
-        >
-          <mat-label>Cash received</mat-label>
-          <input
-            matInput
-            type="text"
-            autocomplete="off"
-            inputmode="numeric"
-            mask="separator.2"
-            [formField]="form.amountTendered"
-          />
-          @if (
-            form.amountTendered().invalid() && form.amountTendered().touched()
-          ) {
-            <mat-error>Cash received must cover the order total.</mat-error>
-          }
-        </mat-form-field>
+        <section class="gap-gap flex flex-col">
+          <div
+            class="rounded-panel p-panel border"
+            [posTone]="'kaya'"
+            posToneVariant="soft"
+          >
+            <p class="m-0 text-sm font-semibold">Manual cash payment</p>
+            <p class="text-on-surface-variant mt-1 mb-0 text-xs">
+              Accept the cash at the counter, enter the amount received, and
+              return the calculated change before recording.
+            </p>
+          </div>
+          <div class="gap-panel grid grid-cols-1 sm:grid-cols-2">
+            <mat-form-field
+              appearance="outline"
+              subscriptSizing="dynamic"
+              class="pos-form-field w-full"
+            >
+              <mat-label>Cash received</mat-label>
+              <input
+                matInput
+                type="text"
+                autocomplete="off"
+                inputmode="numeric"
+                mask="separator.2"
+                [formField]="form.amountTendered"
+              />
+              @if (
+                form.amountTendered().touched() &&
+                (form.amountTendered().invalid() || !cashTenderIsWhole())
+              ) {
+                <mat-error>
+                  @if (!cashTenderIsWhole()) {
+                    Enter a whole IDR amount.
+                  } @else {
+                    Cash received must cover the order total.
+                  }
+                </mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field
+              appearance="outline"
+              subscriptSizing="dynamic"
+              class="pos-form-field w-full"
+            >
+              <mat-label>Change due</mat-label>
+              <input
+                matInput
+                readonly
+                [value]="cashChange() | posCurrency"
+                aria-label="Change due, calculated from cash received"
+              />
+              <mat-hint>Calculated automatically</mat-hint>
+            </mat-form-field>
+          </div>
+        </section>
       } @else if (formModel().method === 'QRIS') {
         <section
           class="border-outline-variant bg-surface-container-low gap-gap rounded-panel p-panel flex flex-col border"
@@ -267,14 +304,45 @@
             </div>
           }
         </section>
+      } @else if (
+        formModel().method === 'CARD' || formModel().method === 'E_WALLET'
+      ) {
+        <section
+          class="border-outline-variant bg-surface-container-low gap-gap rounded-panel p-panel flex flex-col border"
+        >
+          <div>
+            <h3 class="text-on-surface m-0 text-sm font-bold">
+              Manual
+              {{ formModel().method === 'CARD' ? 'card terminal' : 'e-wallet' }}
+              payment
+            </h3>
+            <p class="text-on-surface-variant mt-1 mb-0 text-xs">
+              Complete the payment outside this console. Do not enter card or
+              wallet credentials here; record it only after confirming funds.
+            </p>
+          </div>
+          <label class="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              class="accent-primary mt-0.5 size-4"
+              [formField]="form.offlinePaymentVerified"
+            />
+            <span>
+              @if (formModel().method === 'CARD') {
+                I confirmed the payment was approved on the card terminal.
+              } @else {
+                I verified the e-wallet payment was received.
+              }
+            </span>
+          </label>
+        </section>
       } @else {
         <div
           class="rounded-xl border p-3 text-sm"
           [posTone]="'kaya'"
           posToneVariant="soft"
         >
-          Confirming records the full order total as a mock
-          {{ formModel().method }} payment.
+          Scan the QR image and verify funds before recording the payment.
         </div>
       }
 
@@ -285,11 +353,15 @@
       <div class="flex flex-col-reverse justify-end gap-2 sm:flex-row">
         <button
           type="button"
-          matButton="text"
-          [disabled]="submitting()"
-          (click)="close()"
+          matButton="filled"
+          class="pos-fill-dagon"
+          [posTone]="'dagon'"
+          posToneVariant="solid"
+          [disabled]="submitting() || confirmationPending()"
+          (click)="requestCancel()"
         >
-          Cancel
+          <mat-icon>cancel</mat-icon>
+          Cancel payment
         </button>
         <button
           type="submit"
@@ -299,11 +371,11 @@
           [disabled]="!canSubmit()"
         >
           <mat-icon matIconPrefix>task_alt</mat-icon>
-          <span>Confirm mock payment</span>
+          <span>Record payment</span>
           <mat-progress-spinner
             progressIndicator
             mode="indeterminate"
-            aria-label="Recording mock payment"
+            aria-label="Recording payment"
             diameter="20"
           />
           <p

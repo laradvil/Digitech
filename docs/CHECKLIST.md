@@ -129,10 +129,12 @@ Build QRIS as an explicit payment workflow, separate from order preparation. Kee
 ### Brick 4 — Frontend cashier flow
 
 - [x] Replace direct single-order “Confirm Payment” with a payment dialog showing order lines, cashier, total, selected method, and current step
-- [x] Support existing methods in the same contract; require gallery QR scan only for `QRIS`, with no QRIS bulk settlement
+- [x] Record cash, card, and e-wallet as manual offline payments; show live cash change and require cashier verification for external card/e-wallet settlement
+- [x] Support QRIS gallery scan only for single orders, with no QRIS bulk settlement
 - [x] Show the decoded merchant, QR mode, currency, and amount (when present) beside the order total before confirmation
 - [x] Block confirmation on invalid/mismatched scans; require a clearly worded cashier attestation when a valid static QR has no amount
-- [x] Disable repeat submission while pending, allow retry/cancel without changing the order, then show success and the generated receipt summary
+- [x] Confirm payment recording and cancellation with the shared confirmation dialog; require a deliberate cashier action before changing order state
+- [x] Disable repeat submission while pending, allow retry/cancel without changing the order, then show success, the generated receipt summary, and a print action
 - [x] Keep the existing visual system, mobile-first behavior, keyboard focus, accessible status announcements, and reduced-motion behavior
 
 ### Brick 5 — Verification and later Firebase adapter
@@ -219,7 +221,8 @@ Firebase is intentionally the final integration milestone after the entire mock 
 ## Phase 12 — Receipt and Optional Feature Completion
 
 - [ ] Integrate the console receipt UI with paid orders and transaction/receipt records
-- [ ] Add print, reopen, refund/cancel, and reprint behavior where the product contract supports it
+- [x] Print a receipt after successful payment completion
+- [ ] Add reopen, refund/cancel, and reprint behavior where the product contract supports it
 - [ ] Keep receipts locale-aware and accessible from order-detail workflows
 - [ ] Decide whether Dashboard should be activated
 - [ ] Decide whether Inventory should be activated

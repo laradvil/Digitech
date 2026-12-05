@@ -8,13 +8,13 @@
 >
   @if (data.message) {
     <div
-      class="bg-surface-container-high border-outline-variant text-on-surface rounded-panel border p-panel text-sm leading-relaxed"
+      class="bg-surface-container-high border-outline-variant text-on-surface rounded-panel p-panel border text-sm leading-relaxed"
     >
       {{ data.message }}
     </div>
   }
   <div
-    class="mt-4 flex flex-col-reverse gap-gap-sm sm:flex-row sm:items-center sm:justify-end"
+    class="gap-gap-sm mt-4 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end"
   >
     <button
       type="button"
@@ -33,6 +33,7 @@
       class="confirm-action-btn text-xs! font-bold! sm:text-sm!"
       [posTone]="resolvedTone()"
       posToneVariant="solid"
+      [class.pos-fill-dagon]="tone === 'danger'"
     >
       <mat-icon matIconPrefix>{{ iconName }}</mat-icon>
       <span>{{ data.confirmText || 'Confirm' }}</span>
