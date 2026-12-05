@@ -1,0 +1,202 @@
+:host {
+  display: block;
+}
+
+.ngx-ic-viewport {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: min(70vh, 40rem);
+  min-height: 12rem;
+  overflow: hidden;
+  place-items: center;
+  color: var(--ngx-ic-text, #f4f5f8);
+  background: var(--ngx-ic-surface, #151820);
+  touch-action: none;
+  user-select: none;
+}
+
+.ngx-ic-viewport--align-left {
+  place-items: center start;
+}
+
+:host([data-theme='light']) .ngx-ic-viewport {
+  color: var(--ngx-ic-text, #20232b);
+  background: var(--ngx-ic-surface, #f2f4f8);
+}
+
+:host([data-theme='dark']) .ngx-ic-viewport {
+  color: var(--ngx-ic-text, #f4f5f8);
+  background: var(--ngx-ic-surface, #151820);
+}
+
+:host([data-theme='system']) .ngx-ic-viewport {
+  color: var(--ngx-ic-text, #f4f5f8);
+  background: var(--ngx-ic-surface, #151820);
+}
+
+@media (prefers-color-scheme: light) {
+  :host([data-theme='system']) .ngx-ic-viewport {
+    color: var(--ngx-ic-text, #20232b);
+    background: var(--ngx-ic-surface, #f2f4f8);
+  }
+}
+
+.ngx-ic-image {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transform-origin: center;
+  user-select: none;
+}
+
+.ngx-ic-frame {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  border: var(--ngx-ic-frame-border, 1px solid var(--ngx-ic-accent, #65d9d0));
+  border-radius: var(--ngx-ic-frame-radius, 0);
+  box-shadow: 0 0 0 9999px
+    var(--ngx-ic-overlay-color, var(--ngx-ic-outline-color, rgb(0 0 0 / 58%)));
+  cursor: move;
+  touch-action: none;
+}
+
+.ngx-ic-frame:hover {
+  border: var(
+    --ngx-ic-hover-border,
+    2px solid var(--ngx-ic-accent, #65d9d0)
+  );
+}
+
+.ngx-ic-frame:focus-visible {
+  border: var(--ngx-ic-focus-border, 2px solid var(--ngx-ic-accent, #65d9d0));
+  outline: var(--ngx-ic-focus-ring, 2px solid currentColor);
+  outline-offset: 3px;
+}
+
+.ngx-ic-frame--round {
+  border-radius: 50%;
+}
+
+.ngx-ic-frame--disabled {
+  cursor: not-allowed;
+  opacity: var(--ngx-ic-disabled-opacity, 0.55);
+}
+
+.ngx-ic-handle {
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  width: var(--ngx-ic-handle-size, 2.75rem);
+  height: var(--ngx-ic-handle-size, 2.75rem);
+  padding: 0;
+  border: var(--ngx-ic-handle-border, 1px solid #fff);
+  border-radius: var(--ngx-ic-handle-radius, 0.25rem);
+  background: var(--ngx-ic-handle-background, var(--ngx-ic-accent, #65d9d0));
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.ngx-ic-handle:hover {
+  border: var(--ngx-ic-handle-hover-border, 2px solid #fff);
+  background: var(
+    --ngx-ic-handle-hover-background,
+    var(--ngx-ic-accent, #65d9d0)
+  );
+}
+
+.ngx-ic-handle:focus-visible {
+  border: var(--ngx-ic-handle-focus-border, 2px solid currentColor);
+  background: var(--ngx-ic-handle-focus-background, var(--ngx-ic-accent, #65d9d0));
+  outline: var(--ngx-ic-focus-ring, 2px solid currentColor);
+  outline-offset: 2px;
+}
+
+.ngx-ic-handle--top-left {
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -50%);
+  cursor: nwse-resize;
+}
+
+.ngx-ic-handle--top {
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  cursor: ns-resize;
+}
+
+.ngx-ic-handle--top-right {
+  top: 0;
+  right: 0;
+  transform: translate(50%, -50%);
+  cursor: nesw-resize;
+}
+
+.ngx-ic-handle--right {
+  top: 50%;
+  right: 0;
+  transform: translate(50%, -50%);
+  cursor: ew-resize;
+}
+
+.ngx-ic-handle--bottom-right {
+  right: 0;
+  bottom: 0;
+  transform: translate(50%, 50%);
+  cursor: nwse-resize;
+}
+
+.ngx-ic-handle--bottom {
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, 50%);
+  cursor: ns-resize;
+}
+
+.ngx-ic-handle--bottom-left {
+  bottom: 0;
+  left: 0;
+  transform: translate(-50%, 50%);
+  cursor: nesw-resize;
+}
+
+.ngx-ic-handle--left {
+  top: 50%;
+  left: 0;
+  transform: translate(-50%, -50%);
+  cursor: ew-resize;
+}
+
+.ngx-ic-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ngx-ic-status,
+.ngx-ic-error {
+  position: absolute;
+  z-index: 3;
+  inset: auto 1rem 1rem;
+  color: var(--ngx-ic-status-color, currentColor);
+}
+
+.ngx-ic-error {
+  color: var(--ngx-ic-error-color, #b42318);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ngx-ic-frame,
+  .ngx-ic-handle {
+    scroll-behavior: auto;
+    transition-duration: 0ms;
+  }
+}

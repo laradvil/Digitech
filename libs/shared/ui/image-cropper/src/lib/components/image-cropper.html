@@ -1,0 +1,61 @@
+<div
+  #cropperViewport
+  class="ngx-ic-viewport"
+  [class.ngx-ic-viewport--align-left]="resolvedConfig().alignImage === 'left'"
+  [style.--ngx-ic-accent]="accentColor()"
+  [attr.aria-busy]="isLoading()"
+  (pointermove)="onPointerMove($event)"
+  (pointerup)="onPointerEnd($event, true)"
+  (pointercancel)="onPointerEnd($event, false)"
+>
+  @if (loadedImage(); as image) {
+    <img
+      #sourceImage
+      class="ngx-ic-image"
+      [src]="image.transformed.objectUrl"
+      [alt]="resolvedConfig().imageAltText"
+      [style.transform]="imageTransformStyle()"
+      draggable="false"
+      (pointerdown)="onPointerDown($event, 'move-image')"
+      (load)="onImageElementLoaded()"
+    />
+    <div
+      class="ngx-ic-frame"
+      [class.ngx-ic-frame--round]="resolvedConfig().roundCropper"
+      [class.ngx-ic-frame--disabled]="resolvedConfig().disabled"
+      [style.top.px]="cropper().y1"
+      [style.left.px]="cropper().x1"
+      [style.width.px]="cropperWidth()"
+      [style.height.px]="cropperHeight()"
+      [attr.aria-label]="resolvedConfig().cropperFrameAriaLabel"
+      [attr.aria-disabled]="resolvedConfig().disabled"
+      [attr.tabindex]="resolvedConfig().disabled ? -1 : 0"
+      aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Home"
+      role="region"
+      (pointerdown)="onPointerDown($event, 'move')"
+      (keydown)="onKeyDown($event)"
+    >
+      <span class="ngx-ic-visually-hidden">
+        Use arrow keys to move the crop area. Hold Shift for larger steps. Press Home to reset.
+      </span>
+      @if (!resolvedConfig().hideResizeSquares && !isStaticSize()) {
+        @for (handle of resizeHandles; track handle.direction) {
+          <button
+            type="button"
+            [class]="handle.className"
+            [attr.aria-label]="handle.label"
+            [disabled]="resolvedConfig().disabled"
+            (pointerdown)="onPointerDown($event, handle.direction)"
+          ></button>
+        }
+      }
+    </div>
+    @if (errorMessage(); as message) {
+      <span class="ngx-ic-error" role="alert">{{ message }}</span>
+    }
+  } @else if (isLoading()) {
+    <span class="ngx-ic-status" role="status">Loading image…</span>
+  } @else if (errorMessage(); as message) {
+    <span class="ngx-ic-error" role="alert">{{ message }}</span>
+  }
+</div>

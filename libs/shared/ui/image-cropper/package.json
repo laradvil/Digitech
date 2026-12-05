@@ -1,0 +1,11 @@
+{
+  "name": "@lib/shared-ui-image-cropper",
+  "version": "0.0.1",
+  "peerDependencies": {
+    "@angular/common": "^22.2.0",
+    "@angular/core": "^22.2.0",
+    "zod": "^4.6.7"
+  },
+  "sideEffects": false,
+  "private": true
+}

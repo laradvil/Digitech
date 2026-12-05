@@ -1,0 +1,27 @@
+{
+  "name": "shared-ui-image-cropper",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/ui/image-cropper/src",
+  "prefix": "ngx",
+  "projectType": "library",
+  "tags": ["scope:shared", "type:ui", "platform:web"],
+  "targets": {
+    "build": {
+      "executor": "@nx/angular:ng-packagr-lite",
+      "outputs": [
+        "{workspaceRoot}/dist/{projectRoot}"
+      ],
+      "defaultConfiguration": "production",
+      "options": {
+        "project": "libs/shared/ui/image-cropper/ng-package.json",
+        "tsConfig": "libs/shared/ui/image-cropper/tsconfig.lib.json"
+      },
+      "configurations": {
+        "production": {
+          "tsConfig": "libs/shared/ui/image-cropper/tsconfig.lib.prod.json"
+        },
+        "development": {}
+      }
+    }
+  }
+}
