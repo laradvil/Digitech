@@ -8,7 +8,8 @@
     <div>
       <h3 class="m-0 text-sm font-semibold">Upload an image</h3>
       <p class="text-on-surface-variant m-0 text-xs">
-        JPG, PNG, or WebP · up to 5 MB
+        {{ editorConfig().acceptedFormats.join(', ') }} · up to
+        {{ sourceLimitText() }}
       </p>
     </div>
     <label
@@ -22,7 +23,7 @@
       <input
         class="sr-only"
         type="file"
-        accept="image/jpeg,image/png,image/webp"
+        [accept]="acceptedInputFormats()"
         aria-label="Choose an image to upload"
         [disabled]="isBusy()"
         #fileInput
@@ -55,9 +56,9 @@
               [disabled]="isBusy()"
               (change)="setAspect($event)"
             >
-              <option value="square">Square</option>
-              <option value="landscape">Landscape 4:3</option>
-              <option value="portrait">Portrait 3:4</option>
+              @for (preset of editorConfig().aspectPresets; track preset.id) {
+                <option [value]="preset.id">{{ preset.label }}</option>
+              }
             </select>
           </label>
 

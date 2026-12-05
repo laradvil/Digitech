@@ -10,16 +10,13 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import {
-  IMAGE_OUTPUT_MAX_DIMENSION,
+  DEFAULT_IMAGE_EDITOR_CONFIG,
+  ImageEditorConfig,
+  ImageEditorConfigSchema,
   ImageUploadInput,
   ImageUploadOptions,
   ImageUploadProgress,
-  MAX_IMAGE_UPLOAD_BYTES,
 } from '@lib/shared-domain';
-
-const MAX_SOURCE_IMAGE_BYTES = 5 * 1024 * 1024;
-const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-type CropAspect = 'square' | 'landscape' | 'portrait';
 
 @Component({
   selector: 'pos-console-ui-image-upload-control',
@@ -28,13 +25,14 @@ type CropAspect = 'square' | 'landscape' | 'portrait';
   imports: [MatButtonModule, MatIconModule],
 })
 export class ImageUploadControl implements OnDestroy {
+  readonly config = input<ImageEditorConfig>(DEFAULT_IMAGE_EDITOR_CONFIG);
   readonly uploadImage =
     input.required<
       (image: ImageUploadInput, options?: ImageUploadOptions) => Promise<void>
     >();
   protected readonly file = signal<File | null>(null);
   protected readonly previewUrl = signal('');
-  protected readonly aspect = signal<CropAspect>('square');
+  protected readonly aspect = signal('square');
   protected readonly zoom = signal(1);
   protected readonly horizontalPan = signal(0);
   protected readonly verticalPan = signal(0);
@@ -53,15 +51,30 @@ export class ImageUploadControl implements OnDestroy {
 
   @ViewChild('fileInput') private fileInput?: ElementRef<HTMLInputElement>;
 
+  protected readonly editorConfig = computed(() => {
+    const result = ImageEditorConfigSchema.safeParse(this.config());
+    return result.success ? result.data : DEFAULT_IMAGE_EDITOR_CONFIG;
+  });
+
+  protected readonly acceptedInputFormats = computed(() =>
+    this.editorConfig().acceptedFormats.join(','),
+  );
+
+  protected readonly sourceLimitText = computed(() => {
+    const megabytes = this.editorConfig().maxSourceBytes / 1024 / 1024;
+    return `${Number.isInteger(megabytes) ? megabytes : megabytes.toFixed(1)} MB`;
+  });
+
+  protected readonly selectedAspectPreset = computed(
+    () =>
+      this.editorConfig().aspectPresets.find(
+        (preset) => preset.id === this.aspect(),
+      ) ?? this.editorConfig().aspectPresets[0],
+  );
+
   protected readonly previewAspectRatio = computed(() => {
-    switch (this.aspect()) {
-      case 'landscape':
-        return '4 / 3';
-      case 'portrait':
-        return '3 / 4';
-      default:
-        return '1 / 1';
-    }
+    const preset = this.selectedAspectPreset();
+    return `${preset.width} / ${preset.height}`;
   });
 
   protected readonly previewTransform = computed(
@@ -80,13 +93,20 @@ export class ImageUploadControl implements OnDestroy {
     this.uploadFailed.set(false);
     this.uploadProgress.set(0);
     this.uploadStage.set(null);
-    if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
-      this.error.set('Choose a JPG, PNG, or WebP image.');
+    const editorConfig = this.editorConfig();
+    if (!editorConfig.acceptedFormats.some((format) => format === file.type)) {
+      this.error.set(
+        `Choose one of: ${editorConfig.acceptedFormats
+          .map((format) => format.replace('image/', '').toUpperCase())
+          .join(', ')}.`,
+      );
       if (input) input.value = '';
       return;
     }
-    if (file.size > MAX_SOURCE_IMAGE_BYTES) {
-      this.error.set('The selected image must be no larger than 5 MB.');
+    if (file.size > editorConfig.maxSourceBytes) {
+      this.error.set(
+        `The selected image must be no larger than ${this.sourceLimitText()}.`,
+      );
       if (input) input.value = '';
       return;
     }
@@ -114,7 +134,9 @@ export class ImageUploadControl implements OnDestroy {
 
   protected setAspect(event: Event): void {
     const value = (event.target as HTMLSelectElement).value;
-    if (value === 'square' || value === 'landscape' || value === 'portrait') {
+    if (
+      this.editorConfig().aspectPresets.some((preset) => preset.id === value)
+    ) {
       this.aspect.set(value);
     }
   }
@@ -132,7 +154,7 @@ export class ImageUploadControl implements OnDestroy {
   }
 
   protected resetCrop(): void {
-    this.aspect.set('square');
+    this.aspect.set(this.editorConfig().aspectPresets[0].id);
     this.zoom.set(1);
     this.horizontalPan.set(0);
     this.verticalPan.set(0);
@@ -165,12 +187,8 @@ export class ImageUploadControl implements OnDestroy {
     try {
       const bitmap = await createImageBitmap(file);
       try {
-        const ratio =
-          this.aspect() === 'landscape'
-            ? 4 / 3
-            : this.aspect() === 'portrait'
-              ? 3 / 4
-              : 1;
+        const preset = this.selectedAspectPreset();
+        const ratio = preset.width / preset.height;
         const sourceRatio = bitmap.width / bitmap.height;
         const baseWidth =
           sourceRatio > ratio ? bitmap.height * ratio : bitmap.width;
@@ -182,9 +200,10 @@ export class ImageUploadControl implements OnDestroy {
         const maxY = bitmap.height - cropHeight;
         const cropX = maxX / 2 + (this.horizontalPan() / 100) * (maxX / 2);
         const cropY = maxY / 2 + (this.verticalPan() / 100) * (maxY / 2);
+        const maxDimension = this.editorConfig().output.maxDimension;
         const outputScale = Math.min(
-          IMAGE_OUTPUT_MAX_DIMENSION / cropWidth,
-          IMAGE_OUTPUT_MAX_DIMENSION / cropHeight,
+          maxDimension / cropWidth,
+          maxDimension / cropHeight,
         );
         const width = Math.max(1, Math.round(cropWidth * outputScale));
         const height = Math.max(1, Math.round(cropHeight * outputScale));
@@ -204,9 +223,15 @@ export class ImageUploadControl implements OnDestroy {
           width,
           height,
         );
-        const blob = await this.toWebpBlob(canvas);
-        if (blob.size > MAX_IMAGE_UPLOAD_BYTES) {
-          throw new Error('The processed image is larger than 8 MB.');
+        const blob = await this.toEncodedBlob(canvas);
+        if (blob.size > this.editorConfig().maxUploadBytes) {
+          throw new Error(
+            `The processed image is larger than ${(
+              this.editorConfig().maxUploadBytes /
+              1024 /
+              1024
+            ).toFixed(1)} MB.`,
+          );
         }
         const dataUrl = await this.toDataUrl(blob);
         const uploadInput: ImageUploadInput = {
@@ -254,7 +279,8 @@ export class ImageUploadControl implements OnDestroy {
     }
   }
 
-  private toWebpBlob(canvas: HTMLCanvasElement): Promise<Blob> {
+  private toEncodedBlob(canvas: HTMLCanvasElement): Promise<Blob> {
+    const output = this.editorConfig().output;
     return new Promise((resolve, reject) => {
       canvas.toBlob(
         (blob) => {
@@ -264,8 +290,8 @@ export class ImageUploadControl implements OnDestroy {
           }
           resolve(blob);
         },
-        'image/webp',
-        0.86,
+        output.format,
+        output.quality,
       );
     });
   }

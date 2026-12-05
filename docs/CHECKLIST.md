@@ -59,7 +59,7 @@ This phase completes authorization inside the mock backend flow before image upl
 - [x] Add crop controls with aspect-ratio presets for product and category images
 - [x] Add resize controls and produce a normalized output size
 - [x] Add zoom, pan, and reset behavior for crop preview
-- [x] Add cancel/retry/upload-progress states and semantic notification feedback (cancel, retry, processing state, notifications, and staged upload progress are implemented; awaiting local verification)
+- [x] Add cancel/retry/upload-progress states and semantic notification feedback
 - [x] Simulate upload latency and failure through mock data configuration
 - [x] Store uploaded mock files in local browser storage or a deterministic mock blob model
 - [x] Generate crop/resize metadata consistently without losing the original selected source
@@ -82,7 +82,7 @@ This phase completes authorization inside the mock backend flow before image upl
 
 Explore this as a reusable custom UI library after the current upload flow is stable; it is an expansion, not a prerequisite for the Phase 6 exit criteria.
 
-- [ ] Define a typed configuration API for accepted formats, crop aspect presets, output dimensions, size limits, and output format/quality
+- [x] Define a typed configuration API for accepted formats, crop aspect presets, output dimensions, size limits, and output format/quality (awaiting local verification)
 - [ ] Support direct drag-to-position crop adjustment with consistent mouse, touch, and keyboard controls
 - [ ] Add configurable crop and resize presets while keeping the preview and exported image in sync
 - [ ] Support horizontal/vertical flip and mirror operations; define whether mirror is a preview-only mode or an export transform

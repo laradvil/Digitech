@@ -28,6 +28,8 @@ import {
   SingleInputDialogData,
 } from '@lib/console-ui-single-input-dialog';
 import {
+  DEFAULT_IMAGE_EDITOR_CONFIG,
+  ImageEditorConfig,
   ImagePreset,
   ImageUploadInput,
   ImageUploadOptions,
@@ -60,6 +62,8 @@ export class ImageSelectInput implements AfterViewInit {
   readonly options = model.required<ImagePreset[]>();
   readonly selectedUrl = model<string>('');
   readonly selectedPath = model<string>('');
+  readonly editorConfig =
+    input<ImageEditorConfig>(DEFAULT_IMAGE_EDITOR_CONFIG);
   protected readonly selectedDistinct = output<string>();
   readonly uploadImage =
     input.required<

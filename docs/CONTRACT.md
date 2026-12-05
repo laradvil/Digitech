@@ -49,6 +49,20 @@
 
 ## Image Upload Contract
 
+### Configurable Image Editor
+
+Consumers may pass an `ImageEditorConfig` to the reusable image editor:
+
+- `acceptedFormats`: supported browser MIME types.
+- `maxSourceBytes`: maximum selected source size.
+- `maxUploadBytes`: maximum processed upload size.
+- `aspectPresets`: typed preset identifiers, labels, and width/height ratios.
+- `output`: maximum output dimension, MIME format, and encoding quality.
+
+Use `DEFAULT_IMAGE_EDITOR_CONFIG` for the product/category baseline. Validate
+consumer configuration with `ImageEditorConfigSchema` before processing or
+uploading. The editor must keep crop preview and exported dimensions aligned.
+
 The provider-neutral image upload flow uses `@lib/shared-domain` types.
 
 ### ImageUploadProgress
