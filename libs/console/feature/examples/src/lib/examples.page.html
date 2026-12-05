@@ -298,11 +298,11 @@
 
       <div
         class="cropper-host"
-        [style.--ngx-ic-surface]="useHostOverrides() ? hostSurface() : null"
-        [style.--ngx-ic-accent]="useHostOverrides() ? hostFrameColor() : null"
-        [style.--ngx-ic-frame-border]="useHostOverrides() ? hostFrameBorder() : null"
+        [style.--pos-ic-surface]="useHostOverrides() ? hostSurface() : null"
+        [style.--pos-ic-accent]="useHostOverrides() ? hostFrameColor() : null"
+        [style.--pos-ic-frame-border]="useHostOverrides() ? hostFrameBorder() : null"
       >
-        <ngx-image-cropper
+        <pos-image-cropper
           [imageFile]="file()"
           [imageURL]="activeRemoteUrl()"
           [format]="outputFormat()"

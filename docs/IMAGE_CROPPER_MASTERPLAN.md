@@ -1,4 +1,4 @@
-# Masterplan: Building a Modern Angular Image Cropper (`ngx-image-cropper` Clone)
+# Masterplan: Building the Project Posisu Angular Image Cropper
 
 ## Implementation Checklist
 
@@ -144,10 +144,10 @@ Before writing a single line of configuration or code, here is the complete inve
 
 Set up an Angular workspace dedicated to library development alongside a sandbox playground application for visual verification and testing.
 
-* Generate workspace without a default app: `ng new ngx-modern-cropper-ws --create-application=false --strict`
-* Generate the library: `ng generate library ngx-modern-cropper`
+* Generate workspace without a default app: `ng new pos-modern-cropper-ws --create-application=false --strict`
+* Generate the library: `ng generate library pos-modern-cropper`
 * Generate the demo/test harness app: `ng generate application playground --style=scss --routing=false`
-* Configure `angular.json` and `tsconfig.json` path mappings (`"ngx-modern-cropper": ["dist/ngx-modern-cropper"]`) and enable `ng-packagr` watch builds.
+* Configure `angular.json` and `tsconfig.json` path mappings (`"pos-modern-cropper": ["dist/pos-modern-cropper"]`) and enable `ng-packagr` watch builds.
 
 ### Brick 1.2: Strict TypeScript & Linting Rules
 
@@ -162,7 +162,7 @@ Enforce library-grade compiler strictness in `tsconfig.lib.json`:
 
 ### Brick 1.3: Folder & Barrel Architecture (Latest Angular File Naming Convention)
 
-Organize `projects/ngx-modern-cropper/src/` using the modern Angular naming standard (no `.component`, `.service`, or `.model` suffixes; `.spec.ts` reserved for tests):
+Organize `projects/pos-modern-cropper/src/` using the modern Angular naming standard (no `.component`, `.service`, or `.model` suffixes; `.spec.ts` reserved for tests):
 
 ```text
 src/
@@ -333,7 +333,7 @@ Isolate all math into pure, stateless functions for effortless unit testing:
 
 ### Brick 4.1: Component Declaration & Signal Inputs/Outputs
 
-Configure `ImageCropper` (selector: `ngx-image-cropper`) with `changeDetection: ChangeDetectionStrategy.OnPush`:
+Configure `ImageCropper` (selector: `pos-image-cropper`) with `changeDetection: ChangeDetectionStrategy.OnPush`:
 
 * **Source Inputs:**
   * `imageChangedEvent = input<Event | null>(null)`
@@ -410,24 +410,24 @@ Expose `public async crop(output?: OutputType): Promise<ImageCroppedEvent | null
 Construct a clean, semantic DOM structure using built-in control flow (`@if`, `@for`):
 
 ```html
-<div class="ngx-ic-wrapper" [style.text-align]="resolvedConfig().alignImage">
+<div class="pos-ic-wrapper" [style.text-align]="resolvedConfig().alignImage">
   @if (loadedImage(); as img) {
     <img
       #sourceImage
-      class="ngx-ic-source-image"
+      class="pos-ic-source-image"
       [src]="img.transformed.objectUrl"
       [alt]="imageAltText()"
       [style.transform]="imageCssTransform()"
       (load)="onImageElementLoaded()"
     />
 
-    <div class="ngx-ic-overlay" [style.width.px]="maxSize().width" [style.height.px]="maxSize().height">
+    <div class="pos-ic-overlay" [style.width.px]="maxSize().width" [style.height.px]="maxSize().height">
       <div
-        class="ngx-ic-cropper"
+        class="pos-ic-cropper"
         role="region"
         tabindex="0"
         [attr.aria-label]="cropperFrameAriaLabel()"
-        [class.ngx-ic-round]="resolvedConfig().roundCropper"
+        [class.pos-ic-round]="resolvedConfig().roundCropper"
         [style.top.px]="cropper().y1"
         [style.left.px]="cropper().x1"
         [style.width.px]="cropperWidth()"
@@ -435,16 +435,16 @@ Construct a clean, semantic DOM structure using built-in control flow (`@if`, `@
         (pointerdown)="startMove($event, 'move')"
         (keydown)="onKeyDown($event)"
       >
-        <div class="ngx-ic-move"></div>
+        <div class="pos-ic-move"></div>
 
         @if (!resolvedConfig().hideResizeSquares && !isStaticSize()) {
           @for (handle of resizeHandles; track handle.direction) {
             <span
-              class="ngx-ic-resize"
+              class="pos-ic-resize"
               [class]="handle.cssClass"
               (pointerdown)="startMove($event, handle.direction)"
             >
-              <span class="ngx-ic-square"></span>
+              <span class="pos-ic-square"></span>
             </span>
           }
         }
@@ -463,7 +463,7 @@ Construct a clean, semantic DOM structure using built-in control flow (`@if`, `@
 
 ### Brick 5.3: Keyboard Accessibility (A11y)
 
-* When the `.ngx-ic-cropper` region is focused:
+* When the `.pos-ic-cropper` region is focused:
   * **Arrow Keys (`ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight`):** Nudge the cropper position by `stepSize()` pixels (`Shift + Arrow` moves by `stepSize() * 10`).
   * **Numpad / Digit Keys (`1`–`9`):** Dynamically update `stepSize` (matching `ngx-image-cropper` ergonomics).
   * **Focus Ring:** Maintain high-contrast `:focus-visible` outlines for keyboard users.
@@ -494,7 +494,7 @@ Replicate and modernize the CSS variable contract inside `:host`:
 }
 ```
 
-* Use `box-shadow: 0 0 0 9999px var(--cropper-outline-color)` on `.ngx-ic-cropper` (clipped by `overflow: hidden` on `.ngx-ic-overlay`) to render the dimmed outer mask with zero extra DOM nodes and hardware-accelerated compositing.
+* Use `box-shadow: 0 0 0 9999px var(--cropper-outline-color)` on `.pos-ic-cropper` (clipped by `overflow: hidden` on `.pos-ic-overlay`) to render the dimmed outer mask with zero extra DOM nodes and hardware-accelerated compositing.
 
 ---
 
@@ -516,5 +516,5 @@ Build an interactive demo in `projects/playground` showcasing:
 ### Brick 6.3: Build, Package & Release Pipeline
 
 * Verify `public-api.ts` exports only `ImageCropper` and all public TypeScript interfaces/types.
-* Run `ng build ngx-modern-cropper --configuration production` and inspect `dist/ngx-modern-cropper/package.json` (`sideEffects: false`, proper `peerDependencies` for `@angular/core` and `@angular/common`).
+* Run `ng build pos-modern-cropper --configuration production` and inspect `dist/pos-modern-cropper/package.json` (`sideEffects: false`, proper `peerDependencies` for `@angular/core` and `@angular/common`).
 * Automate versioning, changelog generation, and `npm publish` via GitHub Actions.

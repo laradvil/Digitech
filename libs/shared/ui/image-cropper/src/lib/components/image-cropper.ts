@@ -85,7 +85,7 @@ interface ResizeHandle {
 }
 
 @Component({
-  selector: 'ngx-image-cropper',
+  selector: 'pos-image-cropper',
   templateUrl: './image-cropper.html',
   styleUrl: './image-cropper.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -195,14 +195,14 @@ export class ImageCropper {
   });
 
   readonly resizeHandles: readonly ResizeHandle[] = [
-    { direction: 'topleft', className: 'ngx-ic-handle ngx-ic-handle--top-left', label: 'Resize from top left' },
-    { direction: 'top', className: 'ngx-ic-handle ngx-ic-handle--top', label: 'Resize from top' },
-    { direction: 'topright', className: 'ngx-ic-handle ngx-ic-handle--top-right', label: 'Resize from top right' },
-    { direction: 'right', className: 'ngx-ic-handle ngx-ic-handle--right', label: 'Resize from right' },
-    { direction: 'bottomright', className: 'ngx-ic-handle ngx-ic-handle--bottom-right', label: 'Resize from bottom right' },
-    { direction: 'bottom', className: 'ngx-ic-handle ngx-ic-handle--bottom', label: 'Resize from bottom' },
-    { direction: 'bottomleft', className: 'ngx-ic-handle ngx-ic-handle--bottom-left', label: 'Resize from bottom left' },
-    { direction: 'left', className: 'ngx-ic-handle ngx-ic-handle--left', label: 'Resize from left' },
+    { direction: 'topleft', className: 'pos-ic-handle pos-ic-handle--top-left', label: 'Resize from top left' },
+    { direction: 'top', className: 'pos-ic-handle pos-ic-handle--top', label: 'Resize from top' },
+    { direction: 'topright', className: 'pos-ic-handle pos-ic-handle--top-right', label: 'Resize from top right' },
+    { direction: 'right', className: 'pos-ic-handle pos-ic-handle--right', label: 'Resize from right' },
+    { direction: 'bottomright', className: 'pos-ic-handle pos-ic-handle--bottom-right', label: 'Resize from bottom right' },
+    { direction: 'bottom', className: 'pos-ic-handle pos-ic-handle--bottom', label: 'Resize from bottom' },
+    { direction: 'bottomleft', className: 'pos-ic-handle pos-ic-handle--bottom-left', label: 'Resize from bottom left' },
+    { direction: 'left', className: 'pos-ic-handle pos-ic-handle--left', label: 'Resize from left' },
   ];
 
   private readonly individualOptions = computed<CropperOptions>(() => ({

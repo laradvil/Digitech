@@ -1,8 +1,8 @@
 <div
   #cropperViewport
-  class="ngx-ic-viewport"
-  [class.ngx-ic-viewport--align-left]="resolvedConfig().alignImage === 'left'"
-  [style.--ngx-ic-accent]="accentColor()"
+  class="pos-ic-viewport"
+  [class.pos-ic-viewport--align-left]="resolvedConfig().alignImage === 'left'"
+  [style.--pos-ic-accent]="accentColor()"
   [attr.aria-busy]="isLoading() || isCropAnimating() || isCropping()"
   (pointermove)="onPointerMove($event)"
   (pointerup)="onPointerEnd($event, true)"
@@ -12,7 +12,7 @@
   @if (loadedImage(); as image) {
     <img
       #sourceImage
-      class="ngx-ic-image"
+      class="pos-ic-image"
       [src]="image.transformed.objectUrl"
       [alt]="resolvedConfig().imageAltText"
       [style.transform]="imageTransformStyle()"
@@ -21,12 +21,12 @@
       (load)="onImageElementLoaded()"
     />
     <div
-      class="ngx-ic-frame"
-      [class.ngx-ic-frame--round]="resolvedConfig().roundCropper"
-      [class.ngx-ic-frame--disabled]="resolvedConfig().disabled"
-      [class.ngx-ic-frame--crop-preparing]="isCropAnimating()"
-      [class.ngx-ic-frame--shutter-closing]="isShutterClosing()"
-      [class.ngx-ic-frame--cropping]="isCropping()"
+      class="pos-ic-frame"
+      [class.pos-ic-frame--round]="resolvedConfig().roundCropper"
+      [class.pos-ic-frame--disabled]="resolvedConfig().disabled"
+      [class.pos-ic-frame--crop-preparing]="isCropAnimating()"
+      [class.pos-ic-frame--shutter-closing]="isShutterClosing()"
+      [class.pos-ic-frame--cropping]="isCropping()"
       [style.top.px]="cropper().y1"
       [style.left.px]="cropper().x1"
       [style.width.px]="cropperWidth()"
@@ -39,7 +39,7 @@
       (pointerdown)="onPointerDown($event, 'move')"
       (keydown)="onKeyDown($event)"
     >
-      <span class="ngx-ic-visually-hidden">
+      <span class="pos-ic-visually-hidden">
         Use arrow keys to move the crop area. Hold Shift and drag or use Shift+Arrow to pan the image. Hold Shift and scroll to zoom; Ctrl+drag to rotate. Press Home to reset the crop.
       </span>
       @if (!resolvedConfig().hideResizeSquares && !isStaticSize()) {
@@ -55,11 +55,11 @@
       }
     </div>
     @if (errorMessage(); as message) {
-      <span class="ngx-ic-error" role="alert">{{ message }}</span>
+      <span class="pos-ic-error" role="alert">{{ message }}</span>
     }
   } @else if (isLoading()) {
-    <span class="ngx-ic-status" role="status">Loading image…</span>
+    <span class="pos-ic-status" role="status">Loading image…</span>
   } @else if (errorMessage(); as message) {
-    <span class="ngx-ic-error" role="alert">{{ message }}</span>
+    <span class="pos-ic-error" role="alert">{{ message }}</span>
   }
 </div>

@@ -33,7 +33,7 @@ export default [
                 "error",
                 {
                     type: "attribute",
-                    prefix: "ngx",
+                    prefix: "pos",
                     style: "camelCase"
                 }
             ],
@@ -41,7 +41,7 @@ export default [
                 "error",
                 {
                     type: "element",
-                    prefix: "ngx",
+                    prefix: "pos",
                     style: "kebab-case"
                 }
             ]

@@ -21,22 +21,22 @@ properties. Theme defaults are fallbacks, so values inherited from the host
 remain effective in every theme:
 
 ```html
-<ngx-image-cropper
+<pos-image-cropper
   theme="light"
   [accentColor]="'#8b5cf6'"
-  style="--ngx-ic-surface: #fff; --ngx-ic-frame-border: 2px solid #8b5cf6"
-></ngx-image-cropper>
+  style="--pos-ic-surface: #fff; --pos-ic-frame-border: 2px solid #8b5cf6"
+></pos-image-cropper>
 ```
 
-Supported custom properties are `--ngx-ic-accent`, `--ngx-ic-surface`,
-`--ngx-ic-text`, `--ngx-ic-overlay-color` (or `--ngx-ic-outline-color`),
-`--ngx-ic-frame-border`, `--ngx-ic-frame-radius`, `--ngx-ic-hover-border-color`,
-`--ngx-ic-focus-border`, `--ngx-ic-focus-ring`, `--ngx-ic-disabled-opacity`,
-`--ngx-ic-handle-size`, `--ngx-ic-handle-hit-size`, `--ngx-ic-handle-border`, `--ngx-ic-handle-radius`,
-`--ngx-ic-handle-background`, `--ngx-ic-handle-hover-border`,
-`--ngx-ic-handle-hover-background`, `--ngx-ic-handle-focus-border`,
-`--ngx-ic-handle-focus-background`, `--ngx-ic-status-color`, and
-`--ngx-ic-error-color`.
+Supported custom properties are `--pos-ic-accent`, `--pos-ic-surface`,
+`--pos-ic-text`, `--pos-ic-overlay-color` (or `--pos-ic-outline-color`),
+`--pos-ic-frame-border`, `--pos-ic-frame-radius`, `--pos-ic-hover-border-color`,
+`--pos-ic-focus-border`, `--pos-ic-focus-ring`, `--pos-ic-disabled-opacity`,
+`--pos-ic-handle-size`, `--pos-ic-handle-hit-size`, `--pos-ic-handle-border`, `--pos-ic-handle-radius`,
+`--pos-ic-handle-background`, `--pos-ic-handle-hover-border`,
+`--pos-ic-handle-hover-background`, `--pos-ic-handle-focus-border`,
+`--pos-ic-handle-focus-background`, `--pos-ic-status-color`, and
+`--pos-ic-error-color`.
 
 The source limit defaults to 3 MB and can be changed with `maxSourceBytes`. It is
 checked when loading an image; changing it does not reload the current image.
