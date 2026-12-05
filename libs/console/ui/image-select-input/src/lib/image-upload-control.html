@@ -117,7 +117,6 @@
               type="button"
               matButton="text"
               class="min-h-11"
-              [disabled]="isBusy()"
               (click)="cancelSelection()"
             >
               Cancel
@@ -134,6 +133,8 @@
                 Processing…
               } @else if (uploading()) {
                 Uploading…
+              } @else if (uploadFailed()) {
+                Retry upload
               } @else {
                 Crop, resize & upload
               }
@@ -149,26 +150,37 @@
           aria-live="polite"
         >
           <div
-            class="bg-surface-container-high min-h-56 rounded-xl motion-safe:animate-pulse sm:min-h-0"
+            class="bg-surface-container-high image-crop-preview flex min-h-56 items-center justify-center overflow-hidden rounded-xl sm:min-h-0"
           ></div>
           <div class="flex flex-col gap-4 py-2">
-            <div
-              class="bg-surface-container-high h-11 rounded-lg motion-safe:animate-pulse"
-            ></div>
-            <div
-              class="bg-surface-container-high h-5 w-3/4 rounded motion-safe:animate-pulse"
-            ></div>
-            <div
-              class="bg-surface-container-high h-5 w-2/3 rounded motion-safe:animate-pulse"
-            ></div>
-            <div
-              class="bg-surface-container-high h-5 w-1/2 rounded motion-safe:animate-pulse"
-            ></div>
-            <p
-              class="text-on-surface-variant mt-auto text-center text-sm font-medium"
+            <div class="mt-auto">
+              <div class="mb-2 flex items-center justify-between text-sm">
+                <span class="font-semibold">Uploading image…</span>
+                <span class="text-on-surface-variant font-mono"
+                  >{{ uploadProgress() }}%</span
+                >
+              </div>
+              <div
+                class="bg-surface-container-high h-2 overflow-hidden rounded-full"
+                role="progressbar"
+                [attr.aria-valuenow]="uploadProgress()"
+                aria-valuemin="0"
+                aria-valuemax="100"
+              >
+                <div
+                  class="bg-yasha h-full rounded-full transition-[width] motion-reduce:transition-none"
+                  [style.width.%]="uploadProgress()"
+                ></div>
+              </div>
+            </div>
+            <button
+              type="button"
+              matButton="text"
+              class="min-h-11 self-end"
+              (click)="cancelSelection()"
             >
-              Uploading image…
-            </p>
+              Cancel upload
+            </button>
           </div>
         </div>
       }

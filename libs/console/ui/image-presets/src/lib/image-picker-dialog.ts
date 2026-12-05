@@ -10,7 +10,7 @@ import type {
 } from '@lib/console-domain';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
 import { ImageSelectInput } from '@lib/console-ui-image-select-input';
-import { ImageUploadInput } from '@lib/shared-domain';
+import { ImageUploadInput, ImageUploadOptions } from '@lib/shared-domain';
 import { StringUtil } from '@lib/shared-utils';
 
 @Component({
@@ -62,10 +62,11 @@ export class ImagePickerDialog {
 
   protected readonly onUploadImage = async (
     input: ImageUploadInput,
+    options?: ImageUploadOptions,
   ): Promise<void> => {
     try {
       const label = `${this.title()}-${StringUtil.randomInRange(3)}`;
-      const image = await this.data.uploadImage(input, label);
+      const image = await this.data.uploadImage(input, label, options);
       this.images.update((images) => [image, ...images]);
       this.form().value.set(image.url ?? '');
       this.selectedPath.set(image.imagePath ?? image.url ?? '');

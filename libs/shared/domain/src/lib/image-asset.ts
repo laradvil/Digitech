@@ -44,6 +44,18 @@ export const ImageUploadInputSchema = z
 
 export type ImageUploadInput = z.infer<typeof ImageUploadInputSchema>;
 
+export const ImageUploadProgressSchema = z.object({
+  stage: z.enum(['processing', 'uploading', 'complete']),
+  progress: z.int().min(0).max(100),
+});
+
+export type ImageUploadProgress = z.infer<typeof ImageUploadProgressSchema>;
+
+export interface ImageUploadOptions {
+  signal?: AbortSignal;
+  onProgress?: (progress: ImageUploadProgress) => void;
+}
+
 export const ImageAssetSchema = z.object({
   id: IdSchema,
   imagePath: z.string().trim().min(1),

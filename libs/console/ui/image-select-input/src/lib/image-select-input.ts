@@ -27,7 +27,11 @@ import {
   SingleInputDialog,
   SingleInputDialogData,
 } from '@lib/console-ui-single-input-dialog';
-import { ImagePreset, ImageUploadInput } from '@lib/shared-domain';
+import {
+  ImagePreset,
+  ImageUploadInput,
+  ImageUploadOptions,
+} from '@lib/shared-domain';
 import { debounceTime, fromEvent } from 'rxjs';
 
 import { ImageUploadControl } from './image-upload-control';
@@ -58,7 +62,9 @@ export class ImageSelectInput implements AfterViewInit {
   readonly selectedPath = model<string>('');
   protected readonly selectedDistinct = output<string>();
   readonly uploadImage =
-    input.required<(image: ImageUploadInput) => Promise<void>>();
+    input.required<
+      (image: ImageUploadInput, options?: ImageUploadOptions) => Promise<void>
+    >();
 
   readonly remove = output<string>();
   readonly add = output<string>();

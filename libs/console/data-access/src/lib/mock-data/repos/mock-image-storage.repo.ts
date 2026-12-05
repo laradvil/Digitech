@@ -4,35 +4,59 @@ import {
   ImageAsset,
   ImageUploadInput,
   ImageUploadInputSchema,
+  ImageUploadOptions,
+  ImageUploadProgress,
+  ImageUploadProgressSchema,
 } from '@lib/shared-domain';
 
 import { ImageStorageRepo } from '../../repos/image-storage.repo';
-import { MockBase } from '../mock-base';
+import { MockBase, wait } from '../mock-base';
 
 const STORAGE_KEY_PREFIX = 'posisu.mock-image.';
 
 @Injectable()
 export class MockImageStorageRepo extends MockBase implements ImageStorageRepo {
-  upload(input: ImageUploadInput): Promise<ImageAsset> {
-    return this.respondInPromise(() => {
-      this.requireManager();
-      const validated = parseOrThrow(ImageUploadInputSchema, input);
-      const id = crypto.randomUUID();
-      const imagePath = `mock/images/${id}`;
-      this.storage().setItem(`${STORAGE_KEY_PREFIX}${id}`, validated.dataUrl);
+  async upload(
+    input: ImageUploadInput,
+    options: ImageUploadOptions = {},
+  ): Promise<ImageAsset> {
+    this.requireManager();
+    const validated = parseOrThrow(ImageUploadInputSchema, input);
+    const signal = options.signal;
+    const report = (progress: ImageUploadProgress): void => {
+      const safeProgress = ImageUploadProgressSchema.parse(progress);
+      options.onProgress?.(safeProgress);
+    };
 
-      return {
-        id,
-        imagePath,
-        fileName: validated.fileName,
-        contentType: validated.contentType,
-        sizeBytes: validated.sizeBytes,
-        width: validated.width,
-        height: validated.height,
-        previewUrl: validated.dataUrl,
-        createdAt: new Date().toISOString(),
-      };
-    });
+    report({ stage: 'uploading', progress: 0 });
+    await wait(Math.round(this.options.latencyMs * 0.25), signal);
+    report({ stage: 'uploading', progress: 35 });
+    await wait(Math.round(this.options.latencyMs * 0.25), signal);
+    report({ stage: 'uploading', progress: 70 });
+    await wait(Math.round(this.options.latencyMs * 0.5), signal);
+    if (
+      this.options.failureRate > 0 &&
+      Math.random() < this.options.failureRate
+    ) {
+      throw new Error('Mock API failure');
+    }
+
+    const id = crypto.randomUUID();
+    const imagePath = `mock/images/${id}`;
+    this.storage().setItem(`${STORAGE_KEY_PREFIX}${id}`, validated.dataUrl);
+    report({ stage: 'complete', progress: 100 });
+
+    return {
+      id,
+      imagePath,
+      fileName: validated.fileName,
+      contentType: validated.contentType,
+      sizeBytes: validated.sizeBytes,
+      width: validated.width,
+      height: validated.height,
+      previewUrl: validated.dataUrl,
+      createdAt: new Date().toISOString(),
+    };
   }
 
   resolve(imagePath: string): Promise<string> {

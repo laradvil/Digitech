@@ -12,6 +12,8 @@ import { MatIconModule } from '@angular/material/icon';
 import {
   IMAGE_OUTPUT_MAX_DIMENSION,
   ImageUploadInput,
+  ImageUploadOptions,
+  ImageUploadProgress,
   MAX_IMAGE_UPLOAD_BYTES,
 } from '@lib/shared-domain';
 
@@ -27,7 +29,9 @@ type CropAspect = 'square' | 'landscape' | 'portrait';
 })
 export class ImageUploadControl implements OnDestroy {
   readonly uploadImage =
-    input.required<(image: ImageUploadInput) => Promise<void>>();
+    input.required<
+      (image: ImageUploadInput, options?: ImageUploadOptions) => Promise<void>
+    >();
   protected readonly file = signal<File | null>(null);
   protected readonly previewUrl = signal('');
   protected readonly aspect = signal<CropAspect>('square');
@@ -37,6 +41,12 @@ export class ImageUploadControl implements OnDestroy {
   protected readonly error = signal('');
   protected readonly processing = signal(false);
   protected readonly uploading = signal(false);
+  protected readonly uploadProgress = signal(0);
+  protected readonly uploadStage = signal<ImageUploadProgress['stage'] | null>(
+    null,
+  );
+  protected readonly uploadFailed = signal(false);
+  private uploadController: AbortController | null = null;
   protected readonly isBusy = computed(
     () => this.processing() || this.uploading(),
   );
@@ -67,6 +77,9 @@ export class ImageUploadControl implements OnDestroy {
 
   private loadFile(file: File, input?: HTMLInputElement): void {
     this.error.set('');
+    this.uploadFailed.set(false);
+    this.uploadProgress.set(0);
+    this.uploadStage.set(null);
     if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
       this.error.set('Choose a JPG, PNG, or WebP image.');
       if (input) input.value = '';
@@ -126,11 +139,16 @@ export class ImageUploadControl implements OnDestroy {
   }
 
   protected cancelSelection(): void {
+    this.uploadController?.abort();
+    this.uploadController = null;
     const url = this.previewUrl();
     if (url) URL.revokeObjectURL(url);
     this.previewUrl.set('');
     this.file.set(null);
     this.error.set('');
+    this.uploadFailed.set(false);
+    this.uploadProgress.set(0);
+    this.uploadStage.set(null);
     this.resetCrop();
     if (this.fileInput) this.fileInput.nativeElement.value = '';
   }
@@ -141,6 +159,9 @@ export class ImageUploadControl implements OnDestroy {
 
     this.processing.set(true);
     this.error.set('');
+    this.uploadFailed.set(false);
+    this.uploadProgress.set(0);
+    this.uploadStage.set('processing');
     try {
       const bitmap = await createImageBitmap(file);
       try {
@@ -202,15 +223,31 @@ export class ImageUploadControl implements OnDestroy {
           height,
         };
         this.uploading.set(true);
-        await this.uploadImage()(uploadInput);
+        this.uploadStage.set('uploading');
+        this.uploadController = new AbortController();
+        await this.uploadImage()(uploadInput, {
+          signal: this.uploadController.signal,
+          onProgress: (progress) => {
+            this.uploadProgress.set(progress.progress);
+            this.uploadStage.set(progress.stage);
+          },
+        });
         this.cancelSelection();
       } finally {
         bitmap.close();
       }
     } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        this.error.set('Upload canceled.');
+        this.uploadFailed.set(false);
+        this.uploadProgress.set(0);
+        this.uploadStage.set(null);
+        return;
+      }
       this.error.set(
         error instanceof Error ? error.message : 'Unable to process image.',
       );
+      this.uploadFailed.set(true);
     } finally {
       this.processing.set(false);
       this.uploading.set(false);

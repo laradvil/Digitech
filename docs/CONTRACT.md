@@ -1,0 +1,94 @@
+# Project Posisu Development Contract
+
+## Verification Ownership
+
+- Feature implementation does not include build, lint, or test execution.
+- After implementation, leave verification and the checklist confirmation to the local developer.
+- Only mark a checklist item complete after the developer reports local build, lint, and test results that pass.
+- Preserve existing behavior and targeted console verification requirements.
+
+## Implementation Standards
+
+### Angular
+
+- Follow Angular 22 standalone-component patterns and current project conventions.
+- Prefer signals and computed values for reactive state.
+- Keep components focused, lazy where established by the feature architecture, and provider-neutral at repository boundaries.
+- Reuse existing feature, UI, domain, and data-access abstractions before introducing new ones.
+- Preserve mobile-first responsive behavior, keyboard navigation, visible focus, accessibility announcements, and reduced-motion support.
+
+### Tailwind CSS
+
+- Prefer Tailwind CSS v4 utilities for layout, spacing, sizing, typography, responsive behavior, and interaction states.
+- Use Tailwind-first styling, but keep component CSS only for selectors, pseudo-elements, animation, or integrations that utilities cannot express cleanly.
+- Do not construct class names through string interpolation.
+- Maintain loose and compact density compatibility.
+
+### TypeScript
+
+- Keep strict TypeScript types and infer types from Zod schemas where applicable.
+- Prefer `unknown` over `any`, narrow error values safely, and avoid unnecessary assertions.
+- Use discriminated unions and focused interfaces for UI/repository state when they improve narrowing.
+- Keep provider implementations behind existing abstract repository contracts.
+
+### Zod
+
+- Validate external and provider-boundary input with Zod `safeParse()` or existing `parseOrThrow` helpers.
+- Export both Zod schemas and inferred types for shared contracts.
+- Keep validation messages and shape definitions centralized in shared domain modules.
+- Do not validate the same value repeatedly across one operation unless the boundary requires independent trust enforcement.
+
+## Design System
+
+- Use existing `--pos-*` and `--mat-sys-*` CSS tokens before introducing custom values.
+- Reuse semantic accent colors: `kaya`, `sange`, `yasha`, `radiance`, and `dagon`.
+- Reuse shared UI components and existing console UI primitives before creating new equivalents.
+- Reuse shared directives such as `PosToneDirective`, `PosCyberSurfaceDirective`, `PosInteractiveCardDirective`, and `PosCascadeItemDirective` for recurring design behavior.
+- Preserve the existing Steam Big Picture/cyberpunk terminal visual direction and do not scatter raw brand or status colors.
+- Keep custom CSS scoped and limited to genuinely specialized behavior.
+
+## Image Upload Contract
+
+The provider-neutral image upload flow uses `@lib/shared-domain` types.
+
+### ImageUploadProgress
+
+```ts
+export type ImageUploadProgress = {
+  stage: 'processing' | 'uploading' | 'complete';
+  progress: number;
+};
+```
+
+- `progress` is an integer between `0` and `100`.
+- `processing` represents client-side crop and resize work.
+- `uploading` represents repository upload work.
+- `complete` represents a successful upload at `100`.
+- `ImageUploadProgressSchema` validates progress events at the shared domain boundary.
+
+### ImageUploadOptions
+
+```ts
+export interface ImageUploadOptions {
+  signal?: AbortSignal;
+  onProgress?: (progress: ImageUploadProgress) => void;
+}
+```
+
+- `signal` cancels an in-progress upload when supported by the repository adapter.
+- `onProgress` receives staged, provider-neutral progress events.
+- Upload controls must allow cancel, retry after failure, and accessible processing/upload status.
+- Repository implementations must remain provider-neutral and must not expose browser-only behavior through the repository contract.
+
+### ImageStorageRepo
+
+```ts
+abstract upload(
+  input: ImageUploadInput,
+  options?: ImageUploadOptions,
+): Promise<ImageAsset>;
+```
+
+- `upload()` validates `ImageUploadInput` at the provider boundary.
+- Adapters must support staged progress and abort behavior where applicable.
+- Existing `resolve()` and `remove()` contracts remain provider-neutral.

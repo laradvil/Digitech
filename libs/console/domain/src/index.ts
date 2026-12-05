@@ -1,6 +1,7 @@
 import type {
   ImagePreset,
   ImageUploadInput,
+  ImageUploadOptions,
   Order,
   Product,
 } from '@lib/shared-domain';
@@ -37,6 +38,7 @@ export interface ImagePickerDialogData {
   readonly uploadImage: (
     input: ImageUploadInput,
     label: string,
+    options?: ImageUploadOptions,
   ) => Promise<ImagePreset>;
 }
 

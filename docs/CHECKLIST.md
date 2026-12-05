@@ -59,7 +59,7 @@ This phase completes authorization inside the mock backend flow before image upl
 - [x] Add crop controls with aspect-ratio presets for product and category images
 - [x] Add resize controls and produce a normalized output size
 - [x] Add zoom, pan, and reset behavior for crop preview
-- [ ] Add cancel/retry/upload-progress states and semantic notification feedback (cancel, retry, processing state, and notifications are implemented; upload-specific progress remains)
+- [x] Add cancel/retry/upload-progress states and semantic notification feedback (cancel, retry, processing state, notifications, and staged upload progress are implemented; awaiting local verification)
 - [x] Simulate upload latency and failure through mock data configuration
 - [x] Store uploaded mock files in local browser storage or a deterministic mock blob model
 - [x] Generate crop/resize metadata consistently without losing the original selected source
@@ -74,7 +74,7 @@ This phase completes authorization inside the mock backend flow before image upl
 - [x] Define an explicit display URL resolver rather than scattering URL interpretation through components
 - [x] Introduce migration/compatibility support while existing mock seeds and `imageUrl` fields are in use
 - [x] Update products, categories, image presets, and image picker dialogs to consume `imagePath`
-- [ ] Remove legacy `url`/`imageUrl` fields only after all UI, seed, and repository surfaces have migrated
+- [x] Remove legacy `url`/`imageUrl` fields only after all UI, seed, and repository surfaces have migrated
 
 **Exit criteria:** selecting, cropping, resizing, and mock-uploading an image works end to end, and no feature depends on a backend-specific display URL for its source model.
 

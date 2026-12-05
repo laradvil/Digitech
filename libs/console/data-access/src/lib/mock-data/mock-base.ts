@@ -35,7 +35,7 @@ export function wait(ms: number, signal?: AbortSignal): Promise<void> {
 export abstract class MockBase {
   protected readonly db = inject(MOCK_DB);
   protected readonly auth = inject(MockAuthRepo);
-  private readonly options = inject(MOCK_OPTIONS);
+  protected readonly options = inject(MOCK_OPTIONS);
 
   protected get actor(): User | null {
     return this.auth.currentUser();

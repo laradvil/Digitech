@@ -73,4 +73,43 @@ describe('MockImageStorageRepo', () => {
       'Validation failed',
     );
   });
+
+  it('reports staged upload progress', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideConsoleData({
+          mode: 'mock',
+          latencyMs: 30,
+          initialUserId: 'u-admin',
+        }),
+      ],
+    });
+    const repo = TestBed.inject(ImageStorageRepo);
+    const progress: number[] = [];
+
+    await repo.upload(imageInput, {
+      onProgress: (event) => progress.push(event.progress),
+    });
+
+    expect(progress).toEqual([0, 35, 70, 100]);
+  });
+
+  it('cancels an in-progress upload', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideConsoleData({
+          mode: 'mock',
+          latencyMs: 500,
+          initialUserId: 'u-admin',
+        }),
+      ],
+    });
+    const repo = TestBed.inject(ImageStorageRepo);
+    const controller = new AbortController();
+    const upload = repo.upload(imageInput, { signal: controller.signal });
+
+    controller.abort();
+
+    await expect(upload).rejects.toMatchObject({ name: 'AbortError' });
+  });
 });

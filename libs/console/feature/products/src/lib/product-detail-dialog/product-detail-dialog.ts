@@ -227,8 +227,8 @@ export class ProductDetailDialog {
             removeImage: async (url) => {
               await this.imageStore.removeByUrl(url);
             },
-            uploadImage: async (input, label) => {
-              const asset = await this.imageStorage.upload(input);
+            uploadImage: async (input, label, options) => {
+              const asset = await this.imageStorage.upload(input, options);
               return this.imageStore.addItem({
                 label,
                 imagePath: asset.imagePath,

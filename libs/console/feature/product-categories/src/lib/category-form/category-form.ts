@@ -39,6 +39,7 @@ import {
   PosIcon,
   PRODUCT_CATEGORY_COLOR_PRESETS,
   ImageUploadInput,
+  ImageUploadOptions,
 } from '@lib/shared-domain';
 import { PosToneDirective } from '@lib/shared-ui';
 import { ObjectUtil } from '@lib/shared-utils';
@@ -144,9 +145,12 @@ export class CategoryForm {
     }
   }
 
-  readonly onUploadImage = async (input: ImageUploadInput): Promise<void> => {
+  readonly onUploadImage = async (
+    input: ImageUploadInput,
+    options?: ImageUploadOptions,
+  ): Promise<void> => {
     try {
-      const asset = await this.imageStorage.upload(input);
+      const asset = await this.imageStorage.upload(input, options);
       const label = `${this.category()?.name ?? 'category'}-${crypto.randomUUID()}`;
       await this.imageStore.addItem({
         label,
