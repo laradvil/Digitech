@@ -2,7 +2,7 @@
  * Cyberpunk Visual Primitives & Surfaces
  * ========================================================================== */
 
-.headline-primary {
+.headline-kaya {
   background-image: linear-gradient(
     to right,
     var(--pos-sys-primary),
@@ -13,7 +13,7 @@
   text-transform: uppercase;
 }
 
-.headline-secondary {
+.headline-sange {
   background-image: linear-gradient(
     to right,
     var(--pos-sys-sange),

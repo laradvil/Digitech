@@ -5,7 +5,12 @@
       <p>Select one of the images already in the library.</p>
     </div>
     @if (previewUrl() || selectedPath()) {
-      <button type="button" class="image-select__clear" (click)="clearSelection()">
+      <button
+        type="button"
+        matButton="outlined"
+        class="image-select__clear"
+        (click)="clearSelection()"
+      >
         Clear selection
       </button>
     }
@@ -15,15 +20,24 @@
     @if (previewUrl()) {
       <div class="image-select__preview">
         <img [src]="previewUrl()" alt="Selected image preview" />
+        <span class="image-select__preview-status">
+          <mat-icon>check_circle</mat-icon>
+          <span>PREVIEW</span>
+        </span>
       </div>
       <div class="image-select__meta">
         @if (selectedImage(); as image) {
-          <strong>{{ imageLabel(image) }}</strong>
-          <span>Added {{ image.createdAt | date: 'mediumDate' }}</span>
+          <span class="image-select__eyebrow">SELECTED ASSET</span>
+          <span class="font-mono text-2xl">{{ imageLabel(image) }}</span>
+          <span class="image-select__date">
+            Added {{ image.createdAt | date: 'mediumDate' }}
+          </span>
         } @else {
+          <span class="image-select__eyebrow">SELECTED ASSET</span>
           <strong>Selected image</strong>
         }
         <div class="image-select__url">
+          <mat-icon aria-hidden="true">link</mat-icon>
           <code [title]="imageReference()">{{ imageReference() }}</code>
           <button
             type="button"
@@ -48,7 +62,7 @@
     }
   </div>
 
-  <div class="image-select__list" aria-label="Available images">
+  <div class="image-select__list no-scrollbar" aria-label="Available images">
     <button
       type="button"
       class="image-select__empty-choice"
@@ -56,7 +70,7 @@
       [attr.aria-pressed]="!selectedUrl() && !selectedPath()"
       (click)="clearSelection()"
     >
-      <mat-icon>hide_image</mat-icon>
+      <mat-icon class="size-12! text-5xl!">hide_image</mat-icon>
     </button>
     @for (preset of options(); track preset.id) {
       @let presetUrl = preset.url;
@@ -64,6 +78,7 @@
         @let presetLabel = imageLabel(preset);
         @let presetPath = preset.imagePath ?? presetUrl;
         <button
+          matRipple
           type="button"
           class="image-select__preset"
           [attr.aria-label]="presetLabel"
@@ -72,6 +87,9 @@
           [matTooltip]="presetLabel"
           (click)="selectPreset(preset)"
         >
+          @if (selectedPath() === presetPath) {
+            <mat-icon>check</mat-icon>
+          }
           <img [src]="presetUrl" [alt]="presetLabel" />
         </button>
       }

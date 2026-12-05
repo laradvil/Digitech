@@ -218,7 +218,7 @@ export class ProductDetailDialog {
       .open<ImagePickerDialog, ImagePickerDialogData, ImagePickerDialogResult>(
         Dialog,
         {
-          width: '680px',
+          width: '820px',
           maxWidth: '95vw',
           panelClass: 'pos-cyber-dialog',
           backdropClass: 'pos-dialog-backdrop-blur',
