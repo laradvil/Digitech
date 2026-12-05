@@ -20,23 +20,49 @@ export const ImageEditorAspectPresetSchema = z.object({
   height: z.int().positive(),
 });
 
+export const ImageEditorResizePresetSchema = z.object({
+  id: z.string().trim().min(1).max(64),
+  label: z.string().trim().min(1).max(100),
+  width: z.int().positive().max(4096),
+  height: z.int().positive().max(4096),
+});
+
 export const ImageEditorOutputSchema = z.object({
   maxDimension: z.int().positive().max(IMAGE_OUTPUT_MAX_DIMENSION),
   format: ImageEditorFormatSchema,
   quality: z.number().min(0).max(1),
 });
 
-export const ImageEditorConfigSchema = z.object({
-  acceptedFormats: z.array(ImageEditorFormatSchema).min(1),
-  maxSourceBytes: z.int().positive(),
-  maxUploadBytes: z.int().positive(),
-  aspectPresets: z.array(ImageEditorAspectPresetSchema).min(1),
-  output: ImageEditorOutputSchema,
-});
+export const ImageEditorConfigSchema = z
+  .object({
+    acceptedFormats: z.array(ImageEditorFormatSchema).min(1),
+    maxSourceBytes: z.int().positive(),
+    maxUploadBytes: z.int().positive(),
+    aspectPresets: z.array(ImageEditorAspectPresetSchema).min(1),
+    resizePresets: z.array(ImageEditorResizePresetSchema).default([]),
+    output: ImageEditorOutputSchema,
+  })
+  .superRefine((config, context) => {
+    for (const preset of config.resizePresets) {
+      if (
+        preset.width > config.output.maxDimension ||
+        preset.height > config.output.maxDimension
+      ) {
+        context.addIssue({
+          code: 'custom',
+          message: 'Resize dimensions must not exceed output maxDimension.',
+          path: ['resizePresets', preset.id],
+        });
+      }
+    }
+  });
 
 export type ImageEditorFormat = z.infer<typeof ImageEditorFormatSchema>;
 export type ImageEditorAspectPreset = z.infer<
   typeof ImageEditorAspectPresetSchema
+>;
+export type ImageEditorResizePreset = z.infer<
+  typeof ImageEditorResizePresetSchema
 >;
 export type ImageEditorOutput = z.infer<typeof ImageEditorOutputSchema>;
 export type ImageEditorConfig = z.infer<typeof ImageEditorConfigSchema>;
@@ -50,6 +76,7 @@ export const DEFAULT_IMAGE_EDITOR_CONFIG: ImageEditorConfig = {
     { id: 'landscape', label: 'Landscape 4:3', width: 4, height: 3 },
     { id: 'portrait', label: 'Portrait 3:4', width: 3, height: 4 },
   ],
+  resizePresets: [],
   output: {
     maxDimension: IMAGE_OUTPUT_MAX_DIMENSION,
     format: 'image/webp',

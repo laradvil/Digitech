@@ -72,6 +72,25 @@
             </select>
           </label>
 
+          @if (editorConfig().resizePresets.length) {
+            <label class="flex flex-col gap-1 text-sm">
+              Output size
+              <select
+                class="border-outline-variant bg-surface-container min-h-11 rounded-lg border px-3"
+                [value]="resizePresetId()"
+                [disabled]="isBusy()"
+                (change)="setResizePreset($event)"
+              >
+                <option value="">Fit crop</option>
+                @for (preset of editorConfig().resizePresets; track preset.id) {
+                  <option [value]="preset.id">
+                    {{ preset.label }} · {{ preset.width }}×{{ preset.height }}
+                  </option>
+                }
+              </select>
+            </label>
+          }
+
           <label class="flex flex-col gap-1 text-sm">
             Zoom {{ zoom() }}×
             <input

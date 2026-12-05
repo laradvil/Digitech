@@ -33,6 +33,7 @@ export class ImageUploadControl implements OnDestroy {
   protected readonly file = signal<File | null>(null);
   protected readonly previewUrl = signal('');
   protected readonly aspect = signal('square');
+  protected readonly resizePresetId = signal('');
   protected readonly zoom = signal(1);
   protected readonly horizontalPan = signal(0);
   protected readonly verticalPan = signal(0);
@@ -81,7 +82,17 @@ export class ImageUploadControl implements OnDestroy {
       ) ?? this.editorConfig().aspectPresets[0],
   );
 
+  protected readonly selectedResizePreset = computed(() =>
+    this.editorConfig().resizePresets.find(
+      (preset) => preset.id === this.resizePresetId(),
+    ),
+  );
+
   protected readonly previewAspectRatio = computed(() => {
+    const resizePreset = this.selectedResizePreset();
+    if (resizePreset) {
+      return `${resizePreset.width} / ${resizePreset.height}`;
+    }
     const preset = this.selectedAspectPreset();
     return `${preset.width} / ${preset.height}`;
   });
@@ -124,6 +135,7 @@ export class ImageUploadControl implements OnDestroy {
     if (previousUrl) URL.revokeObjectURL(previousUrl);
     this.file.set(file);
     this.previewUrl.set(URL.createObjectURL(file));
+    this.resizePresetId.set('');
     this.zoom.set(1);
     this.horizontalPan.set(0);
     this.verticalPan.set(0);
@@ -147,6 +159,16 @@ export class ImageUploadControl implements OnDestroy {
       this.editorConfig().aspectPresets.some((preset) => preset.id === value)
     ) {
       this.aspect.set(value);
+    }
+  }
+
+  protected setResizePreset(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    if (
+      value === '' ||
+      this.editorConfig().resizePresets.some((preset) => preset.id === value)
+    ) {
+      this.resizePresetId.set(value);
     }
   }
 
@@ -237,6 +259,7 @@ export class ImageUploadControl implements OnDestroy {
 
   protected resetCrop(): void {
     this.aspect.set(this.editorConfig().aspectPresets[0].id);
+    this.resizePresetId.set('');
     this.zoom.set(1);
     this.horizontalPan.set(0);
     this.verticalPan.set(0);
@@ -269,8 +292,11 @@ export class ImageUploadControl implements OnDestroy {
     try {
       const bitmap = await createImageBitmap(file);
       try {
+        const resizePreset = this.selectedResizePreset();
         const preset = this.selectedAspectPreset();
-        const ratio = preset.width / preset.height;
+        const ratio = resizePreset
+          ? resizePreset.width / resizePreset.height
+          : preset.width / preset.height;
         const sourceRatio = bitmap.width / bitmap.height;
         const baseWidth =
           sourceRatio > ratio ? bitmap.height * ratio : bitmap.width;
@@ -282,13 +308,20 @@ export class ImageUploadControl implements OnDestroy {
         const maxY = bitmap.height - cropHeight;
         const cropX = maxX / 2 + (this.horizontalPan() / 100) * (maxX / 2);
         const cropY = maxY / 2 + (this.verticalPan() / 100) * (maxY / 2);
-        const maxDimension = this.editorConfig().output.maxDimension;
-        const outputScale = Math.min(
-          maxDimension / cropWidth,
-          maxDimension / cropHeight,
-        );
-        const width = Math.max(1, Math.round(cropWidth * outputScale));
-        const height = Math.max(1, Math.round(cropHeight * outputScale));
+        let width: number;
+        let height: number;
+        if (resizePreset) {
+          width = resizePreset.width;
+          height = resizePreset.height;
+        } else {
+          const maxDimension = this.editorConfig().output.maxDimension;
+          const outputScale = Math.min(
+            maxDimension / cropWidth,
+            maxDimension / cropHeight,
+          );
+          width = Math.max(1, Math.round(cropWidth * outputScale));
+          height = Math.max(1, Math.round(cropHeight * outputScale));
+        }
         const canvas = document.createElement('canvas');
         canvas.width = width;
         canvas.height = height;

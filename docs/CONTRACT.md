@@ -57,6 +57,7 @@ Consumers may pass an `ImageEditorConfig` to the reusable image editor:
 - `maxSourceBytes`: maximum selected source size.
 - `maxUploadBytes`: maximum processed upload size.
 - `aspectPresets`: typed preset identifiers, labels, and width/height ratios.
+- `resizePresets`: optional exact export dimensions; selecting one updates the preview ratio and exported canvas size.
 - `output`: maximum output dimension, MIME format, and encoding quality.
 
 Use `DEFAULT_IMAGE_EDITOR_CONFIG` for the product/category baseline. Validate
