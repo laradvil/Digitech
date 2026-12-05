@@ -85,7 +85,7 @@ Explore this as a reusable custom UI library after the current upload flow is st
 - [x] Define a typed configuration API for accepted formats, crop aspect presets, output dimensions, size limits, and output format/quality
 - [x] Support direct drag-to-position crop adjustment with consistent mouse, touch, and keyboard controls
 - [x] Add configurable crop and resize presets while keeping the preview and exported image in sync
-- [ ] Support horizontal/vertical flip and mirror operations; define whether mirror is a preview-only mode or an export transform
+- [x] Support horizontal/vertical flip and mirror operations; define whether mirror is a preview-only mode or an export transform
 - [ ] Provide reset and undo behavior for crop, resize, flip, and mirror adjustments
 - [ ] Package the editor as a reusable UI library that accepts configuration and callbacks without depending on feature data-access implementations
 - [ ] Integrate the editor with product/category uploads and evaluate reuse in the QRIS gallery-image flow

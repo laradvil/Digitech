@@ -105,6 +105,34 @@
             />
           </label>
 
+          <div class="flex flex-col gap-1 text-sm">
+            <span>Flip and mirror</span>
+            <div class="flex gap-2">
+              <button
+                type="button"
+                matButton="outlined"
+                class="min-h-11 flex-1"
+                [disabled]="isBusy()"
+                [attr.aria-pressed]="flipHorizontal()"
+                (click)="toggleHorizontalFlip()"
+              >
+                <mat-icon>swap_horiz</mat-icon>
+                Horizontal
+              </button>
+              <button
+                type="button"
+                matButton="outlined"
+                class="min-h-11 flex-1"
+                [disabled]="isBusy()"
+                [attr.aria-pressed]="flipVertical()"
+                (click)="toggleVerticalFlip()"
+              >
+                <mat-icon>swap_vert</mat-icon>
+                Vertical
+              </button>
+            </div>
+          </div>
+
           <label class="flex flex-col gap-1 text-sm">
             Horizontal position
             <input

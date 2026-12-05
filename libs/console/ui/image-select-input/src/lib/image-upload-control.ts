@@ -37,6 +37,8 @@ export class ImageUploadControl implements OnDestroy {
   protected readonly zoom = signal(1);
   protected readonly horizontalPan = signal(0);
   protected readonly verticalPan = signal(0);
+  protected readonly flipHorizontal = signal(false);
+  protected readonly flipVertical = signal(false);
   protected readonly error = signal('');
   protected readonly processing = signal(false);
   protected readonly uploading = signal(false);
@@ -97,10 +99,21 @@ export class ImageUploadControl implements OnDestroy {
     return `${preset.width} / ${preset.height}`;
   });
 
-  protected readonly previewTransform = computed(
-    () =>
-      `translate(${this.horizontalPan()}%, ${this.verticalPan()}%) scale(${this.zoom()})`,
-  );
+  protected readonly previewTransform = computed(() => {
+    const horizontalScale = this.flipHorizontal() ? -1 : 1;
+    const verticalScale = this.flipVertical() ? -1 : 1;
+    return `translate(${this.horizontalPan()}%, ${this.verticalPan()}%) scale(${this.zoom() * horizontalScale}, ${this.zoom() * verticalScale})`;
+  });
+
+  protected toggleHorizontalFlip(): void {
+    if (this.isBusy()) return;
+    this.flipHorizontal.update((value) => !value);
+  }
+
+  protected toggleVerticalFlip(): void {
+    if (this.isBusy()) return;
+    this.flipVertical.update((value) => !value);
+  }
 
   protected selectFile(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -139,6 +152,10 @@ export class ImageUploadControl implements OnDestroy {
     this.zoom.set(1);
     this.horizontalPan.set(0);
     this.verticalPan.set(0);
+    this.flipHorizontal.set(false);
+    this.flipVertical.set(false);
+    this.flipHorizontal.set(false);
+    this.flipVertical.set(false);
   }
 
   protected onDragOver(event: DragEvent): void {
@@ -327,6 +344,15 @@ export class ImageUploadControl implements OnDestroy {
         canvas.height = height;
         const context = canvas.getContext('2d');
         if (!context) throw new Error('Image processing is unavailable.');
+        context.save();
+        if (this.flipHorizontal()) {
+          context.translate(width, 0);
+          context.scale(-1, 1);
+        }
+        if (this.flipVertical()) {
+          context.translate(0, height);
+          context.scale(1, -1);
+        }
         context.drawImage(
           bitmap,
           cropX,
@@ -338,6 +364,7 @@ export class ImageUploadControl implements OnDestroy {
           width,
           height,
         );
+        context.restore();
         const blob = await this.toEncodedBlob(canvas);
         if (blob.size > this.editorConfig().maxUploadBytes) {
           throw new Error(

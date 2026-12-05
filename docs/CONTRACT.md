@@ -72,6 +72,10 @@ The crop preview is an accessible pointer and keyboard positioning surface:
 - Home resets crop position; Reset Crop restores the baseline aspect and position.
 - Pointer and keyboard controls remain disabled while processing or uploading.
 
+Flip and mirror transforms are export transforms and are mirrored in the
+preview. Horizontal and vertical flips compose before encoding, and `Reset Crop`
+clears both transforms.
+
 The provider-neutral image upload flow uses `@lib/shared-domain` types.
 
 ### ImageUploadProgress
