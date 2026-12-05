@@ -51,6 +51,12 @@ close before rendering, then play a short locally generated shutter sound.
 Disable it with `[shutterSound]="false"`. The animation and delay are skipped
 when reduced motion is enabled.
 
+When `roundCropper` is enabled, the exported pixels are clipped to an ellipse
+matching the final output dimensions. PNG, WebP, and ICO can retain transparent
+corners when `backgroundColor` is omitted. JPEG and BMP use `backgroundColor`
+or white behind the ellipse because those formats do not support transparency.
+If `backgroundColor` is provided for any format, it fills the output corners.
+
 An explicit `accentColor` input takes precedence for the accent token. Host
 custom properties override all other theme fallback values. No `::ng-deep` or
 global console token changes are required.

@@ -76,7 +76,10 @@ export class CropEngine {
       transformedCanvas.height,
       options.data,
     );
-    const outputCanvas = resizeCanvas(transformedCanvas, outputSize, options.data);
+    const resizedCanvas = resizeCanvas(transformedCanvas, outputSize, options.data);
+    const outputCanvas = options.data.roundCropper
+      ? applyRoundMask(resizedCanvas, options.data)
+      : resizedCanvas;
     const blob = await encodeCanvas(
       outputCanvas,
       options.data.format,
@@ -221,6 +224,36 @@ function shouldFillBackground(options: CropperOptions): boolean {
   return options.backgroundColor !== undefined ||
     options.format === 'jpeg' ||
     options.format === 'bmp';
+}
+
+/** Applies a final ellipse mask so resizing and output format conversion retain the shape. */
+function applyRoundMask(
+  source: HTMLCanvasElement,
+  options: CropperOptions,
+): HTMLCanvasElement {
+  const canvas = createCanvas(source.width, source.height);
+  const context = getContext(canvas);
+
+  // Formats without alpha need an opaque fill. An explicit background color is
+  // also honored for alpha-capable formats, leaving that color in the corners.
+  if (shouldFillBackground(options)) {
+    context.fillStyle = options.backgroundColor ?? '#ffffff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+  }
+
+  context.beginPath();
+  context.ellipse(
+    canvas.width / 2,
+    canvas.height / 2,
+    canvas.width / 2,
+    canvas.height / 2,
+    0,
+    0,
+    Math.PI * 2,
+  );
+  context.clip();
+  context.drawImage(source, 0, 0);
+  return canvas;
 }
 
 function formatToMimeType(format: OutputFormat): string {

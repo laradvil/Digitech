@@ -112,7 +112,7 @@ Before writing a single line of configuration or code, here is the complete inve
 * **8-Directional Resize & Drag:** Users can drag the cropper frame smoothly across the image or resize it from any of the 4 edges (`top`, `bottom`, `left`, `right`) and 4 corners (`topleft`, `topright`, `bottomleft`, `bottomright`).
 * **Unified Mouse, Touch & Pinch-to-Zoom:** Built on Pointer Events so desktop mice, styluses, single-finger touch drags, and two-finger pinch-to-zoom gestures work natively without scroll interference.
 * **Image Panning Mode (`allowMoveImage`):** Allows locking the cropper frame in place while the user drags/pans the underlying image itself.
-* **Round / Circular Cropper Mask (`roundCropper`):** Visually masks the selection into a circle/ellipse (ideal for user avatars) while exporting clean image coordinates.
+* **Round / Circular Cropper Mask (`roundCropper`):** Visually masks the selection and clips exported pixels to an ellipse matching the final output dimensions. PNG, WebP, and ICO preserve transparent corners when no background is configured; JPEG and BMP use the configured background or white.
 
 ### 3. Aspect Ratio & Dimension Constraints
 * **Aspect Ratio Locking:** Enforce fixed proportions (`aspectRatio`, e.g., `1` for square, `16 / 9` for widescreen) via `maintainAspectRatio`, or unlock for freeform cropping.
@@ -324,7 +324,7 @@ Isolate all math into pure, stateless functions for effortless unit testing:
 
 * **Coordinate Translation:** Map the crop box onto the source image while accounting for `ImageTransform` (`scale`, arbitrary `rotate` in degrees, `flipH`, `flipV`, `translateH`, `translateV`).
 * **Output Resizing:** Compute target export dimensions applying `resizeToWidth`, `resizeToHeight`, and `onlyScaleDown`.
-* **Background Fill:** If `backgroundColor` is provided or output format does not support alpha (`jpeg`, `bmp`), fill the canvas rectangle with `backgroundColor` (defaulting to `#ffffff` for JPEG) before drawing the image slice.
+* **Background Fill and Round Mask:** If `backgroundColor` is provided or output format does not support alpha (`jpeg`, `bmp`), fill the canvas with that color (defaulting to `#ffffff`) before drawing the image slice. When `roundCropper` is enabled, apply an ellipse clip after resizing so transparent formats retain alpha outside the mask and opaque formats show the configured/default background in the corners.
 * **Async Export:** Export via `canvas.toBlob()` (wrapped in a `Promise<Blob | null>`) for optimal main-thread performance, generating an `objectUrl` via `URL.createObjectURL(blob)`, or `canvas.toDataURL()` when `output === 'base64'`.
 
 ---
