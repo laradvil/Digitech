@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { provideConsoleData, roleGuard } from '@lib/console-data-access';
+import { roleGuard } from '@lib/console-data-access';
 import {
   ImagePresetsStore,
   OrderStore,
@@ -14,11 +14,6 @@ export const terminalRoutes: Routes = [
     loadComponent: async () =>
       (await import('@lib/console-feature-shell')).Shell,
     providers: [
-      provideConsoleData({
-        mode: 'mock',
-        latencyMs: 250,
-        initialUserId: 'u-owner-1',
-      }),
       ImagePresetsStore,
       OrderStore,
       ProductCategoriesStore,

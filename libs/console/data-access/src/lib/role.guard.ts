@@ -24,11 +24,21 @@ export function roleGuard(allowedRoles: readonly UserRole[]): CanActivateFn {
     }
 
     if (!user) {
-      return false;
+      return router.parseUrl('/lock');
     }
 
-    return router.parseUrl(
-      user.role === 'CASHIER' ? '/terminal/orders' : '/terminal/products',
-    );
+    return router.parseUrl(defaultRouteForRole(user.role));
   };
+}
+
+export const guestOnlyGuard: CanActivateFn = (): boolean | UrlTree => {
+  const auth = inject(AuthRepo);
+  const router = inject(Router);
+  const user = auth.currentUser();
+
+  return user ? router.parseUrl(defaultRouteForRole(user.role)) : true;
+};
+
+function defaultRouteForRole(role: UserRole): string {
+  return role === 'CASHIER' ? '/terminal/orders' : '/terminal/products';
 }

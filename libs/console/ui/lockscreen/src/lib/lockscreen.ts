@@ -88,6 +88,7 @@ export class Lockscreen implements OnDestroy {
   readonly busy = input(false);
   readonly fading = input(false);
   readonly widgetsFading = input(false);
+  readonly canUnlock = input(true);
   readonly unlockRequested = output<void>();
   protected readonly now = signal(new Date());
 
@@ -97,12 +98,14 @@ export class Lockscreen implements OnDestroy {
   );
 
   protected requestUnlock(): void {
-    if (!this.busy() && !this.fading()) this.unlockRequested.emit();
+    if (!this.busy() && !this.fading() && this.canUnlock()) {
+      this.unlockRequested.emit();
+    }
   }
 
   @HostListener('window:keydown.enter', ['$event'])
   protected onEnter(event: Event): void {
-    if (this.busy() || this.fading()) return;
+    if (this.busy() || this.fading() || !this.canUnlock()) return;
     event.preventDefault();
     this.requestUnlock();
   }

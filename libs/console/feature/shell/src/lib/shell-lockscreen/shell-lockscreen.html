@@ -1,25 +1,38 @@
 <ng-container *transloco="let t; scope: 'shell'">
-  <div class="fixed right-6 top-20 z-200 flex items-end gap-3">
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label>Mock user</mat-label>
-      <mat-select
-        [value]="selectedUserId()"
-        (selectionChange)="switchMockUser($event.value)"
-      >
-        @for (user of mockUsers; track user.id) {
-          <mat-option [value]="user.id">
-            {{ user.handle }} · {{ user.role }}
-          </mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-    <button
-      type="button"
-      matButton="outlined"
-      (click)="signOut()"
-    >
-      Sign out
-    </button>
+  <div
+    class="fixed top-20 right-6 z-200 flex max-w-[calc(100vw-3rem)] flex-col items-end gap-2"
+  >
+    <div class="flex items-end gap-3">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Mock user</mat-label>
+        <mat-select
+          [value]="selectedUserId()"
+          [disabled]="unlocking()"
+          (selectionChange)="switchMockUser($event.value)"
+        >
+          @for (user of mockUsers; track user.id) {
+            <mat-option [value]="user.id">
+              {{ user.handle }} · {{ user.role }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      @if (auth.currentUser()) {
+        <button
+          type="button"
+          matButton="outlined"
+          [disabled]="unlocking()"
+          (click)="signOut()"
+        >
+          Sign out
+        </button>
+      }
+    </div>
+    @if (unlockError(); as error) {
+      <p class="text-error max-w-sm text-right text-sm" role="alert">
+        {{ error }}
+      </p>
+    }
   </div>
 
   <pos-console-ui-lockscreen
@@ -27,6 +40,7 @@
     [busy]="unlocking()"
     [fading]="unlockFading()"
     [widgetsFading]="unlockWidgetsFading()"
+    [canUnlock]="!!selectedUserId()"
     (unlockRequested)="unlockScreen()"
   >
     @if (true) {

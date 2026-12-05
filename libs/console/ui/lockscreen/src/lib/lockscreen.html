@@ -159,7 +159,7 @@
       matButton="filled"
       class="unlock-button"
       type="button"
-      [disabled]="busy() || fading()"
+      [disabled]="busy() || fading() || !canUnlock()"
       (click)="requestUnlock()"
     >
       <mat-icon>lock_open</mat-icon>

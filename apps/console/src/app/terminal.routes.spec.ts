@@ -3,14 +3,16 @@ import {
   EnvironmentInjector,
   signal,
 } from '@angular/core';
-import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router, UrlTree } from '@angular/router';
 import {
   AuthRepo,
   ImagePresetsStore,
   OrderStore,
   ProductCategoriesStore,
   ProductStore,
+  guestOnlyGuard,
+  provideConsoleData,
   roleGuard,
 } from '@lib/console-data-access';
 import type { User } from '@lib/shared-domain';
@@ -20,6 +22,15 @@ import { terminalRoutes } from './terminal.routes';
 
 describe('terminal route providers', () => {
   it('creates console stores in the route environment', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideConsoleData({
+          mode: 'mock',
+          latencyMs: 0,
+          initialUserId: 'u-owner-1',
+        }),
+      ],
+    });
     const injector = createEnvironmentInjector(
       terminalRoutes[0].providers ?? [],
       TestBed.inject(EnvironmentInjector),
@@ -39,7 +50,10 @@ describe('terminal route providers', () => {
 });
 
 describe('roleGuard', () => {
-  function runGuard(role: User['role'] | null, allowed: User['role'][]): boolean {
+  function runGuard(
+    role: User['role'] | null,
+    allowed: User['role'][],
+  ): boolean | UrlTree {
     const user: User | null = role
       ? {
           id: `u-${role.toLowerCase()}`,
@@ -71,7 +85,13 @@ describe('roleGuard', () => {
         {} as Parameters<typeof guard>[0],
         {} as Parameters<typeof guard>[1],
       ),
-    ) as boolean;
+    );
+  }
+
+  function serializedUrl(result: boolean | UrlTree): string | boolean {
+    return result instanceof UrlTree
+      ? TestBed.inject(Router).serializeUrl(result)
+      : result;
   }
 
   it('allows cashiers into cashier-only routes', () => {
@@ -87,7 +107,63 @@ describe('roleGuard', () => {
     expect(runGuard('OWNER', ['ADMIN', 'OWNER'])).toBe(true);
   });
 
-  it('blocks guest users', () => {
-    expect(runGuard(null, ['CASHIER'])).toBe(false);
+  it('sends guest deep links to the public lock screen', () => {
+    expect(serializedUrl(runGuard(null, ['CASHIER']))).toBe('/lock');
+  });
+
+  it('allows guests on the lock route and sends signed-in users to their workspace', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        {
+          provide: AuthRepo,
+          useValue: {
+            currentUser: signal(null),
+            signIn: async () => undefined,
+            signOut: async () => undefined,
+          },
+        },
+      ],
+    });
+
+    expect(
+      TestBed.runInInjectionContext(() =>
+        guestOnlyGuard(
+          {} as Parameters<typeof guestOnlyGuard>[0],
+          {} as Parameters<typeof guestOnlyGuard>[1],
+        ),
+      ),
+    ).toBe(true);
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        {
+          provide: AuthRepo,
+          useValue: {
+            currentUser: signal({
+              id: 'u-cashier-1',
+              handle: 'cashier',
+              role: 'CASHIER',
+              avatarUrl: null,
+              bio: null,
+              createdAt: '2026-01-01T00:00:00Z',
+            } satisfies User),
+            signIn: async () => undefined,
+            signOut: async () => undefined,
+          },
+        },
+      ],
+    });
+
+    const result = TestBed.runInInjectionContext(() =>
+      guestOnlyGuard(
+        {} as Parameters<typeof guestOnlyGuard>[0],
+        {} as Parameters<typeof guestOnlyGuard>[1],
+      ),
+    );
+    expect(serializedUrl(result)).toBe('/terminal/orders');
   });
 });

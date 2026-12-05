@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
@@ -11,6 +11,7 @@ import { AuthRepo } from '@lib/console-data-access';
 import type { UserRole } from '@lib/shared-domain';
 
 import { ScrollRuler } from './scroll-ruler/scroll-ruler';
+import { createShellLockState } from './shell-lock-state';
 import { ShellLockscreen } from './shell-lockscreen/shell-lockscreen';
 import { ShellTopBar } from './shell-top-bar/shell-top-bar';
 import { SmoothScroll } from './smooth-scroll';
@@ -47,7 +48,8 @@ interface NavItem {
 export class Shell {
   readonly auth = inject(AuthRepo);
   protected breakpoint = inject(BreakpointService);
-  protected readonly isLocked = signal(this.auth.currentUser() === null);
+  private readonly lockState = createShellLockState(this.auth.currentUser);
+  protected readonly isLocked = this.lockState.isLocked;
   protected readonly sidenav = viewChild.required(MatSidenav);
   protected readonly navItems = computed<readonly NavItem[]>(() => {
     const items: readonly NavItem[] = [
@@ -77,12 +79,22 @@ export class Shell {
       },
     ];
     const role = this.auth.currentUser()?.role;
-    return items.filter((item) => role !== undefined && item.roles.includes(role));
+    return items.filter(
+      (item) => role !== undefined && item.roles.includes(role),
+    );
   });
 
   protected onNavigate(): void {
     if (!this.breakpoint.lg()) {
       this.sidenav().close();
     }
+  }
+
+  protected lockScreen(): void {
+    this.lockState.lock();
+  }
+
+  protected unlockScreen(): void {
+    this.lockState.unlock();
   }
 }

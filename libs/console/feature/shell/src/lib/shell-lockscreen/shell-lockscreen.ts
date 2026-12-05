@@ -1,6 +1,7 @@
 import {
   Component,
   computed,
+  DestroyRef,
   inject,
   output,
   signal,
@@ -9,8 +10,8 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
-import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { Router } from '@angular/router';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { LocalizationService, ThemeService } from '@lib/console-core';
 import { MockAuthRepo } from '@lib/console-data-access';
 import { Lockscreen, LockscreenConfig } from '@lib/console-ui-lockscreen';
@@ -20,6 +21,8 @@ import {
   CyberGridBg,
   CyberGridBgConfig,
 } from '@lib/shared-ui';
+
+import { navigateToWorkspace } from './navigate-to-workspace';
 
 export const LOCKSCREEN_LOCATIONS = [
   { name: 'Kendari', latitude: -3.9985, longitude: 122.5129, color: '#00e5ff' },
@@ -67,46 +70,52 @@ export class ShellLockscreen {
   protected readonly theme = inject(ThemeService);
   protected readonly auth = inject(MockAuthRepo);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly mockUsers = this.auth.mockUsers();
-  protected readonly selectedUserId = signal(
-    this.auth.currentUser()?.id ?? this.mockUsers[0]?.id ?? '',
-  );
+  protected readonly selectedUserId = signal(this.auth.currentUser()?.id ?? '');
 
   protected readonly unlocking = signal(false);
   protected readonly unlockFading = signal(false);
   protected readonly unlockWidgetsFading = signal(false);
+  protected readonly unlockError = signal<string | null>(null);
   readonly unlockedDone = output<void>();
 
   protected readonly activeOrders = computed(() => []);
-  protected readonly lockscreenConfig = computed<LockscreenConfig>(() => ({
-    brand: 'POSISU',
-    locale: this.i18n.locale(),
-    lockScreenLabel: this.i18n.t('shell.lockscreen.lockScreenLabel'),
-    caption: this.i18n.t('shell.lockscreen.caption'),
-    unlockLabel: this.i18n.t('shell.lockscreen.unlock'),
-    busyLabel: this.i18n.t('shell.lockscreen.opening'),
-    connectedLabel: this.i18n.t('shell.lockscreen.connected'),
-    queueTitle: this.i18n.t('shell.lockscreen.queue'),
-    queueActiveLabel: this.i18n.t('shell.lockscreen.active'),
-    keyboardHint: this.i18n.t('shell.lockscreen.keyboardHint'),
-    localTimeLabel: this.i18n.t('shell.lockscreen.localTime'),
-    shiftLabel: this.i18n.t('shell.lockscreen.shift'),
-    shiftSalesToday: this.i18n.t('shell.lockscreen.shiftSalesToday'),
-    paidOrdersLabel: this.i18n.t('shell.lockscreen.paidOrders'),
-    averageTicketLabel: this.i18n.t('shell.lockscreen.averageTicket'),
-    queueItems: [],
-    queueEmptyTitle: this.i18n.t('shell.lockscreen.queueEmpty'),
-    queueEmptyDescription: this.i18n.t(
-      'shell.lockscreen.queueEmptyDescription',
-    ),
-    backgrounds: [],
-    projectedBackgroundOrder: 10,
+  protected readonly lockscreenConfig = computed<LockscreenConfig>(() => {
+    const isSignedIn = this.auth.currentUser() !== null;
 
-    appearance: this.theme.resolved(),
-    showQueueWidget: true,
-    showShiftSummaryWidget: true,
-    // shiftSummary: {}
-  }));
+    return {
+      brand: 'POSISU',
+      locale: this.i18n.locale(),
+      lockScreenLabel: this.i18n.t('shell.lockscreen.lockScreenLabel'),
+      caption: this.i18n.t('shell.lockscreen.caption'),
+      unlockLabel: this.i18n.t(
+        isSignedIn ? 'shell.lockscreen.unlock' : 'shell.lockscreen.login',
+      ),
+      busyLabel: this.i18n.t('shell.lockscreen.opening'),
+      connectedLabel: this.i18n.t('shell.lockscreen.connected'),
+      queueTitle: this.i18n.t('shell.lockscreen.queue'),
+      queueActiveLabel: this.i18n.t('shell.lockscreen.active'),
+      keyboardHint: this.i18n.t('shell.lockscreen.keyboardHint'),
+      localTimeLabel: this.i18n.t('shell.lockscreen.localTime'),
+      shiftLabel: this.i18n.t('shell.lockscreen.shift'),
+      shiftSalesToday: this.i18n.t('shell.lockscreen.shiftSalesToday'),
+      paidOrdersLabel: this.i18n.t('shell.lockscreen.paidOrders'),
+      averageTicketLabel: this.i18n.t('shell.lockscreen.averageTicket'),
+      queueItems: [],
+      queueEmptyTitle: this.i18n.t('shell.lockscreen.queueEmpty'),
+      queueEmptyDescription: this.i18n.t(
+        'shell.lockscreen.queueEmptyDescription',
+      ),
+      backgrounds: [],
+      projectedBackgroundOrder: 10,
+
+      appearance: this.theme.resolved(),
+      showQueueWidget: true,
+      showShiftSummaryWidget: true,
+      // shiftSummary: {}
+    };
+  });
 
   protected readonly gridConfig = computed<CyberGridBgConfig>(() => ({
     colorscheme: 'dark',
@@ -131,20 +140,32 @@ export class ShellLockscreen {
   private readonly cyberGlobe = viewChild(CyberGlobe);
 
   protected async unlockScreen(): Promise<void> {
-    if (!this.selectedUserId()) return;
-    await this.auth.signIn(this.selectedUserId());
+    const userId = this.selectedUserId();
+    if (!userId || this.unlocking()) return;
+
+    this.unlockError.set(null);
     this.unlocking.set(true);
-    await this.cyberGlobe()?.playUnlockAnimation();
-    this.unlockFading.set(true);
-    await new Promise<void>((resolve) => setTimeout(resolve, 800));
-    this.unlocking.set(false);
-    this.unlockFading.set(false);
-    this.unlockWidgetsFading.set(false);
-    this.unlockedDone.emit();
-    const role = this.auth.currentUser()?.role;
-    await this.router.navigateByUrl(
-      role === 'CASHIER' ? '/terminal/orders' : '/terminal/products',
-    );
+    try {
+      await this.auth.signIn(userId);
+      const role = this.auth.currentUser()?.role;
+      if (!role) throw new Error('Authentication did not provide a user.');
+
+      await this.cyberGlobe()?.playUnlockAnimation();
+      this.unlockFading.set(true);
+      await new Promise<void>((resolve) => setTimeout(resolve, 800));
+
+      const route =
+        role === 'CASHIER' ? '/terminal/orders' : '/terminal/products';
+      await navigateToWorkspace(this.router, route);
+
+      if (!this.destroyRef.destroyed) this.unlockedDone.emit();
+    } catch {
+      this.unlockError.set(this.i18n.t('shell.lockscreen.unlockFailed'));
+    } finally {
+      this.unlocking.set(false);
+      this.unlockFading.set(false);
+      this.unlockWidgetsFading.set(false);
+    }
   }
 
   beginUnlockWidgetsFade(): void {
@@ -153,10 +174,13 @@ export class ShellLockscreen {
 
   protected switchMockUser(userId: string): void {
     this.selectedUserId.set(userId);
+    this.unlockError.set(null);
   }
 
   protected async signOut(): Promise<void> {
     await this.auth.signOut();
-    this.unlocking.set(false);
+    this.selectedUserId.set('');
+    this.unlockError.set(null);
+    await this.router.navigateByUrl('/lock');
   }
 }

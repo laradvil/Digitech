@@ -16,8 +16,10 @@
   },
   "lockscreen": {
     "caption": "Hari yang baik dimulai dengan secangkir kopi.",
+    "login": "Masuk",
     "unlock": "Kembali ke kasir",
     "opening": "Membuka kasir…",
+    "unlockFailed": "Ruang kerja tidak dapat dibuka. Coba lagi atau pilih pengguna lain.",
     "connected": "Terhubung",
     "queue": "ANTRIAN PESANAN",
     "active": "AKTIF",

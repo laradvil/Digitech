@@ -97,6 +97,8 @@ provide authentication or route protection.
   choice.
 - `busy` (`boolean`): Disables unlock while the host performs work.
 - `fading` (`boolean`): Fades lock screen content before host navigation.
+- `canUnlock` (`boolean`, default `true`): Disables unlock until the host is
+  ready to accept the request.
 - `unlockRequested` (`void` output): Fired by Enter or the unlock button.
 
 Import `Lockscreen` from `src/app/lockscreen` in the standalone host component's

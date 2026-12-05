@@ -16,8 +16,10 @@
   },
   "lockscreen": {
     "caption": "A good day starts with a good cup.",
+    "login": "Login",
     "unlock": "Return to register",
     "opening": "Opening register…",
+    "unlockFailed": "We couldn't open this workspace. Try again or choose another user.",
     "connected": "Connected",
     "queue": "IN THE QUEUE",
     "active": "ACTIVE",

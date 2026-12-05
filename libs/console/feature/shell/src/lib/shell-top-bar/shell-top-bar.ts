@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatToolbarModule } from '@angular/material/toolbar';
+import { Router } from '@angular/router';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { LocalizationService, ThemeService } from '@lib/console-core';
 import { AuthRepo } from '@lib/console-data-access';
@@ -38,6 +39,7 @@ export class ShellTopBar {
   protected readonly i18n = inject(LocalizationService);
   protected readonly auth = inject(AuthRepo);
   private readonly dialog = inject(MatDialog);
+  private readonly router = inject(Router);
 
   protected readonly title = signal(BRAND_LABEL);
   protected readonly failedAvatarUrl = signal<string | null>(null);
@@ -73,7 +75,7 @@ export class ShellTopBar {
 
   protected async signOut(): Promise<void> {
     await this.auth.signOut();
-    this.lockScreen.emit();
+    await this.router.navigateByUrl('/lock');
   }
 
   protected readonly themeToggler = computed(() => {

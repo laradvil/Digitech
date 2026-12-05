@@ -1,10 +1,12 @@
 <pos-console-feature-shell-top-bar
+  [attr.inert]="isLocked() ? '' : null"
   (drawerToggle)="sidenav().toggle()"
-  (lockScreen)="isLocked.set(true)"
+  (lockScreen)="lockScreen()"
 />
 
 <div
   *transloco="let t; scope: 'shell'"
+  [attr.inert]="isLocked() ? '' : null"
   class="fixed inset-x-0 top-(--topbar-h) bottom-0"
 >
   <mat-sidenav-container class="h-full">
@@ -36,7 +38,7 @@
       posSmoothScroll
       class="cyber-grid-bg"
     >
-      <main class="route-outlet max-w-8xl mx-auto min-h-full w-full p-page">
+      <main class="route-outlet max-w-8xl p-page mx-auto min-h-full w-full">
         <router-outlet />
       </main>
     </mat-sidenav-content>
@@ -48,9 +50,7 @@
 @if (isLocked()) {
   <div>
     @defer (when isLocked()) {
-      <pos-console-feature-shell-lockscreen
-        (unlockedDone)="isLocked.set(false)"
-      />
+      <pos-console-feature-shell-lockscreen (unlockedDone)="unlockScreen()" />
     } @placeholder {
       <div class="bg-surface-container fixed inset-0 z-100"></div>
     }
