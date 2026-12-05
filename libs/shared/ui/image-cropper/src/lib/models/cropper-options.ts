@@ -37,6 +37,8 @@ export const CropperOptionsSchema = z
     disabled: z.boolean(),
     canvasRotation: z.number().finite(),
     allowMoveImage: z.boolean(),
+    maxSourceBytes: z.number().int().positive().finite(),
+    shutterSound: z.boolean(),
     imageAltText: z.string(),
     cropperFrameAriaLabel: z.string().min(1),
   })
@@ -48,6 +50,7 @@ export const ImageNormalizationOptionsSchema = CropperOptionsSchema.pick({
   containWithinAspectRatio: true,
   canvasRotation: true,
   backgroundColor: true,
+  maxSourceBytes: true,
 }).strict();
 
 export type OutputFormat = z.infer<typeof OutputFormatSchema>;
@@ -85,6 +88,8 @@ export const DEFAULT_CROPPER_OPTIONS = {
   disabled: false,
   canvasRotation: 0,
   allowMoveImage: false,
+  maxSourceBytes: 3 * 1024 * 1024,
+  shutterSound: true,
   imageAltText: '',
   cropperFrameAriaLabel: 'Crop photo',
 } as const satisfies CropperOptions;

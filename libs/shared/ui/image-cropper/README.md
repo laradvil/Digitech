@@ -30,13 +30,26 @@ remain effective in every theme:
 
 Supported custom properties are `--ngx-ic-accent`, `--ngx-ic-surface`,
 `--ngx-ic-text`, `--ngx-ic-overlay-color` (or `--ngx-ic-outline-color`),
-`--ngx-ic-frame-border`, `--ngx-ic-frame-radius`, `--ngx-ic-hover-border`,
+`--ngx-ic-frame-border`, `--ngx-ic-frame-radius`, `--ngx-ic-hover-border-color`,
 `--ngx-ic-focus-border`, `--ngx-ic-focus-ring`, `--ngx-ic-disabled-opacity`,
-`--ngx-ic-handle-size`, `--ngx-ic-handle-border`, `--ngx-ic-handle-radius`,
+`--ngx-ic-handle-size`, `--ngx-ic-handle-hit-size`, `--ngx-ic-handle-border`, `--ngx-ic-handle-radius`,
 `--ngx-ic-handle-background`, `--ngx-ic-handle-hover-border`,
 `--ngx-ic-handle-hover-background`, `--ngx-ic-handle-focus-border`,
 `--ngx-ic-handle-focus-background`, `--ngx-ic-status-color`, and
 `--ngx-ic-error-color`.
+
+The source limit defaults to 3 MB and can be changed with `maxSourceBytes`. It is
+checked when loading an image; changing it does not reload the current image.
+Local files are rejected before decoding; remote responses are size checked from
+their declared length and while streaming. Hold Shift and scroll to zoom, use
+Shift+drag or Shift+Arrow to pan, and Ctrl+drag the crop frame or image to rotate.
+Shift+wheel zoom is enabled by default and can be disabled with
+`[enableWheelZoom]="false"`. Call `resetCropper()` to reset the crop selection;
+consumers that own the transform and crop settings should restore those inputs
+alongside that call. Crop requests play one border rotation and a brief shutter
+close before rendering, then play a short locally generated shutter sound.
+Disable it with `[shutterSound]="false"`. The animation and delay are skipped
+when reduced motion is enabled.
 
 An explicit `accentColor` input takes precedence for the accent token. Host
 custom properties override all other theme fallback values. No `::ng-deep` or

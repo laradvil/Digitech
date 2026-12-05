@@ -39,7 +39,7 @@ export class ImageLoader {
     const createdUrls: string[] = [];
     try {
       throwIfAborted(signal);
-      const file = await resolveImageBlob(parsedSource.data, signal);
+      const file = await resolveImageBlob(parsedSource.data, signal, parsedOptions.data.maxSourceBytes);
       throwIfAborted(signal);
       const orientation = parseExifOrientation(await file.arrayBuffer());
       const exifTransform = exifOrientationToTransform(orientation);
@@ -103,14 +103,16 @@ export class ImageLoader {
 async function resolveImageBlob(
   source: ImageSource,
   signal?: AbortSignal,
+  maxSourceBytes = 3 * 1024 * 1024,
 ): Promise<Blob> {
   switch (source.kind) {
     case 'file':
+      assertWithinSize(source.file.size, maxSourceBytes);
       return source.file;
     case 'base64': {
       const response = await fetch(source.data, { signal: signal ?? null });
       if (!response.ok) throw new Error('Could not decode the supplied image data.');
-      return response.blob();
+      return readLimitedResponse(response, maxSourceBytes);
     }
     case 'url': {
       const response = await fetch(source.url, {
@@ -121,7 +123,7 @@ async function resolveImageBlob(
       if (!response.ok) {
         throw new Error(`Could not load image (${response.status}).`);
       }
-      return response.blob();
+      return readLimitedResponse(response, maxSourceBytes);
     }
     case 'event': {
       const eventTarget = source.event.target;
@@ -133,9 +135,52 @@ async function resolveImageBlob(
           : null;
       const file = input?.files?.item(0);
       if (!file) throw new TypeError('The image input event has no selected file.');
+      assertWithinSize(file.size, maxSourceBytes);
       return file;
     }
   }
+}
+
+async function readLimitedResponse(response: Response, limit: number): Promise<Blob> {
+  const declaredLength = Number(response.headers.get('content-length'));
+  if (Number.isFinite(declaredLength) && declaredLength > limit) {
+    throw new RangeError(`Image exceeds the ${formatBytes(limit)} source size limit.`);
+  }
+  if (!response.body) {
+    const blob = await response.blob();
+    assertWithinSize(blob.size, limit);
+    return blob;
+  }
+  const reader = response.body.getReader();
+  const chunks: ArrayBuffer[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > limit) {
+        await reader.cancel();
+        throw new RangeError(`Image exceeds the ${formatBytes(limit)} source size limit.`);
+      }
+      const ownedChunk = new Uint8Array(value.byteLength);
+      ownedChunk.set(value);
+      chunks.push(ownedChunk.buffer);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  return new Blob(chunks, { type: response.headers.get('content-type') ?? '' });
+}
+
+function assertWithinSize(size: number, limit: number): void {
+  if (size > limit) throw new RangeError(`Image exceeds the ${formatBytes(limit)} source size limit.`);
+}
+
+function formatBytes(value: number): string {
+  return value % (1024 * 1024) === 0
+    ? `${value / (1024 * 1024)} MB`
+    : `${Math.round(value / 1024)} KB`;
 }
 
 function isFileInput(value: EventTarget | null): value is HTMLInputElement {

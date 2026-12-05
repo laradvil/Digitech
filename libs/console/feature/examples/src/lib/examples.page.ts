@@ -91,6 +91,9 @@ export class ExamplesPage {
   protected readonly roundCropper = signal(false);
   protected readonly outputFormat = signal<OutputFormat>('png');
   protected readonly imageQuality = signal(92);
+  protected readonly maxSourceBytes = signal(3 * 1024 * 1024);
+  protected readonly wheelZoomEnabled = signal(true);
+  protected readonly shutterSoundEnabled = signal(true);
   protected readonly transform = signal<ImageTransform>({
     scale: 1,
     rotate: 0,
@@ -197,6 +200,38 @@ export class ExamplesPage {
   protected onImageQualityChange(event: Event): void {
     const value = readNumberInput(event);
     if (value !== null) this.imageQuality.set(value);
+  }
+
+  protected onMaxSourceSizeChange(event: Event): void {
+    const megabytes = readNumberInput(event);
+    if (megabytes !== null && megabytes > 0) {
+      this.maxSourceBytes.set(Math.round(megabytes * 1024 * 1024));
+    }
+  }
+
+  protected setWheelZoom(event: Event): void {
+    if (event.target instanceof HTMLInputElement) this.wheelZoomEnabled.set(event.target.checked);
+  }
+
+  protected setShutterSound(event: Event): void {
+    if (event.target instanceof HTMLInputElement) {
+      this.shutterSoundEnabled.set(event.target.checked);
+    }
+  }
+
+  protected resetImageState(): void {
+    this.clearPreviousResult();
+    this.aspectRatio.set(1);
+    this.maintainAspectRatio.set(true);
+    this.allowMoveImage.set(false);
+    this.roundCropper.set(false);
+    this.outputFormat.set('png');
+    this.imageQuality.set(92);
+    this.maxSourceBytes.set(3 * 1024 * 1024);
+    this.transform.set({ scale: 1, rotate: 0, flipH: false, flipV: false });
+    this.wheelZoomEnabled.set(true);
+    this.shutterSoundEnabled.set(true);
+    this.cropper()?.resetCropper();
   }
 
   protected setLocalTheme(event: Event): void {

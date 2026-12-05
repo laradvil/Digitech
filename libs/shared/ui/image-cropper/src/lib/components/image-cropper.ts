@@ -43,6 +43,7 @@ import {
   resizeCropperPosition,
 } from '../services/geometry';
 import { ImageLoader } from '../services/image-loader';
+import { ShutterAudio } from '../services/shutter-audio';
 
 type SourceSelection =
   | { readonly kind: 'none' }
@@ -50,6 +51,9 @@ type SourceSelection =
   | { readonly kind: 'conflict'; readonly count: number };
 
 type LoadStatus = 'idle' | 'loading' | 'loaded' | 'error';
+
+const CROP_BORDER_ROTATION_MS = 600;
+const CROP_SHUTTER_DURATION_MS = 200;
 
 type ActivePointer = {
   readonly x: number;
@@ -60,11 +64,12 @@ type PointerGesture =
   | {
       readonly kind: 'single';
       readonly pointerId: number;
-      readonly direction: ResizeDirection;
+      readonly direction: ResizeDirection | 'rotate-image';
       readonly startX: number;
       readonly startY: number;
       readonly cropper: CropperPosition;
       readonly transform: ImageTransform;
+      readonly shiftPan: boolean;
     }
   | {
       readonly kind: 'pinch';
@@ -84,7 +89,7 @@ interface ResizeHandle {
   templateUrl: './image-cropper.html',
   styleUrl: './image-cropper.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [ImageLoader, CropEngine],
+  providers: [ImageLoader, CropEngine, ShutterAudio],
   host: {
     '[attr.data-theme]': 'theme()',
   },
@@ -119,6 +124,9 @@ export class ImageCropper {
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly canvasRotation = input(0, { transform: numberAttribute });
   readonly allowMoveImage = input(false, { transform: booleanAttribute });
+  readonly maxSourceBytes = input(3 * 1024 * 1024, { transform: numberAttribute });
+  readonly shutterSound = input(true, { transform: booleanAttribute });
+  readonly enableWheelZoom = input(true, { transform: booleanAttribute });
   readonly imageAltText = input('');
   readonly cropperFrameAriaLabel = input('Crop photo');
   readonly options = input<CropperOptionsPatch | undefined>(undefined);
@@ -143,10 +151,14 @@ export class ImageCropper {
   readonly loadStatus = signal<LoadStatus>('idle');
   readonly error = signal<Error | null>(null);
   readonly isLoading = computed(() => this.loadStatus() === 'loading');
+  readonly isCropAnimating = signal(false);
+  readonly isShutterClosing = signal(false);
   readonly hasValue = computed(() => this.loadedImage() !== null);
-  readonly errorMessage = computed(
-    () => this.error()?.message ?? this.transformErrorMessage(),
-  );
+  readonly errorMessage = computed(() => {
+    const config = this.configResult();
+    return this.error()?.message ?? this.transformErrorMessage() ??
+      (config.success ? null : formatIssues(config.error.issues));
+  });
   private readonly transformResult = computed(() =>
     ImageTransformSchema.safeParse(this.transform()),
   );
@@ -218,6 +230,8 @@ export class ImageCropper {
     disabled: this.disabled(),
     canvasRotation: this.canvasRotation(),
     allowMoveImage: this.allowMoveImage(),
+    maxSourceBytes: this.maxSourceBytes(),
+    shutterSound: this.shutterSound(),
     imageAltText: this.imageAltText(),
     cropperFrameAriaLabel: this.cropperFrameAriaLabel(),
   }));
@@ -260,7 +274,10 @@ export class ImageCropper {
       canvasRotation: config.canvasRotation,
       backgroundColor: config.backgroundColor,
     };
-  });
+  }, { equal: (a, b) =>
+    a.containWithinAspectRatio === b.containWithinAspectRatio &&
+    (!a.containWithinAspectRatio || a.aspectRatio === b.aspectRatio) &&
+    a.canvasRotation === b.canvasRotation && a.backgroundColor === b.backgroundColor });
 
   private readonly cropperViewport = viewChild<ElementRef<HTMLDivElement>>('cropperViewport');
   private readonly sourceImage = viewChild<ElementRef<HTMLImageElement>>('sourceImage');
@@ -268,17 +285,21 @@ export class ImageCropper {
   private readonly baseDisplaySize = signal<Dimensions | null>(null);
   private readonly positionInitialized = signal(false);
   private readonly stepSizeOverride = signal<number | null>(null);
+  readonly isCropping = signal(false);
+  private readonly resetRequested = signal(false);
   private readonly activePointers = new Map<number, ActivePointer>();
   private pointerGesture: PointerGesture | null = null;
   private readonly loader = inject(ImageLoader);
   private readonly cropEngine = inject(CropEngine);
+  private readonly shutterAudio = inject(ShutterAudio);
   private readonly destroyRef = inject(DestroyRef);
   private resizeObserver: ResizeObserver | null = null;
+  private lastFrameAspectRatio: number | null = null;
+  private lastFrameMaintainAspectRatio: boolean | null = null;
 
   constructor() {
     effect((onCleanup) => {
       const selection = this.sourceSelection();
-      const config = this.configResult();
       this.loadedImage.set(null);
       this.error.set(null);
       this.imagePosition.set(null);
@@ -293,11 +314,6 @@ export class ImageCropper {
         this.failLoad(new Error(`Provide one image source; received ${selection.count}.`));
         return;
       }
-      if (!config.success) {
-        this.failLoad(new Error(formatIssues(config.error.issues)));
-        return;
-      }
-
       const controller = new AbortController();
       let ownedImage: LoadedImage | null = null;
       this.loadStatus.set('loading');
@@ -307,7 +323,14 @@ export class ImageCropper {
       });
 
       void this.loader
-        .load(selection.source, this.normalizationOptions(), controller.signal)
+        .load(
+          selection.source,
+          {
+            ...this.normalizationOptions(),
+            maxSourceBytes: untracked(() => this.resolvedConfig().maxSourceBytes),
+          },
+          controller.signal,
+        )
         .then((loaded) => {
           if (controller.signal.aborted) {
             this.loader.release(loaded);
@@ -333,13 +356,26 @@ export class ImageCropper {
     afterRenderEffect({
       mixedReadWrite: () => {
         this.resolvedTransform();
-        untracked(() => this.updateLayout(true));
+        const config = this.resolvedConfig();
+        const geometryChanged = this.lastFrameAspectRatio !== null &&
+          (this.lastFrameAspectRatio !== config.aspectRatio ||
+            this.lastFrameMaintainAspectRatio !== config.maintainAspectRatio);
+        this.lastFrameAspectRatio = config.aspectRatio;
+        this.lastFrameMaintainAspectRatio = config.maintainAspectRatio;
+        const reset = this.resetRequested();
+        untracked(() => {
+          this.updateLayout(true);
+          if (reset) this.resetCropperPosition();
+          else if (geometryChanged) this.reconcileCropperAspectRatio();
+          if (reset) this.resetRequested.set(false);
+        });
       },
     });
     this.destroyRef.onDestroy(() => {
       this.resizeObserver?.disconnect();
       this.loader.destroy();
       this.cropEngine.destroy();
+      this.shutterAudio.destroy();
     });
   }
 
@@ -347,12 +383,41 @@ export class ImageCropper {
     this.updateLayout();
   }
 
+  onWheel(event: WheelEvent): void {
+    if (
+      !this.enableWheelZoom() ||
+      !event.shiftKey ||
+      this.resolvedConfig().disabled ||
+      this.isCropAnimating() ||
+      this.isCropping()
+    ) return;
+    event.preventDefault();
+    const current = this.resolvedTransform();
+    this.transform.set({
+      ...current,
+      scale: clamp((current.scale ?? 1) * Math.exp(-event.deltaY * 0.002), 0.1, 10),
+    });
+  }
+
+  resetCropper(): void {
+    if (!this.loadedImage()) return;
+    this.resetRequested.set(true);
+  }
+
   onPointerDown(event: PointerEvent, direction: ResizeDirection): void {
     event.preventDefault();
     event.stopPropagation();
-    if (this.resolvedConfig().disabled || !this.positionInitialized()) return;
+    if (
+      this.resolvedConfig().disabled ||
+      !this.positionInitialized() ||
+      this.isCropAnimating() ||
+      this.isCropping()
+    ) return;
 
     const target = event.target;
+    if (direction === 'move' && target instanceof HTMLElement) {
+      target.focus({ preventScroll: true });
+    }
     if (target instanceof HTMLElement && typeof target.setPointerCapture === 'function') {
       try {
         target.setPointerCapture(event.pointerId);
@@ -364,9 +429,13 @@ export class ImageCropper {
 
     if (this.activePointers.size === 1) {
       const actualDirection =
-        direction === 'move' && this.resolvedConfig().allowMoveImage
-          ? 'move-image'
-          : direction;
+        event.ctrlKey && (direction === 'move' || direction === 'move-image')
+          ? 'rotate-image'
+          : event.shiftKey && (direction === 'move' || direction === 'move-image')
+            ? 'move-image'
+            : direction === 'move' && this.resolvedConfig().allowMoveImage
+              ? 'move-image'
+              : direction;
       this.pointerGesture = {
         kind: 'single',
         pointerId: event.pointerId,
@@ -375,6 +444,7 @@ export class ImageCropper {
         startY: event.clientY,
         cropper: this.cropper(),
         transform: this.resolvedTransform(),
+        shiftPan: event.shiftKey,
       };
       return;
     }
@@ -418,7 +488,7 @@ export class ImageCropper {
     const deltaX = event.clientX - gesture.startX;
     const deltaY = event.clientY - gesture.startY;
     if (gesture.direction === 'move-image') {
-      if (!this.resolvedConfig().allowMoveImage) return;
+      if (!this.resolvedConfig().allowMoveImage && !gesture.shiftPan) return;
       const imagePosition = this.imagePosition();
       const loaded = this.loadedImage();
       if (!imagePosition || !loaded) return;
@@ -435,6 +505,10 @@ export class ImageCropper {
           (deltaY * loaded.transformed.size.height) /
             (this.baseDisplaySize()?.height ?? displayHeight),
       });
+      return;
+    }
+    if (gesture.direction === 'rotate-image') {
+      this.transform.set({ ...gesture.transform, rotate: (gesture.transform.rotate ?? 0) + deltaX * 0.5 });
       return;
     }
 
@@ -463,7 +537,7 @@ export class ImageCropper {
   }
 
   onKeyDown(event: KeyboardEvent): void {
-    if (this.resolvedConfig().disabled) return;
+    if (this.resolvedConfig().disabled || this.isCropAnimating() || this.isCropping()) return;
     if (/^[1-9]$/.test(event.key)) {
       this.stepSizeOverride.set(Number(event.key));
       event.preventDefault();
@@ -486,9 +560,31 @@ export class ImageCropper {
             ? [0, step]
             : null;
     if (!delta) return;
+    if (event.shiftKey) {
+      this.panImage(delta[0] ?? 0, delta[1] ?? 0);
+      event.preventDefault();
+      if (this.resolvedConfig().autoCrop) void this.crop();
+      return;
+    }
     this.applyCropperDelta(this.cropper(), delta[0] ?? 0, delta[1] ?? 0, 'move');
     event.preventDefault();
     if (this.resolvedConfig().autoCrop) void this.crop();
+  }
+
+  private panImage(deltaX: number, deltaY: number): void {
+    const loaded = this.loadedImage();
+    const display = this.baseDisplaySize();
+    if (!loaded || !display) return;
+    const current = this.resolvedTransform();
+    this.transform.set({
+      ...current,
+      translateH:
+        (current.translateH ?? 0) +
+        (deltaX * loaded.transformed.size.width) / display.width,
+      translateV:
+        (current.translateV ?? 0) +
+        (deltaY * loaded.transformed.size.height) / display.height,
+    });
   }
 
   isStaticSize(): boolean {
@@ -572,7 +668,33 @@ export class ImageCropper {
     });
   }
 
+  private reconcileCropperAspectRatio(): void {
+    const bounds = this.imagePosition();
+    const current = this.cropper();
+    const config = this.resolvedConfig();
+    if (!bounds || !config.maintainAspectRatio || !this.positionInitialized()) return;
+
+    const centerX = (current.x1 + current.x2) / 2;
+    const centerY = (current.y1 + current.y2) / 2;
+    const maxWidth = bounds.x2 - bounds.x1;
+    const maxHeight = bounds.y2 - bounds.y1;
+    let width = current.x2 - current.x1;
+    let height = width / config.aspectRatio;
+    if (height > maxHeight) {
+      height = maxHeight;
+      width = height * config.aspectRatio;
+    }
+    if (width > maxWidth) {
+      width = maxWidth;
+      height = width / config.aspectRatio;
+    }
+    const x1 = clamp(centerX - width / 2, bounds.x1, bounds.x2 - width);
+    const y1 = clamp(centerY - height / 2, bounds.y1, bounds.y2 - height);
+    this.cropper.set({ x1, y1, x2: x1 + width, y2: y1 + height });
+  }
+
   async crop(output?: OutputType): Promise<ImageCroppedEvent | null> {
+    if (this.isCropAnimating() || this.isCropping()) return null;
     const loaded = this.loadedImage();
     const image = this.sourceImage()?.nativeElement;
     const imagePosition = this.imagePosition();
@@ -602,12 +724,30 @@ export class ImageCropper {
       this.error.set(new Error(formatIssues(parsedTransform.error.issues)));
       return null;
     }
+    const configResult = this.configResult();
+    if (!configResult.success) {
+      this.error.set(new Error(formatIssues(configResult.error.issues)));
+      return null;
+    }
 
+    const cropperPosition = this.cropper();
+    const animate = !prefersReducedMotion();
+    if (parsedOptions.data.shutterSound) this.shutterAudio.prepare();
     this.startCropImage.emit();
+    this.isCropAnimating.set(animate);
     try {
+      if (animate) {
+        await delay(CROP_BORDER_ROTATION_MS + 50);
+        if (this.destroyRef.destroyed || this.loadedImage() !== loaded) return null;
+        this.isShutterClosing.set(true);
+        await delay(CROP_SHUTTER_DURATION_MS);
+        if (this.destroyRef.destroyed || this.loadedImage() !== loaded) return null;
+      }
+      if (parsedOptions.data.shutterSound) this.shutterAudio.play();
+      this.isCropping.set(true);
       const result = await this.cropEngine.crop({
         image,
-        cropperPosition: this.cropper(),
+        cropperPosition,
         imagePosition,
         transform: parsedTransform.data,
         options: parsedOptions.data,
@@ -624,6 +764,10 @@ export class ImageCropper {
       this.error.set(toError(error));
       this.loadStatus.set('error');
       return null;
+    } finally {
+      this.isCropping.set(false);
+      this.isShutterClosing.set(false);
+      this.isCropAnimating.set(false);
     }
   }
 
@@ -700,6 +844,15 @@ function distance(first: ActivePointer, second: ActivePointer): number {
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
+}
+
+function prefersReducedMotion(): boolean {
+  return typeof matchMedia !== 'undefined' &&
+    matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function delay(durationMs: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, durationMs));
 }
 
 function getTransformedDimensions(

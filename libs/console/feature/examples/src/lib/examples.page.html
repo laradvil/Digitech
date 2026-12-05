@@ -52,7 +52,7 @@
       </button>
     </div>
     <p class="text-xs text-on-surface-variant">
-      Remote hosts must allow browser CORS access. Images are fetched locally and are not uploaded.
+      Remote hosts must allow browser CORS access. Images are fetched locally and are not uploaded. Maximum source size: {{ maxSourceBytes() / (1024 * 1024) }} MB.
     </p>
     @if (inputError(); as message) {
       <p class="inline-error" role="alert">{{ message }}</p>
@@ -117,7 +117,7 @@
         <div class="section-heading">
           <h2 class="type-title">Crop settings</h2>
           <p class="type-body text-on-surface-variant">
-            Resize the selection with its handles or move it with the keyboard.
+            Resize the selection with its handles. Shift+drag or Shift+Arrow pans the image, Shift+wheel zooms, and Ctrl+drag rotates.
           </p>
         </div>
 
@@ -146,6 +146,35 @@
           />
           <span>Pan image inside crop frame</span>
         </label>
+        <label class="check-row">
+          <input
+            type="checkbox"
+            [checked]="wheelZoomEnabled()"
+            (change)="setWheelZoom($event)"
+          />
+          <span>Enable Shift+wheel zoom</span>
+        </label>
+        <label class="check-row">
+          <input
+            type="checkbox"
+            [checked]="shutterSoundEnabled()"
+            (change)="setShutterSound($event)"
+          />
+          <span>Play shutter sound after the animation</span>
+        </label>
+        <label class="field">
+          <span>Maximum source size (MB, applied on next image load)</span>
+          <input
+            type="number"
+            min="0.1"
+            step="0.1"
+            [value]="maxSourceBytes() / (1024 * 1024)"
+            (change)="onMaxSourceSizeChange($event)"
+          />
+        </label>
+        <button class="small-button self-start" type="button" (click)="resetImageState()">
+          Reset image state
+        </button>
 
         <label class="field">
           <span class="range-heading">
@@ -254,7 +283,7 @@
           <button
             class="source-button"
             type="button"
-            [disabled]="cropper()?.hasValue() !== true || cropper()?.isLoading() === true"
+            [disabled]="cropper()?.hasValue() !== true || cropper()?.isLoading() === true || cropper()?.isCropAnimating() === true || cropper()?.isCropping() === true"
             (click)="cropImage()"
           >
             Crop image
@@ -282,6 +311,9 @@
           [maintainAspectRatio]="maintainAspectRatio()"
           [roundCropper]="roundCropper()"
           [allowMoveImage]="allowMoveImage()"
+          [maxSourceBytes]="maxSourceBytes()"
+          [shutterSound]="shutterSoundEnabled()"
+          [enableWheelZoom]="wheelZoomEnabled()"
           [autoCrop]="false"
           [transform]="transform()"
           (transformChange)="transform.set($event)"

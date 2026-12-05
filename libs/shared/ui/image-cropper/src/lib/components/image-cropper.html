@@ -3,10 +3,11 @@
   class="ngx-ic-viewport"
   [class.ngx-ic-viewport--align-left]="resolvedConfig().alignImage === 'left'"
   [style.--ngx-ic-accent]="accentColor()"
-  [attr.aria-busy]="isLoading()"
+  [attr.aria-busy]="isLoading() || isCropAnimating() || isCropping()"
   (pointermove)="onPointerMove($event)"
   (pointerup)="onPointerEnd($event, true)"
   (pointercancel)="onPointerEnd($event, false)"
+  (wheel)="onWheel($event)"
 >
   @if (loadedImage(); as image) {
     <img
@@ -23,6 +24,9 @@
       class="ngx-ic-frame"
       [class.ngx-ic-frame--round]="resolvedConfig().roundCropper"
       [class.ngx-ic-frame--disabled]="resolvedConfig().disabled"
+      [class.ngx-ic-frame--crop-preparing]="isCropAnimating()"
+      [class.ngx-ic-frame--shutter-closing]="isShutterClosing()"
+      [class.ngx-ic-frame--cropping]="isCropping()"
       [style.top.px]="cropper().y1"
       [style.left.px]="cropper().x1"
       [style.width.px]="cropperWidth()"
@@ -30,13 +34,13 @@
       [attr.aria-label]="resolvedConfig().cropperFrameAriaLabel"
       [attr.aria-disabled]="resolvedConfig().disabled"
       [attr.tabindex]="resolvedConfig().disabled ? -1 : 0"
-      aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Home"
+      aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Shift+ArrowUp Shift+ArrowDown Shift+ArrowLeft Shift+ArrowRight Home"
       role="region"
       (pointerdown)="onPointerDown($event, 'move')"
       (keydown)="onKeyDown($event)"
     >
       <span class="ngx-ic-visually-hidden">
-        Use arrow keys to move the crop area. Hold Shift for larger steps. Press Home to reset.
+        Use arrow keys to move the crop area. Hold Shift and drag or use Shift+Arrow to pan the image. Hold Shift and scroll to zoom; Ctrl+drag to rotate. Press Home to reset the crop.
       </span>
       @if (!resolvedConfig().hideResizeSquares && !isStaticSize()) {
         @for (handle of resizeHandles; track handle.direction) {

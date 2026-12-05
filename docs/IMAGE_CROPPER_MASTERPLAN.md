@@ -58,6 +58,19 @@ The project contract assigns build, lint, and test verification to the local dev
 - [ ] Confirm public exports and package metadata match the workspace’s library conventions.
 - [ ] Record targeted build/lint/test commands and results after the local developer runs them; only then mark verification items complete.
 
+### Phase 6 Follow-up — Interaction, Stability & Performance
+
+- [ ] Add a reset action that restores transform, aspect ratio, flips, and crop/output settings while retaining the selected image.
+- [ ] Support Shift+drag and Shift+Arrow to pan the image, Shift+wheel to zoom (enabled by default with a toggle), and Ctrl+drag to rotate.
+- [ ] Enforce a configurable maximum source size of 3 MB by default for local and remote images before full decode/normalization.
+- [ ] Prevent output, appearance, and unrelated crop-option changes from reloading or re-decoding the source image.
+- [ ] Preserve crop-frame position when options change; reconcile geometry changes without unexpected frame jumps.
+- [ ] Show a reduced-motion-aware walking pulse around the crop border while a crop is processing.
+- [ ] Add an optional, configurable shutter sound that plays after the shutter animation.
+- [ ] Halve the visible resize handle size while retaining a usable accessible pointer/touch target.
+- [ ] Keep crop-frame hover styling from changing its geometry or shifting its position.
+- [ ] Document and expose the new size limit, reset behavior, and gesture controls in the Playground and public API documentation.
+
 ### Phase 7 — Release Pipeline (Only if the library is published)
 
 - [ ] Confirm the intended package name, versioning policy, supported Angular peer range, and release owner.

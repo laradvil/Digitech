@@ -64,10 +64,7 @@
 }
 
 .ngx-ic-frame:hover {
-  border: var(
-    --ngx-ic-hover-border,
-    2px solid var(--ngx-ic-accent, #65d9d0)
-  );
+  border-color: var(--ngx-ic-hover-border-color, var(--ngx-ic-accent, #65d9d0));
 }
 
 .ngx-ic-frame:focus-visible {
@@ -89,29 +86,106 @@
   position: absolute;
   z-index: 2;
   box-sizing: border-box;
-  width: var(--ngx-ic-handle-size, 2.75rem);
-  height: var(--ngx-ic-handle-size, 2.75rem);
+  width: var(--ngx-ic-handle-hit-size, 2.75rem);
+  height: var(--ngx-ic-handle-hit-size, 2.75rem);
   padding: 0;
-  border: var(--ngx-ic-handle-border, 1px solid #fff);
-  border-radius: var(--ngx-ic-handle-radius, 0.25rem);
-  background: var(--ngx-ic-handle-background, var(--ngx-ic-accent, #65d9d0));
+  border: 0;
+  background: transparent;
   touch-action: none;
   cursor: crosshair;
 }
 
+.ngx-ic-handle::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  box-sizing: border-box;
+  width: var(--ngx-ic-handle-size, 1.375rem);
+  height: var(--ngx-ic-handle-size, 1.375rem);
+  border: var(--ngx-ic-handle-border, 1px solid #fff);
+  border-radius: var(--ngx-ic-handle-radius, 0.25rem);
+  background: var(--ngx-ic-handle-background, var(--ngx-ic-accent, #65d9d0));
+  content: '';
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
 .ngx-ic-handle:hover {
+  background: transparent;
+}
+
+.ngx-ic-handle:hover::before {
   border: var(--ngx-ic-handle-hover-border, 2px solid #fff);
-  background: var(
-    --ngx-ic-handle-hover-background,
-    var(--ngx-ic-accent, #65d9d0)
-  );
+  background: var(--ngx-ic-handle-hover-background, var(--ngx-ic-accent, #65d9d0));
 }
 
 .ngx-ic-handle:focus-visible {
-  border: var(--ngx-ic-handle-focus-border, 2px solid currentColor);
-  background: var(--ngx-ic-handle-focus-background, var(--ngx-ic-accent, #65d9d0));
   outline: var(--ngx-ic-focus-ring, 2px solid currentColor);
   outline-offset: 2px;
+}
+
+.ngx-ic-handle:focus-visible::before {
+  border: var(--ngx-ic-handle-focus-border, 2px solid currentColor);
+  background: var(--ngx-ic-handle-focus-background, var(--ngx-ic-accent, #65d9d0));
+}
+
+.ngx-ic-frame--crop-preparing::after {
+  position: absolute;
+  inset: -3px;
+  border: 3px solid transparent;
+  border-radius: inherit;
+  background: conic-gradient(
+      from var(--ngx-ic-walk-angle, 0deg),
+      transparent 0 68%,
+      var(--ngx-ic-accent, #65d9d0) 82%,
+      transparent 92%
+    )
+    border-box;
+  animation: ngx-ic-walking-pulse 600ms linear 1 both;
+  content: '';
+  filter: drop-shadow(0 0 4px var(--ngx-ic-accent, #65d9d0));
+  pointer-events: none;
+  mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.ngx-ic-frame--shutter-closing::before {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(0 0 0 / 72%);
+  animation: ngx-ic-camera-shutter 180ms ease-in-out both;
+  content: '';
+  pointer-events: none;
+}
+
+.ngx-ic-frame--cropping {
+  cursor: progress;
+}
+
+@property --ngx-ic-walk-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes ngx-ic-walking-pulse {
+  to { --ngx-ic-walk-angle: 360deg; }
+}
+
+@keyframes ngx-ic-camera-shutter {
+  0% { clip-path: circle(150%); }
+  40%, 100% { clip-path: circle(0 at 50% 50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ngx-ic-frame--crop-preparing::after {
+    animation: none;
+    border-color: var(--ngx-ic-accent, #65d9d0);
+  }
+
+  .ngx-ic-frame--shutter-closing::before { animation: none; }
 }
 
 .ngx-ic-handle--top-left {
