@@ -162,7 +162,7 @@ Build QRIS as an explicit payment workflow, separate from order preparation. Kee
 ## Phase 8 — Quality and Workflow Verification
 
 - [ ] Complete lock-screen and mock-authentication session transitions
-- [ ] Investigate and fix the reported product detail dialog opening issue in `ProductsPage.openProductForm`
+- [x] Investigate and fix the reported product detail dialog opening issue in `ProductsPage.openProductForm`
 - [ ] Convert category create/edit into a dialog below the `lg` breakpoint, retaining the desktop inspector at `lg` and above
 - [ ] Preserve category form validation, save/delete behavior, focus handling, and accessible close/cancel behavior in the responsive dialog
 - [ ] Verify category create/edit interactions at mobile, tablet, and desktop breakpoints
