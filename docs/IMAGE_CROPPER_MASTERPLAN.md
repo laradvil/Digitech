@@ -43,6 +43,7 @@ The project contract assigns build, lint, and test verification to the local dev
 - [x] Build semantic cropper markup using Angular control flow and accessible labels.
 - [x] Implement pointer capture for drag and resize, plus pinch zoom and image-pan behavior where configured.
 - [x] Implement keyboard movement, step-size controls, visible focus, and reduced-motion-friendly interaction feedback.
+- [x] Support Enter on the focused crop frame to trigger a crop in manual-crop mode.
 - [x] Define a cropper-owned CSS custom-property namespace with defaults isolated from Project Posisu tokens.
 - [x] Support dark/light and accent changes through documented theme inputs/attributes or host CSS custom-property overrides; avoid hardcoded console colors.
 - [x] Define token fallback/precedence so a consuming application can override every visual role at the host without `::ng-deep` (including overlay, selection border, handles, hover, focus, and disabled states).
@@ -51,7 +52,7 @@ The project contract assigns build, lint, and test verification to the local dev
 ### Phase 6 — Testing, Documentation, Playground & Packaging
 
 - [ ] Add focused tests for geometry, EXIF parsing, crop/export calculations, resource cleanup, and component signal/API behavior.
-- [ ] Build the interactive Playground in the existing `libs/console/feature/examples/src/lib/examples.page.ts` and its adjacent template/style files; do not add `projects/playground`.
+- [x] Build the interactive Playground in the shared library's optional `examples` entry point and host it from the existing `libs/console/feature/examples` route; do not add `projects/playground`.
 - [ ] Demonstrate file selection/drop and editing an image loaded from a supported remote URL; fetch the URL as a `Blob` before decoding/cropping, then show crop controls, transformations, output format, cropped preview, and output metadata.
 - [ ] Add Playground controls or presets for light/dark mode and accent changes, and demonstrate host-level CSS-token overrides independently of console token definitions.
 - [ ] Document public API, source limitations (including CORS for remote URLs), configuration, CSS token names, theme integration, and cleanup expectations.
@@ -71,7 +72,28 @@ The project contract assigns build, lint, and test verification to the local dev
 - [ ] Keep crop-frame hover styling from changing its geometry or shifting its position.
 - [ ] Document and expose the new size limit, reset behavior, and gesture controls in the Playground and public API documentation.
 
-### Phase 7 — Release Pipeline (Only if the library is published)
+### Phase 7 — Reusable Image Cropper Dialog and Examples Entry Points
+
+Expose the generic editor and dialog as optional secondary entry points from the shared cropper library. Keep the core cropper import free from Material UI requirements, and keep the dialog and Playground free from console-specific components, tokens, and business logic. The dialog owns its shell and `pos-ic-dialog-*` styling tokens.
+
+- [x] Scaffold optional `dialog` and `examples` secondary entry points in the cropper library; export typed dialog data/result contracts and the reusable Playground.
+- [x] Keep the core entry point Material-free, declare Material as an optional peer for the UI entry points, and remove console component/theme dependencies from the shared library.
+- [x] Compose the existing `ImageCropper`; keep file selection, dialog actions, and Material controls in the wrapper.
+- [x] Give the dialog its own compact header with title/source name on the left, editing actions centered, and an explicit close button on the right.
+- [x] Start with a combined drag/drop and file-select view; after a source is selected, switch the same workspace area to the crop editor.
+- [x] Show the cropped result in a left pane and the crop editor in a right pane at desktop widths, with a balanced default split.
+- [x] Provide icon controls for rectangular and rounded crop, a Material aspect-ratio select, and an output-format select.
+- [x] Add a shortcut/help hint that documents supported keyboard and pointer gestures.
+- [x] Provide Clear, Cancel, and Apply actions: Clear releases the current source/result resources and returns to upload; Cancel closes without applying; Apply closes with the typed crop result and selected settings.
+- [x] Prevent accidental dismissal from backdrop clicks or Escape; close only through explicit visible controls such as the header close button or Cancel, and use Apply to confirm the result.
+- [x] Bind Ctrl+Enter to Apply crop in the dialog and include it in the keyboard shortcut help.
+- [x] Define preview behavior before the first crop and update the result preview only from completed crop results.
+- [x] Adapt the layout to the dialog's available width: preserve side-by-side panes when each remains usable, switch to Edit/Result tabs when constrained, and default to Edit on narrow screens.
+- [x] Keep upload, crop gestures, controls, and actions accessible and usable with touch on tablet and mobile layouts.
+- [x] Document how consuming features open the dialog, provide initial options, handle the result, and manage returned Blob/object URL resources.
+- [ ] Record targeted build/lint/test commands and results after the local developer runs them; only then mark verification items complete.
+
+### Phase 8 — Release Pipeline (Only if the library is published)
 
 - [ ] Confirm the intended package name, versioning policy, supported Angular peer range, and release owner.
 - [ ] Verify production package contents, peer dependencies, and side-effect metadata using the workspace packaging workflow.
@@ -132,7 +154,7 @@ Before writing a single line of configuration or code, here is the complete inve
 * **Auto-Crop vs. Manual Trigger (`autoCrop`):** Automatically emit `ImageCroppedEvent` whenever the user finishes moving/resizing or changes transforms, or disable `autoCrop` and call `.crop()` imperatively on button click.
 
 ### 6. Accessibility (A11y), Keyboard Control & Themeability
-* **Full Keyboard Navigation:** Focusing the cropper frame enables arrow-key nudging (`ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight`), accelerated movement (`Shift + Arrow`), and dynamic step-size switching via number keys (`1`–`9` controlling `initialStepSize`).
+* **Full Keyboard Navigation:** Focusing the cropper frame enables Enter to crop, arrow-key nudging (`ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight`), accelerated movement (`Shift + Arrow`), and dynamic step-size switching via number keys (`1`–`9` controlling `initialStepSize`).
 * **ARIA Compliance:** Configurable `imageAltText` and `cropperFrameAriaLabel` attributes for screen readers.
 * **CSS Custom Properties:** Complete visual customization (`--cropper-outline-color`, `--cropper-overlay-color`, `--cropper-border`, `--cropper-resize-square-bg`, etc.) without needing `::ng-deep` view-encapsulation hacks.
 

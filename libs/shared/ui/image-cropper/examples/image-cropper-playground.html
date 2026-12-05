@@ -1,0 +1,352 @@
+<main
+  class="pos-ic-playground playground-root"
+  [attr.data-demo-theme]="localTheme()"
+>
+  <header class="playground-heading">
+    <p>IMAGE CROPPER // PLAYGROUND</p>
+    <h1>Image Cropper Playground</h1>
+    <span>Explore crop gestures, output formats, and host-level theme overrides.</span>
+  </header>
+
+  <section class="playground-panel">
+    <div class="section-heading">
+      <h2 class="type-title">Image source</h2>
+      <p class="type-body text-muted">
+        Choose a local image, drop one here, or load an HTTP(S) image URL.
+      </p>
+    </div>
+
+    <div
+      class="drop-zone"
+      [class.drop-zone--active]="isDraggingFile()"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+    >
+      <mat-icon aria-hidden="true">add_photo_alternate</mat-icon>
+      <p class="font-semibold">Drop an image here</p>
+      <label class="source-button">
+        <span>Browse files</span>
+        <input
+          class="visually-hidden"
+          type="file"
+          accept="image/*"
+          (change)="onFileSelected($event)"
+        />
+      </label>
+      <p class="text-muted text-small">{{ sourceName() }}</p>
+    </div>
+
+    <div class="remote-source">
+      <label class="field field--grow">
+        <span>Remote image URL</span>
+        <input
+          type="url"
+          autocomplete="url"
+          placeholder="https://example.com/image.jpg"
+          [value]="remoteUrlDraft()"
+          (input)="onRemoteUrlInput($event)"
+        />
+      </label>
+      <button class="source-button" type="button" (click)="loadRemoteUrl()">
+        Load URL
+      </button>
+    </div>
+    <p class="text-muted text-small">
+      Remote hosts must allow browser CORS access. Images are fetched locally and are not uploaded. Maximum source size: {{ maxSourceBytes() / (1024 * 1024) }} MB.
+    </p>
+    @if (inputError(); as message) {
+      <p class="inline-error" role="alert">{{ message }}</p>
+    }
+  </section>
+
+  <div class="playground-grid">
+    <aside class="side-controls">
+      <section class="playground-panel">
+        <div class="section-heading">
+          <h2 class="type-title">Appearance</h2>
+          <p class="type-body text-muted">
+            Preview the cropper's standalone theme and accent defaults.
+          </p>
+        </div>
+        <label class="field">
+          <span>Cropper theme</span>
+          <select [value]="localTheme()" (change)="setLocalTheme($event)">
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="system">System</option>
+          </select>
+        </label>
+        <div class="field">
+          <span>Accent presets</span>
+          <div class="accent-choices" role="group" aria-label="Cropper accent presets">
+            @for (choice of accentChoices; track choice.color) {
+              <button
+                class="accent-choice"
+                type="button"
+                [style.backgroundColor]="choice.color"
+                [attr.aria-label]="choice.label"
+                [attr.aria-pressed]="localAccent() === choice.color"
+                [title]="choice.label"
+                (click)="localAccent.set(choice.color)"
+              ></button>
+            }
+            <label class="color-choice" aria-label="Choose a custom accent">
+              <mat-icon aria-hidden="true">palette</mat-icon>
+              <input
+                type="color"
+                [value]="localAccent()"
+                aria-label="Custom cropper accent color"
+                (input)="setLocalAccent($event)"
+              />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="playground-panel">
+        <div class="section-heading">
+          <h2 class="type-title">Crop settings</h2>
+          <p class="type-body text-muted">
+            Resize the selection with its handles. Shift+drag or Shift+Arrow pans the image, Shift+wheel zooms, and Ctrl+drag rotates.
+          </p>
+        </div>
+
+        <label class="field">
+          <span>Aspect ratio</span>
+          <select [value]="selectedAspect()" (change)="onAspectChange($event)">
+            @for (choice of aspectChoices; track choice.value) {
+              <option [value]="choice.value">{{ choice.label }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="check-row">
+          <input
+            type="checkbox"
+            [checked]="roundCropper()"
+            (change)="setRoundCropper($event)"
+          />
+          <span>Round crop frame</span>
+        </label>
+        <label class="check-row">
+          <input
+            type="checkbox"
+            [checked]="allowMoveImage()"
+            (change)="setAllowMoveImage($event)"
+          />
+          <span>Pan image inside crop frame</span>
+        </label>
+        <label class="check-row">
+          <input
+            type="checkbox"
+            [checked]="wheelZoomEnabled()"
+            (change)="setWheelZoom($event)"
+          />
+          <span>Enable Shift+wheel zoom</span>
+        </label>
+        <label class="check-row">
+          <input
+            type="checkbox"
+            [checked]="shutterSoundEnabled()"
+            (change)="setShutterSound($event)"
+          />
+          <span>Play shutter sound after the animation</span>
+        </label>
+        <label class="field">
+          <span>Maximum source size (MB, applied on next image load)</span>
+          <input
+            type="number"
+            min="0.1"
+            step="0.1"
+            [value]="maxSourceBytes() / (1024 * 1024)"
+            (change)="onMaxSourceSizeChange($event)"
+          />
+        </label>
+        <button class="small-button small-button--self-start" type="button" (click)="resetImageState()">
+          Reset image state
+        </button>
+
+        <label class="field">
+          <span class="range-heading">
+            <span>Zoom</span>
+            <output>{{ transform().scale?.toFixed(1) }}×</output>
+          </span>
+          <input
+            type="range"
+            min="0.5"
+            max="3"
+            step="0.1"
+            [value]="transform().scale"
+            (input)="onScaleChange($event)"
+          />
+        </label>
+
+        <label class="field">
+          <span class="range-heading">
+            <span>Rotation</span>
+            <output>{{ transform().rotate }}°</output>
+          </span>
+          <input
+            type="range"
+            min="-45"
+            max="45"
+            step="1"
+            [value]="transform().rotate"
+            (input)="onRotationChange($event)"
+          />
+        </label>
+
+        <div class="action-row">
+          <button class="small-button" type="button" (click)="toggleFlipH()">
+            Flip horizontal
+          </button>
+          <button class="small-button" type="button" (click)="toggleFlipV()">
+            Flip vertical
+          </button>
+        </div>
+      </section>
+
+      <section class="playground-panel">
+        <h2 class="type-title">Output</h2>
+        <label class="field">
+          <span>Format</span>
+          <select [value]="outputFormat()" (change)="onFormatChange($event)">
+            @for (format of outputFormats; track format) {
+              <option [value]="format">{{ format.toUpperCase() }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          <span class="range-heading">
+            <span>Image quality</span>
+            <output>{{ imageQuality() }}%</output>
+          </span>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            [value]="imageQuality()"
+            (input)="onImageQualityChange($event)"
+          />
+        </label>
+      </section>
+
+      <section class="playground-panel">
+        <div class="section-heading">
+          <h2 class="type-title">Host CSS overrides</h2>
+          <p class="type-body text-muted">
+            Set cropper-owned tokens on the host wrapper to preview consumer overrides.
+          </p>
+        </div>
+        <label class="check-row">
+          <input
+            type="checkbox"
+            [checked]="useHostOverrides()"
+            (change)="setUseHostOverrides($event)"
+          />
+          <span>Enable host-level token overrides</span>
+        </label>
+        @if (useHostOverrides()) {
+          <label class="field color-field">
+            <span>Surface token</span>
+            <input type="color" [value]="hostSurface()" (input)="setHostSurface($event)" />
+          </label>
+          <label class="field color-field">
+            <span>Frame and accent token</span>
+            <input type="color" [value]="hostFrameColor()" (input)="setHostFrameColor($event)" />
+          </label>
+          <p class="text-muted text-small">
+            Host tokens override theme fallbacks; the explicit accent input is disabled in this mode.
+          </p>
+        }
+      </section>
+    </aside>
+
+    <section class="playground-panel preview-panel">
+      <div class="preview-heading">
+        <div class="section-heading section-heading--inline">
+          <h2 class="type-title">Preview</h2>
+          <p class="type-body text-muted">{{ sourceName() }}</p>
+        </div>
+        <div class="action-row">
+          <button
+            class="source-button"
+            type="button"
+            [disabled]="cropper()?.hasValue() !== true || cropper()?.isLoading() === true || cropper()?.isCropAnimating() === true || cropper()?.isCropping() === true"
+            (click)="cropImage()"
+          >
+            Crop image
+          </button>
+          @if (file() || activeRemoteUrl()) {
+            <button class="small-button" type="button" (click)="clearSource()">
+              Clear
+            </button>
+          }
+        </div>
+      </div>
+
+      <div
+        class="cropper-host"
+        [style.--pos-ic-surface]="useHostOverrides() ? hostSurface() : null"
+        [style.--pos-ic-accent]="useHostOverrides() ? hostFrameColor() : null"
+        [style.--pos-ic-frame-border]="useHostOverrides() ? hostFrameBorder() : null"
+      >
+        <pos-image-cropper
+          [imageFile]="file()"
+          [imageURL]="activeRemoteUrl()"
+          [format]="outputFormat()"
+          [imageQuality]="imageQuality()"
+          [aspectRatio]="aspectRatio()"
+          [maintainAspectRatio]="maintainAspectRatio()"
+          [roundCropper]="roundCropper()"
+          [allowMoveImage]="allowMoveImage()"
+          [maxSourceBytes]="maxSourceBytes()"
+          [shutterSound]="shutterSoundEnabled()"
+          [enableWheelZoom]="wheelZoomEnabled()"
+          [autoCrop]="false"
+          [transform]="transform()"
+          (transformChange)="transform.set($event)"
+          [theme]="localTheme()"
+          [accentColor]="useHostOverrides() ? undefined : localAccent()"
+          (imageCropped)="onCropResult($event)"
+        />
+      </div>
+
+      @if (result(); as output) {
+        <div class="result-grid">
+          <div class="result-preview">
+            @if (output.objectUrl ?? output.base64; as previewUrl) {
+              <img [src]="previewUrl" alt="Cropped image preview" />
+            }
+          </div>
+          <div class="result-details">
+            <h3 class="type-title">Crop result</h3>
+            <dl class="metadata-grid">
+              <dt>Dimensions</dt>
+              <dd>{{ output.width }} × {{ output.height }} px</dd>
+              <dt>Format</dt>
+              <dd>{{ outputFormat().toUpperCase() }}</dd>
+              <dt>Blob size</dt>
+              <dd>{{ resultSize() }}</dd>
+            </dl>
+            @if (output.objectUrl ?? output.base64; as downloadUrl) {
+              <a
+                class="source-button source-button--push-bottom"
+                [href]="downloadUrl"
+                [download]="'cropped-image.' + outputFormat()"
+              >
+                Download result
+              </a>
+            }
+          </div>
+        </div>
+      } @else {
+        <p class="text-muted text-small" role="status">
+          The crop result and its dimensions, format, and Blob size will appear here.
+        </p>
+      }
+    </section>
+  </div>
+</main>

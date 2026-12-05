@@ -1,0 +1,191 @@
+<section
+  #workspace
+  class="pos-ic-dialog"
+  [class.pos-ic-dialog--empty]="!currentFile()"
+  aria-label="Image cropper dialog"
+  aria-keyshortcuts="Control+Enter"
+  tabindex="-1"
+  (keydown)="onDialogKeydown($event)"
+>
+  <header class="pos-ic-dialog__header">
+    <div class="pos-ic-dialog__title">
+      <h1>{{ title }}</h1>
+      @if (currentFile(); as selectedFile) {
+        <p [title]="selectedFile.name">{{ selectedFile.name }}</p>
+      } @else {
+        <p>Select, frame, and export an image</p>
+      }
+    </div>
+    @if (currentFile()) {
+      <div class="pos-ic-dialog__toolbar" aria-label="Image editing actions">
+        <div class="pos-ic-dialog__shape" role="group" aria-label="Crop shape">
+          <button
+            type="button"
+            matIconButton
+            [class.is-active]="!roundCropper()"
+            [attr.aria-pressed]="!roundCropper()"
+            aria-label="Rectangular crop"
+            matTooltip="Rectangular crop"
+            (click)="toggleShape(false)"
+          >
+            <mat-icon>crop_5_4</mat-icon>
+          </button>
+          <button
+            type="button"
+            matIconButton
+            [class.is-active]="roundCropper()"
+            [attr.aria-pressed]="roundCropper()"
+            aria-label="Rounded crop"
+            matTooltip="Rounded crop"
+            (click)="toggleShape(true)"
+          >
+            <mat-icon>circle</mat-icon>
+          </button>
+        </div>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="pos-ic-dialog__select">
+          <mat-label>Aspect ratio</mat-label>
+          <mat-select [value]="aspectRatio() ?? 'free'" (selectionChange)="setAspectRatio($event.value)">
+            @for (choice of aspectRatios; track choice.label) {
+              <mat-option [value]="choice.ratio ?? 'free'">{{ choice.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="pos-ic-dialog__select">
+          <mat-label>Format</mat-label>
+          <mat-select [value]="format()" (selectionChange)="setFormat($event.value)">
+            @for (outputFormat of outputFormats; track outputFormat) {
+              <mat-option [value]="outputFormat">{{ outputFormat.toUpperCase() }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <button
+          type="button"
+          matIconButton
+          aria-label="Show keyboard and gesture shortcuts"
+          matTooltip="Keyboard and gesture shortcuts"
+          (click)="showHelp()"
+        >
+          <mat-icon>help_outline</mat-icon>
+        </button>
+        <button
+          type="button"
+          matButton="tonal"
+          [disabled]="!cropperReady() || busy()"
+          (click)="cropNow()"
+        >
+          <mat-icon>crop</mat-icon>
+          Update preview
+        </button>
+        <button type="button" matButton="text" (click)="clearImage()">
+          <mat-icon>delete_outline</mat-icon>
+          Clear image
+        </button>
+      </div>
+    }
+    <button
+      class="pos-ic-dialog__close"
+      type="button"
+      matIconButton
+      aria-label="Close image editor"
+      matTooltip="Close"
+      (click)="cancel()"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  <div
+    class="pos-ic-dialog__workspace"
+    aria-label="Image cropper"
+  >
+    @if (currentFile(); as file) {
+      @if (isCompact()) {
+        <div class="pos-ic-dialog__tabs" role="tablist" aria-label="Crop views">
+          <button type="button" role="tab" [attr.aria-selected]="view() === 'edit'" (click)="view.set('edit')">Edit</button>
+          <button type="button" role="tab" [attr.aria-selected]="view() === 'result'" [disabled]="!previewUrl()" (click)="view.set('result')">Result</button>
+        </div>
+      }
+
+      <div class="pos-ic-dialog__panes" [class.is-compact]="isCompact()">
+        <section class="pos-ic-dialog__editor" [class.is-hidden]="isCompact() && view() !== 'edit'" aria-label="Crop editor">
+          <pos-image-cropper
+            [imageFile]="file"
+            [aspectRatio]="aspectRatio() ?? 1"
+            [maintainAspectRatio]="aspectRatio() !== null"
+            [roundCropper]="roundCropper()"
+            [format]="format()"
+            [backgroundColor]="data.backgroundColor"
+            [maxSourceBytes]="data.maxSourceBytes ?? 3145728"
+            [autoCrop]="false"
+            [imageAltText]="file.name"
+            (cropperReady)="onCropReady()"
+            (cropperChange)="markResultDirty()"
+            (transformChange)="markResultDirty()"
+            (startCropImage)="onCropStart()"
+            (imageCropped)="onCrop($event)"
+            (loadImageFailed)="onCropFailed()"
+          />
+          @if (cropper()?.errorMessage(); as message) {
+            <p class="pos-ic-dialog__error" role="alert">{{ message }}</p>
+          }
+        </section>
+
+        <section class="pos-ic-dialog__result" [class.is-hidden]="isCompact() && view() !== 'result'" aria-label="Cropped result preview">
+          <div class="pos-ic-dialog__pane-heading">
+            <h3>Result</h3>
+            @if (result(); as crop) {
+              <span>{{ crop.width }} × {{ crop.height }}</span>
+            }
+          </div>
+          <div class="pos-ic-dialog__preview">
+            @if (previewUrl(); as url) {
+              <img [src]="url" alt="Cropped image result preview" />
+            } @else {
+              <div class="pos-ic-dialog__empty-result">
+                <mat-icon>image</mat-icon>
+                <span>The cropped result will appear here.</span>
+              </div>
+            }
+          </div>
+        </section>
+      </div>
+
+      <footer class="pos-ic-dialog__actions">
+        <span class="pos-ic-dialog__filename" [title]="file.name">{{ file.name }}</span>
+        <div>
+          <button type="button" matButton="text" (click)="cancel()">Cancel</button>
+          <button type="button" matButton="filled" [disabled]="!result()?.blob || resultDirty() || busy()" (click)="apply()">
+            <mat-icon>check</mat-icon>
+            Apply crop
+          </button>
+        </div>
+      </footer>
+    } @else {
+      <div
+        class="pos-ic-dialog__dropzone"
+        [class.is-dragging]="dragDepth() > 0"
+        (dragenter)="onDragEnter($event)"
+        (dragleave)="onDragLeave($event)"
+        (dragover)="onDragOver($event)"
+        (drop)="onDrop($event)"
+      >
+        <mat-icon>add_photo_alternate</mat-icon>
+        <h3>Choose an image to crop</h3>
+        <p>Drag and drop an image here, or select one from your device.</p>
+        <label class="pos-ic-dialog__file-button">
+          <mat-icon>upload_file</mat-icon>
+          Select image
+          <input type="file" accept="image/*" (change)="onFileInput($event)" />
+        </label>
+        <p class="pos-ic-dialog__file-hint">Maximum file size: {{ (data.maxSourceBytes ?? 3145728) / 1048576 }} MB</p>
+      </div>
+      <footer class="pos-ic-dialog__actions pos-ic-dialog__actions--empty">
+        <span></span>
+        <button type="button" matButton="text" (click)="cancel()">Cancel</button>
+      </footer>
+    }
+  </div>
+</section>

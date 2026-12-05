@@ -103,6 +103,12 @@
       ],
       "@lib/shared-ui-image-cropper": [
         "./libs/shared/ui/image-cropper/src/index.ts"
+      ],
+      "@lib/shared-ui-image-cropper/dialog": [
+        "./libs/shared/ui/image-cropper/dialog/index.ts"
+      ],
+      "@lib/shared-ui-image-cropper/examples": [
+        "./libs/shared/ui/image-cropper/examples/index.ts"
       ]
     }
   },

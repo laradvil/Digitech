@@ -1,0 +1,368 @@
+pos-image-cropper-dialog {
+  display: block;
+}
+
+.pos-ic-dialog-backdrop {
+  background: rgb(8 12 20 / 58%);
+  backdrop-filter: blur(3px);
+}
+
+.pos-ic-dialog-panel .mat-mdc-dialog-surface {
+  padding: 0;
+  overflow: auto;
+  border-radius: var(--pos-ic-dialog-radius, 1.25rem);
+}
+
+.pos-ic-dialog-panel {
+  --pos-ic-dialog-surface: var(--pos-ic-dialog-surface-color, var(--mat-sys-surface, #151820));
+}
+
+.pos-ic-dialog-panel .mdc-dialog__surface {
+  background: var(--pos-ic-dialog-surface, #151820);
+}
+
+.pos-ic-dialog {
+  --pos-ic-dialog-surface: var(--pos-ic-dialog-surface-color, var(--mat-sys-surface, #151820));
+  --pos-ic-dialog-text: var(--pos-ic-dialog-text-color, var(--mat-sys-on-surface, #f4f6fb));
+  --pos-ic-dialog-muted: var(--pos-ic-dialog-muted-color, var(--mat-sys-on-surface-variant, #b8c0ce));
+  --pos-ic-dialog-border: var(--pos-ic-dialog-border-color, var(--mat-sys-outline-variant, #394151));
+  --pos-ic-dialog-panel: var(--pos-ic-dialog-panel-color, var(--mat-sys-surface-container-low, #1d2430));
+  --pos-ic-dialog-panel-high: var(--pos-ic-dialog-panel-high-color, var(--mat-sys-surface-container-high, #2a3340));
+  --pos-ic-dialog-accent: var(--pos-ic-dialog-accent-color, var(--mat-sys-primary, #65d9d0));
+
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: .75rem;
+  padding: clamp(.75rem, 2vw, 1.25rem);
+  color: var(--pos-ic-dialog-text);
+  background: var(--pos-ic-dialog-surface);
+  font-family: var(--pos-ic-dialog-font, system-ui, sans-serif);
+}
+
+.pos-ic-dialog__header {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(8rem, 1fr) minmax(0, 3fr) auto;
+  align-items: center;
+  gap: .75rem;
+  border-bottom: 1px solid var(--pos-ic-dialog-border);
+  padding-bottom: .75rem;
+}
+
+.pos-ic-dialog__title {
+  min-width: 0;
+}
+
+.pos-ic-dialog__title h1 {
+  overflow: hidden;
+  margin: 0;
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pos-ic-dialog__title p {
+  overflow: hidden;
+  margin: .15rem 0 0;
+  color: var(--pos-ic-dialog-muted);
+  font-size: .75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pos-ic-dialog__toolbar {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .25rem;
+}
+
+.pos-ic-dialog__close {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.pos-ic-dialog__workspace {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: .75rem;
+}
+
+.pos-ic-dialog__actions,
+.pos-ic-dialog__actions > div {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.pos-ic-dialog__shape {
+  display: flex;
+  border: 1px solid var(--pos-ic-dialog-border);
+  border-radius: 999px;
+  padding: .15rem;
+}
+
+.pos-ic-dialog__shape button.is-active {
+  color: var(--pos-ic-dialog-accent);
+  background: var(--pos-ic-dialog-panel-high);
+}
+
+.pos-ic-dialog__select {
+  width: 10.5rem;
+}
+
+.pos-ic-dialog__help {
+  margin-left: auto;
+}
+
+.pos-ic-dialog__panes {
+  display: grid;
+  min-height: min(54vh, 34rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.pos-ic-dialog__panes.is-compact {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pos-ic-dialog__panes.is-compact > .is-hidden {
+  display: none;
+}
+
+.pos-ic-dialog__editor,
+.pos-ic-dialog__result {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: .5rem;
+}
+
+.pos-ic-dialog__editor pos-image-cropper {
+  display: block;
+  min-height: 20rem;
+  flex: 1;
+  --pos-ic-surface: var(--pos-ic-dialog-panel);
+}
+
+.pos-ic-dialog__pane-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2rem;
+}
+
+.pos-ic-dialog__pane-heading h3 {
+  margin: 0;
+  font-weight: 700;
+}
+
+.pos-ic-dialog__pane-heading span,
+.pos-ic-dialog__filename,
+.pos-ic-dialog__file-hint {
+  color: var(--pos-ic-dialog-muted);
+  font-size: .75rem;
+}
+
+.pos-ic-dialog__preview {
+  display: grid;
+  min-height: 20rem;
+  flex: 1;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--pos-ic-dialog-border);
+  border-radius: 1rem;
+  background-color: var(--pos-ic-dialog-panel);
+  background-image: linear-gradient(45deg, var(--pos-ic-dialog-panel-high) 25%, transparent 25%), linear-gradient(-45deg, var(--pos-ic-dialog-panel-high) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--pos-ic-dialog-panel-high) 75%), linear-gradient(-45deg, transparent 75%, var(--pos-ic-dialog-panel-high) 75%);
+  background-position: 0 0, 0 .5rem, .5rem -.5rem, -.5rem 0;
+  background-size: 1rem 1rem;
+}
+
+.pos-ic-dialog__preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.pos-ic-dialog__empty-result,
+.pos-ic-dialog__dropzone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+}
+
+.pos-ic-dialog__empty-result {
+  gap: .5rem;
+  padding: 1rem;
+  color: var(--pos-ic-dialog-muted);
+}
+
+.pos-ic-dialog__dropzone {
+  min-height: min(58vh, 34rem);
+  gap: .75rem;
+  border: 2px dashed var(--pos-ic-dialog-border);
+  border-radius: 1.25rem;
+  padding: 2rem 1rem;
+  background: var(--pos-ic-dialog-panel);
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.pos-ic-dialog__dropzone.is-dragging {
+  border-color: var(--pos-ic-dialog-accent);
+  background: var(--pos-ic-dialog-panel-high);
+}
+
+.pos-ic-dialog__dropzone > mat-icon {
+  width: 3rem;
+  height: 3rem;
+  color: var(--pos-ic-dialog-accent);
+  font-size: 3rem;
+}
+
+.pos-ic-dialog__dropzone h3,
+.pos-ic-dialog__dropzone p {
+  margin: 0;
+}
+
+.pos-ic-dialog__dropzone p {
+  color: var(--pos-ic-dialog-muted);
+}
+
+.pos-ic-dialog__file-button {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  border-radius: var(--pos-ic-dialog-button-radius, 999px);
+  padding: 0 1.25rem;
+  color: var(--pos-ic-dialog-on-accent, #101722);
+  background: var(--pos-ic-dialog-accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pos-ic-dialog__file-button input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.pos-ic-dialog__file-hint {
+  margin-top: .5rem !important;
+}
+
+.pos-ic-dialog__tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .25rem;
+  border-radius: 999px;
+  padding: .25rem;
+  background: var(--pos-ic-dialog-panel-high);
+}
+
+.pos-ic-dialog__tabs button {
+  min-height: 2.75rem;
+  border: 0;
+  border-radius: 999px;
+  color: var(--pos-ic-dialog-muted);
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+}
+
+.pos-ic-dialog__tabs button[aria-selected='true'] {
+  color: var(--pos-ic-dialog-text);
+  background: var(--pos-ic-dialog-panel);
+}
+
+.pos-ic-dialog__tabs button:disabled {
+  opacity: .45;
+}
+
+.pos-ic-dialog__actions {
+  justify-content: space-between;
+  border-top: 1px solid var(--pos-ic-dialog-border);
+  padding-top: .75rem;
+}
+
+.pos-ic-dialog__filename {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pos-ic-dialog__error {
+  margin: .5rem 0 0;
+  color: var(--pos-ic-dialog-error, #ff6b6b);
+  font-size: .875rem;
+}
+
+@media (max-width: 600px) {
+  .pos-ic-dialog__header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .4rem;
+  }
+
+  .pos-ic-dialog__title {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .pos-ic-dialog__toolbar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: flex-start;
+  }
+
+  .pos-ic-dialog__close {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .pos-ic-dialog__toolbar {
+    gap: .25rem;
+  }
+
+  .pos-ic-dialog__select {
+    width: calc(50% - .25rem);
+    flex: 1 1 calc(50% - .25rem);
+  }
+
+  .pos-ic-dialog__help {
+    margin-left: 0;
+  }
+
+  .pos-ic-dialog__panes {
+    min-height: min(50dvh, 30rem);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pos-ic-dialog__editor pos-image-cropper,
+  .pos-ic-dialog__preview {
+    min-height: min(48dvh, 28rem);
+  }
+
+  .pos-ic-dialog__actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .pos-ic-dialog__actions > div {
+    justify-content: flex-end;
+  }
+}

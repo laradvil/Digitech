@@ -538,6 +538,17 @@ export class ImageCropper {
 
   onKeyDown(event: KeyboardEvent): void {
     if (this.resolvedConfig().disabled || this.isCropAnimating() || this.isCropping()) return;
+    if (
+      event.key === 'Enter' &&
+      event.target === event.currentTarget &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.isComposing
+    ) {
+      event.preventDefault();
+      void this.crop();
+      return;
+    }
     if (/^[1-9]$/.test(event.key)) {
       this.stepSizeOverride.set(Number(event.key));
       event.preventDefault();

@@ -34,13 +34,13 @@
       [attr.aria-label]="resolvedConfig().cropperFrameAriaLabel"
       [attr.aria-disabled]="resolvedConfig().disabled"
       [attr.tabindex]="resolvedConfig().disabled ? -1 : 0"
-      aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Shift+ArrowUp Shift+ArrowDown Shift+ArrowLeft Shift+ArrowRight Home"
+      aria-keyshortcuts="Enter ArrowUp ArrowDown ArrowLeft ArrowRight Shift+ArrowUp Shift+ArrowDown Shift+ArrowLeft Shift+ArrowRight Home"
       role="region"
       (pointerdown)="onPointerDown($event, 'move')"
       (keydown)="onKeyDown($event)"
     >
       <span class="pos-ic-visually-hidden">
-        Use arrow keys to move the crop area. Hold Shift and drag or use Shift+Arrow to pan the image. Hold Shift and scroll to zoom; Ctrl+drag to rotate. Press Home to reset the crop.
+        Press Enter to crop. Use arrow keys to move the crop area. Hold Shift and drag or use Shift+Arrow to pan the image. Hold Shift and scroll to zoom; Ctrl+drag to rotate. Press Home to reset the crop.
       </span>
       @if (!resolvedConfig().hideResizeSquares && !isStaticSize()) {
         @for (handle of resizeHandles; track handle.direction) {

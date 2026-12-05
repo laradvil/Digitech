@@ -1,9 +1,10 @@
 # Console Examples and Image Cropper Playground
 
-The `/examples` route hosts reusable UI examples and the interactive image
-cropper Playground. The Playground uses the shared cropper package and lets
-developers inspect source loading, crop controls, output metadata, theme
-behavior, and host-level CSS custom-property overrides.
+The `/examples` route hosts reusable UI examples. The image cropper editor and
+its dialog are published from `@lib/shared-ui-image-cropper/examples` and
+`@lib/shared-ui-image-cropper/dialog`; this route is only a thin host for the
+library-owned Playground.
 
-Keep cropper implementation in `libs/shared/ui/image-cropper`; this feature is
-only its demo and must not become a dependency of the reusable library.
+Keep generic cropper controls, presets, and dialog UI in
+`libs/shared/ui/image-cropper`. Keep business-specific examples and integrations
+in this feature.

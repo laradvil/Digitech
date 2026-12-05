@@ -2,12 +2,33 @@
 
 Reusable Angular image-cropping UI for the Project Posisu workspace.
 
-The public import path is `@lib/shared-ui-image-cropper`. The library lives in
+The core public import path is `@lib/shared-ui-image-cropper`. Optional UI
+entry points are `@lib/shared-ui-image-cropper/dialog` and
+`@lib/shared-ui-image-cropper/examples`. The library lives in
 `libs/shared/ui/image-cropper` and follows the workspace's Nx and Angular 22
-conventions. Feature-specific demos belong in the console Examples feature;
-this package must not depend on that feature.
+conventions. The library owns its generic Playground and dialog presets; the
+console Examples feature only hosts the Playground.
 
 Library implementation is tracked in `docs/IMAGE_CROPPER_MASTERPLAN.md`.
+
+The dialog and playground are opt-in secondary entry points. They use Angular
+Material; the dialog provides its own shell and styling tokens and does not
+depend on console UI components. Consumers that only need the cropper can use
+the core entry point without installing Angular Material.
+
+Install Angular Material in a host that imports either optional UI entry point.
+The Material peer is optional for hosts that use only the core cropper.
+The dialog shell can be customized with `--pos-ic-dialog-surface-color`,
+`--pos-ic-dialog-text-color`, `--pos-ic-dialog-muted-color`,
+`--pos-ic-dialog-border-color`, `--pos-ic-dialog-panel-color`,
+`--pos-ic-dialog-panel-high-color`, `--pos-ic-dialog-accent-color`,
+`--pos-ic-dialog-on-accent`,
+`--pos-ic-dialog-radius`, and `--pos-ic-dialog-font`.
+The Playground has independent `--pos-ic-playground-*` tokens, including
+`--pos-ic-playground-width`, `--pos-ic-playground-accent-color`,
+`--pos-ic-playground-surface-color`, `--pos-ic-playground-text-color`,
+`--pos-ic-playground-muted-color`, `--pos-ic-playground-border-color`, and
+`--pos-ic-playground-mono-font`.
 
 ## Theme and style overrides
 
@@ -46,7 +67,9 @@ Shift+drag or Shift+Arrow to pan, and Ctrl+drag the crop frame or image to rotat
 Shift+wheel zoom is enabled by default and can be disabled with
 `[enableWheelZoom]="false"`. Call `resetCropper()` to reset the crop selection;
 consumers that own the transform and crop settings should restore those inputs
-alongside that call. Crop requests play one border rotation and a brief shutter
+alongside that call. Press Enter while the crop frame is focused to create a
+crop result, including when automatic cropping is disabled. Crop requests play
+one border rotation and a brief shutter
 close before rendering, then play a short locally generated shutter sound.
 Disable it with `[shutterSound]="false"`. The animation and delay are skipped
 when reduced motion is enabled.
