@@ -82,7 +82,7 @@ This phase completes authorization inside the mock backend flow before image upl
 
 Explore this as a reusable custom UI library after the current upload flow is stable; it is an expansion, not a prerequisite for the Phase 6 exit criteria.
 
-- [x] Define a typed configuration API for accepted formats, crop aspect presets, output dimensions, size limits, and output format/quality (awaiting local verification)
+- [x] Define a typed configuration API for accepted formats, crop aspect presets, output dimensions, size limits, and output format/quality
 - [ ] Support direct drag-to-position crop adjustment with consistent mouse, touch, and keyboard controls
 - [ ] Add configurable crop and resize presets while keeping the preview and exported image in sync
 - [ ] Support horizontal/vertical flip and mirror operations; define whether mirror is a preview-only mode or an export transform

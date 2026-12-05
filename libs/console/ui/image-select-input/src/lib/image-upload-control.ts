@@ -45,6 +45,15 @@ export class ImageUploadControl implements OnDestroy {
   );
   protected readonly uploadFailed = signal(false);
   private uploadController: AbortController | null = null;
+  private dragStart:
+    | {
+        pointerId: number;
+        x: number;
+        y: number;
+        horizontalPan: number;
+        verticalPan: number;
+      }
+    | undefined;
   protected readonly isBusy = computed(
     () => this.processing() || this.uploading(),
   );
@@ -151,6 +160,79 @@ export class ImageUploadControl implements OnDestroy {
 
   protected setVerticalPan(event: Event): void {
     this.verticalPan.set(Number((event.target as HTMLInputElement).value));
+  }
+
+  protected startCropDrag(event: PointerEvent): void {
+    if (this.isBusy()) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    const target = event.currentTarget as HTMLElement;
+    target.setPointerCapture(event.pointerId);
+    this.dragStart = {
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      horizontalPan: this.horizontalPan(),
+      verticalPan: this.verticalPan(),
+    };
+    event.preventDefault();
+  }
+
+  protected moveCropDrag(event: PointerEvent): void {
+    const dragStart = this.dragStart;
+    if (!dragStart || dragStart.pointerId !== event.pointerId) return;
+    const target = event.currentTarget as HTMLElement;
+    const bounds = target.getBoundingClientRect();
+    if (bounds.width === 0 || bounds.height === 0) return;
+    const horizontalDelta =
+      ((event.clientX - dragStart.x) / bounds.width) * 200;
+    const verticalDelta =
+      ((event.clientY - dragStart.y) / bounds.height) * 200;
+    this.horizontalPan.set(
+      Math.max(-100, Math.min(100, dragStart.horizontalPan + horizontalDelta)),
+    );
+    this.verticalPan.set(
+      Math.max(-100, Math.min(100, dragStart.verticalPan + verticalDelta)),
+    );
+  }
+
+  protected endCropDrag(event: PointerEvent): void {
+    if (this.dragStart?.pointerId !== event.pointerId) return;
+    const target = event.currentTarget as HTMLElement;
+    if (target.hasPointerCapture(event.pointerId)) {
+      target.releasePointerCapture(event.pointerId);
+    }
+    this.dragStart = undefined;
+  }
+
+  protected moveCropFromKeyboard(event: KeyboardEvent): void {
+    if (this.isBusy()) return;
+    const step = event.shiftKey ? 10 : 2;
+    let handled = true;
+    switch (event.key) {
+      case 'ArrowLeft':
+        this.horizontalPan.set(
+          Math.max(-100, this.horizontalPan() - step),
+        );
+        break;
+      case 'ArrowRight':
+        this.horizontalPan.set(
+          Math.min(100, this.horizontalPan() + step),
+        );
+        break;
+      case 'ArrowUp':
+        this.verticalPan.set(Math.max(-100, this.verticalPan() - step));
+        break;
+      case 'ArrowDown':
+        this.verticalPan.set(Math.min(100, this.verticalPan() + step));
+        break;
+      case 'Home':
+        this.horizontalPan.set(0);
+        this.verticalPan.set(0);
+        break;
+      default:
+        handled = false;
+    }
+    if (handled) event.preventDefault();
   }
 
   protected resetCrop(): void {

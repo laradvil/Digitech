@@ -63,6 +63,14 @@ Use `DEFAULT_IMAGE_EDITOR_CONFIG` for the product/category baseline. Validate
 consumer configuration with `ImageEditorConfigSchema` before processing or
 uploading. The editor must keep crop preview and exported dimensions aligned.
 
+The crop preview is an accessible pointer and keyboard positioning surface:
+
+- Mouse and touch use pointer capture and direct drag-to-position behavior.
+- Arrow keys adjust horizontal and vertical position.
+- Shift + Arrow Key uses a larger keyboard step.
+- Home resets crop position; Reset Crop restores the baseline aspect and position.
+- Pointer and keyboard controls remain disabled while processing or uploading.
+
 The provider-neutral image upload flow uses `@lib/shared-domain` types.
 
 ### ImageUploadProgress
