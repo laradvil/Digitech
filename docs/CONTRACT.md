@@ -22,7 +22,7 @@
 - Prefer Tailwind CSS v4 utilities for layout, spacing, sizing, typography, responsive behavior, and interaction states.
 - Use Tailwind-first styling, but keep component CSS only for selectors, pseudo-elements, animation, or integrations that utilities cannot express cleanly.
 - Do not construct class names through string interpolation.
-- Maintain loose and compact density compatibility.
+- Maintain loose (Steam Big Picture mode) and compact density compatibility.
 
 ### TypeScript
 

@@ -1,0 +1,43 @@
+{
+  "name": "@app/image-cropper-demo",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "prefix": "pos",
+  "sourceRoot": "apps/image-cropper-demo/src",
+  "tags": ["scope:shared", "type:app", "platform:web"],
+  "targets": {
+    "build": {
+      "executor": "@angular/build:application",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/apps/image-cropper-demo",
+        "browser": "apps/image-cropper-demo/src/main.ts",
+        "index": "apps/image-cropper-demo/src/index.html",
+        "tsConfig": "apps/image-cropper-demo/tsconfig.app.json",
+        "assets": [],
+        "styles": [
+          "apps/image-cropper-demo/src/m3.scss",
+          "apps/image-cropper-demo/src/styles.css"
+        ]
+      },
+      "configurations": {
+        "production": { "outputHashing": "all" },
+        "development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
+        }
+      }
+    },
+    "serve": {
+      "continuous": true,
+      "executor": "@angular/build:dev-server",
+      "defaultConfiguration": "development",
+      "configurations": {
+        "production": { "buildTarget": "@app/image-cropper-demo:build:production" },
+        "development": { "buildTarget": "@app/image-cropper-demo:build:development" }
+      }
+    }
+  }
+}

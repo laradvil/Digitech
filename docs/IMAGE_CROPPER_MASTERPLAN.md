@@ -2,14 +2,14 @@
 
 ## Implementation Checklist
 
-This checklist adapts the masterplan to the existing Project Posisu monorepo. Build the cropper as a reusable library within this workspace and use the existing Examples feature as its Playground. Do not generate a separate Angular workspace or a second Playground application.
+This checklist adapts the masterplan to the existing Project Posisu monorepo. Build the cropper as a reusable library in this workspace and host the Playground in a separate demo application so demo styles and code stay out of the console build. Do not generate a second Angular workspace.
 
 The project contract assigns build, lint, and test verification to the local developer. Leave those checklist items open until the developer reports passing results. Keep the implementation within the active console/shared scope, use Angular 22 conventions, and keep browser and feature concerns out of provider-neutral library APIs.
 
 ### Phase 1 — Workspace Setup, Library Scaffolding & Strict Tooling
 
 - [x] Inspect workspace conventions, Angular 22 configuration, library generators, path aliases, and package/build setup; record the target library location and public import path (`libs/shared/ui/image-cropper`, `@lib/shared-ui-image-cropper`).
-- [x] Scaffold the cropper as a reusable library in the existing workspace; do not create a standalone workspace or Playground app.
+- [x] Scaffold the cropper as a reusable library in the existing workspace; keep demo hosting inside the same Nx workspace.
 - [x] Configure strict library TypeScript options compatible with workspace conventions, including `noImplicitOverride`, `noPropertyAccessFromIndexSignature`, `noUncheckedIndexedAccess`, and `exactOptionalPropertyTypes` where compatible.
 - [x] Establish the library folder structure, public API barrel, and focused component/service/model boundaries.
 - [x] Confirm the library builds through the workspace’s targeted project command; leave local verification status for the developer to report.
@@ -52,7 +52,7 @@ The project contract assigns build, lint, and test verification to the local dev
 ### Phase 6 — Testing, Documentation, Playground & Packaging
 
 - [ ] Add focused tests for geometry, EXIF parsing, crop/export calculations, resource cleanup, and component signal/API behavior.
-- [x] Build the interactive Playground in the shared library's optional `examples` entry point and host it from the existing `libs/console/feature/examples` route; do not add `projects/playground`.
+- [x] Host the interactive Playground in the separate `apps/image-cropper-demo` application, outside the console build and cropper package.
 - [ ] Demonstrate file selection/drop and editing an image loaded from a supported remote URL; fetch the URL as a `Blob` before decoding/cropping, then show crop controls, transformations, output format, cropped preview, and output metadata.
 - [ ] Add Playground controls or presets for light/dark mode and accent changes, and demonstrate host-level CSS-token overrides independently of console token definitions.
 - [ ] Document public API, source limitations (including CORS for remote URLs), configuration, CSS token names, theme integration, and cleanup expectations.
@@ -72,12 +72,12 @@ The project contract assigns build, lint, and test verification to the local dev
 - [ ] Keep crop-frame hover styling from changing its geometry or shifting its position.
 - [ ] Document and expose the new size limit, reset behavior, and gesture controls in the Playground and public API documentation.
 
-### Phase 7 — Reusable Image Cropper Dialog and Examples Entry Points
+### Phase 7 — Reusable Image Cropper Dialog Entry Point
 
-Expose the generic editor and dialog as optional secondary entry points from the shared cropper library. Keep the core cropper import free from Material UI requirements, and keep the dialog and Playground free from console-specific components, tokens, and business logic. The dialog owns its shell and `pos-ic-dialog-*` styling tokens.
+Expose the dialog as an optional secondary entry point from the shared cropper library. Keep the core cropper import free from Material UI requirements, and keep the dialog free from console-specific components, tokens, and business logic. Host the Playground in the separate demo application. The dialog owns its shell and `pos-ic-dialog-*` styling tokens.
 
-- [x] Scaffold optional `dialog` and `examples` secondary entry points in the cropper library; export typed dialog data/result contracts and the reusable Playground.
-- [x] Keep the core entry point Material-free, declare Material as an optional peer for the UI entry points, and remove console component/theme dependencies from the shared library.
+- [x] Scaffold the optional `dialog` secondary entry point and standalone demo app; export typed dialog data/result contracts.
+- [x] Keep the core entry point Material-free, declare Material as an optional peer for the dialog entry point, and remove console component/theme dependencies from the shared library.
 - [x] Compose the existing `ImageCropper`; keep file selection, dialog actions, and Material controls in the wrapper.
 - [x] Give the dialog its own compact header with title/source name on the left, editing actions centered, and an explicit close button on the right.
 - [x] Start with a combined drag/drop and file-select view; after a source is selected, switch the same workspace area to the crop editor.
@@ -86,7 +86,7 @@ Expose the generic editor and dialog as optional secondary entry points from the
 - [x] Add a shortcut/help hint that documents supported keyboard and pointer gestures.
 - [x] Provide Clear, Cancel, and Apply actions: Clear releases the current source/result resources and returns to upload; Cancel closes without applying; Apply closes with the typed crop result and selected settings.
 - [x] Prevent accidental dismissal from backdrop clicks or Escape; close only through explicit visible controls such as the header close button or Cancel, and use Apply to confirm the result.
-- [x] Bind Ctrl+Enter to Apply crop in the dialog and include it in the keyboard shortcut help.
+- [x] Handle Enter from the crop frame to update the preview and Ctrl+Enter from the dialog to apply a current result or crop first when needed; preserve native control Enter behavior.
 - [x] Define preview behavior before the first crop and update the result preview only from completed crop results.
 - [x] Adapt the layout to the dialog's available width: preserve side-by-side panes when each remains usable, switch to Edit/Result tabs when constrained, and default to Edit on narrow screens.
 - [x] Keep upload, crop gestures, controls, and actions accessible and usable with touch on tablet and mobile layouts.

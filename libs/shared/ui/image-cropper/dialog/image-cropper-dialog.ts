@@ -8,6 +8,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import {
   MAT_DIALOG_DATA,
@@ -117,10 +118,15 @@ export class ImageCropperDialog {
   };
 
   private resizeObserver: ResizeObserver | null = null;
+  private applyAfterCrop = false;
   protected readonly dragDepth = signal(0);
 
   constructor() {
     this.dialogRef.disableClose = true;
+    this.dialogRef
+      .keydownEvents()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((event) => this.onDialogKeydown(event));
     effect(() => {
       const element = this.workspace()?.nativeElement;
       if (element) this.attachWorkspace(element);
@@ -198,6 +204,10 @@ export class ImageCropperDialog {
     if (previous && previous !== result) this.cropper()?.release(previous);
     this.busy.set(false);
     this.resultDirty.set(false);
+    if (this.applyAfterCrop) {
+      this.applyAfterCrop = false;
+      queueMicrotask(() => this.apply());
+    }
   }
 
   onCropStart(): void {
@@ -206,6 +216,7 @@ export class ImageCropperDialog {
 
   onCropFailed(): void {
     this.busy.set(false);
+    this.applyAfterCrop = false;
   }
 
   setAspectRatio(value: unknown): void {
@@ -250,10 +261,38 @@ export class ImageCropperDialog {
   }
 
   onDialogKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'Enter' || !event.ctrlKey || event.isComposing) return;
+    if (
+      event.key !== 'Enter' ||
+      event.isComposing ||
+      this.busy() ||
+      !this.cropperReady()
+    ) {
+      return;
+    }
+
+    if (event.ctrlKey || event.metaKey) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (this.resultDirty() || !this.result()?.blob) {
+        this.applyAfterCrop = true;
+        this.cropNow();
+      } else {
+        this.apply();
+      }
+      return;
+    }
+
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+    if (
+      target.closest(
+        'button, input, select, textarea, [contenteditable="true"], [role="combobox"]',
+      ) || target.closest('.pos-ic-frame')
+    ) {
+      return;
+    }
     event.preventDefault();
-    event.stopPropagation();
-    this.apply();
+    this.cropNow();
   }
 
   showHelp(): void {

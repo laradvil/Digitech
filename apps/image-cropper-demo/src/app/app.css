@@ -1,0 +1,33 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+  background: #0c1118;
+}
+
+.demo-shell {
+  width: min(100%, 100rem);
+  margin-inline: auto;
+  padding: clamp(0.75rem, 2vw, 2rem);
+}
+
+.demo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  color: #f4f6fb;
+}
+
+.demo-header p {
+  margin: 0 0 0.25rem;
+  color: #65d9d0;
+  font: 600 0.7rem ui-monospace, monospace;
+  letter-spacing: 0.12em;
+}
+
+.demo-header h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}

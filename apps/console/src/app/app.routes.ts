@@ -15,14 +15,6 @@ export const routes: Routes = [
     ],
     children: [
       {
-        path: 'examples',
-        title: 'Examples',
-        loadChildren: async () => {
-          return (await import('@lib/console-feature-examples'))
-            .consoleFeatureExamplesRoutes;
-        },
-      },
-      {
         path: 'lock',
         title: 'Locked session',
         canActivate: [guestOnlyGuard],

@@ -1,0 +1,19 @@
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light dark;
+
+  @include mat.theme(
+    (
+      color: (
+        'theme-type': color-scheme,
+        'primary': mat.$azure-palette,
+      ),
+      typography: (
+        'plain-family': (Roboto, sans-serif),
+        'brand-family': (Roboto, sans-serif),
+      ),
+      density: 0,
+    )
+  );
+}

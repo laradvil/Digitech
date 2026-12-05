@@ -68,10 +68,7 @@
     [options]="imageStore.items()"
     [(selectedUrl)]="form.imageUrl().value"
     [(selectedPath)]="form.imagePath().value"
-    [uploadImage]="onUploadImage"
-    (selectedDistinct)="form.imageUrl().markAsDirty()"
-    (add)="onAddImage($event)"
-    (remove)="onRemoveImage($event)"
+    (selectedDistinct)="form.imageUrl().markAsDirty(); form.imagePath().markAsDirty()"
   />
 
   <div class="border-outline-variant flex items-center gap-2.5 border-t pt-3">

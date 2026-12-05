@@ -61,9 +61,6 @@
       "@lib/console-feature-shell": [
         "./libs/console/feature/shell/src/index.ts"
       ],
-      "@lib/console-feature-examples": [
-        "./libs/console/feature/examples/src/index.ts"
-      ],
       "@lib/console-ui-image-presets": [
         "./libs/console/ui/image-presets/src/index.ts"
       ],
@@ -106,9 +103,6 @@
       ],
       "@lib/shared-ui-image-cropper/dialog": [
         "./libs/shared/ui/image-cropper/dialog/index.ts"
-      ],
-      "@lib/shared-ui-image-cropper/examples": [
-        "./libs/shared/ui/image-cropper/examples/index.ts"
       ]
     }
   },

@@ -11,7 +11,7 @@ The checklist is additive: completed items stay for auditability, and new work s
 ## Completed Baseline
 
 - [x] Angular 22 standalone application bootstrap and lazy terminal routing
-- [x] Responsive console shell with Orders, Products, Categories, Settings, and Examples routes
+- [x] Responsive console shell with Orders, Products, Categories, and Settings routes
 - [x] Categorized shared styles, Tailwind v4 bridge, Angular Material M3, and runtime density/accent tokens
 - [x] Loose/compact density and light/dark/system appearance preferences
 - [x] Mobile-first Tailwind breakpoints and shared design-system primitives/directives
@@ -90,6 +90,16 @@ Explore this as a reusable custom UI library after the current upload flow is st
 - [ ] Package the editor as a reusable UI library that accepts configuration and callbacks without depending on feature data-access implementations
 - [ ] Integrate the editor with product/category uploads and evaluate reuse in the QRIS gallery-image flow
 - [ ] Verify accessibility, reduced-motion behavior, responsive layouts, and stable geometry while processing/upload states change
+
+### Potential Follow-On — Shared Image Gallery
+
+Product and category image fields now select from existing presets only. The previous inline uploader has been removed. Consider a dedicated Images menu as the central place to manage reusable images; image-consuming flows should be able to upload a new image or select an existing gallery image without duplicating image-management UI.
+
+- [ ] Decide whether to add a dedicated Images route and navigation entry for the shared gallery
+- [ ] Provide a central gallery for browsing and managing uploaded images
+- [ ] Let product, category, and other image consumers choose an existing image or upload a new one through the shared image flow
+- [ ] Keep clearing an image from a record separate from deleting the shared gallery asset; define how references are handled before deletion
+- [ ] Decide whether image creation and removal remain available in individual selection dialogs or move to the gallery page
 
 ## Phase 7 — QRIS Payment Scanning
 

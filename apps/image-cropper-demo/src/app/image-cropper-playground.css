@@ -3,54 +3,29 @@
 }
 
 .pos-ic-playground {
-  --pos-ic-playground-border: var(--pos-ic-playground-border-color, #394151);
-  --pos-ic-playground-shadow: var(--pos-ic-playground-shadow-value, 0 12px 32px rgb(0 0 0 / 18%));
+  --pos-ic-playground-border: var(--pos-ic-playground-border-color, light-dark(#c4ccd7, #394151));
+  --pos-ic-playground-shadow: var(--pos-ic-playground-shadow-value, light-dark(0 12px 32px rgb(23 32 48 / 8%), 0 12px 32px rgb(0 0 0 / 18%)));
   --pos-ic-playground-font-mono: var(--pos-ic-playground-mono-font, ui-monospace, monospace);
-  --pos-ic-playground-error-light: var(--pos-ic-playground-error-color-light, #b42335);
-  --pos-ic-playground-error-dark: var(--pos-ic-playground-error-color-dark, #ff7785);
+  --pos-ic-playground-error: var(--pos-ic-playground-error-color, light-dark(#b42335, #ff7785));
   --pos-ic-playground-accent: var(--pos-ic-playground-accent-color, #65d9d0);
-  --pos-ic-playground-surface: var(--pos-ic-playground-surface-color, #121720);
-  --pos-ic-playground-text: var(--pos-ic-playground-text-color, #f4f6fb);
-  --pos-ic-playground-muted: var(--pos-ic-playground-muted-color, #b8c0ce);
-  --pos-ic-playground-outline: var(--pos-ic-playground-outline-color, #596579);
-  --pos-ic-playground-panel: var(--pos-ic-playground-panel-color, #1b222d);
-  --pos-ic-playground-panel-high: var(--pos-ic-playground-panel-high-color, #2a3340);
-  --pos-ic-playground-panel-low: var(--pos-ic-playground-panel-low-color, #161d27);
-  --pos-ic-playground-surface-variant: var(--pos-ic-playground-surface-variant-color, #303a48);
+  --pos-ic-playground-surface: var(--pos-ic-playground-surface-color, light-dark(#fff, #121720));
+  --pos-ic-playground-text: var(--pos-ic-playground-text-color, light-dark(#18202b, #f4f6fb));
+  --pos-ic-playground-muted: var(--pos-ic-playground-muted-color, light-dark(#586577, #b8c0ce));
+  --pos-ic-playground-outline: var(--pos-ic-playground-outline-color, light-dark(#8591a1, #596579));
+  --pos-ic-playground-panel: var(--pos-ic-playground-panel-color, light-dark(#f6f8fb, #1b222d));
+  --pos-ic-playground-panel-high: var(--pos-ic-playground-panel-high-color, light-dark(#e9eef4, #2a3340));
+  --pos-ic-playground-panel-low: var(--pos-ic-playground-panel-low-color, light-dark(#fff, #161d27));
+  --pos-ic-playground-surface-variant: var(--pos-ic-playground-surface-variant-color, light-dark(#e1e7ef, #303a48));
 
-  color-scheme: dark;
+  color-scheme: light dark;
 }
 
 .pos-ic-playground[data-demo-theme='light'] {
-  --pos-ic-playground-border: var(--pos-ic-playground-border-color, #c4ccd7);
-  --pos-ic-playground-shadow: var(--pos-ic-playground-shadow-value, 0 12px 32px rgb(23 32 48 / 8%));
-  --pos-ic-playground-surface: var(--pos-ic-playground-surface-color, #fff);
-  --pos-ic-playground-text: var(--pos-ic-playground-text-color, #18202b);
-  --pos-ic-playground-muted: var(--pos-ic-playground-muted-color, #586577);
-  --pos-ic-playground-outline: var(--pos-ic-playground-outline-color, #8591a1);
-  --pos-ic-playground-panel: var(--pos-ic-playground-panel-color, #f6f8fb);
-  --pos-ic-playground-panel-high: var(--pos-ic-playground-panel-high-color, #e9eef4);
-  --pos-ic-playground-panel-low: var(--pos-ic-playground-panel-low-color, #fff);
-  --pos-ic-playground-surface-variant: var(--pos-ic-playground-surface-variant-color, #e1e7ef);
-
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: light) {
-  .pos-ic-playground[data-demo-theme='system'] {
-    --pos-ic-playground-border: var(--pos-ic-playground-border-color, #c4ccd7);
-    --pos-ic-playground-shadow: var(--pos-ic-playground-shadow-value, 0 12px 32px rgb(23 32 48 / 8%));
-    --pos-ic-playground-surface: var(--pos-ic-playground-surface-color, #fff);
-    --pos-ic-playground-text: var(--pos-ic-playground-text-color, #18202b);
-    --pos-ic-playground-muted: var(--pos-ic-playground-muted-color, #586577);
-    --pos-ic-playground-outline: var(--pos-ic-playground-outline-color, #8591a1);
-    --pos-ic-playground-panel: var(--pos-ic-playground-panel-color, #f6f8fb);
-    --pos-ic-playground-panel-high: var(--pos-ic-playground-panel-high-color, #e9eef4);
-    --pos-ic-playground-panel-low: var(--pos-ic-playground-panel-low-color, #fff);
-    --pos-ic-playground-surface-variant: var(--pos-ic-playground-surface-variant-color, #e1e7ef);
-
-    color-scheme: light;
-  }
+.pos-ic-playground[data-demo-theme='dark'] {
+  color-scheme: dark;
 }
 .examples-page {
   display: flex;
@@ -120,8 +95,7 @@
   font-size: .875rem;
 }
 
-.text-muted,
-.section-heading p {
+.text-muted {
   color: var(--pos-ic-playground-muted);
 }
 
@@ -157,10 +131,6 @@
 
 .preview-heading {
   justify-content: space-between;
-}
-
-.action-row {
-  align-items: center;
 }
 
 .drop-zone {
@@ -388,11 +358,7 @@
   border: 1px solid var(--pos-ic-playground-border);
   border-radius: 0.75rem;
   background-color: var(--pos-ic-playground-panel-low);
-  background-image: linear-gradient(45deg, var(--pos-ic-playground-surface-variant) 25%, transparent 25%),
-    linear-gradient(-45deg, var(--pos-ic-playground-surface-variant) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, var(--pos-ic-playground-surface-variant) 75%),
-    linear-gradient(-45deg, transparent 75%, var(--pos-ic-playground-surface-variant) 75%);
-  background-position: 0 0, 0 0.5rem, 0.5rem -0.5rem, -0.5rem 0;
+  background-image: conic-gradient(var(--pos-ic-playground-surface-variant) 25%, transparent 0 50%, var(--pos-ic-playground-surface-variant) 0 75%, transparent 0);
   background-size: 1rem 1rem;
 }
 
@@ -401,10 +367,6 @@
   max-width: 100%;
   max-height: 24rem;
   object-fit: contain;
-}
-
-.result-details {
-  min-width: 0;
 }
 
 .metadata-grid {
@@ -429,7 +391,7 @@
 }
 
 .inline-error {
-  color: light-dark(var(--pos-ic-playground-error-light), var(--pos-ic-playground-error-dark));
+  color: var(--pos-ic-playground-error);
   font-size: 0.875rem;
 }
 

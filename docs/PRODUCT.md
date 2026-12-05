@@ -42,7 +42,6 @@ The application exposes two top-level route groups:
 | `/terminal/products` | Product catalog, filtering, grid/table layouts, and product editing | `libs/console/feature/products` |
 | `/terminal/product-categories` | Category browsing and category create/edit/delete workflows | `libs/console/feature/product-categories` |
 | `/terminal/settings` | Theme, density, accents, language, currency, lock screen, and transitions | `libs/console/feature/settings` |
-| `/examples` | Standalone console design-system/example surface | `libs/console/feature/examples` |
 
 The terminal route redirects `/terminal` to `/terminal/orders`. An unknown route in `apps/console/src/app/app.routes.ts` redirects to `/terminal`.
 
@@ -63,7 +62,7 @@ The shell navigation contains Orders, Products, Product Categories, and Settings
 
 The router is lazy where practical:
 
-- the Examples feature is loaded under `/examples`;
+- the cropper Playground runs in the standalone `apps/image-cropper-demo` application, outside the console route graph;
 - the Terminal shell is loaded under `/terminal`;
 - each active terminal feature is lazy-loaded beneath the shell.
 
@@ -322,7 +321,6 @@ The active console dependency graph is:
 - `libs/console/feature/products`;
 - `libs/console/feature/product-categories`;
 - `libs/console/feature/settings`;
-- `libs/console/feature/examples`;
 - active `libs/console/ui` libraries reached by those features;
 - `libs/shared/domain`;
 - `libs/shared/data-access`;

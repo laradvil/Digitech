@@ -38,12 +38,6 @@ export default defineConfig({
       '@lib/console-feature-shell': fileURLToPath(
         new URL('./libs/console/feature/shell/src/index.ts', import.meta.url),
       ),
-      '@lib/console-feature-examples': fileURLToPath(
-        new URL(
-          './libs/console/feature/examples/src/index.ts',
-          import.meta.url,
-        ),
-      ),
       '@lib/shared-data-access': fileURLToPath(
         new URL('./libs/shared/data-access/src/index.ts', import.meta.url),
       ),

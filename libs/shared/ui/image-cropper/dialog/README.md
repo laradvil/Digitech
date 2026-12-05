@@ -26,6 +26,6 @@ export class ProductEditor {
 
 The dialog uses a cropper-owned compact header and disables backdrop and Escape dismissal. Users close it with the header close or Cancel action; Apply returns the crop result. Clear releases the selected image and preview and returns to the upload view.
 
-The result contains a `Blob`, dimensions, format, aspect ratio, and shape selection. Press **Ctrl+Enter** to apply the current crop. The dialog owns and revokes its preview URL; consumers can create their own URL from the returned Blob and revoke it when finished.
+The result contains a `Blob`, dimensions, format, aspect ratio, and shape selection. Press **Enter** on the crop frame to update the result preview. Press **Ctrl+Enter** anywhere in the dialog to apply the current result; if the crop changed, the dialog refreshes the result before applying. The dialog owns and revokes its preview URL; consumers can create their own URL from the returned Blob and revoke it when finished.
 
 The workspace adapts to its available width. Desktop layouts show editor and output side by side; constrained layouts switch between Edit and Result tabs, with Edit selected initially. Cropping is manual: use **Update preview** after framing the image or changing settings, then Apply. The dialog supports drag/drop and file selection, touch editing, aspect presets, shape, format, and a shortcut reference.

@@ -27,7 +27,6 @@ import {
 } from '@lib/console-core';
 import {
   ImagePresetsStore,
-  ImageStorageRepo,
   ProductCategoriesStore,
   ProductStore,
 } from '@lib/console-data-access';
@@ -92,7 +91,6 @@ export class ProductDetailDialog {
   readonly store = inject(ProductStore);
   readonly catStore = inject(ProductCategoriesStore);
   readonly imageStore = inject(ImagePresetsStore);
-  readonly imageStorage = inject(ImageStorageRepo);
   readonly data = inject<ProductDetailDialogData>(MAT_DIALOG_DATA);
   readonly formModel = signal<FormModel>(this.getInitialFormValue());
   readonly loaderState = signal<'loading' | 'submitting' | 'removing' | null>(
@@ -205,9 +203,15 @@ export class ProductDetailDialog {
 
   protected async selectImage(): Promise<void> {
     const product = this.data.product;
-    const selectedUrl = this.formV().imageUrl ?? product?.imageUrl ?? '';
     const selectedImagePath =
-      this.formV().imagePath ?? product?.imagePath ?? selectedUrl;
+      this.formV().imagePath || product?.imagePath || '';
+    const selectedUrl =
+      this.formV().imageUrl ||
+      product?.imageUrl ||
+      this.imageStore
+        .items()
+        .find((image) => image.imagePath === selectedImagePath)?.url ||
+      selectedImagePath;
     const { ImagePickerDialog: Dialog } =
       await import('@lib/console-ui-image-presets');
     this.dialog
@@ -223,24 +227,18 @@ export class ProductDetailDialog {
             selectedImagePath,
             selectedUrl,
             images: this.imageStore.items(),
-            addImage: (url, label) => this.imageStore.addItem({ url, label }),
-            removeImage: async (url) => {
-              await this.imageStore.removeByUrl(url);
-            },
-            uploadImage: async (input, label, options) => {
-              const asset = await this.imageStorage.upload(input, options);
-              return this.imageStore.addItem({
-                label,
-                imagePath: asset.imagePath,
-                url: asset.previewUrl,
-              });
-            },
           },
         },
       )
       .afterClosed()
       .subscribe((result) => {
         if (!result) return;
+        if (
+          this.formV().imageUrl === result.selectedUrl &&
+          this.formV().imagePath === result.selectedImagePath
+        ) {
+          return;
+        }
         const image = this.form.imageUrl;
         image().value.set(result.selectedUrl);
         image().markAsDirty();

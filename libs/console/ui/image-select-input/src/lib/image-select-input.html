@@ -1,100 +1,80 @@
-<div>
-  @let image = selectedUrl;
-
-  <pos-console-ui-image-upload-control
-    [config]="editorConfig()"
-    [uploadImage]="uploadImage()"
-  />
-
-  <div class="mb-2 flex items-center justify-between">
-    <span class="text-sm font-semibold">
-      Choose image
-      <span class="font-normal opacity-70">(Optional)</span>
-    </span>
-    @if (image(); as url) {
-      <button
-        type="button"
-        matButton="text"
-        class="font-mono text-sm!"
-        style="--mat-button-text-container-height: 2rem"
-        (click)="onRemove(url)"
-      >
-        Remove
+<section class="image-select" aria-label="Choose an available image">
+  <div class="image-select__heading">
+    <div>
+      <h2>Choose image</h2>
+      <p>Select one of the images already in the library.</p>
+    </div>
+    @if (previewUrl() || selectedPath()) {
+      <button type="button" class="image-select__clear" (click)="clearSelection()">
+        Clear selection
       </button>
     }
   </div>
 
-  <div
-    class="bg-surface-container-high mb-6 grid max-h-48 grid-cols-5 gap-1.5 overflow-y-auto rounded-2xl p-2"
-  >
-    @let preview = image().trim();
-    @for (preset of options(); track $index) {
-      @if (!preset.url) {
+  <div class="image-select__selection">
+    @if (previewUrl()) {
+      <div class="image-select__preview">
+        <img [src]="previewUrl()" alt="Selected image preview" />
+      </div>
+      <div class="image-select__meta">
+        @if (selectedImage(); as image) {
+          <strong>{{ imageLabel(image) }}</strong>
+          <span>Added {{ image.createdAt | date: 'mediumDate' }}</span>
+        } @else {
+          <strong>Selected image</strong>
+        }
+        <div class="image-select__url">
+          <code [title]="imageReference()">{{ imageReference() }}</code>
+          <button
+            type="button"
+            matIconButton
+            matTooltip="Copy image URL"
+            aria-label="Copy image URL"
+            [disabled]="!imageReference()"
+            (click)="copyImageUrl()"
+          >
+            <mat-icon>content_copy</mat-icon>
+          </button>
+        </div>
+      </div>
+    } @else {
+      <div class="image-select__placeholder">
+        <mat-icon>image</mat-icon>
+      </div>
+      <div class="image-select__meta">
+        <strong>No image selected</strong>
+        <span>Choose an image from the available list.</span>
+      </div>
+    }
+  </div>
+
+  <div class="image-select__list" aria-label="Available images">
+    <button
+      type="button"
+      class="image-select__empty-choice"
+      aria-label="No image"
+      [attr.aria-pressed]="!selectedUrl() && !selectedPath()"
+      (click)="clearSelection()"
+    >
+      <mat-icon>hide_image</mat-icon>
+    </button>
+    @for (preset of options(); track preset.id) {
+      @let presetUrl = preset.url;
+      @if (presetUrl) {
+        @let presetLabel = imageLabel(preset);
+        @let presetPath = preset.imagePath ?? presetUrl;
         <button
           type="button"
-          (click)="clearSelection()"
-          class="border-surface-container-highest flex h-12 w-16 cursor-pointer items-center justify-center rounded-md border transition-colors"
-          [class.border-primary]="!preview"
-          [class.text-primary]="!preview"
-        >
-          <mat-icon>hide_image</mat-icon>
-        </button>
-      } @else {
-        @let presetPath = preset.imagePath ?? preset.url;
-        @let isSelected = selectedPath() === presetPath;
-        <button
-          type="button"
+          class="image-select__preset"
+          [attr.aria-label]="presetLabel"
+          [attr.aria-pressed]="selectedPath() === presetPath"
+          [class.image-select__preset--selected]="selectedPath() === presetPath"
+          [matTooltip]="presetLabel"
           (click)="selectPreset(preset)"
-          [matTooltip]="preset.label"
-          class="h-12 w-16 cursor-pointer overflow-hidden rounded-md border-2 transition-all"
-          [class.border-transparent]="!isSelected"
-          [class.border-primary]="isSelected"
-          [class.scale-105]="isSelected"
         >
-          <img
-            [src]="preset.url"
-            [alt]="preset.label"
-            class="h-full w-full object-cover"
-          />
+          <img [src]="presetUrl" [alt]="presetLabel" />
         </button>
       }
     }
-    <button
-      type="button"
-      matButton="tonal"
-      class="add-image-button w-16"
-      matTooltip="Add new image"
-      (click)="onAdd()"
-    >
-      <mat-icon matIconPrefix>add</mat-icon>
-    </button>
   </div>
-
-  <mat-form-field
-    appearance="outline"
-    subscriptSizing="dynamic"
-    class="pos-form-field w-full"
-    #urlInputView
-  >
-    @let url = selectedUrl();
-    <mat-label>Image URL (Click to copy)</mat-label>
-    <input
-      matInput
-      readonly
-      [value]="url"
-      class="font-mono! text-xs!"
-      placeholder="No image selected."
-    />
-    <button
-      matSuffix
-      matIconButton
-      type="button"
-      aria-label="Clear input"
-      style="--mat-icon-button-container-shape: 0px"
-      matTooltip="Copy image's URL"
-      [disabled]="!url"
-    >
-      <mat-icon>content_copy</mat-icon>
-    </button>
-  </mat-form-field>
-</div>
+</section>

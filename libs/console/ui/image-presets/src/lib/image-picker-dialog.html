@@ -1,18 +1,14 @@
 <pos-console-ui-dialog-shell
   (closeDialog)="dialogRef.close()"
-  [dialogTitle]="title()"
-  dialogSubtitle="Pick your image"
+  [dialogTitle]="data.title ?? 'Choose image'"
+  [dialogSubtitle]="data.subtitle ?? 'Select an image already in the gallery'"
   iconName="image"
   tone="info"
 >
   <pos-console-ui-image-select-input
-    [options]="images()"
-    [(selectedUrl)]="formModel"
+    [options]="data.images"
+    [(selectedUrl)]="selectedUrl"
     [(selectedPath)]="selectedPath"
-    [uploadImage]="onUploadImage"
-    (selectedDistinct)="form().markAsDirty()"
-    (add)="onAddImage($event)"
-    (remove)="onRemoveImage($event)"
   />
   <div class="mt-4 flex items-center justify-end gap-3">
     <button

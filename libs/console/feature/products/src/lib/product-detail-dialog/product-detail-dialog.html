@@ -1,15 +1,22 @@
 <ng-template #imagePreview>
   <div class="relative h-52 w-full shrink-0 bg-slate-950 sm:h-60">
-    <img
-      [src]="
-        form.imageUrl().value() ||
-        data.product?.imageUrl ||
-        form.imagePath().value() ||
-        data.product?.imagePath
-      "
-      [alt]="data.product?.name ?? form.imageUrl().value()"
-      class="size-full object-cover opacity-80"
-    />
+    @let productImage =
+      form.imageUrl().value() ||
+      data.product?.imageUrl ||
+      form.imagePath().value() ||
+      data.product?.imagePath;
+    @if (productImage) {
+      <img
+        [src]="productImage"
+        [alt]="data.product?.name ?? form.imageUrl().value()"
+        class="size-full object-cover opacity-80"
+      />
+    } @else {
+      <div class="text-slate-400 absolute inset-0 grid place-content-center justify-items-center gap-2">
+        <mat-icon class="size-12! text-5xl!">add_photo_alternate</mat-icon>
+        <span class="text-xs font-semibold tracking-wide">No product image</span>
+      </div>
+    }
     <div
       class="from-surface-container absolute inset-0 bg-linear-to-t via-black/45 to-black/30"
     ></div>
@@ -25,7 +32,7 @@
       <button
         type="button"
         (click)="selectImage()"
-        aria-label="Close modal"
+        aria-label="Choose product image"
         class="flex size-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/60 text-white backdrop-blur-md transition-colors hover:bg-black/80"
       >
         <mat-icon>edit</mat-icon>

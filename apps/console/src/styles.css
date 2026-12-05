@@ -11,7 +11,7 @@
  * Console scrollbars
  * --------------------------------------------------------------------------
  * The shell scrolls inside <mat-sidenav-content> (hidden in shell.css), but
- * standalone routes such as /examples scroll the document. Hide that scrollbar
+ * standalone routes may scroll the document. Hide that scrollbar
  * too so every route transition keeps the exact same content width instead of
  * gaining/losing a gutter. Wheel, touch and keyboard scrolling are unaffected.
  * ========================================================================== */
