@@ -30,39 +30,46 @@
       </div>
     }
 
-    <div posCyberSurface="panel" class="flex flex-col gap-2">
-      <span
-        class="text-on-surface-variant font-mono text-[11px] font-bold tracking-widest uppercase"
-      >
-        Line Items ({{ order.items.length }})
-      </span>
-      <ul class="divide-outline-variant divide-y">
-        @for (item of order.items; track item.productId) {
-          <li class="flex items-start justify-between gap-3 py-2">
-            <div class="min-w-0">
-              <p class="text-on-surface truncate text-sm font-semibold">
-                {{ item.name }}
-              </p>
-              <p class="text-on-surface-variant font-mono text-xs">
-                {{ item.unitPrice | posCurrency }} × {{ item.quantity }}
-              </p>
-              @if (item.note) {
-                <p
-                  class="mt-0.5 text-xs"
-                  [posTone]="'radiance'"
-                  style="color: var(--pos-on-tone-container)"
-                >
-                  Note: "{{ item.note }}"
+    <mat-expansion-panel
+      class="rounded-panel border-outline-variant border"
+      [expanded]="order.items.length <= 3"
+    >
+      <mat-expansion-panel-header>
+        <mat-panel-title>Line Items ({{ order.items.length }})</mat-panel-title>
+      </mat-expansion-panel-header>
+      <ng-template matExpansionPanelContent>
+        <ul
+          class="divide-outline-variant m-0 max-h-80 list-none divide-y overflow-y-auto p-0"
+        >
+          @for (item of order.items; track item.productId) {
+            <li class="flex items-start justify-between gap-3 py-2">
+              <div class="min-w-0">
+                <p class="text-on-surface truncate text-sm font-semibold">
+                  {{ item.name }}
                 </p>
-              }
-            </div>
-            <span class="text-on-surface shrink-0 font-mono text-sm font-bold">
-              {{ item.subtotal | posCurrency }}
-            </span>
-          </li>
-        }
-      </ul>
-    </div>
+                <p class="text-on-surface-variant font-mono text-xs">
+                  {{ item.unitPrice | posCurrency }} × {{ item.quantity }}
+                </p>
+                @if (item.note) {
+                  <p
+                    class="mt-0.5 text-xs"
+                    [posTone]="'radiance'"
+                    style="color: var(--pos-on-tone-container)"
+                  >
+                    Note: "{{ item.note }}"
+                  </p>
+                }
+              </div>
+              <span
+                class="text-on-surface shrink-0 font-mono text-sm font-bold"
+              >
+                {{ item.subtotal | posCurrency }}
+              </span>
+            </li>
+          }
+        </ul>
+      </ng-template>
+    </mat-expansion-panel>
 
     <div posCyberSurface="panel" class="space-y-1.5 font-mono text-xs">
       <div class="text-on-surface-variant flex justify-between">

@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatExpansionModule } from '@angular/material/expansion';
 import { MatIcon } from '@angular/material/icon';
 import { LocalizationService, PosCurrencyPipe } from '@lib/console-core';
 import type {
@@ -30,6 +31,7 @@ import {
     DatePipe,
     DialogShell,
     MatButtonModule,
+    MatExpansionModule,
     MatIcon,
     PosCurrencyPipe,
     PosCyberSurfaceDirective,
