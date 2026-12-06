@@ -28,6 +28,13 @@
   gap: 1rem;
 }
 
+.gallery-inspector--sheet {
+  grid-column: auto;
+  position: static;
+  max-height: min(85dvh, 52rem);
+  overflow-y: auto;
+}
+
 .gallery-tag-filter {
   display: grid;
   min-height: 2.75rem;
@@ -569,7 +576,7 @@
 .gallery-item__selected-mark {
   position: absolute;
   top: 0.55rem;
-  right: 0.55rem;
+  left: 0.55rem;
   display: grid;
   width: 1.6rem;
   height: 1.6rem;
@@ -1057,6 +1064,10 @@
 
   .gallery-inspector {
     grid-column: auto;
+  }
+
+  .gallery-layout > .gallery-inspector {
+    display: none;
   }
 }
 

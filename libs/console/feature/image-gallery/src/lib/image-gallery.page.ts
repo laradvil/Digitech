@@ -1,19 +1,22 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   DestroyRef,
   ElementRef,
   computed,
+  effect,
   inject,
   signal,
+  TemplateRef,
   viewChild,
 } from '@angular/core';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { NotificationService } from '@lib/console-core';
+import { BreakpointService, NotificationService } from '@lib/console-core';
 import {
   ImagePresetsStore,
   ImageStorageRepo,
@@ -90,12 +93,15 @@ const REFERENCE_PAGE_SIZE = 100;
     MatIconModule,
     MatProgressBarModule,
     MatTooltipModule,
+    NgTemplateOutlet,
     PageHeader,
     PosCyberSurfaceDirective,
   ],
 })
 export class ImageGalleryPage {
   private readonly destroyRef = inject(DestroyRef);
+  private readonly bottomSheet = inject(MatBottomSheet);
+  private readonly breakpoint = inject(BreakpointService);
   private readonly dialog = inject(MatDialog);
   private readonly cropper = inject(ImageCropperDialogService);
   private readonly notify = inject(NotificationService);
@@ -107,6 +113,9 @@ export class ImageGalleryPage {
   readonly store = inject(ImagePresetsStore);
   private readonly fileInput =
     viewChild<ElementRef<HTMLInputElement>>('fileInput');
+  private readonly inspectorSheetTemplate =
+    viewChild<TemplateRef<unknown>>('inspectorTemplate');
+  readonly inspectorSheetOpen = signal(false);
 
   readonly tagFilter = signal<GalleryTagSelection>({ kind: 'all' });
   readonly tags = signal<ImageTag[]>([]);
@@ -209,7 +218,13 @@ export class ImageGalleryPage {
 
   constructor() {
     void this.loadTags();
+    effect(() => {
+      if (this.breakpoint.md() && this.inspectorSheetOpen()) {
+        this.closeInspectorSheet();
+      }
+    });
     this.destroyRef.onDestroy(() => {
+      if (this.inspectorSheetOpen()) this.bottomSheet.dismiss();
       for (const controller of this.controllers.values()) controller.abort();
       this.controllers.clear();
     });
@@ -227,6 +242,25 @@ export class ImageGalleryPage {
   selectImage(id: string): void {
     this.selectedImageId.set(id);
     this.tagToAdd.set('');
+    if (!this.breakpoint.md()) this.openInspectorSheet();
+  }
+
+  closeInspectorSheet(): void {
+    if (this.inspectorSheetOpen()) this.bottomSheet.dismiss();
+  }
+
+  private openInspectorSheet(): void {
+    const template = this.inspectorSheetTemplate();
+    if (!template || this.inspectorSheetOpen()) return;
+
+    const ref = this.bottomSheet.open(template, {
+      ariaLabel: 'Selected image details',
+      panelClass: 'gallery-inspector-sheet-container',
+    });
+    this.inspectorSheetOpen.set(true);
+    ref.afterDismissed().subscribe(() => {
+      this.inspectorSheetOpen.set(false);
+    });
   }
 
   isTagFilterSelected(id: string): boolean {

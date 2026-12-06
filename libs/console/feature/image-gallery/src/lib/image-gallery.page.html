@@ -378,139 +378,165 @@
       }
     </main>
 
-    <aside
-      posCyberSurface="card"
-      class="gallery-inspector"
-      aria-label="Selected image details"
-    >
-      @if (selectedImage(); as image) {
-        <div class="gallery-inspector__heading">
-          <span>ASSET INSPECTOR</span>
-          <mat-icon>tune</mat-icon>
-        </div>
-        <div class="gallery-inspector__preview">
-          @if (!imageErrors().has(image.id)) {
-            <img
-              [src]="image.url"
-              [alt]="imageName(image)"
-              (error)="onImageError(image.id)"
-            />
-          } @else {
-            <mat-icon>broken_image</mat-icon>
-          }
-          <span class="gallery-inspector__badge">
-            <mat-icon>check_circle</mat-icon>
-            ACTIVE PREVIEW
-          </span>
-        </div>
-        <div class="gallery-inspector__details">
-          <span class="gallery-inspector__kind">
-            <mat-icon>{{
-              image.imagePath?.startsWith('mock/images/')
-                ? 'cloud_upload'
-                : 'auto_awesome'
-            }}</mat-icon>
-            {{
-              image.imagePath?.startsWith('mock/images/')
-                ? 'MY UPLOAD'
-                : 'SEED LIBRARY'
-            }}
-          </span>
-          <h2 [title]="imageName(image)">{{ imageName(image) }}</h2>
-          <div class="gallery-inspector__field">
-            <span>FILE REFERENCE</span>
-            <code [title]="image.imagePath ?? image.url">{{
-              image.imagePath ?? image.url
-            }}</code>
-          </div>
-          <div class="gallery-inspector__field">
-            <span>IMAGE TAGS</span>
-            <div class="gallery-image-tags">
-              @for (tag of assignedTags(image); track tag.id) {
-                <button
-                  type="button"
-                  class="gallery-image-tag"
-                  [style.--tag-color]="tag.color"
-                  [disabled]="isUpdatingImageTags()"
-                  [attr.aria-label]="'Remove ' + tag.name + ' tag from image'"
-                  (click)="removeTagFromImage(image, tag.id)"
-                >
-                  {{ tag.name }}
-                  <mat-icon>close</mat-icon>
-                </button>
-              } @empty {
-                <span class="gallery-image-tags__empty">No tags assigned</span>
-              }
-            </div>
-            <div class="gallery-tag-assignment">
-              <select
-                aria-label="Select a tag to add"
-                [value]="tagToAdd()"
-                [disabled]="
-                  availableTags(image).length === 0 || isUpdatingImageTags()
-                "
-                (change)="setTagToAdd($event)"
-              >
-                <option value="">
-                  {{
-                    availableTags(image).length > 0
-                      ? 'Choose a tag...'
-                      : tags().length > 0
-                        ? 'All tags assigned'
-                        : 'Create a tag first'
-                  }}
-                </option>
-                @for (tag of availableTags(image); track tag.id) {
-                  <option [value]="tag.id">{{ tag.name }}</option>
-                }
-              </select>
+    <ng-container [ngTemplateOutlet]="inspectorTemplate"></ng-container>
+    <ng-template #inspectorTemplate>
+      <aside
+        posCyberSurface="card"
+        class="gallery-inspector"
+        [class.gallery-inspector--sheet]="inspectorSheetOpen()"
+        aria-label="Selected image details"
+      >
+        @if (selectedImage(); as image) {
+          <div class="gallery-inspector__heading">
+            <span>ASSET INSPECTOR</span>
+            @if (inspectorSheetOpen()) {
               <button
                 type="button"
-                matButton="outlined"
-                [disabled]="
-                  !tagToAdd() ||
-                  isUpdatingImageTags() ||
-                  availableTags(image).length === 0
-                "
-                (click)="addTagToImage(image)"
+                matIconButton
+                aria-label="Close image inspector"
+                (click)="closeInspectorSheet()"
               >
-                Add tag
+                <mat-icon>close</mat-icon>
               </button>
-            </div>
-            @if (tags().length === 0) {
-              <p class="gallery-tag-assignment__hint">
-                Create a tag from the sidebar to make it available here.
-              </p>
+            } @else {
+              <mat-icon>tune</mat-icon>
             }
           </div>
-          <div class="gallery-inspector__field">
-            <span>ADDED</span>
-            <code>{{ image.createdAt | date: 'medium' }}</code>
+          <div class="gallery-inspector__preview">
+            @if (!imageErrors().has(image.id)) {
+              <img
+                [src]="image.url"
+                [alt]="imageName(image)"
+                (error)="onImageError(image.id)"
+              />
+            } @else {
+              <mat-icon>broken_image</mat-icon>
+            }
+            <span class="gallery-inspector__badge">
+              <mat-icon>check_circle</mat-icon>
+              ACTIVE PREVIEW
+            </span>
           </div>
-        </div>
-        <div class="gallery-inspector__actions">
-          <button type="button" matButton="filled" (click)="cropImage(image)">
-            <mat-icon>crop</mat-icon>
-            Crop / resize
-          </button>
-          <button
-            type="button"
-            matButton="outlined"
-            class="gallery-inspector__remove"
-            (click)="removeImage(image)"
-          >
-            <mat-icon>delete_outline</mat-icon>
-            Remove from gallery
-          </button>
-        </div>
-      } @else {
-        <div class="gallery-inspector__empty">
-          <mat-icon>image</mat-icon>
-          <h2>Select an image</h2>
-          <p>Choose an asset to preview its details and available actions.</p>
-        </div>
-      }
-    </aside>
+          <div class="gallery-inspector__details">
+            <span class="gallery-inspector__kind">
+              <mat-icon>{{
+                image.imagePath?.startsWith('mock/images/')
+                  ? 'cloud_upload'
+                  : 'auto_awesome'
+              }}</mat-icon>
+              {{
+                image.imagePath?.startsWith('mock/images/')
+                  ? 'MY UPLOAD'
+                  : 'SEED LIBRARY'
+              }}
+            </span>
+            <h2 [title]="imageName(image)">{{ imageName(image) }}</h2>
+            <div class="gallery-inspector__field">
+              <span>FILE REFERENCE</span>
+              <code [title]="image.imagePath ?? image.url">{{
+                image.imagePath ?? image.url
+              }}</code>
+            </div>
+            <div class="gallery-inspector__field">
+              <span>IMAGE TAGS</span>
+              <div class="gallery-image-tags">
+                @for (tag of assignedTags(image); track tag.id) {
+                  <button
+                    type="button"
+                    class="gallery-image-tag"
+                    [style.--tag-color]="tag.color"
+                    [disabled]="isUpdatingImageTags()"
+                  >
+                    {{ tag.name }}
+                    <mat-icon
+                      class="cursor-pointer"
+                      [attr.aria-label]="
+                        'Remove ' + tag.name + ' tag from image'
+                      "
+                      [matTooltip]="'Remove ' + tag.name + ' tag from image'"
+                      (click)="removeTagFromImage(image, tag.id)"
+                    >
+                      close
+                    </mat-icon>
+                  </button>
+                } @empty {
+                  <span class="gallery-image-tags__empty"
+                    >No tags assigned</span
+                  >
+                }
+              </div>
+              <div class="gallery-tag-assignment">
+                <select
+                  aria-label="Select a tag to add"
+                  [value]="tagToAdd()"
+                  [disabled]="
+                    availableTags(image).length === 0 || isUpdatingImageTags()
+                  "
+                  (change)="setTagToAdd($event)"
+                >
+                  <option value="">
+                    {{
+                      availableTags(image).length > 0
+                        ? 'Choose a tag...'
+                        : tags().length > 0
+                          ? 'All tags assigned'
+                          : 'Create a tag first'
+                    }}
+                  </option>
+                  @for (tag of availableTags(image); track tag.id) {
+                    <option [value]="tag.id">{{ tag.name }}</option>
+                  }
+                </select>
+                <button
+                  type="button"
+                  matIconButton
+                  aria-label="Add tag to image"
+                  matTooltip="Add tag"
+                  [disabled]="
+                    !tagToAdd() ||
+                    isUpdatingImageTags() ||
+                    availableTags(image).length === 0
+                  "
+                  (click)="addTagToImage(image)"
+                >
+                  <mat-icon>add</mat-icon>
+                </button>
+              </div>
+              @if (tags().length === 0) {
+                <p class="gallery-tag-assignment__hint">
+                  Create a tag from the sidebar to make it available here.
+                </p>
+              }
+            </div>
+            <div class="gallery-inspector__field">
+              <span>ADDED</span>
+              <code>{{ image.createdAt | date: 'medium' }}</code>
+            </div>
+          </div>
+          <div class="gallery-inspector__actions">
+            <button type="button" matButton="filled" (click)="cropImage(image)">
+              <mat-icon>crop</mat-icon>
+              Crop / resize
+            </button>
+            <button
+              type="button"
+              matButton="outlined"
+              class="gallery-inspector__remove"
+              (click)="removeImage(image)"
+            >
+              <mat-icon>delete_outline</mat-icon>
+              Remove from gallery
+            </button>
+          </div>
+        } @else {
+          <div class="gallery-inspector__empty">
+            <mat-icon>image</mat-icon>
+            <h2>Select an image</h2>
+            <p>Choose an asset to preview its details and available actions.</p>
+          </div>
+        }
+      </aside>
+    </ng-template>
   </div>
 </div>
 
