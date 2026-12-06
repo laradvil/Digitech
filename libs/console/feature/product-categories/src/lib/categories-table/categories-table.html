@@ -113,7 +113,7 @@
       <mat-header-row *matHeaderRowDef="displayedColumns" />
       <mat-row
         matRipple
-        (click)="selectedId.set(row.id)"
+        (click)="selectedId.set(row.id); categorySelected.emit(row)"
         *matRowDef="let row; columns: displayedColumns"
         [class.selected-table-row]="selected === row.id && onEdit"
         class="cursor-pointer transition-colors"

@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIcon } from '@angular/material/icon';
@@ -104,6 +104,9 @@ export class SettingsPage {
   protected readonly lockscreen = inject(LockScreenService);
   protected readonly i18n = inject(LocalizationService);
   protected readonly transitions = inject(RouteTransitionService);
+  protected readonly inactivityTimeout = signal(
+    Number(localStorage.getItem('console.inactivityTimeoutMinutes')) || 15,
+  );
 
   protected readonly accentPresets = Object.values(ACCENT_PRESETS);
   protected readonly accentRoles = ACCENT_ROLE_OPTIONS;
@@ -163,5 +166,11 @@ export class SettingsPage {
   protected toggleTransitions(): void {
     const enabled = this.transitions.toggleEnabled();
     this.notify.info(`Route transitions ${enabled ? 'enabled' : 'disabled'}.`);
+  }
+
+  protected onInactivityTimeoutChange(minutes: number): void {
+    this.inactivityTimeout.set(minutes);
+    localStorage.setItem('console.inactivityTimeoutMinutes', String(minutes));
+    this.notify.info(`Inactivity lock set to ${minutes} minutes.`);
   }
 }

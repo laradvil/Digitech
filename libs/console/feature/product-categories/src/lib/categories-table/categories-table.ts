@@ -1,4 +1,4 @@
-import { Component, input, model } from '@angular/core';
+import { Component, input, model, output } from '@angular/core';
 import { MatRipple } from '@angular/material/core';
 import { MatIcon } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
@@ -22,6 +22,7 @@ export class CategoriesTable {
   readonly categories = input.required<ProductCategory[]>();
   readonly selectedId = model<string>();
   readonly editMode = model(false);
+  readonly categorySelected = output<ProductCategory>();
 
   readonly displayedColumns = ['category', 'code', 'visual', 'skus', 'status'];
 

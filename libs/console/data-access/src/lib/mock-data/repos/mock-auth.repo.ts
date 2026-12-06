@@ -40,6 +40,12 @@ export class MockAuthRepo extends AuthRepo {
     this.signInAs(userId);
   }
 
+  async signUp(handle: string): Promise<User> {
+    const user = this.db.createUser(handle, 'CASHIER');
+    this.signInAs(user.id);
+    return user;
+  }
+
   // Mock only (not part of the AuthRepository contract) ----------------------
 
   signInAs(userId: Id): void {

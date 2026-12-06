@@ -4,6 +4,7 @@ import {
   effect,
   inject,
   model,
+  output,
   signal,
 } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
@@ -69,6 +70,8 @@ export class CategoryForm {
   private readonly notify = inject(NotificationService);
 
   readonly category = model.required<ProductCategory | null>();
+  readonly saved = output<void>();
+  readonly cancelled = output<void>();
   readonly editMode = computed(() => Boolean(this.category()?.id));
   readonly formModel = signal<FormValue>(this.#getDefaultValue());
   readonly isSubmitting = signal(false);
@@ -128,6 +131,7 @@ export class CategoryForm {
         this.category.set(resp);
         this.notify.success('Item added successfully!');
       }
+      this.saved.emit();
     } catch (err) {
       this.notify.error(err);
     } finally {

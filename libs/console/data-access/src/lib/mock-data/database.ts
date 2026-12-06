@@ -46,6 +46,7 @@ import {
   PaymentSchema,
   ReceiptSchema,
   TransactionSchema,
+  UserSchema,
   parseQrisPayload,
 } from '@lib/shared-domain';
 import { ObjectUtil } from '@lib/shared-utils';
@@ -157,6 +158,38 @@ export class MockDatabase {
 
   getUser(id: Id): User {
     return this.ctx.getUser(id);
+  }
+
+  createUser(handle: string, role: User['role'] = 'CASHIER'): User {
+    const normalized = handle.trim();
+    if (normalized.length < 2 || normalized.length > 32) {
+      throw new RepositoryError(
+        'VALIDATION',
+        'Handle must be between 2 and 32 characters',
+      );
+    }
+    if (
+      this.users.some(
+        (user) =>
+          user.handle.toLocaleLowerCase() === normalized.toLocaleLowerCase(),
+      )
+    ) {
+      throw new RepositoryError(
+        'CONFLICT',
+        'A mock user with that handle already exists',
+      );
+    }
+    const user = UserSchema.parse({
+      id: this.ctx.nextId('u'),
+      handle: normalized,
+      role,
+      avatarUrl: null,
+      bio: null,
+      createdAt: this.ctx.now(),
+    });
+    this.users.push(user);
+    this.ctx.persist();
+    return ObjectUtil.copy(user);
   }
 
   // ===========================================================================

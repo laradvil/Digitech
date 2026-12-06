@@ -1,10 +1,18 @@
-import { DatePipe } from '@angular/common';
-import { Component, computed, inject, input, model, output } from '@angular/core';
 import { Clipboard } from '@angular/cdk/clipboard';
+import { DatePipe } from '@angular/common';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  model,
+  output,
+} from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltip } from '@angular/material/tooltip';
+import { Router } from '@angular/router';
 import type { ImagePreset } from '@lib/shared-domain';
 
 @Component({
@@ -14,6 +22,7 @@ import type { ImagePreset } from '@lib/shared-domain';
   imports: [DatePipe, MatIcon, MatIconButton, MatTooltip],
 })
 export class ImageSelectInput {
+  private readonly router = inject(Router);
   private readonly clipboard = inject(Clipboard);
   private readonly snackBar = inject(MatSnackBar);
   readonly options = input.required<readonly ImagePreset[]>();

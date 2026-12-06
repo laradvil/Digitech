@@ -8,7 +8,7 @@
       posInteractiveCard
       [selected]="isSelected"
       [posCascadeItem]="i"
-      (click)="selectedId.set(cat.id)"
+      (click)="selectedId.set(cat.id); categorySelected.emit(cat)"
       [style.border-color]="isSelected ? cat.color : null"
       [style.box-shadow]="
         isSelected

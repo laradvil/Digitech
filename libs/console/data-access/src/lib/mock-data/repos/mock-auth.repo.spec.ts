@@ -47,4 +47,28 @@ describe('MockAuthRepo session transitions', () => {
 
     expect(TestBed.inject(MockAuthRepo).currentUser()).toBeNull();
   });
+
+  it('creates a cashier signup, persists it, and rejects duplicate handles', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideConsoleData({
+          mode: 'mock',
+          latencyMs: 0,
+          persistDb: true,
+          persistUser: true,
+          initialUserId: null,
+        }),
+      ],
+    });
+    const auth = TestBed.inject(MockAuthRepo);
+
+    const created = await auth.signUp('Night Cashier');
+    expect(created.role).toBe('CASHIER');
+    expect(auth.currentUser()?.id).toBe(created.id);
+    expect(
+      auth.mockUsers().some((user) => user.handle === 'Night Cashier'),
+    ).toBe(true);
+
+    await expect(auth.signUp('night cashier')).rejects.toBeDefined();
+  });
 });

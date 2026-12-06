@@ -1,5 +1,13 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  signal,
+  TemplateRef,
+  viewChild,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import {
   BreakpointService,
@@ -57,6 +65,11 @@ export class ProductCategoriesPage {
   private readonly notify = inject(NotificationService);
   readonly transitions = inject(RouteTransitionService);
   readonly store = inject(ProductCategoriesStore);
+  private readonly dialog = inject(MatDialog);
+  private readonly categoryEditorTemplate = viewChild<TemplateRef<unknown>>(
+    'categoryEditorTemplate',
+  );
+  private categoryEditorDialog?: MatDialogRef<unknown>;
 
   readonly totalItems = this.store.total;
 
@@ -100,12 +113,14 @@ export class ProductCategoriesPage {
   selectCategory(cat: ProductCategory): void {
     this.selectedCategoryId.set(cat.id);
     this.editMode.set(true);
+    if (!this.bp.lg()) this.openCategoryEditor();
   }
 
   enterCreateMode(): void {
     this.cachedPrevious = this.selectedCategory();
     this.selectedCategoryId.set('');
     this.editMode.set(false);
+    if (!this.bp.lg()) this.openCategoryEditor();
   }
 
   cancelCreateMode(): void {
@@ -114,6 +129,31 @@ export class ProductCategoriesPage {
       this.selectCategory(previousSelected);
     }
     this.cachedPrevious = null;
+  }
+
+  openCategoryEditor(): void {
+    const template = this.categoryEditorTemplate();
+    if (this.categoryEditorDialog || !template) return;
+    this.categoryEditorDialog = this.dialog.open(template, {
+      width: 'min(680px, 96vw)',
+      maxWidth: '96vw',
+      maxHeight: '92vh',
+      panelClass: 'pos-cyber-dialog',
+      backdropClass: 'pos-dialog-backdrop-blur',
+      ariaLabel: this.editMode() ? 'Edit category' : 'Create category',
+      autoFocus: 'first-tabbable',
+    });
+    this.categoryEditorDialog.afterClosed().subscribe(() => {
+      this.categoryEditorDialog = undefined;
+      if (this.editMode()) {
+        const selected = this.selectedCategory();
+        if (selected) this.selectedCategoryId.set(selected.id);
+      }
+    });
+  }
+
+  closeCategoryEditor(): void {
+    this.categoryEditorDialog?.close();
   }
 
   async deleteSelectedCategory(): Promise<void> {

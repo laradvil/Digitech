@@ -1,7 +1,7 @@
 @let q = store.query();
 @let categories = store.items();
 
-<div class="flex flex-col gap-section">
+<div class="gap-section flex flex-col">
   <pos-page-header
     title="Product Categories"
     subtitle="Configure POS routing, icons, accent colors, and category visibility."
@@ -21,9 +21,9 @@
     </div>
   </pos-page-header>
 
-  <div class="flex flex-col items-start gap-section lg:flex-row">
-    <section class="flex w-full min-w-0 flex-col gap-gap lg:flex-1">
-      <div posCyberSurface="panel" class="flex flex-col gap-gap">
+  <div class="gap-section flex flex-col items-start lg:flex-row">
+    <section class="gap-gap flex w-full min-w-0 flex-col lg:flex-1">
+      <div posCyberSurface="panel" class="gap-gap flex flex-col">
         <pos-console-ui-simple-search
           iconName="search"
           placeholder="Filter by category name, POS code, or printer route..."
@@ -32,7 +32,7 @@
           (clear)="store.patchQuery({ search: '' })"
         />
 
-        <div class="flex flex-wrap items-center justify-between gap-gap-sm">
+        <div class="gap-gap-sm flex flex-wrap items-center justify-between">
           <pos-console-ui-filter-pill
             class="min-w-0 flex-1"
             inputLabel="Select category"
@@ -70,24 +70,26 @@
       } @else if (viewLayout() === 'grid') {
         <pos-console-feature-product-categories-grid
           [categories]="categories"
-          [(selectedId)]="selectedCategoryId"
-          [(editMode)]="editMode"
+          [selectedId]="selectedCategoryId()"
+          [editMode]="editMode()"
+          (categorySelected)="selectCategory($event)"
         />
       } @else {
         <pos-console-feature-product-categories-table
           [categories]="categories"
-          [(selectedId)]="selectedCategoryId"
-          [(editMode)]="editMode"
+          [selectedId]="selectedCategoryId()"
+          [editMode]="editMode()"
+          (categorySelected)="selectCategory($event)"
         />
       }
     </section>
 
     <aside
-      class="w-full shrink-0 lg:sticky lg:top-[84px] lg:w-[420px] xl:w-[440px]"
+      class="hidden w-full shrink-0 lg:sticky lg:top-[84px] lg:block lg:w-[420px] xl:w-[440px]"
     >
       <div
         posCyberSurface="card"
-        class="relative flex flex-col gap-gap shadow-2"
+        class="gap-gap shadow-2 relative flex flex-col"
       >
         <div
           class="border-outline-variant flex items-center justify-between gap-4 border-b pb-4"
@@ -150,3 +152,33 @@
     </aside>
   </div>
 </div>
+
+<ng-template #categoryEditorTemplate>
+  <section
+    class="pos-cyber-dialog p-card flex max-h-[92vh] flex-col gap-4 overflow-y-auto"
+    role="dialog"
+    aria-label="Category editor"
+  >
+    <header
+      class="border-outline-variant flex items-center justify-between border-b pb-3"
+    >
+      <h2 class="font-display text-on-surface text-lg font-bold">
+        {{ editMode() ? 'Edit Category' : 'Add New Category' }}
+      </h2>
+      <button
+        type="button"
+        matIconButton
+        aria-label="Close category editor"
+        (click)="closeCategoryEditor()"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    </header>
+    <pos-console-feature-product-category-form
+      [category]="selectedCategory()"
+      (categoryChange)="$event && selectCategory($event)"
+      (saved)="closeCategoryEditor()"
+      (cancelled)="closeCategoryEditor()"
+    />
+  </section>
+</ng-template>

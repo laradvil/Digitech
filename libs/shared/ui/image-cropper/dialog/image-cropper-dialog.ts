@@ -23,6 +23,8 @@ import { MatTooltip } from '@angular/material/tooltip';
 import {
   ImageCropper,
   type ImageCroppedEvent,
+  type CropperPosition,
+  type ImageTransform,
   type OutputFormat,
 } from '@lib/shared-ui-image-cropper';
 
@@ -47,6 +49,14 @@ export interface ImageCropperDialogResult {
 
 export type ImageCropperDialogView = 'edit' | 'result';
 
+interface EditorHistoryEntry {
+  readonly aspectRatio: number | null;
+  readonly roundCropper: boolean;
+  readonly format: OutputFormat;
+  readonly transform: ImageTransform;
+  readonly cropper: CropperPosition;
+}
+
 interface AspectRatioChoice {
   readonly label: string;
   readonly ratio: number | null;
@@ -59,7 +69,13 @@ const ASPECT_RATIOS: readonly AspectRatioChoice[] = [
   { label: 'Landscape · 4:3', ratio: 4 / 3 },
   { label: 'Widescreen · 16:9', ratio: 16 / 9 },
 ];
-const OUTPUT_FORMATS: readonly OutputFormat[] = ['png', 'jpeg', 'webp', 'bmp', 'ico'];
+const OUTPUT_FORMATS: readonly OutputFormat[] = [
+  'png',
+  'jpeg',
+  'webp',
+  'bmp',
+  'ico',
+];
 
 @Component({
   selector: 'pos-image-cropper-dialog',
@@ -89,12 +105,16 @@ export class ImageCropperDialog {
   readonly workspace = viewChild<ElementRef<HTMLElement>>('workspace');
 
   protected readonly title = this.data.dialogTitle ?? 'Crop image';
-  protected readonly currentFile = signal<File | null>(this.data.imageFile ?? null);
+  protected readonly currentFile = signal<File | null>(
+    this.data.imageFile ?? null,
+  );
   protected readonly aspectRatio = signal<number | null>(
     this.data.aspectRatio === undefined ? 1 : this.data.aspectRatio,
   );
   protected readonly roundCropper = signal(this.data.roundCropper ?? false);
   protected readonly format = signal<OutputFormat>(this.data.format ?? 'png');
+  protected readonly transform = signal<ImageTransform>({});
+  protected readonly history = signal<EditorHistoryEntry[]>([]);
   protected readonly result = signal<ImageCroppedEvent | null>(null);
   protected readonly resultDirty = signal(true);
   protected readonly cropperReady = signal(false);
@@ -133,7 +153,8 @@ export class ImageCropperDialog {
     });
     effect(() => {
       const cropper = this.cropper();
-      const busy = cropper?.isCropAnimating() === true || cropper?.isCropping() === true;
+      const busy =
+        cropper?.isCropAnimating() === true || cropper?.isCropping() === true;
       this.busy.set(busy);
     });
     this.destroyRef.onDestroy(() => {
@@ -220,20 +241,72 @@ export class ImageCropperDialog {
   }
 
   setAspectRatio(value: unknown): void {
+    this.recordHistory();
     this.aspectRatio.set(value === 'free' ? null : Number(value));
     this.markResultDirty();
   }
 
   toggleShape(round: boolean): void {
     if (this.roundCropper() === round) return;
+    this.recordHistory();
     this.roundCropper.set(round);
     this.markResultDirty();
   }
 
   setFormat(value: unknown): void {
     if (!isOutputFormat(value)) return;
+    this.recordHistory();
     this.format.set(value);
     this.markResultDirty();
+  }
+
+  flipHorizontal(): void {
+    this.recordHistory();
+    const current = this.transform();
+    this.transform.set({ ...current, flipH: !current.flipH });
+    this.markResultDirty();
+  }
+
+  flipVertical(): void {
+    this.recordHistory();
+    const current = this.transform();
+    this.transform.set({ ...current, flipV: !current.flipV });
+    this.markResultDirty();
+  }
+
+  resetAdjustments(): void {
+    this.recordHistory();
+    this.transform.set({});
+    this.cropper()?.resetCropper();
+    this.markResultDirty();
+  }
+
+  undo(): void {
+    const entry = this.history().at(-1);
+    if (!entry) return;
+    this.history.update((items) => items.slice(0, -1));
+    this.aspectRatio.set(entry.aspectRatio);
+    this.roundCropper.set(entry.roundCropper);
+    this.format.set(entry.format);
+    this.transform.set(entry.transform);
+    this.cropper()?.cropper.set(entry.cropper);
+    this.markResultDirty();
+  }
+
+  private recordHistory(): void {
+    const cropper = this.cropper()?.cropper();
+    this.history.update((items) => [
+      ...items.slice(-19),
+      {
+        aspectRatio: this.aspectRatio(),
+        roundCropper: this.roundCropper(),
+        format: this.format(),
+        transform: { ...this.transform() },
+        cropper: cropper
+          ? { ...cropper }
+          : { x1: -100, y1: -100, x2: 10000, y2: 10000 },
+      },
+    ]);
   }
 
   clearImage(): void {
@@ -287,7 +360,8 @@ export class ImageCropperDialog {
     if (
       target.closest(
         'button, input, select, textarea, [contenteditable="true"], [role="combobox"]',
-      ) || target.closest('.pos-ic-frame')
+      ) ||
+      target.closest('.pos-ic-frame')
     ) {
       return;
     }
@@ -330,7 +404,9 @@ export class ImageCropperDialog {
 }
 
 function isOutputFormat(value: unknown): value is OutputFormat {
-  return typeof value === 'string' && OUTPUT_FORMATS.includes(value as OutputFormat);
+  return (
+    typeof value === 'string' && OUTPUT_FORMATS.includes(value as OutputFormat)
+  );
 }
 
 interface CropperShortcutsData {
@@ -344,26 +420,64 @@ interface CropperShortcutsData {
     <div class="pos-cropper-shortcuts">
       <div class="pos-cropper-shortcuts__heading">
         <h2 mat-dialog-title>{{ data.dialogTitle }}</h2>
-        <button matIconButton type="button" aria-label="Close shortcuts" (click)="close()">
+        <button
+          matIconButton
+          type="button"
+          aria-label="Close shortcuts"
+          (click)="close()"
+        >
           <mat-icon>close</mat-icon>
         </button>
       </div>
       <dl>
         @for (shortcut of data.shortcuts; track shortcut[0]) {
-          <div><dt>{{ shortcut[0] }}</dt><dd>{{ shortcut[1] }}</dd></div>
+          <div>
+            <dt>{{ shortcut[0] }}</dt>
+            <dd>{{ shortcut[1] }}</dd>
+          </div>
         }
       </dl>
     </div>
   `,
-  styles: [`
-    .pos-cropper-shortcuts { padding: 1.25rem; color: var(--pos-ic-dialog-text, #f4f6fb); }
-    .pos-cropper-shortcuts__heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
-    .pos-cropper-shortcuts h2 { margin:0; font-size:1.125rem; font-weight:700; }
-    .pos-cropper-shortcuts dl { display:grid; gap:.75rem; margin:1rem 0 0; }
-    .pos-cropper-shortcuts dl div { display:flex; justify-content:space-between; gap:1rem; border-bottom:1px solid var(--pos-ic-dialog-border, #394151); padding-bottom:.5rem; }
-    .pos-cropper-shortcuts dt { font-weight:600; }
-    .pos-cropper-shortcuts dd { margin:0; color:var(--pos-ic-dialog-muted, #b8c0ce); text-align:right; }
-  `],
+  styles: [
+    `
+      .pos-cropper-shortcuts {
+        padding: 1.25rem;
+        color: var(--pos-ic-dialog-text, #f4f6fb);
+      }
+      .pos-cropper-shortcuts__heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      .pos-cropper-shortcuts h2 {
+        margin: 0;
+        font-size: 1.125rem;
+        font-weight: 700;
+      }
+      .pos-cropper-shortcuts dl {
+        display: grid;
+        gap: 0.75rem;
+        margin: 1rem 0 0;
+      }
+      .pos-cropper-shortcuts dl div {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        border-bottom: 1px solid var(--pos-ic-dialog-border, #394151);
+        padding-bottom: 0.5rem;
+      }
+      .pos-cropper-shortcuts dt {
+        font-weight: 600;
+      }
+      .pos-cropper-shortcuts dd {
+        margin: 0;
+        color: var(--pos-ic-dialog-muted, #b8c0ce);
+        text-align: right;
+      }
+    `,
+  ],
   imports: [MatIcon, MatIconButton],
 })
 class CropperShortcutsDialog {

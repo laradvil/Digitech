@@ -27,7 +27,44 @@
           Sign out
         </button>
       }
+      @if (!auth.currentUser()) {
+        <button
+          type="button"
+          matButton="outlined"
+          [disabled]="unlocking()"
+          (click)="signUpMode.set(!signUpMode())"
+        >
+          {{ signUpMode() ? 'Use existing user' : 'Sign up' }}
+        </button>
+      }
     </div>
+    @if (signUpMode() && !auth.currentUser()) {
+      <form
+        class="bg-surface-container border-outline-variant flex max-w-sm items-end gap-2 rounded-2xl border p-3"
+        (submit)="signUp($event)"
+      >
+        <mat-form-field
+          appearance="outline"
+          subscriptSizing="dynamic"
+          class="flex-1"
+        >
+          <mat-label>Mock handle</mat-label>
+          <input
+            matInput
+            [value]="signUpHandle()"
+            (input)="signUpHandle.set($any($event.target).value)"
+            maxlength="32"
+          />
+        </mat-form-field>
+        <button
+          type="submit"
+          matButton="filled"
+          [disabled]="signUpHandle().trim().length < 2 || unlocking()"
+        >
+          Create cashier
+        </button>
+      </form>
+    }
     @if (unlockError(); as error) {
       <p class="text-error max-w-sm text-right text-sm" role="alert">
         {{ error }}
@@ -43,13 +80,13 @@
     [canUnlock]="!!selectedUserId()"
     (unlockRequested)="unlockScreen()"
   >
-    @if (true) {
+    @if (lockscreenPrefs.showGrid()) {
       <pos-shared-ui-cyber-grid-bg
         lockscreen-background-layer
         [config]="gridConfig()"
       />
     }
-    @if (true) {
+    @if (lockscreenPrefs.showGlobe()) {
       <pos-shared-ui-cyber-globe
         lockscreen-background
         [config]="globeConfig()"

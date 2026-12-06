@@ -1,4 +1,4 @@
-import { Component, input, model } from '@angular/core';
+import { Component, input, model, output } from '@angular/core';
 import { MatCard } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
 import { ProductCategory } from '@lib/shared-domain';
@@ -25,6 +25,7 @@ export class CategoriesGrid {
   readonly categories = input.required<ProductCategory[]>();
   readonly selectedId = model<string>();
   readonly editMode = model(false);
+  readonly categorySelected = output<ProductCategory>();
 
   hexToRgba(hex: string, alpha: number): string {
     return StringUtil.hexToRgba(hex, alpha);

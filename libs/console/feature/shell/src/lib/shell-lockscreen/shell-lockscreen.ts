@@ -9,11 +9,16 @@ import {
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
-import { LocalizationService, ThemeService } from '@lib/console-core';
-import { MockAuthRepo } from '@lib/console-data-access';
+import {
+  LocalizationService,
+  LockScreenService,
+  ThemeService,
+} from '@lib/console-core';
+import { MockAuthRepo, OrderStore } from '@lib/console-data-access';
 import { Lockscreen, LockscreenConfig } from '@lib/console-ui-lockscreen';
 import {
   CyberGlobe,
@@ -61,6 +66,7 @@ export const LOCKSCREEN_LOCATIONS = [
     Lockscreen,
     MatButtonModule,
     MatFormFieldModule,
+    MatInputModule,
     MatSelectModule,
     TranslocoDirective,
   ],
@@ -68,7 +74,9 @@ export const LOCKSCREEN_LOCATIONS = [
 export class ShellLockscreen {
   protected readonly i18n = inject(LocalizationService);
   protected readonly theme = inject(ThemeService);
+  protected readonly lockscreenPrefs = inject(LockScreenService);
   protected readonly auth = inject(MockAuthRepo);
+  protected readonly orders = inject(OrderStore, { optional: true });
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly mockUsers = this.auth.mockUsers();
@@ -78,9 +86,18 @@ export class ShellLockscreen {
   protected readonly unlockFading = signal(false);
   protected readonly unlockWidgetsFading = signal(false);
   protected readonly unlockError = signal<string | null>(null);
+  protected readonly signUpMode = signal(false);
+  protected readonly signUpHandle = signal('');
   readonly unlockedDone = output<void>();
 
-  protected readonly activeOrders = computed(() => []);
+  protected readonly activeOrders = computed(() =>
+    this.auth.currentUser()?.role === 'CASHIER' && this.orders
+      ? this.orders
+          .items()
+          .filter((order) => order.status === 'PENDING')
+          .slice(0, 5)
+      : [],
+  );
   protected readonly lockscreenConfig = computed<LockscreenConfig>(() => {
     const isSignedIn = this.auth.currentUser() !== null;
 
@@ -102,7 +119,12 @@ export class ShellLockscreen {
       shiftSalesToday: this.i18n.t('shell.lockscreen.shiftSalesToday'),
       paidOrdersLabel: this.i18n.t('shell.lockscreen.paidOrders'),
       averageTicketLabel: this.i18n.t('shell.lockscreen.averageTicket'),
-      queueItems: [],
+      queueItems: this.activeOrders().map((order) => ({
+        id: order.id,
+        title: `Order ${order.id}`,
+        detail: `${order.items.length} item${order.items.length === 1 ? '' : 's'}`,
+        status: order.status,
+      })),
       queueEmptyTitle: this.i18n.t('shell.lockscreen.queueEmpty'),
       queueEmptyDescription: this.i18n.t(
         'shell.lockscreen.queueEmptyDescription',
@@ -111,9 +133,21 @@ export class ShellLockscreen {
       projectedBackgroundOrder: 10,
 
       appearance: this.theme.resolved(),
-      showQueueWidget: true,
-      showShiftSummaryWidget: true,
-      // shiftSummary: {}
+      showQueueWidget: this.lockscreenPrefs.showQueue(),
+      showShiftSummaryWidget: this.lockscreenPrefs.showShiftSummary(),
+      shiftSummary:
+        this.auth.currentUser() && this.orders
+          ? {
+              cashierName: this.auth.currentUser()?.handle ?? 'Cashier',
+              sales: this.orders.stats().totalVolume,
+              completedOrders: this.orders.stats().completed,
+              averageTicket:
+                this.orders.stats().completed > 0
+                  ? this.orders.stats().totalVolume /
+                    this.orders.stats().completed
+                  : 0,
+            }
+          : undefined,
     };
   });
 
@@ -175,6 +209,27 @@ export class ShellLockscreen {
   protected switchMockUser(userId: string): void {
     this.selectedUserId.set(userId);
     this.unlockError.set(null);
+  }
+
+  protected async signUp(event?: Event): Promise<void> {
+    event?.preventDefault();
+    const handle = this.signUpHandle().trim();
+    if (!handle || this.unlocking()) return;
+    this.unlockError.set(null);
+    this.unlocking.set(true);
+    try {
+      await this.auth.signUp(handle);
+      await this.router.navigateByUrl('/terminal/orders');
+      if (!this.destroyRef.destroyed) this.unlockedDone.emit();
+    } catch (error) {
+      this.unlockError.set(
+        error instanceof Error
+          ? error.message
+          : 'Could not create mock account.',
+      );
+    } finally {
+      this.unlocking.set(false);
+    }
   }
 
   protected async signOut(): Promise<void> {

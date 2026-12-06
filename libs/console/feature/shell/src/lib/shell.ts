@@ -1,4 +1,10 @@
-import { Component, computed, inject, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  HostListener,
+  inject,
+  viewChild,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
@@ -52,6 +58,29 @@ export class Shell {
   private readonly lockState = createShellLockState(this.auth.currentUser);
   protected readonly isLocked = this.lockState.isLocked;
   protected readonly sidenav = viewChild.required(MatSidenav);
+  private lastActivityAt = Date.now();
+  private readonly inactivityTimer = globalThis.setInterval(() => {
+    const stored = Number(
+      localStorage.getItem('console.inactivityTimeoutMinutes'),
+    );
+    const timeoutMinutes = Number.isFinite(stored) && stored > 0 ? stored : 15;
+    if (Date.now() - this.lastActivityAt >= timeoutMinutes * 60_000) {
+      this.lockState.lock();
+      this.lastActivityAt = Date.now();
+    }
+  }, 30_000);
+
+  constructor() {
+    globalThis.addEventListener?.('beforeunload', () => {
+      globalThis.clearInterval(this.inactivityTimer);
+    });
+  }
+
+  @HostListener('document:pointerdown')
+  @HostListener('document:keydown')
+  protected recordActivity(): void {
+    this.lastActivityAt = Date.now();
+  }
   protected readonly navItems = computed<readonly NavItem[]>(() => {
     const items: readonly NavItem[] = [
       {
@@ -82,7 +111,7 @@ export class Shell {
         path: '/terminal/settings',
         labelKey: 'shell.nav.settings',
         icon: 'settings',
-        roles: ['ADMIN', 'OWNER', 'CASHIER'],
+        roles: ['ADMIN', 'OWNER'],
       },
     ];
     const role = this.auth.currentUser()?.role;
