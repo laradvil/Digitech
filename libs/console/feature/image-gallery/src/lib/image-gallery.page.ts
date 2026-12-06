@@ -15,18 +15,19 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { NotificationService } from '@lib/console-core';
 import {
-  ImageFolderRepo,
   ImagePresetsStore,
   ImageStorageRepo,
+  ImageTagRepo,
   ProductCategoryRepo,
   ProductRepo,
 } from '@lib/console-data-access';
 import type { ConfirmDialogData } from '@lib/console-ui-confirmation-dialog';
 import {
   DEFAULT_IMAGE_EDITOR_CONFIG,
+  DEFAULT_IMAGE_TAG_COLOR,
   ImageEditorConfigSchema,
   MAX_SOURCE_IMAGE_BYTES,
-  type ImageFolder,
+  type ImageTag,
   type ImagePreset,
   type ImageUploadInput,
   type ImageUploadOptions,
@@ -45,10 +46,9 @@ import { firstValueFrom } from 'rxjs';
 
 import {
   filterGalleryImages,
-  getGalleryFolderId,
   getGalleryImageName,
   isUploadedGalleryImage,
-  type GalleryFolderSelection,
+  type GalleryTagSelection,
 } from './image-gallery.helpers';
 
 type GalleryLayout = 'grid' | 'list';
@@ -63,7 +63,7 @@ type UploadStatus =
 interface UploadTask {
   readonly id: string;
   readonly file: File;
-  readonly folderId?: string;
+  readonly tagIds: readonly string[];
   readonly status: UploadStatus;
   readonly progress: number;
   readonly error?: string;
@@ -99,7 +99,7 @@ export class ImageGalleryPage {
   private readonly dialog = inject(MatDialog);
   private readonly cropper = inject(ImageCropperDialogService);
   private readonly notify = inject(NotificationService);
-  private readonly imageFolderRepo = inject(ImageFolderRepo);
+  private readonly imageTagRepo = inject(ImageTagRepo);
   private readonly imageStorage = inject(ImageStorageRepo);
   private readonly productRepo = inject(ProductRepo);
   private readonly categoryRepo = inject(ProductCategoryRepo);
@@ -108,12 +108,16 @@ export class ImageGalleryPage {
   private readonly fileInput =
     viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
-  readonly folder = signal<GalleryFolderSelection>({ kind: 'all' });
-  readonly folders = signal<ImageFolder[]>([]);
-  readonly folderFormOpen = signal(false);
-  readonly newFolderName = signal('');
-  readonly folderError = signal<string | null>(null);
-  readonly isCreatingFolder = signal(false);
+  readonly tagFilter = signal<GalleryTagSelection>({ kind: 'all' });
+  readonly tags = signal<ImageTag[]>([]);
+  readonly tagFormOpen = signal(false);
+  readonly newTagName = signal('');
+  readonly newTagColor = signal(DEFAULT_IMAGE_TAG_COLOR);
+  readonly tagError = signal<string | null>(null);
+  readonly isCreatingTag = signal(false);
+  readonly isUpdatingTagColor = signal(false);
+  readonly tagToAdd = signal('');
+  readonly isUpdatingImageTags = signal(false);
   readonly search = signal('');
   readonly layout = signal<GalleryLayout>('grid');
   readonly selectedImageId = signal<string | null>(null);
@@ -124,22 +128,27 @@ export class ImageGalleryPage {
   private readonly controllers = new Map<string, AbortController>();
 
   readonly images = computed(() =>
-    filterGalleryImages(this.store.items(), this.folder(), this.search()),
+    filterGalleryImages(
+      this.store.items(),
+      this.tagFilter(),
+      this.search(),
+      this.tags(),
+    ),
   );
-  readonly folderCounts = computed(() => {
+  readonly tagCounts = computed(() => {
     const counts = new Map<string, number>();
     for (const image of this.store.items()) {
-      const folderId = getGalleryFolderId(image);
-      if (folderId) counts.set(folderId, (counts.get(folderId) ?? 0) + 1);
+      if (!image.url?.trim()) continue;
+      for (const tagId of image.tagIds ?? []) {
+        counts.set(tagId, (counts.get(tagId) ?? 0) + 1);
+      }
     }
     return counts;
   });
-  readonly selectedFolderName = computed(() => {
-    const selected = this.folder();
-    if (selected.kind === 'custom') {
-      return (
-        this.folders().find((item) => item.id === selected.id)?.name ?? 'Folder'
-      );
+  readonly selectedTagName = computed(() => {
+    const selected = this.tagFilter();
+    if (selected.kind === 'tag') {
+      return this.tags().find((tag) => tag.id === selected.id)?.name ?? 'Tag';
     }
     switch (selected.kind) {
       case 'all':
@@ -148,13 +157,13 @@ export class ImageGalleryPage {
         return 'My uploads';
       case 'library':
         return 'Seed library';
-      case 'unfiled':
-        return 'Unfiled';
+      case 'untagged':
+        return 'Untagged';
     }
   });
-  readonly uploadDestinationName = computed(() => {
-    const selected = this.folder();
-    return selected.kind === 'custom' ? this.selectedFolderName() : 'Unfiled';
+  readonly uploadTagName = computed(() => {
+    const selected = this.tagFilter();
+    return selected.kind === 'tag' ? this.selectedTagName() : 'Untagged';
   });
   readonly selectedImage = computed(
     () =>
@@ -167,21 +176,29 @@ export class ImageGalleryPage {
       this.store.items().filter((image) => Boolean(image.url?.trim())).length,
   );
   readonly uploadCount = computed(
-    () => this.store.items().filter(isUploadedGalleryImage).length,
-  );
-  readonly libraryCount = computed(
-    () =>
-      this.store.items().filter((image) => !isUploadedGalleryImage(image))
-        .length,
-  );
-  readonly unfiledUploadCount = computed(
     () =>
       this.store
         .items()
         .filter(
           (image) =>
-            isUploadedGalleryImage(image) && !getGalleryFolderId(image),
+            Boolean(image.url?.trim()) && isUploadedGalleryImage(image),
         ).length,
+  );
+  readonly libraryCount = computed(
+    () =>
+      this.store
+        .items()
+        .filter(
+          (image) =>
+            Boolean(image.url?.trim()) && !isUploadedGalleryImage(image),
+        ).length,
+  );
+  readonly untaggedImageCount = computed(
+    () =>
+      this.store
+        .items()
+        .filter((image) => Boolean(image.url?.trim()) && !image.tagIds?.length)
+        .length,
   );
   readonly finishedUploadCount = computed(
     () =>
@@ -191,7 +208,7 @@ export class ImageGalleryPage {
   );
 
   constructor() {
-    void this.loadFolders();
+    void this.loadTags();
     this.destroyRef.onDestroy(() => {
       for (const controller of this.controllers.values()) controller.abort();
       this.controllers.clear();
@@ -200,63 +217,140 @@ export class ImageGalleryPage {
 
   readonly imageName = getGalleryImageName;
 
-  selectFolder(folder: GalleryFolderSelection): void {
-    this.folder.set(folder);
+  selectTagFilter(selection: GalleryTagSelection): void {
+    this.tagFilter.set(selection);
     this.selectedImageId.set(null);
+    this.tagToAdd.set('');
   }
 
-  isFolderSelected(id: string): boolean {
-    const selected = this.folder();
-    return selected.kind === 'custom' && selected.id === id;
+  selectImage(id: string): void {
+    this.selectedImageId.set(id);
+    this.tagToAdd.set('');
   }
 
-  folderCount(id: string): number {
-    return this.folderCounts().get(id) ?? 0;
+  isTagFilterSelected(id: string): boolean {
+    const selected = this.tagFilter();
+    return selected.kind === 'tag' && selected.id === id;
   }
 
-  openFolderForm(): void {
-    this.newFolderName.set('');
-    this.folderError.set(null);
-    this.folderFormOpen.set(true);
+  tagCount(id: string): number {
+    return this.tagCounts().get(id) ?? 0;
   }
 
-  closeFolderForm(): void {
-    this.folderFormOpen.set(false);
-    this.folderError.set(null);
+  openTagForm(): void {
+    this.newTagName.set('');
+    this.newTagColor.set(DEFAULT_IMAGE_TAG_COLOR);
+    this.tagError.set(null);
+    this.tagFormOpen.set(true);
   }
 
-  setNewFolderName(event: Event): void {
+  closeTagForm(): void {
+    this.tagFormOpen.set(false);
+    this.tagError.set(null);
+  }
+
+  setNewTagName(event: Event): void {
     const target = event.target;
     if (target instanceof HTMLInputElement) {
-      this.newFolderName.set(target.value);
-      this.folderError.set(null);
+      this.newTagName.set(target.value);
+      this.tagError.set(null);
     }
   }
 
-  async createFolder(event: Event): Promise<void> {
-    event.preventDefault();
-    const name = this.newFolderName().trim();
-    if (!name || this.isCreatingFolder()) return;
+  setNewTagColor(event: Event): void {
+    const target = event.target;
+    if (target instanceof HTMLInputElement) {
+      this.newTagColor.set(target.value);
+    }
+  }
 
-    this.isCreatingFolder.set(true);
-    this.folderError.set(null);
+  async createTag(event: Event): Promise<void> {
+    event.preventDefault();
+    const name = this.newTagName().trim();
+    if (!name || this.isCreatingTag()) return;
+
+    this.isCreatingTag.set(true);
+    this.tagError.set(null);
     try {
-      const folder = await this.imageFolderRepo.create({ name });
-      this.folders.update((folders) =>
-        [...folders, folder].sort((a, b) => a.name.localeCompare(b.name)),
+      const tag = await this.imageTagRepo.create({
+        name,
+        color: this.newTagColor(),
+      });
+      this.tags.update((tags) =>
+        [...tags, tag].sort((a, b) => a.name.localeCompare(b.name)),
       );
-      this.selectFolder({ kind: 'custom', id: folder.id });
-      this.folderFormOpen.set(false);
-      this.newFolderName.set('');
-      this.notify.success(`Created folder "${folder.name}".`);
+      this.selectTagFilter({ kind: 'tag', id: tag.id });
+      this.tagFormOpen.set(false);
+      this.newTagName.set('');
+      this.newTagColor.set(DEFAULT_IMAGE_TAG_COLOR);
+      this.notify.success(`Created tag "${tag.name}".`);
     } catch (error) {
-      this.folderError.set(
-        error instanceof Error ? error.message : 'Could not create folder.',
+      this.tagError.set(
+        error instanceof Error ? error.message : 'Could not create tag.',
       );
       this.notify.error(error);
     } finally {
-      this.isCreatingFolder.set(false);
+      this.isCreatingTag.set(false);
     }
+  }
+
+  async updateTagColor(tag: ImageTag, event: Event): Promise<void> {
+    const target = event.target;
+    if (
+      !(target instanceof HTMLInputElement) ||
+      target.value === tag.color ||
+      this.isUpdatingTagColor()
+    ) {
+      return;
+    }
+
+    this.isUpdatingTagColor.set(true);
+    try {
+      const updated = await this.imageTagRepo.updateColor(tag.id, {
+        color: target.value,
+      });
+      this.tags.update((tags) =>
+        tags.map((current) => (current.id === updated.id ? updated : current)),
+      );
+    } catch (error) {
+      this.notify.error(error);
+    } finally {
+      this.isUpdatingTagColor.set(false);
+    }
+  }
+
+  assignedTags(image: ImagePreset): ImageTag[] {
+    const assignedIds = new Set(image.tagIds ?? []);
+    return this.tags().filter((tag) => assignedIds.has(tag.id));
+  }
+
+  availableTags(image: ImagePreset): ImageTag[] {
+    const assignedIds = new Set(image.tagIds ?? []);
+    return this.tags().filter((tag) => !assignedIds.has(tag.id));
+  }
+
+  setTagToAdd(event: Event): void {
+    const target = event.target;
+    if (target instanceof HTMLSelectElement) this.tagToAdd.set(target.value);
+  }
+
+  async addTagToImage(image: ImagePreset): Promise<void> {
+    const tagId = this.tagToAdd();
+    if (!tagId || image.tagIds?.includes(tagId) || this.isUpdatingImageTags()) {
+      return;
+    }
+
+    if (await this.updateImageTags(image, [...(image.tagIds ?? []), tagId])) {
+      this.tagToAdd.set('');
+    }
+  }
+
+  async removeTagFromImage(image: ImagePreset, tagId: string): Promise<void> {
+    if (this.isUpdatingImageTags()) return;
+    await this.updateImageTags(
+      image,
+      (image.tagIds ?? []).filter((id) => id !== tagId),
+    );
   }
 
   setSearch(event: Event): void {
@@ -397,7 +491,7 @@ export class ImageGalleryPage {
       progress: 0,
       error: undefined,
     });
-    void this.processUpload(taskId, task.file, task.folderId);
+    void this.processUpload(taskId, task.file, task.tagIds);
   }
 
   removeUpload(taskId: string): void {
@@ -423,26 +517,25 @@ export class ImageGalleryPage {
     }
     if (imageFiles.length === 0) return;
 
-    const selectedFolder = this.folder();
-    const folderId =
-      selectedFolder.kind === 'custom' ? selectedFolder.id : undefined;
+    const selectedTag = this.tagFilter();
+    const tagIds = selectedTag.kind === 'tag' ? [selectedTag.id] : [];
     const tasks = imageFiles.map((file): UploadTask => ({
       id: crypto.randomUUID(),
       file,
-      ...(folderId ? { folderId } : {}),
+      tagIds,
       status: 'queued',
       progress: 0,
     }));
     this.uploads.update((current) => [...current, ...tasks]);
     for (const task of tasks) {
-      void this.processUpload(task.id, task.file, task.folderId);
+      void this.processUpload(task.id, task.file, task.tagIds);
     }
   }
 
   private async processUpload(
     taskId: string,
     file: File,
-    folderId?: string,
+    tagIds: readonly string[],
   ): Promise<void> {
     const controller = new AbortController();
     this.controllers.set(taskId, controller);
@@ -462,7 +555,6 @@ export class ImageGalleryPage {
       this.updateUpload(taskId, { status: 'uploading', progress: 55 });
       const options: ImageUploadOptions = {
         signal: controller.signal,
-        ...(folderId ? { folderId } : {}),
         onProgress: (progress) =>
           this.updateForUploadProgress(taskId, progress),
       };
@@ -471,6 +563,7 @@ export class ImageGalleryPage {
       const image = await this.store.addItem({
         label: asset.fileName,
         imagePath: asset.imagePath,
+        tagIds: [...tagIds],
         url: asset.previewUrl,
       });
       this.selectedImageId.set(image.id);
@@ -529,9 +622,26 @@ export class ImageGalleryPage {
     );
   }
 
-  private async loadFolders(): Promise<void> {
+  private async updateImageTags(
+    image: ImagePreset,
+    tagIds: readonly string[],
+  ): Promise<boolean> {
+    this.isUpdatingImageTags.set(true);
     try {
-      this.folders.set(await this.imageFolderRepo.list());
+      await this.store.updateTags(image.id, { tagIds: [...tagIds] });
+      this.notify.success('Image tags updated.');
+      return true;
+    } catch (error) {
+      this.notify.error(error);
+      return false;
+    } finally {
+      this.isUpdatingImageTags.set(false);
+    }
+  }
+
+  private async loadTags(): Promise<void> {
+    try {
+      this.tags.set(await this.imageTagRepo.list());
     } catch (error) {
       this.notify.error(error);
     }

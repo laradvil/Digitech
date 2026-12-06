@@ -2,8 +2,10 @@ import { parseOrThrow, RepositoryError } from '@lib/shared-data-access';
 import type {
   ColorPreset,
   Id,
+  ImageTag,
   ImagePreset,
   ImagePresetInput,
+  ImagePresetTagsInput,
   PaginatedImagePresets,
   PosIcon,
   Query,
@@ -11,7 +13,10 @@ import type {
 } from '@lib/shared-domain';
 import {
   ColorPresetSchema,
+  IdSchema,
   ImagePresetInputSchema,
+  ImagePresetSchema,
+  ImagePresetTagsInputSchema,
   PosIconSchema,
   QuerySchema,
 } from '@lib/shared-domain';
@@ -40,9 +45,14 @@ export class MockPresetsCollection {
     return paginate(sorted, q.pageIndex, q.pageSize);
   }
 
-  addImage(input: ImagePresetInput, actor: User | null): ImagePreset {
+  addImage(
+    input: ImagePresetInput,
+    actor: User | null,
+    tags: readonly ImageTag[],
+  ): ImagePreset {
     this.ctx.requireManagement(actor);
     const validated = parseOrThrow(ImagePresetInputSchema, input);
+    this.requireKnownTags(validated.tagIds ?? [], tags);
     const normalizedUrl = validated.url?.trim() ?? '';
     const exists = this.images.some(
       (x) =>
@@ -63,12 +73,46 @@ export class MockPresetsCollection {
     return ObjectUtil.copy(created);
   }
 
+  updateImageTags(
+    id: Id,
+    input: ImagePresetTagsInput,
+    actor: User | null,
+    tags: readonly ImageTag[],
+  ): ImagePreset {
+    this.ctx.requireManagement(actor);
+    const validatedId = parseOrThrow(IdSchema, id);
+    const validatedInput = parseOrThrow(ImagePresetTagsInputSchema, input);
+    this.requireKnownTags(validatedInput.tagIds, tags);
+    const current = this.ctx.must(this.images, validatedId, 'ImagePreset');
+    const updated = ImagePresetSchema.parse({
+      ...current,
+      tagIds: validatedInput.tagIds,
+    });
+    this.images = this.images.map((image) =>
+      image.id === validatedId ? updated : image,
+    );
+    this.ctx.persist();
+    return ObjectUtil.copy(updated);
+  }
+
   removeImage(id: Id, actor: User | null): ImagePreset {
     this.ctx.requireManagement(actor);
     const found = this.ctx.must(this.images, id, 'ImagePreset');
     this.images = this.images.filter((x) => x.id !== id);
     this.ctx.persist();
     return ObjectUtil.copy(found);
+  }
+
+  private requireKnownTags(
+    tagIds: readonly Id[],
+    tags: readonly ImageTag[],
+  ): void {
+    if (tagIds.some((tagId) => !tags.some((tag) => tag.id === tagId))) {
+      throw new RepositoryError(
+        'NOT_FOUND',
+        'One or more selected image tags no longer exist.',
+      );
+    }
   }
 
   getIcons(): PosIcon[] {

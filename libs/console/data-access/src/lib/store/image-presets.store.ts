@@ -1,5 +1,11 @@
 import { computed, inject, Service, signal } from '@angular/core';
-import { Id, ImagePreset, ImagePresetInput, Query } from '@lib/shared-domain';
+import {
+  Id,
+  ImagePreset,
+  ImagePresetInput,
+  ImagePresetTagsInput,
+  Query,
+} from '@lib/shared-domain';
 import { EntityMap, ObjectUtil } from '@lib/shared-utils';
 
 import { ImagePresetRepo } from '../repos/image.repo';
@@ -36,6 +42,12 @@ export class ImagePresetsStore extends ItemsStore<ImagePreset, Query> {
     const newItem = await this.#repo.create(item);
     this.reload();
     return newItem;
+  }
+
+  async updateTags(id: Id, input: ImagePresetTagsInput): Promise<ImagePreset> {
+    const updatedItem = await this.#repo.updateTags(id, input);
+    this.reload();
+    return updatedItem;
   }
 
   async removeItem(id: Id): Promise<ImagePreset> {

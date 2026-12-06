@@ -1,9 +1,9 @@
 export * from './lib/data.config';
 
 export * from './lib/repos/auth.repo';
-export * from './lib/repos/image-folder.repo';
 export * from './lib/repos/image.repo';
 export * from './lib/repos/image-storage.repo';
+export * from './lib/repos/image-tag.repo';
 export * from './lib/repos/order.repo';
 export * from './lib/repos/preset.repo';
 export * from './lib/repos/product-category.repo';

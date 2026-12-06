@@ -52,59 +52,68 @@
     <aside
       posCyberSurface="card"
       class="gallery-sidebar flex flex-col gap-5"
-      aria-label="Image folders"
+      aria-label="Image tags"
     >
       <div class="flex items-center justify-between">
         <span
           class="text-on-surface-variant font-mono text-[10px] font-bold tracking-[0.18em]"
         >
-          LIBRARY
+          TAGS
         </span>
         <button
           type="button"
           matIconButton
-          aria-label="Create folder"
-          matTooltip="Create folder"
-          (click)="openFolderForm()"
+          aria-label="Create image tag"
+          matTooltip="Create image tag"
+          (click)="openTagForm()"
         >
-          <mat-icon>create_new_folder</mat-icon>
+          <mat-icon>new_label</mat-icon>
         </button>
       </div>
 
-      @if (folderFormOpen()) {
-        <form class="gallery-folder-form" (submit)="createFolder($event)">
-          <label for="gallery-folder-name">New folder</label>
+      @if (tagFormOpen()) {
+        <form class="gallery-tag-form" (submit)="createTag($event)">
+          <label for="gallery-tag-name">New tag</label>
           <input
-            id="gallery-folder-name"
+            id="gallery-tag-name"
             type="text"
             maxlength="64"
             autocomplete="off"
             autofocus
-            placeholder="e.g. Seasonal menu"
-            [value]="newFolderName()"
-            [disabled]="isCreatingFolder()"
-            (input)="setNewFolderName($event)"
+            placeholder="e.g. Seasonal"
+            [value]="newTagName()"
+            [disabled]="isCreatingTag()"
+            (input)="setNewTagName($event)"
           />
-          @if (folderError()) {
-            <p class="gallery-folder-form__error" role="alert">
-              {{ folderError() }}
+          <label for="gallery-tag-color">Tag color</label>
+          <input
+            id="gallery-tag-color"
+            class="gallery-tag-form__color-input"
+            type="color"
+            [value]="newTagColor()"
+            [disabled]="isCreatingTag()"
+            (input)="setNewTagColor($event)"
+          />
+          @if (tagError()) {
+            <p class="gallery-tag-form__error" role="alert">
+              {{ tagError() }}
             </p>
           }
-          <div class="gallery-folder-form__actions">
+          <div class="gallery-tag-form__actions">
             <button
               type="button"
               matButton="outlined"
-              [disabled]="isCreatingFolder()"
-              (click)="closeFolderForm()"
+              [disabled]="isCreatingTag()"
+              (click)="closeTagForm()"
             >
               Cancel
             </button>
             <button
               type="submit"
               matButton="filled"
-              [disabled]="isCreatingFolder() || !newFolderName().trim()"
+              [disabled]="isCreatingTag() || !newTagName().trim()"
             >
-              @if (isCreatingFolder()) {
+              @if (isCreatingTag()) {
                 Creating...
               } @else {
                 Create
@@ -114,70 +123,82 @@
         </form>
       }
 
-      <nav class="flex flex-col gap-1" aria-label="Gallery folders">
+      <nav
+        class="flex flex-col gap-1 text-nowrap"
+        aria-label="Gallery tag filters"
+      >
         <button
           type="button"
-          class="gallery-folder"
-          [class.gallery-folder--active]="folder().kind === 'all'"
-          [attr.aria-current]="folder().kind === 'all' ? 'page' : null"
-          (click)="selectFolder({ kind: 'all' })"
+          class="gallery-tag-filter"
+          [class.gallery-tag-filter--active]="tagFilter().kind === 'all'"
+          [attr.aria-current]="tagFilter().kind === 'all' ? 'page' : null"
+          (click)="selectTagFilter({ kind: 'all' })"
         >
           <mat-icon>photo_library</mat-icon>
           <span>All images</span>
-          <span class="gallery-folder__count">{{ totalImages() }}</span>
+          <span class="gallery-tag-filter__count">{{ totalImages() }}</span>
         </button>
         <button
           type="button"
-          class="gallery-folder"
-          [class.gallery-folder--active]="folder().kind === 'uploads'"
-          [attr.aria-current]="folder().kind === 'uploads' ? 'page' : null"
-          (click)="selectFolder({ kind: 'uploads' })"
+          class="gallery-tag-filter"
+          [class.gallery-tag-filter--active]="tagFilter().kind === 'uploads'"
+          [attr.aria-current]="tagFilter().kind === 'uploads' ? 'page' : null"
+          (click)="selectTagFilter({ kind: 'uploads' })"
         >
           <mat-icon>cloud_upload</mat-icon>
           <span>My uploads</span>
-          <span class="gallery-folder__count">{{ uploadCount() }}</span>
+          <span class="gallery-tag-filter__count">{{ uploadCount() }}</span>
         </button>
         <button
           type="button"
-          class="gallery-folder"
-          [class.gallery-folder--active]="folder().kind === 'library'"
-          [attr.aria-current]="folder().kind === 'library' ? 'page' : null"
-          (click)="selectFolder({ kind: 'library' })"
+          class="gallery-tag-filter"
+          [class.gallery-tag-filter--active]="tagFilter().kind === 'library'"
+          [attr.aria-current]="tagFilter().kind === 'library' ? 'page' : null"
+          (click)="selectTagFilter({ kind: 'library' })"
         >
           <mat-icon>auto_awesome</mat-icon>
           <span>Seed library</span>
-          <span class="gallery-folder__count">{{ libraryCount() }}</span>
+          <span class="gallery-tag-filter__count">{{ libraryCount() }}</span>
         </button>
         <button
           type="button"
-          class="gallery-folder"
-          [class.gallery-folder--active]="folder().kind === 'unfiled'"
-          [attr.aria-current]="folder().kind === 'unfiled' ? 'page' : null"
-          (click)="selectFolder({ kind: 'unfiled' })"
+          class="gallery-tag-filter"
+          [class.gallery-tag-filter--active]="tagFilter().kind === 'untagged'"
+          [attr.aria-current]="tagFilter().kind === 'untagged' ? 'page' : null"
+          (click)="selectTagFilter({ kind: 'untagged' })"
         >
-          <mat-icon>folder_off</mat-icon>
-          <span>Unfiled uploads</span>
-          <span class="gallery-folder__count">{{ unfiledUploadCount() }}</span>
+          <mat-icon>sell</mat-icon>
+          <span>Untagged</span>
+          <span class="gallery-tag-filter__count">
+            {{ untaggedImageCount() }}
+          </span>
         </button>
-        @for (imageFolder of folders(); track imageFolder.id) {
-          <button
-            type="button"
-            class="gallery-folder"
-            [class.gallery-folder--active]="isFolderSelected(imageFolder.id)"
-            [attr.aria-current]="
-              isFolderSelected(imageFolder.id) ? 'page' : null
-            "
-            [attr.aria-label]="
-              imageFolder.name + ', ' + folderCount(imageFolder.id) + ' images'
-            "
-            (click)="selectFolder({ kind: 'custom', id: imageFolder.id })"
-          >
-            <mat-icon>folder</mat-icon>
-            <span class="gallery-folder__name">{{ imageFolder.name }}</span>
-            <span class="gallery-folder__count">{{
-              folderCount(imageFolder.id)
-            }}</span>
-          </button>
+        @for (tag of tags(); track tag.id) {
+          <div class="gallery-tag-filter-row">
+            <button
+              type="button"
+              class="gallery-tag-filter gallery-tag-filter--colored"
+              [class.gallery-tag-filter--active]="isTagFilterSelected(tag.id)"
+              [style.--tag-color]="tag.color"
+              [attr.aria-current]="isTagFilterSelected(tag.id) ? 'page' : null"
+              [attr.aria-label]="tag.name + ', ' + tagCount(tag.id) + ' images'"
+              (click)="selectTagFilter({ kind: 'tag', id: tag.id })"
+            >
+              <mat-icon>sell</mat-icon>
+              <span class="gallery-tag-filter__name">{{ tag.name }}</span>
+              <span class="gallery-tag-filter__count">
+                {{ tagCount(tag.id) }}
+              </span>
+            </button>
+            <input
+              class="gallery-tag-color-picker"
+              type="color"
+              [value]="tag.color"
+              [disabled]="isUpdatingTagColor()"
+              [attr.aria-label]="'Change ' + tag.name + ' tag color'"
+              (change)="updateTagColor(tag, $event)"
+            />
+          </div>
         }
       </nav>
 
@@ -207,7 +228,7 @@
           <h2>Drop images here</h2>
           <p>JPEG, PNG, or WebP · up to 5 MB each · optimized on upload</p>
           <span class="gallery-dropzone__destination">
-            Upload destination · {{ uploadDestinationName() }}
+            Upload tag · {{ uploadTagName() }}
           </span>
         </div>
         <button type="button" matButton="outlined" (click)="openFilePicker()">
@@ -222,7 +243,7 @@
             <mat-icon>folder</mat-icon>
             <span>Gallery</span>
             <mat-icon>chevron_right</mat-icon>
-            <strong>{{ selectedFolderName() }}</strong>
+            <strong>{{ selectedTagName() }}</strong>
           </div>
           <span class="gallery-count">
             {{ images().length }} image{{ images().length === 1 ? '' : 's' }}
@@ -261,7 +282,7 @@
         />
       } @else if (images().length === 0) {
         <pos-empty-state
-          [title]="search() ? 'No matching images' : 'This folder is empty'"
+          [title]="search() ? 'No matching images' : 'This tag is empty'"
           [description]="
             search()
               ? 'Try another search or clear the current query.'
@@ -298,7 +319,7 @@
                 class="gallery-item__select"
                 [attr.aria-pressed]="selectedImage().id === image.id"
                 [attr.aria-label]="'Preview ' + imageName(image)"
-                (click)="selectedImageId.set(image.id)"
+                (click)="selectImage(image.id)"
               >
                 <span class="gallery-item__thumb">
                   @if (!imageErrors().has(image.id)) {
@@ -401,6 +422,53 @@
             <code [title]="image.imagePath ?? image.url">{{
               image.imagePath ?? image.url
             }}</code>
+          </div>
+          <div class="gallery-inspector__field">
+            <span>IMAGE TAGS</span>
+            <div class="gallery-image-tags">
+              @for (tag of assignedTags(image); track tag.id) {
+                <button
+                  type="button"
+                  class="gallery-image-tag"
+                  [style.--tag-color]="tag.color"
+                  [disabled]="isUpdatingImageTags()"
+                  [attr.aria-label]="'Remove ' + tag.name + ' tag from image'"
+                  (click)="removeTagFromImage(image, tag.id)"
+                >
+                  {{ tag.name }}
+                  <mat-icon>close</mat-icon>
+                </button>
+              } @empty {
+                <span class="gallery-image-tags__empty">No tags assigned</span>
+              }
+            </div>
+            @if (availableTags(image).length > 0) {
+              <div class="gallery-tag-assignment">
+                <select
+                  aria-label="Select a tag to add"
+                  [value]="tagToAdd()"
+                  [disabled]="isUpdatingImageTags()"
+                  (change)="setTagToAdd($event)"
+                >
+                  <option value="">Choose a tag...</option>
+                  @for (tag of availableTags(image); track tag.id) {
+                    <option [value]="tag.id">{{ tag.name }}</option>
+                  }
+                </select>
+                <button
+                  type="button"
+                  matButton="outlined"
+                  [disabled]="!tagToAdd() || isUpdatingImageTags()"
+                  (click)="addTagToImage(image)"
+                >
+                  Add tag
+                </button>
+              </div>
+            } @else if (tags().length === 0) {
+              <p class="gallery-tag-assignment__hint">
+                Create a tag from the sidebar to organize this image.
+              </p>
+            }
           </div>
           <div class="gallery-inspector__field">
             <span>ADDED</span>

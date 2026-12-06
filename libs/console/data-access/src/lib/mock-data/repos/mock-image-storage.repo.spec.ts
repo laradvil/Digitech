@@ -3,8 +3,8 @@ import { ImageUploadInput } from '@lib/shared-domain';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { provideConsoleData } from '../../data.config';
-import { ImageFolderRepo } from '../../repos/image-folder.repo';
 import { ImageStorageRepo } from '../../repos/image-storage.repo';
+import { ImageTagRepo } from '../../repos/image-tag.repo';
 import { ImagePresetRepo } from '../../repos/image.repo';
 
 const imageInput: ImageUploadInput = {
@@ -42,7 +42,7 @@ describe('MockImageStorageRepo', () => {
     await expect(repo.resolve(asset.imagePath)).rejects.toThrow('not found');
   });
 
-  it('stores uploads under the selected folder and rejects unknown folders', async () => {
+  it('keeps storage paths independent of tags and resolves tagged presets', async () => {
     TestBed.configureTestingModule({
       providers: [
         provideConsoleData({
@@ -52,25 +52,23 @@ describe('MockImageStorageRepo', () => {
         }),
       ],
     });
-    const folder = await TestBed.inject(ImageFolderRepo).create({
-      name: 'Seasonal menu',
+    const tag = await TestBed.inject(ImageTagRepo).create({
+      name: 'Seasonal',
     });
     const repo = TestBed.inject(ImageStorageRepo);
-    const asset = await repo.upload(imageInput, { folderId: folder.id });
+    const asset = await repo.upload(imageInput);
 
-    expect(asset.imagePath).toMatch(new RegExp(`^mock/images/${folder.id}/`));
+    expect(asset.imagePath).toMatch(/^mock\/images\/[0-9a-f-]+$/i);
     expect(await repo.resolve(asset.imagePath)).toBe(imageInput.dataUrl);
 
     const preset = await TestBed.inject(ImagePresetRepo).create({
       label: imageInput.fileName,
       imagePath: asset.imagePath,
+      tagIds: [tag.id],
       url: '',
     });
     expect(preset.url).toBe(imageInput.dataUrl);
-
-    await expect(
-      repo.upload(imageInput, { folderId: 'missing-folder' }),
-    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    expect(preset.tagIds).toEqual([tag.id]);
   });
 
   it('rejects upload attempts from a cashier', async () => {

@@ -24,17 +24,17 @@ import {
   MOCK_OPTIONS,
   MockAuthRepo,
   MockDatabase,
-  MockImageFolderRepo,
   MockImagePresetRepo,
   MockImageStorageRepo,
+  MockImageTagRepo,
   MockOrderRepo,
   MockPresetRepo,
   MockProductCategoryRepo,
   MockProductRepo,
 } from './mock-data';
 import { AuthRepo } from './repos/auth.repo';
-import { ImageFolderRepo } from './repos/image-folder.repo';
 import { ImageStorageRepo } from './repos/image-storage.repo';
+import { ImageTagRepo } from './repos/image-tag.repo';
 import { ImagePresetRepo } from './repos/image.repo';
 import { OrderRepo } from './repos/order.repo';
 import { PresetRepo } from './repos/preset.repo';
@@ -85,7 +85,7 @@ export function provideConsoleData(
         { provide: ProductCategoryRepo, useClass: MockProductCategoryRepo },
         { provide: PresetRepo, useClass: MockPresetRepo },
         { provide: ImagePresetRepo, useClass: MockImagePresetRepo },
-        { provide: ImageFolderRepo, useClass: MockImageFolderRepo },
+        { provide: ImageTagRepo, useClass: MockImageTagRepo },
         { provide: ImageStorageRepo, useClass: MockImageStorageRepo },
         { provide: ProductRepo, useClass: MockProductRepo },
         { provide: OrderRepo, useClass: MockOrderRepo },

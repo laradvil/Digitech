@@ -6,10 +6,12 @@ import type {
   ColorPreset,
   CreateOrder,
   Id,
-  ImageFolder,
-  ImageFolderInput,
+  ImageTagColorInput,
+  ImageTag,
+  ImageTagInput,
   ImagePreset,
   ImagePresetInput,
+  ImagePresetTagsInput,
   Order,
   OrderQuery,
   OrderStats,
@@ -36,6 +38,7 @@ import type {
   User,
 } from '@lib/shared-domain';
 import {
+  ImageTagSchema,
   IdSchema,
   OrderSchema,
   PaymentCompletionSchema,
@@ -48,7 +51,7 @@ import {
 import { ObjectUtil } from '@lib/shared-utils';
 
 import { MockCategoriesCollection } from './db/categories.collection';
-import { MockImageFoldersCollection } from './db/image-folders.collection';
+import { MockImageTagsCollection } from './db/image-tags.collection';
 import { MockStoreContext } from './db/mock-store-context';
 import { MockOrdersCollection } from './db/orders.collection';
 import { MockPresetsCollection } from './db/presets.collection';
@@ -68,7 +71,10 @@ export interface MockDatabaseOptions {
 
 interface PersistedSnapshot {
   readonly seq: number;
-  readonly data: Seed;
+  readonly data: Omit<Seed, 'imageTags'> & {
+    readonly imageTags?: ImageTag[];
+    readonly imageFolders?: ImageTag[];
+  };
 }
 
 export class MockDatabase {
@@ -81,7 +87,7 @@ export class MockDatabase {
   private ordersCol!: MockOrdersCollection;
   private productsCol!: MockProductsCollection;
   private categoriesCol!: MockCategoriesCollection;
-  private imageFoldersCol!: MockImageFoldersCollection;
+  private imageTagsCol!: MockImageTagsCollection;
   private presetsCol!: MockPresetsCollection;
 
   payments!: Payment[];
@@ -122,8 +128,8 @@ export class MockDatabase {
     return this.presetsCol.images;
   }
 
-  get imageFolders(): ImageFolder[] {
-    return this.imageFoldersCol.items;
+  get imageTags(): ImageTag[] {
+    return this.imageTagsCol.items;
   }
 
   get colors(): ColorPreset[] {
@@ -310,23 +316,32 @@ export class MockDatabase {
     return this.presetsCol.listImages(query, actor);
   }
 
-  listImageFolders(actor: User | null = null): ImageFolder[] {
-    return this.imageFoldersCol.list(actor);
+  listImageTags(actor: User | null = null): ImageTag[] {
+    return this.imageTagsCol.list(actor);
   }
 
-  getImageFolder(id: string, actor: User | null = null): ImageFolder {
-    return this.imageFoldersCol.get(id, actor);
+  createImageTag(input: ImageTagInput, actor: User | null = null): ImageTag {
+    return this.imageTagsCol.create(input, actor);
   }
 
-  createImageFolder(
-    input: ImageFolderInput,
+  updateImageTagColor(
+    id: Id,
+    input: ImageTagColorInput,
     actor: User | null = null,
-  ): ImageFolder {
-    return this.imageFoldersCol.create(input, actor);
+  ): ImageTag {
+    return this.imageTagsCol.updateColor(id, input, actor);
   }
 
   addImagePreset(input: ImagePresetInput, actor: User | null): ImagePreset {
-    return this.presetsCol.addImage(input, actor);
+    return this.presetsCol.addImage(input, actor, this.imageTags);
+  }
+
+  updateImagePresetTags(
+    id: Id,
+    input: ImagePresetTagsInput,
+    actor: User | null = null,
+  ): ImagePreset {
+    return this.presetsCol.updateImageTags(id, input, actor, this.imageTags);
   }
 
   removeImagePreset(id: Id, actor: User | null): ImagePreset {
@@ -361,7 +376,7 @@ export class MockDatabase {
   // Hydration & Persistence
   // ===========================================================================
 
-  private hydrate(data: Seed, seq: number): void {
+  private hydrate(data: PersistedSnapshot['data'], seq: number): void {
     this.payments = data.payments;
     this.transactions = data.transactions;
     this.receipts = data.receipts;
@@ -376,12 +391,17 @@ export class MockDatabase {
       data.productCategories,
       this.ctx,
     );
-    this.imageFoldersCol = new MockImageFoldersCollection(
-      data.imageFolders ?? [],
-      this.ctx,
-    );
+    const legacyFolders = data.imageFolders ?? [];
+    const imageTags = ImageTagSchema.array().parse([
+      ...(data.imageTags ?? []),
+      ...legacyFolders.filter(
+        (legacyTag) =>
+          !(data.imageTags ?? []).some((tag) => tag.id === legacyTag.id),
+      ),
+    ]);
+    this.imageTagsCol = new MockImageTagsCollection(imageTags, this.ctx);
     this.presetsCol = new MockPresetsCollection(
-      data.images,
+      this.migrateLegacyImageFolders(data.images, legacyFolders),
       data.colors,
       data.posIcons,
       this.ctx,
@@ -586,6 +606,24 @@ export class MockDatabase {
     }
   }
 
+  private migrateLegacyImageFolders(
+    images: ImagePreset[],
+    legacyFolders: readonly ImageTag[],
+  ): ImagePreset[] {
+    const legacyFolderIds = new Set(legacyFolders.map((folder) => folder.id));
+    return images.map((image) => {
+      const match = /^mock\/images\/([^/]+)\/[^/]+$/.exec(
+        image.imagePath ?? '',
+      );
+      if (!match || !legacyFolderIds.has(match[1])) return image;
+
+      return {
+        ...image,
+        tagIds: [...new Set([...(image.tagIds ?? []), match[1]])],
+      };
+    });
+  }
+
   private writeSnapshot(): void {
     if (!this.persistDb) return;
     try {
@@ -603,7 +641,7 @@ export class MockDatabase {
           posIcons: this.posIcons,
           colors: this.colors,
           images: this.images,
-          imageFolders: this.imageFolders,
+          imageTags: this.imageTags,
         },
       };
       localStorage.setItem(this.storageKey, JSON.stringify(snapshot));

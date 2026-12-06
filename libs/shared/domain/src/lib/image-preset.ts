@@ -4,10 +4,17 @@ import { ISODateSchema } from './date';
 import { IdSchema } from './id';
 import { makePaginatedSchema } from './paging';
 
+const ImageTagIdsSchema = z
+  .array(IdSchema)
+  .refine((tagIds) => new Set(tagIds).size === tagIds.length, {
+    message: 'Image tags must be unique.',
+  });
+
 export const ImagePresetSchema = z.object({
   id: IdSchema,
   label: z.string().optional(),
   imagePath: z.string().trim().min(1).optional(),
+  tagIds: ImageTagIdsSchema.optional(),
   url: z.string().optional(),
   createdAt: ISODateSchema,
 });
@@ -15,11 +22,17 @@ export const ImagePresetSchema = z.object({
 export const ImagePresetInputSchema = ImagePresetSchema.pick({
   label: true,
   imagePath: true,
+  tagIds: true,
   url: true,
+});
+
+export const ImagePresetTagsInputSchema = z.object({
+  tagIds: ImageTagIdsSchema,
 });
 
 export type ImagePreset = z.infer<typeof ImagePresetSchema>;
 export type ImagePresetInput = z.infer<typeof ImagePresetInputSchema>;
+export type ImagePresetTagsInput = z.infer<typeof ImagePresetTagsInputSchema>;
 
 export const PaginatedImagePresetsSchema =
   makePaginatedSchema(ImagePresetSchema);

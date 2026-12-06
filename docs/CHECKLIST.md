@@ -97,12 +97,12 @@ Product and category image fields now select from existing presets only. The pre
 
 - [x] Add a dedicated Images route and navigation entry for the shared gallery
 - [x] Provide a central gallery for browsing and managing uploaded images
-- [x] Define provider-neutral folder metadata with stable IDs, independent of display names and storage object paths
-- [x] Create and browse folders with case-insensitive duplicate protection and management-role authorization
-- [x] Filter and count unfiled and folder-assigned uploads separately while preserving legacy root upload paths
-- [x] Upload into the selected folder and retain that destination when an upload is retried
-- [x] Persist folder metadata in the mock data layer and keep empty folders independent from Storage placeholder objects for a future Firebase adapter
-- [x] Test folder creation, authorization, duplicate handling, folder-scoped upload paths, and gallery filtering
+- [x] Define provider-neutral image tags with stable IDs on image metadata, independent of storage object paths
+- [x] Create and browse tags with case-insensitive duplicate protection and management-role authorization
+- [x] Filter and count tagged and untagged images while preserving legacy image records
+- [x] Assign and remove tags on existing images; apply the selected tag to uploads and retain it on retry
+- [x] Persist tag metadata in the mock data layer, migrate legacy mock folders, and keep Firebase Storage paths independent of tags
+- [x] Test tag creation, authorization, duplicate handling, assignment/removal, migration, and gallery filtering
 - [ ] Let product, category, and other image consumers choose an existing image or upload a new one through the shared image flow
 - [ ] Keep clearing an image from a record separate from deleting the shared gallery asset; define how references are handled before deletion
 - [ ] Decide whether image creation and removal remain available in individual selection dialogs or move to the gallery page

@@ -99,32 +99,34 @@ export type ImageUploadProgress = {
 export interface ImageUploadOptions {
   signal?: AbortSignal;
   onProgress?: (progress: ImageUploadProgress) => void;
-  folderId?: Id;
 }
 ```
 
 - `signal` cancels an in-progress upload when supported by the repository adapter.
 - `onProgress` receives staged, provider-neutral progress events.
-- `folderId` assigns the uploaded asset to an existing image folder; omit it for the unfiled root.
-- Adapters must validate that the requested folder exists and that the caller may upload to it.
 - Upload controls must allow cancel, retry after failure, and accessible processing/upload status.
 - Repository implementations must remain provider-neutral and must not expose browser-only behavior through the repository contract.
 
-### Image folders
+### Image tags
 
-`ImageFolder` is provider-neutral folder metadata with a stable ID and display
-name. `ImageFolderRepo` lists and creates folders; implementations must enforce
-the same image-management authorization as image uploads. Image upload paths
-use the stable folder ID as a storage prefix, never the editable display name.
-This keeps renames independent of object paths and allows a Firebase adapter to
-store folder metadata in Firestore while storing image objects under the
-corresponding Storage prefix. Empty folders are metadata records, not placeholder
-objects in Storage. Existing assets without a folder ID remain in the unfiled
-root.
+`ImageTag` is provider-neutral metadata with a stable ID, display name, and
+validated six-digit hex color. `ImageTagRepo` lists and creates tags and updates
+their colors; `ImagePresetRepo.updateTags()` assigns a set of existing tag IDs
+to an image. Implementations must enforce the same image-management
+authorization as image uploads and reject unknown tag IDs. Older persisted tags
+without a color receive the default tag color when restored. Tag IDs and colors
+belong to image metadata and must not affect `imagePath` or the Storage object
+key. A Firebase adapter can store tag metadata alongside image records in
+Firestore while keeping uploaded objects in Storage. Untagged legacy images
+remain valid, and existing mock folder records are migrated to tags when
+restoring the persisted mock database without changing their existing object
+paths.
 
 ```ts
-abstract list(): Promise<ImageFolder[]>;
-abstract create(input: ImageFolderInput): Promise<ImageFolder>;
+abstract list(): Promise<ImageTag[]>;
+abstract create(input: ImageTagInput): Promise<ImageTag>;
+abstract updateColor(id: Id, input: ImageTagColorInput): Promise<ImageTag>;
+abstract updateTags(id: Id, input: ImagePresetTagsInput): Promise<ImagePreset>;
 ```
 
 ### ImageStorageRepo

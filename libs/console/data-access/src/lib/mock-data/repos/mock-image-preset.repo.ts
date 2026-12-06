@@ -4,6 +4,7 @@ import type {
   Id,
   ImagePreset,
   ImagePresetInput,
+  ImagePresetTagsInput,
   Paginated,
   Query,
 } from '@lib/shared-domain';
@@ -37,6 +38,12 @@ export class MockImagePresetRepo extends MockBase implements ImagePresetRepo {
       : input;
     return this.respondInPromise(() =>
       this.db.addImagePreset(stored, this.actor),
+    ).then((image) => this.withPreview(image));
+  }
+
+  updateTags(id: Id, input: ImagePresetTagsInput): Promise<ImagePreset> {
+    return this.respondInPromise(() =>
+      this.db.updateImagePresetTags(id, input, this.actor),
     ).then((image) => this.withPreview(image));
   }
 

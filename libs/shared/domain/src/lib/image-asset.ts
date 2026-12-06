@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
 import { ISODateSchema } from './date';
-import type { Id } from './id';
 import { IdSchema } from './id';
 
 export const MAX_IMAGE_UPLOAD_BYTES = 8 * 1024 * 1024;
@@ -133,7 +132,6 @@ export type ImageUploadProgress = z.infer<typeof ImageUploadProgressSchema>;
 export interface ImageUploadOptions {
   signal?: AbortSignal;
   onProgress?: (progress: ImageUploadProgress) => void;
-  folderId?: Id;
 }
 
 export const ImageAssetSchema = z.object({

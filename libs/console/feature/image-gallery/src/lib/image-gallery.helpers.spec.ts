@@ -1,9 +1,8 @@
-import type { ImagePreset } from '@lib/shared-domain';
+import type { ImagePreset, ImageTag } from '@lib/shared-domain';
 import { describe, expect, it } from 'vitest';
 
 import {
   filterGalleryImages,
-  getGalleryFolderId,
   getGalleryImageName,
   isUploadedGalleryImage,
 } from './image-gallery.helpers';
@@ -35,7 +34,6 @@ describe('image gallery helpers', () => {
   it('classifies mock storage assets separately from seeded library images', () => {
     expect(isUploadedGalleryImage(images[0])).toBe(false);
     expect(isUploadedGalleryImage(images[1])).toBe(true);
-    expect(getGalleryFolderId(images[1])).toBeNull();
   });
 
   it('uses a stable display name from the label or path', () => {
@@ -48,7 +46,7 @@ describe('image gallery helpers', () => {
     ).toBe('coffee.webp');
   });
 
-  it('filters by virtual folder and search while excluding empty presets', () => {
+  it('filters by source and search while excluding empty presets', () => {
     expect(filterGalleryImages(images, { kind: 'uploads' }, '')).toEqual([
       images[1],
     ]);
@@ -57,23 +55,36 @@ describe('image gallery helpers', () => {
     ]);
   });
 
-  it('filters nested uploads by their stable folder ID', () => {
-    const folderImage: ImagePreset = {
+  it('filters tagged and untagged images and searches tag names', () => {
+    const tag: ImageTag = {
+      id: 'tag-1',
+      name: 'Breakfast',
+      createdAt: '2026-01-04T00:00:00.000Z',
+    };
+    const taggedImage: ImagePreset = {
       ...images[1],
-      id: 'folder-image',
-      imagePath: 'mock/images/folder-1/asset-2',
+      id: 'tagged-image',
+      tagIds: [tag.id],
     };
 
-    expect(getGalleryFolderId(folderImage)).toBe('folder-1');
     expect(
       filterGalleryImages(
-        [...images, folderImage],
-        { kind: 'custom', id: 'folder-1' },
+        [...images, taggedImage],
+        { kind: 'tag', id: tag.id },
         '',
+        [tag],
       ),
-    ).toEqual([folderImage]);
+    ).toEqual([taggedImage]);
     expect(
-      filterGalleryImages([...images, folderImage], { kind: 'unfiled' }, ''),
-    ).toEqual([images[1]]);
+      filterGalleryImages(
+        [...images, taggedImage],
+        { kind: 'all' },
+        'breakfast',
+        [tag],
+      ),
+    ).toEqual([taggedImage]);
+    expect(
+      filterGalleryImages([...images, taggedImage], { kind: 'untagged' }, ''),
+    ).toEqual([images[0], images[1]]);
   });
 });

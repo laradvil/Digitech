@@ -1,11 +1,11 @@
-import type { ImagePreset } from '@lib/shared-domain';
+import type { ImagePreset, ImageTag } from '@lib/shared-domain';
 
-export type GalleryFolderSelection =
+export type GalleryTagSelection =
   | { readonly kind: 'all' }
   | { readonly kind: 'uploads' }
   | { readonly kind: 'library' }
-  | { readonly kind: 'unfiled' }
-  | { readonly kind: 'custom'; readonly id: string };
+  | { readonly kind: 'untagged' }
+  | { readonly kind: 'tag'; readonly id: string };
 
 export function getGalleryImageName(image: ImagePreset): string {
   const label = image.label?.trim();
@@ -26,30 +26,28 @@ export function isUploadedGalleryImage(image: ImagePreset): boolean {
   return image.imagePath?.startsWith('mock/images/') ?? false;
 }
 
-export function getGalleryFolderId(image: ImagePreset): string | null {
-  const match = /^mock\/images\/([^/]+)\/[^/]+$/.exec(image.imagePath ?? '');
-  return match?.[1] ?? null;
-}
-
 export function filterGalleryImages(
   images: readonly ImagePreset[],
-  folder: GalleryFolderSelection,
+  selection: GalleryTagSelection,
   search: string,
+  tags: readonly ImageTag[] = [],
 ): ImagePreset[] {
   const normalizedSearch = search.trim().toLowerCase();
   return images.filter((image) => {
     if (!image.url?.trim()) return false;
     const isUpload = isUploadedGalleryImage(image);
-    if (folder.kind === 'uploads' && !isUpload) return false;
-    if (folder.kind === 'library' && isUpload) return false;
-    if (folder.kind === 'unfiled' && (!isUpload || getGalleryFolderId(image))) {
-      return false;
-    }
-    if (folder.kind === 'custom' && getGalleryFolderId(image) !== folder.id) {
+    if (selection.kind === 'uploads' && !isUpload) return false;
+    if (selection.kind === 'library' && isUpload) return false;
+    if (selection.kind === 'untagged' && image.tagIds?.length) return false;
+    if (selection.kind === 'tag' && !image.tagIds?.includes(selection.id)) {
       return false;
     }
     if (!normalizedSearch) return true;
-    return `${getGalleryImageName(image)} ${image.imagePath ?? ''} ${image.url}`
+    const tagNames = tags
+      .filter((tag) => image.tagIds?.includes(tag.id))
+      .map((tag) => tag.name)
+      .join(' ');
+    return `${getGalleryImageName(image)} ${image.imagePath ?? ''} ${image.url} ${tagNames}`
       .toLowerCase()
       .includes(normalizedSearch);
   });
