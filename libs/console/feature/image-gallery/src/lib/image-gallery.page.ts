@@ -25,6 +25,7 @@ import {
   ProductRepo,
 } from '@lib/console-data-access';
 import type { ConfirmDialogData } from '@lib/console-ui-confirmation-dialog';
+import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
 import {
   DEFAULT_IMAGE_EDITOR_CONFIG,
   DEFAULT_IMAGE_TAG_COLOR,
@@ -37,6 +38,7 @@ import {
   type ImageUploadProgress,
   type ProductCategoryQuery,
   type ProductQuery,
+  type ViewLayout,
 } from '@lib/shared-domain';
 import {
   EmptyState,
@@ -54,7 +56,6 @@ import {
   type GalleryTagSelection,
 } from './image-gallery.helpers';
 
-type GalleryLayout = 'grid' | 'list';
 type UploadStatus =
   | 'queued'
   | 'processing'
@@ -96,6 +97,7 @@ const REFERENCE_PAGE_SIZE = 100;
     NgTemplateOutlet,
     PageHeader,
     PosCyberSurfaceDirective,
+    SimpleTabs,
   ],
 })
 export class ImageGalleryPage {
@@ -128,7 +130,11 @@ export class ImageGalleryPage {
   readonly tagToAdd = signal('');
   readonly isUpdatingImageTags = signal(false);
   readonly search = signal('');
-  readonly layout = signal<GalleryLayout>('grid');
+  readonly layout = signal<ViewLayout>('grid');
+  readonly layoutOptions: TabOptions = [
+    { label: 'Grid', value: 'grid', icon: 'grid_view' },
+    { label: 'List', value: 'compact', icon: 'view_list' },
+  ];
   readonly selectedImageId = signal<string | null>(null);
   readonly uploads = signal<UploadTask[]>([]);
   readonly queueCollapsed = signal(false);
