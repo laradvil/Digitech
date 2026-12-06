@@ -15,6 +15,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { NotificationService } from '@lib/console-core';
 import {
+  ImageFolderRepo,
   ImagePresetsStore,
   ImageStorageRepo,
   ProductCategoryRepo,
@@ -25,8 +26,10 @@ import {
   DEFAULT_IMAGE_EDITOR_CONFIG,
   ImageEditorConfigSchema,
   MAX_SOURCE_IMAGE_BYTES,
+  type ImageFolder,
   type ImagePreset,
   type ImageUploadInput,
+  type ImageUploadOptions,
   type ImageUploadProgress,
   type ProductCategoryQuery,
   type ProductQuery,
@@ -42,9 +45,10 @@ import { firstValueFrom } from 'rxjs';
 
 import {
   filterGalleryImages,
-  getGalleryFolder,
+  getGalleryFolderId,
   getGalleryImageName,
-  type GalleryFolder,
+  isUploadedGalleryImage,
+  type GalleryFolderSelection,
 } from './image-gallery.helpers';
 
 type GalleryLayout = 'grid' | 'list';
@@ -59,6 +63,7 @@ type UploadStatus =
 interface UploadTask {
   readonly id: string;
   readonly file: File;
+  readonly folderId?: string;
   readonly status: UploadStatus;
   readonly progress: number;
   readonly error?: string;
@@ -94,6 +99,7 @@ export class ImageGalleryPage {
   private readonly dialog = inject(MatDialog);
   private readonly cropper = inject(ImageCropperDialogService);
   private readonly notify = inject(NotificationService);
+  private readonly imageFolderRepo = inject(ImageFolderRepo);
   private readonly imageStorage = inject(ImageStorageRepo);
   private readonly productRepo = inject(ProductRepo);
   private readonly categoryRepo = inject(ProductCategoryRepo);
@@ -102,7 +108,12 @@ export class ImageGalleryPage {
   private readonly fileInput =
     viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
-  readonly folder = signal<GalleryFolder>('all');
+  readonly folder = signal<GalleryFolderSelection>({ kind: 'all' });
+  readonly folders = signal<ImageFolder[]>([]);
+  readonly folderFormOpen = signal(false);
+  readonly newFolderName = signal('');
+  readonly folderError = signal<string | null>(null);
+  readonly isCreatingFolder = signal(false);
   readonly search = signal('');
   readonly layout = signal<GalleryLayout>('grid');
   readonly selectedImageId = signal<string | null>(null);
@@ -115,6 +126,36 @@ export class ImageGalleryPage {
   readonly images = computed(() =>
     filterGalleryImages(this.store.items(), this.folder(), this.search()),
   );
+  readonly folderCounts = computed(() => {
+    const counts = new Map<string, number>();
+    for (const image of this.store.items()) {
+      const folderId = getGalleryFolderId(image);
+      if (folderId) counts.set(folderId, (counts.get(folderId) ?? 0) + 1);
+    }
+    return counts;
+  });
+  readonly selectedFolderName = computed(() => {
+    const selected = this.folder();
+    if (selected.kind === 'custom') {
+      return (
+        this.folders().find((item) => item.id === selected.id)?.name ?? 'Folder'
+      );
+    }
+    switch (selected.kind) {
+      case 'all':
+        return 'All images';
+      case 'uploads':
+        return 'My uploads';
+      case 'library':
+        return 'Seed library';
+      case 'unfiled':
+        return 'Unfiled';
+    }
+  });
+  readonly uploadDestinationName = computed(() => {
+    const selected = this.folder();
+    return selected.kind === 'custom' ? this.selectedFolderName() : 'Unfiled';
+  });
   readonly selectedImage = computed(
     () =>
       this.images().find((image) => image.id === this.selectedImageId()) ??
@@ -126,16 +167,21 @@ export class ImageGalleryPage {
       this.store.items().filter((image) => Boolean(image.url?.trim())).length,
   );
   readonly uploadCount = computed(
-    () =>
-      this.store
-        .items()
-        .filter((image) => getGalleryFolder(image) === 'uploads').length,
+    () => this.store.items().filter(isUploadedGalleryImage).length,
   );
   readonly libraryCount = computed(
     () =>
+      this.store.items().filter((image) => !isUploadedGalleryImage(image))
+        .length,
+  );
+  readonly unfiledUploadCount = computed(
+    () =>
       this.store
         .items()
-        .filter((image) => getGalleryFolder(image) === 'library').length,
+        .filter(
+          (image) =>
+            isUploadedGalleryImage(image) && !getGalleryFolderId(image),
+        ).length,
   );
   readonly finishedUploadCount = computed(
     () =>
@@ -145,6 +191,7 @@ export class ImageGalleryPage {
   );
 
   constructor() {
+    void this.loadFolders();
     this.destroyRef.onDestroy(() => {
       for (const controller of this.controllers.values()) controller.abort();
       this.controllers.clear();
@@ -153,9 +200,63 @@ export class ImageGalleryPage {
 
   readonly imageName = getGalleryImageName;
 
-  selectFolder(folder: GalleryFolder): void {
+  selectFolder(folder: GalleryFolderSelection): void {
     this.folder.set(folder);
     this.selectedImageId.set(null);
+  }
+
+  isFolderSelected(id: string): boolean {
+    const selected = this.folder();
+    return selected.kind === 'custom' && selected.id === id;
+  }
+
+  folderCount(id: string): number {
+    return this.folderCounts().get(id) ?? 0;
+  }
+
+  openFolderForm(): void {
+    this.newFolderName.set('');
+    this.folderError.set(null);
+    this.folderFormOpen.set(true);
+  }
+
+  closeFolderForm(): void {
+    this.folderFormOpen.set(false);
+    this.folderError.set(null);
+  }
+
+  setNewFolderName(event: Event): void {
+    const target = event.target;
+    if (target instanceof HTMLInputElement) {
+      this.newFolderName.set(target.value);
+      this.folderError.set(null);
+    }
+  }
+
+  async createFolder(event: Event): Promise<void> {
+    event.preventDefault();
+    const name = this.newFolderName().trim();
+    if (!name || this.isCreatingFolder()) return;
+
+    this.isCreatingFolder.set(true);
+    this.folderError.set(null);
+    try {
+      const folder = await this.imageFolderRepo.create({ name });
+      this.folders.update((folders) =>
+        [...folders, folder].sort((a, b) => a.name.localeCompare(b.name)),
+      );
+      this.selectFolder({ kind: 'custom', id: folder.id });
+      this.folderFormOpen.set(false);
+      this.newFolderName.set('');
+      this.notify.success(`Created folder "${folder.name}".`);
+    } catch (error) {
+      this.folderError.set(
+        error instanceof Error ? error.message : 'Could not create folder.',
+      );
+      this.notify.error(error);
+    } finally {
+      this.isCreatingFolder.set(false);
+    }
   }
 
   setSearch(event: Event): void {
@@ -296,7 +397,7 @@ export class ImageGalleryPage {
       progress: 0,
       error: undefined,
     });
-    void this.processUpload(taskId, task.file);
+    void this.processUpload(taskId, task.file, task.folderId);
   }
 
   removeUpload(taskId: string): void {
@@ -322,17 +423,27 @@ export class ImageGalleryPage {
     }
     if (imageFiles.length === 0) return;
 
+    const selectedFolder = this.folder();
+    const folderId =
+      selectedFolder.kind === 'custom' ? selectedFolder.id : undefined;
     const tasks = imageFiles.map((file): UploadTask => ({
       id: crypto.randomUUID(),
       file,
+      ...(folderId ? { folderId } : {}),
       status: 'queued',
       progress: 0,
     }));
     this.uploads.update((current) => [...current, ...tasks]);
-    for (const task of tasks) void this.processUpload(task.id, task.file);
+    for (const task of tasks) {
+      void this.processUpload(task.id, task.file, task.folderId);
+    }
   }
 
-  private async processUpload(taskId: string, file: File): Promise<void> {
+  private async processUpload(
+    taskId: string,
+    file: File,
+    folderId?: string,
+  ): Promise<void> {
     const controller = new AbortController();
     this.controllers.set(taskId, controller);
     let uploadedPath: string | null = null;
@@ -349,11 +460,13 @@ export class ImageGalleryPage {
           }),
       );
       this.updateUpload(taskId, { status: 'uploading', progress: 55 });
-      const asset = await this.imageStorage.upload(input, {
+      const options: ImageUploadOptions = {
         signal: controller.signal,
+        ...(folderId ? { folderId } : {}),
         onProgress: (progress) =>
           this.updateForUploadProgress(taskId, progress),
-      });
+      };
+      const asset = await this.imageStorage.upload(input, options);
       uploadedPath = asset.imagePath;
       const image = await this.store.addItem({
         label: asset.fileName,
@@ -414,6 +527,14 @@ export class ImageGalleryPage {
     this.uploads.update((tasks) =>
       tasks.map((task) => (task.id === taskId ? { ...task, ...update } : task)),
     );
+  }
+
+  private async loadFolders(): Promise<void> {
+    try {
+      this.folders.set(await this.imageFolderRepo.list());
+    } catch (error) {
+      this.notify.error(error);
+    }
   }
 
   private async isReferenced(imagePath: string): Promise<boolean> {

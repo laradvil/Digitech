@@ -99,13 +99,33 @@ export type ImageUploadProgress = {
 export interface ImageUploadOptions {
   signal?: AbortSignal;
   onProgress?: (progress: ImageUploadProgress) => void;
+  folderId?: Id;
 }
 ```
 
 - `signal` cancels an in-progress upload when supported by the repository adapter.
 - `onProgress` receives staged, provider-neutral progress events.
+- `folderId` assigns the uploaded asset to an existing image folder; omit it for the unfiled root.
+- Adapters must validate that the requested folder exists and that the caller may upload to it.
 - Upload controls must allow cancel, retry after failure, and accessible processing/upload status.
 - Repository implementations must remain provider-neutral and must not expose browser-only behavior through the repository contract.
+
+### Image folders
+
+`ImageFolder` is provider-neutral folder metadata with a stable ID and display
+name. `ImageFolderRepo` lists and creates folders; implementations must enforce
+the same image-management authorization as image uploads. Image upload paths
+use the stable folder ID as a storage prefix, never the editable display name.
+This keeps renames independent of object paths and allows a Firebase adapter to
+store folder metadata in Firestore while storing image objects under the
+corresponding Storage prefix. Empty folders are metadata records, not placeholder
+objects in Storage. Existing assets without a folder ID remain in the unfiled
+root.
+
+```ts
+abstract list(): Promise<ImageFolder[]>;
+abstract create(input: ImageFolderInput): Promise<ImageFolder>;
+```
 
 ### ImageStorageRepo
 

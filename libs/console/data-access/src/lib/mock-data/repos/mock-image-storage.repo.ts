@@ -23,6 +23,8 @@ export class MockImageStorageRepo extends MockBase implements ImageStorageRepo {
     this.requireManager();
     const validated = parseOrThrow(ImageUploadInputSchema, input);
     const signal = options.signal;
+    const folderId = options.folderId;
+    if (folderId !== undefined) this.db.getImageFolder(folderId, this.actor);
     const report = (progress: ImageUploadProgress): void => {
       const safeProgress = ImageUploadProgressSchema.parse(progress);
       options.onProgress?.(safeProgress);
@@ -42,7 +44,10 @@ export class MockImageStorageRepo extends MockBase implements ImageStorageRepo {
     }
 
     const id = crypto.randomUUID();
-    const imagePath = `mock/images/${id}`;
+    const imagePath =
+      folderId !== undefined
+        ? `mock/images/${folderId}/${id}`
+        : `mock/images/${id}`;
     this.storage().setItem(`${STORAGE_KEY_PREFIX}${id}`, validated.dataUrl);
     report({ stage: 'complete', progress: 100 });
 
@@ -81,7 +86,9 @@ export class MockImageStorageRepo extends MockBase implements ImageStorageRepo {
   }
 
   private pathId(imagePath: string): string {
-    const match = /^mock\/images\/([0-9a-f-]+)$/i.exec(imagePath);
+    const match = /^mock\/images\/(?:[a-z0-9_-]+\/)?([0-9a-f-]+)$/i.exec(
+      imagePath,
+    );
     if (!match) {
       throw new Error(`Unsupported mock image path "${imagePath}".`);
     }

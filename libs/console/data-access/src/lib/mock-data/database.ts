@@ -6,6 +6,8 @@ import type {
   ColorPreset,
   CreateOrder,
   Id,
+  ImageFolder,
+  ImageFolderInput,
   ImagePreset,
   ImagePresetInput,
   Order,
@@ -46,6 +48,7 @@ import {
 import { ObjectUtil } from '@lib/shared-utils';
 
 import { MockCategoriesCollection } from './db/categories.collection';
+import { MockImageFoldersCollection } from './db/image-folders.collection';
 import { MockStoreContext } from './db/mock-store-context';
 import { MockOrdersCollection } from './db/orders.collection';
 import { MockPresetsCollection } from './db/presets.collection';
@@ -78,6 +81,7 @@ export class MockDatabase {
   private ordersCol!: MockOrdersCollection;
   private productsCol!: MockProductsCollection;
   private categoriesCol!: MockCategoriesCollection;
+  private imageFoldersCol!: MockImageFoldersCollection;
   private presetsCol!: MockPresetsCollection;
 
   payments!: Payment[];
@@ -116,6 +120,10 @@ export class MockDatabase {
 
   get images(): ImagePreset[] {
     return this.presetsCol.images;
+  }
+
+  get imageFolders(): ImageFolder[] {
+    return this.imageFoldersCol.items;
   }
 
   get colors(): ColorPreset[] {
@@ -302,6 +310,21 @@ export class MockDatabase {
     return this.presetsCol.listImages(query, actor);
   }
 
+  listImageFolders(actor: User | null = null): ImageFolder[] {
+    return this.imageFoldersCol.list(actor);
+  }
+
+  getImageFolder(id: string, actor: User | null = null): ImageFolder {
+    return this.imageFoldersCol.get(id, actor);
+  }
+
+  createImageFolder(
+    input: ImageFolderInput,
+    actor: User | null = null,
+  ): ImageFolder {
+    return this.imageFoldersCol.create(input, actor);
+  }
+
   addImagePreset(input: ImagePresetInput, actor: User | null): ImagePreset {
     return this.presetsCol.addImage(input, actor);
   }
@@ -351,6 +374,10 @@ export class MockDatabase {
     this.productsCol = new MockProductsCollection(data.products, this.ctx);
     this.categoriesCol = new MockCategoriesCollection(
       data.productCategories,
+      this.ctx,
+    );
+    this.imageFoldersCol = new MockImageFoldersCollection(
+      data.imageFolders ?? [],
       this.ctx,
     );
     this.presetsCol = new MockPresetsCollection(
@@ -576,6 +603,7 @@ export class MockDatabase {
           posIcons: this.posIcons,
           colors: this.colors,
           images: this.images,
+          imageFolders: this.imageFolders,
         },
       };
       localStorage.setItem(this.storageKey, JSON.stringify(snapshot));

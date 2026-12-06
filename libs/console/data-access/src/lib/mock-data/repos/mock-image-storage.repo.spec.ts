@@ -3,7 +3,9 @@ import { ImageUploadInput } from '@lib/shared-domain';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { provideConsoleData } from '../../data.config';
+import { ImageFolderRepo } from '../../repos/image-folder.repo';
 import { ImageStorageRepo } from '../../repos/image-storage.repo';
+import { ImagePresetRepo } from '../../repos/image.repo';
 
 const imageInput: ImageUploadInput = {
   fileName: 'cropped.webp',
@@ -38,6 +40,37 @@ describe('MockImageStorageRepo', () => {
 
     await repo.remove(asset.imagePath);
     await expect(repo.resolve(asset.imagePath)).rejects.toThrow('not found');
+  });
+
+  it('stores uploads under the selected folder and rejects unknown folders', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideConsoleData({
+          mode: 'mock',
+          latencyMs: 0,
+          initialUserId: 'u-admin',
+        }),
+      ],
+    });
+    const folder = await TestBed.inject(ImageFolderRepo).create({
+      name: 'Seasonal menu',
+    });
+    const repo = TestBed.inject(ImageStorageRepo);
+    const asset = await repo.upload(imageInput, { folderId: folder.id });
+
+    expect(asset.imagePath).toMatch(new RegExp(`^mock/images/${folder.id}/`));
+    expect(await repo.resolve(asset.imagePath)).toBe(imageInput.dataUrl);
+
+    const preset = await TestBed.inject(ImagePresetRepo).create({
+      label: imageInput.fileName,
+      imagePath: asset.imagePath,
+      url: '',
+    });
+    expect(preset.url).toBe(imageInput.dataUrl);
+
+    await expect(
+      repo.upload(imageInput, { folderId: 'missing-folder' }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
 
   it('rejects upload attempts from a cashier', async () => {

@@ -93,10 +93,16 @@ Explore this as a reusable custom UI library after the current upload flow is st
 
 ### Potential Follow-On — Shared Image Gallery
 
-Product and category image fields now select from existing presets only. The previous inline uploader has been removed. Consider a dedicated Images menu as the central place to manage reusable images; image-consuming flows should be able to upload a new image or select an existing gallery image without duplicating image-management UI.
+Product and category image fields now select from existing presets only. The previous inline uploader has been removed. A dedicated Images route now provides the central place to manage reusable assets. Image-consuming flows should be able to upload a new image or select an existing gallery image without duplicating image-management UI.
 
-- [ ] Decide whether to add a dedicated Images route and navigation entry for the shared gallery
-- [ ] Provide a central gallery for browsing and managing uploaded images
+- [x] Add a dedicated Images route and navigation entry for the shared gallery
+- [x] Provide a central gallery for browsing and managing uploaded images
+- [x] Define provider-neutral folder metadata with stable IDs, independent of display names and storage object paths
+- [x] Create and browse folders with case-insensitive duplicate protection and management-role authorization
+- [x] Filter and count unfiled and folder-assigned uploads separately while preserving legacy root upload paths
+- [x] Upload into the selected folder and retain that destination when an upload is retried
+- [x] Persist folder metadata in the mock data layer and keep empty folders independent from Storage placeholder objects for a future Firebase adapter
+- [x] Test folder creation, authorization, duplicate handling, folder-scoped upload paths, and gallery filtering
 - [ ] Let product, category, and other image consumers choose an existing image or upload a new one through the shared image flow
 - [ ] Keep clearing an image from a record separate from deleting the shared gallery asset; define how references are handled before deletion
 - [ ] Decide whether image creation and removal remain available in individual selection dialogs or move to the gallery page

@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest';
 
 import {
   filterGalleryImages,
-  getGalleryFolder,
+  getGalleryFolderId,
   getGalleryImageName,
+  isUploadedGalleryImage,
 } from './image-gallery.helpers';
 
 const images: ImagePreset[] = [
@@ -32,8 +33,9 @@ const images: ImagePreset[] = [
 
 describe('image gallery helpers', () => {
   it('classifies mock storage assets separately from seeded library images', () => {
-    expect(getGalleryFolder(images[0])).toBe('library');
-    expect(getGalleryFolder(images[1])).toBe('uploads');
+    expect(isUploadedGalleryImage(images[0])).toBe(false);
+    expect(isUploadedGalleryImage(images[1])).toBe(true);
+    expect(getGalleryFolderId(images[1])).toBeNull();
   });
 
   it('uses a stable display name from the label or path', () => {
@@ -47,7 +49,31 @@ describe('image gallery helpers', () => {
   });
 
   it('filters by virtual folder and search while excluding empty presets', () => {
-    expect(filterGalleryImages(images, 'uploads', '')).toEqual([images[1]]);
-    expect(filterGalleryImages(images, 'all', 'COFFEE')).toEqual([images[0]]);
+    expect(filterGalleryImages(images, { kind: 'uploads' }, '')).toEqual([
+      images[1],
+    ]);
+    expect(filterGalleryImages(images, { kind: 'all' }, 'COFFEE')).toEqual([
+      images[0],
+    ]);
+  });
+
+  it('filters nested uploads by their stable folder ID', () => {
+    const folderImage: ImagePreset = {
+      ...images[1],
+      id: 'folder-image',
+      imagePath: 'mock/images/folder-1/asset-2',
+    };
+
+    expect(getGalleryFolderId(folderImage)).toBe('folder-1');
+    expect(
+      filterGalleryImages(
+        [...images, folderImage],
+        { kind: 'custom', id: 'folder-1' },
+        '',
+      ),
+    ).toEqual([folderImage]);
+    expect(
+      filterGalleryImages([...images, folderImage], { kind: 'unfiled' }, ''),
+    ).toEqual([images[1]]);
   });
 });

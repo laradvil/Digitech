@@ -60,16 +60,67 @@
         >
           LIBRARY
         </span>
-        <mat-icon class="text-primary!">folder_copy</mat-icon>
+        <button
+          type="button"
+          matIconButton
+          aria-label="Create folder"
+          matTooltip="Create folder"
+          (click)="openFolderForm()"
+        >
+          <mat-icon>create_new_folder</mat-icon>
+        </button>
       </div>
+
+      @if (folderFormOpen()) {
+        <form class="gallery-folder-form" (submit)="createFolder($event)">
+          <label for="gallery-folder-name">New folder</label>
+          <input
+            id="gallery-folder-name"
+            type="text"
+            maxlength="64"
+            autocomplete="off"
+            autofocus
+            placeholder="e.g. Seasonal menu"
+            [value]="newFolderName()"
+            [disabled]="isCreatingFolder()"
+            (input)="setNewFolderName($event)"
+          />
+          @if (folderError()) {
+            <p class="gallery-folder-form__error" role="alert">
+              {{ folderError() }}
+            </p>
+          }
+          <div class="gallery-folder-form__actions">
+            <button
+              type="button"
+              matButton="outlined"
+              [disabled]="isCreatingFolder()"
+              (click)="closeFolderForm()"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              matButton="filled"
+              [disabled]="isCreatingFolder() || !newFolderName().trim()"
+            >
+              @if (isCreatingFolder()) {
+                Creating...
+              } @else {
+                Create
+              }
+            </button>
+          </div>
+        </form>
+      }
 
       <nav class="flex flex-col gap-1" aria-label="Gallery folders">
         <button
           type="button"
           class="gallery-folder"
-          [class.gallery-folder--active]="folder() === 'all'"
-          [attr.aria-current]="folder() === 'all' ? 'page' : null"
-          (click)="selectFolder('all')"
+          [class.gallery-folder--active]="folder().kind === 'all'"
+          [attr.aria-current]="folder().kind === 'all' ? 'page' : null"
+          (click)="selectFolder({ kind: 'all' })"
         >
           <mat-icon>photo_library</mat-icon>
           <span>All images</span>
@@ -78,9 +129,9 @@
         <button
           type="button"
           class="gallery-folder"
-          [class.gallery-folder--active]="folder() === 'uploads'"
-          [attr.aria-current]="folder() === 'uploads' ? 'page' : null"
-          (click)="selectFolder('uploads')"
+          [class.gallery-folder--active]="folder().kind === 'uploads'"
+          [attr.aria-current]="folder().kind === 'uploads' ? 'page' : null"
+          (click)="selectFolder({ kind: 'uploads' })"
         >
           <mat-icon>cloud_upload</mat-icon>
           <span>My uploads</span>
@@ -89,14 +140,45 @@
         <button
           type="button"
           class="gallery-folder"
-          [class.gallery-folder--active]="folder() === 'library'"
-          [attr.aria-current]="folder() === 'library' ? 'page' : null"
-          (click)="selectFolder('library')"
+          [class.gallery-folder--active]="folder().kind === 'library'"
+          [attr.aria-current]="folder().kind === 'library' ? 'page' : null"
+          (click)="selectFolder({ kind: 'library' })"
         >
           <mat-icon>auto_awesome</mat-icon>
           <span>Seed library</span>
           <span class="gallery-folder__count">{{ libraryCount() }}</span>
         </button>
+        <button
+          type="button"
+          class="gallery-folder"
+          [class.gallery-folder--active]="folder().kind === 'unfiled'"
+          [attr.aria-current]="folder().kind === 'unfiled' ? 'page' : null"
+          (click)="selectFolder({ kind: 'unfiled' })"
+        >
+          <mat-icon>folder_off</mat-icon>
+          <span>Unfiled uploads</span>
+          <span class="gallery-folder__count">{{ unfiledUploadCount() }}</span>
+        </button>
+        @for (imageFolder of folders(); track imageFolder.id) {
+          <button
+            type="button"
+            class="gallery-folder"
+            [class.gallery-folder--active]="isFolderSelected(imageFolder.id)"
+            [attr.aria-current]="
+              isFolderSelected(imageFolder.id) ? 'page' : null
+            "
+            [attr.aria-label]="
+              imageFolder.name + ', ' + folderCount(imageFolder.id) + ' images'
+            "
+            (click)="selectFolder({ kind: 'custom', id: imageFolder.id })"
+          >
+            <mat-icon>folder</mat-icon>
+            <span class="gallery-folder__name">{{ imageFolder.name }}</span>
+            <span class="gallery-folder__count">{{
+              folderCount(imageFolder.id)
+            }}</span>
+          </button>
+        }
       </nav>
 
       <div class="gallery-storage-note">
@@ -124,6 +206,9 @@
         <div class="min-w-0 flex-1">
           <h2>Drop images here</h2>
           <p>JPEG, PNG, or WebP · up to 5 MB each · optimized on upload</p>
+          <span class="gallery-dropzone__destination">
+            Upload destination · {{ uploadDestinationName() }}
+          </span>
         </div>
         <button type="button" matButton="outlined" (click)="openFilePicker()">
           <mat-icon>folder_open</mat-icon>
@@ -137,13 +222,7 @@
             <mat-icon>folder</mat-icon>
             <span>Gallery</span>
             <mat-icon>chevron_right</mat-icon>
-            <strong>{{
-              folder() === 'all'
-                ? 'All images'
-                : folder() === 'uploads'
-                  ? 'My uploads'
-                  : 'Seed library'
-            }}</strong>
+            <strong>{{ selectedFolderName() }}</strong>
           </div>
           <span class="gallery-count">
             {{ images().length }} image{{ images().length === 1 ? '' : 's' }}

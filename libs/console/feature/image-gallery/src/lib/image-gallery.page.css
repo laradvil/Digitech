@@ -73,6 +73,61 @@
   font-size: 0.66rem;
 }
 
+.gallery-folder__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gallery-folder-form {
+  display: grid;
+  gap: 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--pos-sys-primary) 30%, transparent);
+  border-radius: 0.85rem;
+  padding: 0.75rem;
+  background: color-mix(
+    in srgb,
+    var(--mat-sys-surface-container-high) 80%,
+    var(--pos-sys-primary) 4%
+  );
+}
+
+.gallery-folder-form > label {
+  color: var(--mat-sys-on-surface-variant);
+  font-family: var(--pos-font-mono);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.gallery-folder-form > input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 0.6rem;
+  padding: 0.6rem;
+  color: var(--mat-sys-on-surface);
+  background: var(--mat-sys-surface-container-low);
+}
+
+.gallery-folder-form > input:focus-visible {
+  outline: 2px solid var(--pos-sys-primary);
+  outline-offset: 2px;
+}
+
+.gallery-folder-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.gallery-folder-form__error {
+  margin: 0;
+  color: var(--mat-sys-error);
+  font-size: 0.72rem;
+}
+
 .gallery-storage-note {
   display: flex;
   align-items: flex-start;
@@ -157,6 +212,15 @@
   margin: 0.15rem 0 0;
   color: var(--mat-sys-on-surface-variant);
   font-size: 0.75rem;
+}
+
+.gallery-dropzone__destination {
+  display: inline-block;
+  margin-top: 0.3rem;
+  color: var(--mat-sys-primary);
+  font-family: var(--pos-font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
 }
 
 .gallery-toolbar {
@@ -845,7 +909,7 @@
     padding: 0.75rem;
   }
 
-  .gallery-sidebar > div:first-child,
+  .gallery-sidebar > div:first-child > span,
   .gallery-storage-note {
     display: none;
   }

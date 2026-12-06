@@ -2,6 +2,7 @@ export * from './lib/create-pending-order-input';
 export * from './lib/date';
 export * from './lib/id';
 export * from './lib/image-asset';
+export * from './lib/image-folder';
 export * from './lib/image-preset';
 export * from './lib/money';
 export * from './lib/order';

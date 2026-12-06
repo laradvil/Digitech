@@ -1,5 +1,6 @@
 import type {
   ColorPreset,
+  ImageFolder,
   ImagePreset,
   Order,
   Payment,
@@ -13,6 +14,7 @@ import type {
 } from '@lib/shared-domain';
 import {
   ColorPresetSchema,
+  ImageFolderSchema,
   ImagePresetSchema,
   OrderSchema,
   PaymentSchema,
@@ -49,6 +51,7 @@ export interface Seed {
   posIcons: PosIcon[];
   colors: ColorPreset[];
   images: ImagePreset[];
+  imageFolders: ImageFolder[];
 }
 
 export function loadSeed(): Seed {
@@ -65,5 +68,6 @@ export function loadSeed(): Seed {
     posIcons: PosIconSchema.array().parse(POS_ICON_PRESETS),
     colors: ColorPresetSchema.array().parse(PRODUCT_CATEGORY_COLOR_PRESETS),
     images: ImagePresetSchema.array().parse(imagePresets),
+    imageFolders: ImageFolderSchema.array().parse([]),
   };
 }
