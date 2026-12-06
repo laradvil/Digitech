@@ -119,6 +119,10 @@ export class ImageGalleryPage {
     viewChild<TemplateRef<unknown>>('inspectorTemplate');
   readonly inspectorSheetOpen = signal(false);
 
+  readonly sidebarCollapsed = signal(false);
+  readonly isSidebarCollapsed = computed(
+    () => this.sidebarCollapsed() && this.breakpoint.md(),
+  );
   readonly tagFilter = signal<GalleryTagSelection>({ kind: 'all' });
   readonly tags = signal<ImageTag[]>([]);
   readonly tagFormOpen = signal(false);
@@ -245,6 +249,10 @@ export class ImageGalleryPage {
     this.tagToAdd.set('');
   }
 
+  toggleSidebar(): void {
+    this.sidebarCollapsed.update((collapsed) => !collapsed);
+  }
+
   selectImage(id: string): void {
     this.selectedImageId.set(id);
     this.tagToAdd.set('');
@@ -279,6 +287,7 @@ export class ImageGalleryPage {
   }
 
   openTagForm(): void {
+    this.sidebarCollapsed.set(false);
     this.newTagName.set('');
     this.newTagColor.set(DEFAULT_IMAGE_TAG_COLOR);
     this.tagError.set(null);

@@ -37,13 +37,17 @@
     </div>
   </pos-page-header>
 
-  <div class="gallery-layout">
+  <div
+    class="gallery-layout"
+    [class.gallery-layout--sidebar-collapsed]="isSidebarCollapsed()"
+  >
     <aside
       posCyberSurface="card"
       class="gallery-sidebar flex flex-col gap-5"
+      [class.gallery-sidebar--collapsed]="isSidebarCollapsed()"
       aria-label="Image tags"
     >
-      <div class="flex items-center justify-between">
+      <div class="gallery-sidebar__heading flex items-center justify-between">
         <span
           class="text-on-surface-variant font-mono text-[10px] font-bold tracking-[0.18em]"
         >
@@ -67,6 +71,28 @@
         >
           <mat-icon>new_label</mat-icon>
           <span>Create image tag</span>
+        </button>
+        <button
+          type="button"
+          matIconButton
+          class="gallery-sidebar__toggle"
+          [attr.aria-expanded]="!isSidebarCollapsed()"
+          aria-controls="gallery-tag-filters"
+          [attr.aria-label]="
+            isSidebarCollapsed()
+              ? 'Expand image tags sidebar'
+              : 'Collapse image tags sidebar'
+          "
+          [matTooltip]="
+            isSidebarCollapsed()
+              ? 'Expand image tags sidebar'
+              : 'Collapse image tags sidebar'
+          "
+          (click)="toggleSidebar()"
+        >
+          <mat-icon>{{
+            isSidebarCollapsed() ? 'chevron_right' : 'chevron_left'
+          }}</mat-icon>
         </button>
       </div>
 
@@ -123,12 +149,16 @@
       }
 
       <nav
+        id="gallery-tag-filters"
         class="flex flex-col gap-1 text-nowrap"
         aria-label="Gallery tag filters"
       >
         <button
           type="button"
           class="gallery-tag-filter"
+          aria-label="All images"
+          matTooltip="All images"
+          [matTooltipDisabled]="!isSidebarCollapsed()"
           [class.gallery-tag-filter--active]="tagFilter().kind === 'all'"
           [attr.aria-current]="tagFilter().kind === 'all' ? 'page' : null"
           (click)="selectTagFilter({ kind: 'all' })"
@@ -140,6 +170,9 @@
         <button
           type="button"
           class="gallery-tag-filter"
+          aria-label="My uploads"
+          matTooltip="My uploads"
+          [matTooltipDisabled]="!isSidebarCollapsed()"
           [class.gallery-tag-filter--active]="tagFilter().kind === 'uploads'"
           [attr.aria-current]="tagFilter().kind === 'uploads' ? 'page' : null"
           (click)="selectTagFilter({ kind: 'uploads' })"
@@ -151,6 +184,9 @@
         <button
           type="button"
           class="gallery-tag-filter"
+          aria-label="Seed library"
+          matTooltip="Seed library"
+          [matTooltipDisabled]="!isSidebarCollapsed()"
           [class.gallery-tag-filter--active]="tagFilter().kind === 'library'"
           [attr.aria-current]="tagFilter().kind === 'library' ? 'page' : null"
           (click)="selectTagFilter({ kind: 'library' })"
@@ -162,6 +198,9 @@
         <button
           type="button"
           class="gallery-tag-filter"
+          aria-label="Untagged"
+          matTooltip="Untagged"
+          [matTooltipDisabled]="!isSidebarCollapsed()"
           [class.gallery-tag-filter--active]="tagFilter().kind === 'untagged'"
           [attr.aria-current]="tagFilter().kind === 'untagged' ? 'page' : null"
           (click)="selectTagFilter({ kind: 'untagged' })"
@@ -179,6 +218,8 @@
               class="gallery-tag-filter gallery-tag-filter--colored"
               [class.gallery-tag-filter--active]="isTagFilterSelected(tag.id)"
               [style.--tag-color]="tag.color"
+              [matTooltip]="tag.name"
+              [matTooltipDisabled]="!isSidebarCollapsed()"
               [attr.aria-current]="isTagFilterSelected(tag.id) ? 'page' : null"
               [attr.aria-label]="tag.name + ', ' + tagCount(tag.id) + ' images'"
               (click)="selectTagFilter({ kind: 'tag', id: tag.id })"
