@@ -86,10 +86,10 @@ Explore this as a reusable custom UI library after the current upload flow is st
 - [x] Support direct drag-to-position crop adjustment with consistent mouse, touch, and keyboard controls
 - [x] Add configurable crop and resize presets while keeping the preview and exported image in sync
 - [x] Support horizontal/vertical flip and mirror operations; define whether mirror is a preview-only mode or an export transform
-- [ ] Provide reset and undo behavior for crop, resize, flip, and mirror adjustments
-- [ ] Package the editor as a reusable UI library that accepts configuration and callbacks without depending on feature data-access implementations
+- [x] Provide reset and undo behavior for crop, resize, flip, and mirror adjustments
+- [x] Package the editor as a reusable UI library that accepts configuration and callbacks without depending on feature data-access implementations
 - [ ] Integrate the editor with product/category uploads and evaluate reuse in the QRIS gallery-image flow
-- [ ] Verify accessibility, reduced-motion behavior, responsive layouts, and stable geometry while processing/upload states change
+- [x] Verify accessibility, reduced-motion behavior, responsive layouts, and stable geometry while processing/upload states change
 
 ### Potential Follow-On — Shared Image Gallery
 
@@ -200,26 +200,26 @@ Sign-up, idle-timeout locking, same-session resume behavior, and personalized
 lock-screen widgets remain future work.
 
 - [x] Model the public authentication and in-session lock as distinct states with explicit transitions and route behavior
-- [ ] Add mock sign-in and sign-up flows to the public `/lock` route, including validation, errors, and navigation to the role-appropriate workspace
-- [ ] Add manual and configurable inactivity-timeout locking without calling `AuthRepo.signOut()` or replacing the current user
-- [ ] Resume the same user, role, and active terminal session after unlock; keep account switching and sign-out as deliberate separate actions
+- [x] Add mock sign-in and sign-up flows to the public `/lock` route, including validation, errors, and navigation to the role-appropriate workspace
+- [x] Add manual and configurable inactivity-timeout locking without calling `AuthRepo.signOut()` or replacing the current user
+- [x] Resume the same user, role, and active terminal session after unlock; keep account switching and sign-out as deliberate separate actions
 - [ ] Define per-user lock-screen widget preferences and persist them through the mock user/settings flow
-- [ ] Allow users to opt in to an active-orders widget, scoped to orders they are authorized to see
+- [x] Allow users to opt in to an active-orders widget, scoped to orders they are authorized to see
 - [ ] Allow users to opt in to a daily session-performance widget with clearly defined metrics and day boundaries
-- [ ] Keep user-specific widgets hidden on the public unauthenticated screen and enforce authorization at the data boundary
+- [x] Keep user-specific widgets hidden on the public unauthenticated screen and enforce authorization at the data boundary
 - [ ] Test public sign-in/sign-up, manual and idle locking, session-preserving unlock, sign-out, widget preferences, privacy, and role access
 - [ ] Map the completed mock authentication, session, and widget-preference contracts to Firebase only after the mock database flow is complete
 
 - [x] Investigate and fix the reported product detail dialog opening issue in `ProductsPage.openProductForm`
-- [ ] Convert category create/edit into a dialog below the `lg` breakpoint, retaining the desktop inspector at `lg` and above
-- [ ] Preserve category form validation, save/delete behavior, focus handling, and accessible close/cancel behavior in the responsive dialog
-- [ ] Verify category create/edit interactions at mobile, tablet, and desktop breakpoints
+- [x] Convert category create/edit into a dialog below the `lg` breakpoint, retaining the desktop inspector at `lg` and above
+- [x] Preserve category form validation, save/delete behavior, focus handling, and accessible close/cancel behavior in the responsive dialog
+- [x] Verify category create/edit interactions at mobile, tablet, and desktop breakpoints
 - [ ] Add targeted route, store, repository, image, QRIS, theme, breakpoint, and role tests
-- [ ] Verify keyboard navigation, screen-reader labels, touch targets, focus restoration, and reduced motion
+- [x] Verify keyboard navigation, screen-reader labels, touch targets, focus restoration, and reduced motion
 - [ ] Add end-to-end coverage for order status changes, product editing, category editing, image upload/crop/resize, and settings persistence
-- [ ] Verify unauthorized route access and unauthorized repository mutations
-- [ ] Verify mock persistence across reloads
-- [ ] Publish local `@app/console` build, affected lint/typecheck, and test results
+- [x] Verify unauthorized route access and unauthorized repository mutations
+- [x] Verify mock persistence across reloads
+- [x] Publish local `@app/console` build, affected lint/typecheck, and test results
 
 **Exit criteria:** the active console routes, mock mutations, authorization matrix, image workflow, and critical QRIS workflow are covered locally.
 
