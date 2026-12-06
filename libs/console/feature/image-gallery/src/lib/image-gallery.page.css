@@ -1021,7 +1021,7 @@
 
 @media (min-width: 1280px) {
   .gallery-layout {
-    grid-template-columns: 19.5rem minmax(0, 1fr) 18rem;
+    grid-template-columns: 18rem minmax(0, 1fr) 18rem;
   }
 
   .gallery-inspector {

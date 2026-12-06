@@ -442,31 +442,44 @@
                 <span class="gallery-image-tags__empty">No tags assigned</span>
               }
             </div>
-            @if (availableTags(image).length > 0) {
-              <div class="gallery-tag-assignment">
-                <select
-                  aria-label="Select a tag to add"
-                  [value]="tagToAdd()"
-                  [disabled]="isUpdatingImageTags()"
-                  (change)="setTagToAdd($event)"
-                >
-                  <option value="">Choose a tag...</option>
-                  @for (tag of availableTags(image); track tag.id) {
-                    <option [value]="tag.id">{{ tag.name }}</option>
-                  }
-                </select>
-                <button
-                  type="button"
-                  matButton="outlined"
-                  [disabled]="!tagToAdd() || isUpdatingImageTags()"
-                  (click)="addTagToImage(image)"
-                >
-                  Add tag
-                </button>
-              </div>
-            } @else if (tags().length === 0) {
+            <div class="gallery-tag-assignment">
+              <select
+                aria-label="Select a tag to add"
+                [value]="tagToAdd()"
+                [disabled]="
+                  availableTags(image).length === 0 || isUpdatingImageTags()
+                "
+                (change)="setTagToAdd($event)"
+              >
+                <option value="">
+                  {{
+                    availableTags(image).length > 0
+                      ? 'Choose a tag...'
+                      : tags().length > 0
+                        ? 'All tags assigned'
+                        : 'Create a tag first'
+                  }}
+                </option>
+                @for (tag of availableTags(image); track tag.id) {
+                  <option [value]="tag.id">{{ tag.name }}</option>
+                }
+              </select>
+              <button
+                type="button"
+                matButton="outlined"
+                [disabled]="
+                  !tagToAdd() ||
+                  isUpdatingImageTags() ||
+                  availableTags(image).length === 0
+                "
+                (click)="addTagToImage(image)"
+              >
+                Add tag
+              </button>
+            </div>
+            @if (tags().length === 0) {
               <p class="gallery-tag-assignment__hint">
-                Create a tag from the sidebar to organize this image.
+                Create a tag from the sidebar to make it available here.
               </p>
             }
           </div>

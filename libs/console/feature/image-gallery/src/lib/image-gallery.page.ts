@@ -218,6 +218,7 @@ export class ImageGalleryPage {
   readonly imageName = getGalleryImageName;
 
   selectTagFilter(selection: GalleryTagSelection): void {
+    this.closeTagForm();
     this.tagFilter.set(selection);
     this.selectedImageId.set(null);
     this.tagToAdd.set('');
@@ -279,8 +280,7 @@ export class ImageGalleryPage {
       this.tags.update((tags) =>
         [...tags, tag].sort((a, b) => a.name.localeCompare(b.name)),
       );
-      this.selectTagFilter({ kind: 'tag', id: tag.id });
-      this.tagFormOpen.set(false);
+      this.closeTagForm();
       this.newTagName.set('');
       this.newTagColor.set(DEFAULT_IMAGE_TAG_COLOR);
       this.notify.success(`Created tag "${tag.name}".`);
