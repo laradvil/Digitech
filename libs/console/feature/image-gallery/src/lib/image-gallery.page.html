@@ -6,7 +6,7 @@
     tagTone="kaya"
     icon="perm_media"
   >
-    <div posPageActions class="flex items-center gap-2">
+    <div posPageActions class="flex w-full items-center gap-2 md:w-auto">
       <div class="gallery-view-toggle" role="group" aria-label="Gallery layout">
         <button
           type="button"
@@ -39,11 +39,12 @@
       <button
         type="button"
         matButton="filled"
+        class="ml-auto md:ml-0"
         aria-label="Upload images"
         (click)="openFilePicker()"
       >
         <mat-icon>upload</mat-icon>
-        <span class="hidden sm:inline">Upload images</span>
+        <span>Upload images</span>
       </button>
     </div>
   </pos-page-header>
@@ -63,11 +64,21 @@
         <button
           type="button"
           matIconButton
+          class="gallery-tag-create-button--desktop"
           aria-label="Create image tag"
           matTooltip="Create image tag"
           (click)="openTagForm()"
         >
           <mat-icon>new_label</mat-icon>
+        </button>
+        <button
+          type="button"
+          matButton="outlined"
+          class="gallery-tag-create-button--mobile"
+          (click)="openTagForm()"
+        >
+          <mat-icon>new_label</mat-icon>
+          <span>Create image tag</span>
         </button>
       </div>
 
