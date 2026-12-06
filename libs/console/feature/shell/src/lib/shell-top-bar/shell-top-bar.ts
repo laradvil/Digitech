@@ -1,4 +1,11 @@
-import { Component, computed, inject, output, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  output,
+  signal,
+  ViewContainerRef,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatDialogModule } from '@angular/material/dialog';
@@ -40,6 +47,7 @@ export class ShellTopBar {
   protected readonly auth = inject(AuthRepo);
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
+  private readonly viewContainerRef = inject(ViewContainerRef);
 
   protected readonly title = signal(BRAND_LABEL);
   protected readonly failedAvatarUrl = signal<string | null>(null);
@@ -67,6 +75,7 @@ export class ShellTopBar {
   protected showProfile(user: User): void {
     this.dialog.open(UserProfileDialog, {
       data: user,
+      viewContainerRef: this.viewContainerRef,
       panelClass: 'pos-cyber-dialog',
       backdropClass: 'pos-dialog-backdrop-blur',
       maxWidth: 'min(92vw, 32rem)',

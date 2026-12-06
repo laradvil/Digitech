@@ -16,7 +16,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { NotificationService } from '@lib/console-core';
+import { LocalizationService, NotificationService } from '@lib/console-core';
 import {
   ImagePresetsStore,
   ProductCategoriesStore,
@@ -68,6 +68,7 @@ export class CategoryForm {
   readonly store = inject(ProductCategoriesStore);
   readonly imageStore = inject(ImagePresetsStore);
   private readonly notify = inject(NotificationService);
+  readonly i18n = inject(LocalizationService);
 
   readonly category = model.required<ProductCategory | null>();
   readonly saved = output<void>();
@@ -85,7 +86,9 @@ export class CategoryForm {
       subtitle: item.code,
       iconName: item.icon,
       hexColor: item.color,
-      badgeLabel: `${999} ITEMS`,
+      badgeLabel: this.i18n.t('console.categories.previewCount', {
+        count: this.i18n.formatNumber(999) ?? 999,
+      }),
       status: item.active ? 'success' : 'mute',
       imageUrl: item.imageUrl || item.imagePath,
     };
@@ -94,27 +97,27 @@ export class CategoryForm {
   async addColor(input: ColorPreset) {
     await this.store.addColor(input);
     this.form.color().value.set(input.hex);
-    this.notify.success('Color added.');
+    this.notify.success(this.i18n.t('console.categories.colorAdded'));
   }
 
   async removeIcon(input: string) {
     await this.store.removeIcon(input);
     const newSelected = this.store.icons()[0];
     this.form.icon().value.set(newSelected);
-    this.notify.info('Icon removed.');
+    this.notify.info(this.i18n.t('console.categories.iconRemoved'));
   }
 
   async addIcon(input: PosIcon) {
     await this.store.addIcon(input);
     this.form.icon().value.set(input);
-    this.notify.success('Icon added.');
+    this.notify.success(this.i18n.t('console.categories.iconAdded'));
   }
 
   async removeColor(hex: string) {
     await this.store.removeColor(hex);
     const newSelected = this.store.colors()[0].hex;
     this.form.color().value.set(newSelected);
-    this.notify.info('Color removed.');
+    this.notify.info(this.i18n.t('console.categories.colorRemoved'));
   }
 
   async submit(e: Event) {
@@ -125,11 +128,11 @@ export class CategoryForm {
     try {
       if (this.editMode() && id) {
         await this.store.patchItem(id, formValue);
-        this.notify.success('Item updated successfully!');
+        this.notify.success(this.i18n.t('console.categories.updateSuccess'));
       } else {
         const resp = await this.store.addItem(formValue);
         this.category.set(resp);
-        this.notify.success('Item added successfully!');
+        this.notify.success(this.i18n.t('console.categories.createSuccess'));
       }
       this.saved.emit();
     } catch (err) {
@@ -144,12 +147,11 @@ export class CategoryForm {
   async removeCategory(categoryId?: string) {
     if (!categoryId) return;
     const data: ConfirmDialogData = {
-      title: 'Confirm Removal',
-      subtitle: 'Remove product category',
-      message:
-        "Are you sure to remove this product category? This action can't be undone, proceed with caution.",
-      confirmText: 'Yes, confirm',
-      cancelText: 'Cancel',
+      title: this.i18n.t('console.categories.deleteTitle'),
+      subtitle: this.i18n.t('console.categories.deleteSubtitle'),
+      message: this.i18n.t('console.categories.deleteMessage'),
+      confirmText: this.i18n.t('console.categories.deleteConfirm'),
+      cancelText: this.i18n.t('console.categories.deleteCancel'),
       tone: 'danger',
     };
     const ref = this.dialog.open<
@@ -177,7 +179,7 @@ export class CategoryForm {
       const list = this.store.items();
       if (list.length) this.category.set(list[0]);
       this.isSubmitting.set(false);
-      this.notify.success('Item removed successfully!');
+      this.notify.success(this.i18n.t('console.categories.removeSuccess'));
     } catch (error) {
       this.isSubmitting.set(false);
       this.notify.error(error);

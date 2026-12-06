@@ -11,6 +11,7 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import {
   BreakpointService,
+  LocalizationService,
   NotificationService,
   RouteTransitionService,
 } from '@lib/console-core';
@@ -62,6 +63,7 @@ type FilterOptions = readonly {
 })
 export class ProductCategoriesPage {
   readonly bp = inject(BreakpointService);
+  readonly i18n = inject(LocalizationService);
   private readonly notify = inject(NotificationService);
   readonly transitions = inject(RouteTransitionService);
   readonly store = inject(ProductCategoriesStore);
@@ -73,17 +75,25 @@ export class ProductCategoriesPage {
 
   readonly totalItems = this.store.total;
 
-  readonly tabOptions: TabOptions = [
-    { label: 'Grid', value: 'grid', icon: 'grid_view' },
-    { label: 'Compact', value: 'compact', icon: 'table_rows' },
-  ];
+  readonly tabOptions = computed<TabOptions>(() => [
+    {
+      label: this.i18n.t('console.common.grid'),
+      value: 'grid',
+      icon: 'grid_view',
+    },
+    {
+      label: this.i18n.t('console.common.compact'),
+      value: 'compact',
+      icon: 'table_rows',
+    },
+  ]);
 
-  readonly filterOptions: FilterOptions = [
-    { label: 'All Categories', value: 'all' },
-    { label: 'Active', value: 'active' },
-    { label: 'Has Image', value: 'with-image' },
-    { label: 'Icon Only', value: 'no-image' },
-  ];
+  readonly filterOptions = computed<FilterOptions>(() => [
+    { label: this.i18n.t('console.categories.all'), value: 'all' },
+    { label: this.i18n.t('console.categories.active'), value: 'active' },
+    { label: this.i18n.t('console.categories.hasImage'), value: 'with-image' },
+    { label: this.i18n.t('console.categories.iconOnly'), value: 'no-image' },
+  ]);
 
   readonly viewLayout = signal<ViewLayout>('grid');
   readonly editMode = signal(false);
@@ -140,7 +150,9 @@ export class ProductCategoriesPage {
       maxHeight: '92vh',
       panelClass: 'pos-cyber-dialog',
       backdropClass: 'pos-dialog-backdrop-blur',
-      ariaLabel: this.editMode() ? 'Edit category' : 'Create category',
+      ariaLabel: this.i18n.t(
+        this.editMode() ? 'console.categories.edit' : 'console.categories.new',
+      ),
       autoFocus: 'first-tabbable',
     });
     this.categoryEditorDialog.afterClosed().subscribe(() => {
@@ -161,7 +173,11 @@ export class ProductCategoriesPage {
     if (!this.store.resource.hasValue() || !target?.id) return;
     try {
       await this.store.removeItem(target.id);
-      this.notify.success(`Removed: ${target.name.toUpperCase()}`);
+      this.notify.success(
+        this.i18n.t('console.categories.removed', {
+          name: target.name.toLocaleUpperCase(this.i18n.locale()),
+        }),
+      );
     } catch (e) {
       this.notify.error(e);
     }

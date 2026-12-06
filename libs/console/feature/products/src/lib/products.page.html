@@ -1,19 +1,19 @@
 @let q = store.query();
 
-<div class="flex flex-col gap-section">
+<div class="gap-section flex flex-col">
   <pos-page-header
-    title="Products"
-    subtitle="Manage catalog pricing, stock thresholds, and category tags."
-    tag="CATALOG // INVENTORY"
+    [title]="i18n.t('console.products.title')"
+    [subtitle]="i18n.t('console.products.subtitle')"
+    [tag]="i18n.t('console.products.pageTag')"
     tagTone="kaya"
     icon="inventory_2"
   >
-    <div posPageActions class="flex items-center gap-gap-sm">
+    <div posPageActions class="gap-gap-sm flex items-center">
       <pos-console-ui-simple-tabs
-        ariaLabel="Products View Mode"
+        [ariaLabel]="i18n.t('console.products.viewMode')"
         size="medium"
         [iconOnly]="!bp.md()"
-        [options]="tabOptions"
+        [options]="tabOptions()"
         [active]="viewLayout()"
         (activeChange)="toggleLayout()"
       />
@@ -22,17 +22,17 @@
         <button
           type="button"
           matButton="filled"
-          matTooltip="Add new product"
+          [matTooltip]="i18n.t('console.products.addNew')"
           (click)="openProductForm()"
         >
           <mat-icon>add</mat-icon>
-          <span class="text-nowrap">Add product</span>
+          <span class="text-nowrap">{{ i18n.t('console.products.add') }}</span>
         </button>
       } @else {
         <button
           matMiniFab
           type="button"
-          aria-label="Add new product"
+          [attr.aria-label]="i18n.t('console.products.addNew')"
           (click)="openProductForm()"
         >
           <mat-icon>add</mat-icon>
@@ -41,10 +41,10 @@
     </div>
   </pos-page-header>
 
-  <section posCyberSurface="panel" class="flex flex-col gap-gap">
+  <section posCyberSurface="panel" class="gap-gap flex flex-col">
     <pos-console-ui-simple-search
       iconName="search"
-      placeholder="Search by product name or SKU..."
+      [placeholder]="i18n.t('console.products.searchPlaceholder')"
       (clear)="store.patchQuery({ search: '' })"
       (searchQueryChange)="store.patchQuery({ search: $event })"
       [searchQuery]="q.search"
@@ -52,16 +52,18 @@
 
     <pos-console-ui-filter-pill
       class="w-full"
-      inputLabel="Switch visibility"
+      [inputLabel]="i18n.t('console.products.visibility')"
       [active]="q.visibility"
       (activeChange)="store.patchQuery({ visibility: $any($event) })"
       [displayStyle]="bp.md() ? 'capsule' : 'dropdown'"
-      [options]="visibilityOptions"
+      [options]="visibilityOptions()"
     />
 
-    <div class="flex w-full items-center gap-gap-sm">
+    <div class="gap-gap-sm flex w-full items-center">
       <div class="hidden md:block">
-        <mat-chip-set aria-label="Product category chips">
+        <mat-chip-set
+          [attr.aria-label]="i18n.t('console.products.categoryChips')"
+        >
           @for (cat of catStore.items(); track cat.id) {
             <mat-chip-option
               class="pos-chip-option"
@@ -82,11 +84,11 @@
         subscriptSizing="dynamic"
         class="pos-form-field md:hidden! lg:max-w-xs"
       >
-        <mat-label>Categories</mat-label>
+        <mat-label>{{ i18n.t('console.products.categories') }}</mat-label>
         <mat-select
           multiple
           panelClass="pos-select-panel"
-          placeholder="Select category filter..."
+          [placeholder]="i18n.t('console.products.categoryFilter')"
           [value]="q.categoryIds"
           (selectionChange)="store.patchQuery({ categoryIds: $event.value })"
         >
@@ -108,7 +110,7 @@
           type="button"
           matIconButton
           class="btn-clear"
-          matTooltip="Clear categories"
+          [matTooltip]="i18n.t('console.products.clearCategories')"
           (click)="store.patchQuery({ categoryIds: [] })"
         >
           <mat-icon>cancel</mat-icon>
@@ -117,23 +119,23 @@
     </div>
   </section>
 
-  <section class="flex w-full min-w-0 flex-col gap-gap">
+  <section class="gap-gap flex w-full min-w-0 flex-col">
     @if (store.resource.isLoading() && !store.resource.hasValue()) {
       <pos-loading-state
         [variant]="viewLayout() === 'grid' ? 'cards' : 'rows'"
         [count]="8"
-        label="Loading products..."
+        [label]="i18n.t('console.products.loading')"
       />
     } @else if (store.itemsCount() === 0) {
       <pos-empty-state
-        title="No matching products"
-        description="Clear your search query or filters, or add a new product."
+        [title]="i18n.t('console.products.emptyTitle')"
+        [description]="i18n.t('console.products.emptyDescription')"
         icon="search_off"
         tone="kaya"
       >
         <button type="button" matButton="filled" (click)="openProductForm()">
           <mat-icon>add</mat-icon>
-          <span>Add product</span>
+          <span>{{ i18n.t('console.products.add') }}</span>
         </button>
       </pos-empty-state>
     } @else if (viewLayout() === 'grid') {
@@ -146,7 +148,7 @@
       <div posCyberSurface="panel" class="p-2!">
         <mat-paginator
           showFirstLastButtons
-          aria-label="Select product page"
+          [attr.aria-label]="i18n.t('console.products.selectPage')"
           class="bg-transparent!"
           [pageSize]="q.pageSize"
           [pageIndex]="q.pageIndex"

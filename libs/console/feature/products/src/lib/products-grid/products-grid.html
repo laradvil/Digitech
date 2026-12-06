@@ -51,8 +51,8 @@
             (click)="$event.stopPropagation(); toggleVisibility(item)"
             [matTooltip]="
               item.isActive
-                ? 'Product active — click to hide'
-                : 'Product hidden — click to activate'
+                ? i18n.t('console.products.activeTooltip')
+                : i18n.t('console.products.hiddenTooltip')
             "
             class="absolute top-3 right-3 cursor-pointer"
           >
@@ -60,7 +60,13 @@
               [tone]="item.isActive ? 'yasha' : 'radiance'"
               variant="solid"
               [pulse]="item.isActive"
-              [label]="item.isActive ? 'ACTIVE' : 'HIDDEN'"
+              [label]="
+                i18n.t(
+                  item.isActive
+                    ? 'console.products.activeBadge'
+                    : 'console.products.hiddenBadge'
+                )
+              "
               size="sm"
             />
           </button>
@@ -78,7 +84,8 @@
               [posTone]="item.stock > 10 ? 'yasha' : 'radiance'"
               posToneVariant="soft"
             >
-              {{ item.stock }} IN STOCK
+              {{ i18n.formatNumber(item.stock) }}
+              {{ i18n.t('console.products.inStock') }}
             </span>
           </div>
         </div>
@@ -93,7 +100,7 @@
             <p
               class="text-on-surface-variant mt-1 line-clamp-2 text-xs leading-relaxed"
             >
-              {{ item.description ?? 'No description available' }}
+              {{ item.description ?? i18n.t('console.products.noDescription') }}
             </p>
           </div>
 
@@ -130,7 +137,7 @@
               <span
                 class="text-primary inline-flex items-center gap-0.5 font-semibold"
               >
-                <span>INSPECT</span>
+                <span>{{ i18n.t('console.products.inspect') }}</span>
                 <mat-icon class="size-3.5! text-[14px]!">
                   arrow_forward
                 </mat-icon>

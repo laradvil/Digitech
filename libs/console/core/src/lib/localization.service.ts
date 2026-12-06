@@ -14,9 +14,14 @@ import {
 
 export type AppLanguage = 'en' | 'id';
 export type AppLocale = 'en-US' | 'id-ID';
+export type AppDirection = 'ltr' | 'rtl';
 
 const languageStorageKey = 'posisu.language';
 const currencyStorageKey = 'posisu.currency';
+const directionByLocale: Record<AppLocale, AppDirection> = {
+  'en-US': 'ltr',
+  'id-ID': 'ltr',
+};
 
 registerLocaleData(localeEn, 'en-US');
 registerLocaleData(localeId, 'id-ID');
@@ -49,6 +54,7 @@ export class LocalizationService {
   readonly locale = computed<AppLocale>(() =>
     this.language() === 'id' ? 'id-ID' : 'en-US',
   );
+  readonly direction = computed(() => directionByLocale[this.locale()]);
   readonly currencyCode = signal<AppCurrencyCode>(getInitialCurrency());
 
   setLanguage(language: AppLanguage): void {
@@ -104,16 +110,22 @@ export class LocalizationService {
     params: Record<string, string | number> = {},
   ): string {
     const category = new Intl.PluralRules(this.locale()).select(count);
-    return this.t(`${key}.${category}`, { ...params, count });
+    return this.t(`${key}.${category}`, {
+      ...params,
+      count: this.formatNumber(count) ?? count,
+    });
   }
 
   constructor() {
-    this.applyLocale(getInitialLanguage());
+    const language = getInitialLanguage();
+    this.transloco.setActiveLang(language);
+    this.applyLocale(language);
   }
 
   private applyLocale(language: AppLanguage): void {
     const locale = language === 'id' ? 'id-ID' : 'en-US';
     this.document.documentElement.lang = locale;
+    this.document.documentElement.dir = this.direction();
     this.dateAdapter.setLocale(locale);
   }
 }

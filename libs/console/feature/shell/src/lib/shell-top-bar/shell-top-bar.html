@@ -14,7 +14,7 @@
         <mat-icon>menu</mat-icon>
       </button>
 
-      <p class="type-title headline-kaya font-mono! font-bold! truncate">
+      <p class="type-title headline-kaya truncate font-mono! font-bold!">
         <span>{{ title() }}</span>
       </p>
 
@@ -40,11 +40,11 @@
 
       @if (auth.currentUser(); as user) {
         <button
+          matButton
           type="button"
-          mat-button
           class="profile-capsule"
           [matMenuTriggerFor]="accountMenu"
-          [attr.aria-label]="'Account menu for ' + user.handle"
+          [attr.aria-label]="t('shell.accountMenu', { name: user.handle })"
           aria-haspopup="menu"
         >
           <span class="profile-capsule__name">{{ user.handle }}</span>
@@ -65,15 +65,15 @@
         <mat-menu
           #accountMenu="matMenu"
           xPosition="before"
-          aria-label="Account options"
+          [aria-label]="t('shell.profile.accountOptions')"
         >
           <button type="button" mat-menu-item (click)="showProfile(user)">
             <mat-icon>account_circle</mat-icon>
-            <span>Profile</span>
+            <span>{{ t('shell.profile.profile') }}</span>
           </button>
           <button type="button" mat-menu-item (click)="signOut()">
             <mat-icon>logout</mat-icon>
-            <span>Sign out</span>
+            <span>{{ t('shell.auth.signOut') }}</span>
           </button>
         </mat-menu>
       }

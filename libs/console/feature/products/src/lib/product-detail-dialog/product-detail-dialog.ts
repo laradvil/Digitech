@@ -98,13 +98,23 @@ export class ProductDetailDialog {
   );
 
   readonly form = form(this.formModel, (schema) => {
-    required(schema.name, { message: "Product's name is required!" });
-    required(schema.price, { message: "Product's price is required!" });
-    required(schema.stock, { message: "Product's stock is required!" });
-    min(schema.price, 1000, { message: 'Invalid price amount!' });
-    min(schema.stock, 5, { message: 'Invalid stock amount!' });
+    required(schema.name, {
+      message: this.i18n.t('console.products.nameRequired'),
+    });
+    required(schema.price, {
+      message: this.i18n.t('console.products.priceRequired'),
+    });
+    required(schema.stock, {
+      message: this.i18n.t('console.products.stockRequired'),
+    });
+    min(schema.price, 1000, {
+      message: this.i18n.t('console.products.invalidPrice'),
+    });
+    min(schema.stock, 5, {
+      message: this.i18n.t('console.products.invalidStock'),
+    });
     minLength(schema.categoryIds, 1, {
-      message: 'Should have at least 1 category!',
+      message: this.i18n.t('console.products.categoryRequired'),
     });
   });
 
@@ -126,7 +136,7 @@ export class ProductDetailDialog {
     this.loaderState.set('submitting');
     try {
       const product = await this.store.addItem(this.formV());
-      this.notify.success('Product created successfully.');
+      this.notify.success(this.i18n.t('console.products.created'));
       this.close({ updatedProduct: product });
       this.loaderState.set(null);
     } catch (e) {
@@ -140,7 +150,7 @@ export class ProductDetailDialog {
     this.loaderState.set('submitting');
     try {
       const updated = await this.store.patchItem(id, this.formV());
-      this.notify.success('Product updated successfully.');
+      this.notify.success(this.i18n.t('console.products.updated'));
       this.close({ updatedProduct: updated });
       this.loaderState.set(null);
     } catch (e) {
@@ -153,7 +163,7 @@ export class ProductDetailDialog {
     try {
       this.loaderState.set('removing');
       await this.store.removeItem(id);
-      this.notify.success('Product removed successfully!');
+      this.notify.success(this.i18n.t('console.products.removed'));
       this.close({ deletedId: id });
     } catch (e) {
       this.notify.error(e);
@@ -174,12 +184,11 @@ export class ProductDetailDialog {
 
   async removeItem(id: Id) {
     const data: ConfirmDialogData = {
-      title: 'Confirm Removal',
-      subtitle: 'Remove product',
-      message:
-        "Are you sure to remove this product ? This action can't be undone, proceed with caution.",
-      confirmText: 'Yes, confirm',
-      cancelText: 'Cancel',
+      title: this.i18n.t('console.products.deleteConfirmationTitle'),
+      subtitle: this.i18n.t('console.products.deleteConfirmationSubtitle'),
+      message: this.i18n.t('console.products.deleteConfirmationMessage'),
+      confirmText: this.i18n.t('console.products.deleteConfirmation'),
+      cancelText: this.i18n.t('console.products.deleteCancel'),
       tone: 'danger',
     };
     const { ConfirmationDialog: Dialog } =
@@ -223,7 +232,7 @@ export class ProductDetailDialog {
           panelClass: 'pos-cyber-dialog',
           backdropClass: 'pos-dialog-backdrop-blur',
           data: {
-            title: product?.name ?? 'New Product',
+            title: product?.name ?? this.i18n.t('console.products.addNew'),
             selectedImagePath,
             selectedUrl,
             images: this.imageStore.items(),

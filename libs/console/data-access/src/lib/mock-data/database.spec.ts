@@ -27,6 +27,25 @@ function createPendingOrder(db: MockDatabase, cashierId: string) {
 }
 
 describe('MockDatabase query semantics', () => {
+  it('lists only active orderable products for cashiers', () => {
+    const db = new MockDatabase(loadSeed());
+    const cashier = db.users.find((user) => user.role === 'CASHIER')!;
+    const owner = db.users.find((user) => user.role === 'OWNER')!;
+    const product = db.products.find((item) => item.isActive)!;
+
+    expect(
+      db
+        .listOrderableProducts(product.sku.toLowerCase(), cashier)
+        .map((item) => item.id),
+    ).toContain(product.id);
+    expect(() => db.listOrderableProducts('', owner)).toThrow();
+
+    product.isActive = false;
+    expect(
+      db.listOrderableProducts('', cashier).map((item) => item.id),
+    ).not.toContain(product.id);
+  });
+
   it('filters, sorts, and slices orders while reporting the filtered total', () => {
     const db = new MockDatabase(loadSeed());
     const seedQuery = {
@@ -67,6 +86,36 @@ describe('MockDatabase query semantics', () => {
     );
 
     expect(order.createdAt).toBe('2026-01-02T03:04:05Z');
+  });
+
+  it('rejects unavailable and stale product data without creating an order', () => {
+    const db = new MockDatabase(loadSeed());
+    const cashier = db.users.find((user) => user.role === 'CASHIER')!;
+    const product = db.products.find((item) => item.isActive)!;
+    const input = {
+      items: [
+        {
+          productId: product.id,
+          name: product.name,
+          unitPrice: product.price,
+          quantity: 1,
+          subtotal: product.price,
+        },
+      ],
+    };
+    const initialOrderCount = db.orders.length;
+
+    product.price += 1;
+    expect(() => db.createPendingOrder(input, cashier)).toThrow(
+      'changed. Review the current catalog price',
+    );
+    expect(db.orders).toHaveLength(initialOrderCount);
+
+    product.isActive = false;
+    expect(() => db.createPendingOrder(input, cashier)).toThrow(
+      'is no longer available',
+    );
+    expect(db.orders).toHaveLength(initialOrderCount);
   });
 
   it('allows only cashiers to read and create orders', () => {

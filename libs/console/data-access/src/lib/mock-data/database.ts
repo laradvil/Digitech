@@ -13,6 +13,7 @@ import type {
   ImagePresetInput,
   ImagePresetTagsInput,
   Order,
+  OrderableProductSearch,
   OrderQuery,
   OrderStats,
   PaymentCompletion,
@@ -278,6 +279,13 @@ export class MockDatabase {
     return this.productsCol.list(query, actor);
   }
 
+  listOrderableProducts(
+    search: OrderableProductSearch,
+    actor: User | null = null,
+  ): Product[] {
+    return this.productsCol.listOrderable(search, actor);
+  }
+
   getStats(query: ProductQuery, actor: User | null = null): ProductStats {
     return this.productsCol.stats(query, actor);
   }
@@ -418,7 +426,11 @@ export class MockDatabase {
     this.ctx = new MockStoreContext(data.users, this.clock, seq, () =>
       this.writeSnapshot(),
     );
-    this.ordersCol = new MockOrdersCollection(data.orders, this.ctx);
+    this.ordersCol = new MockOrdersCollection(
+      data.orders,
+      this.ctx,
+      () => this.productsCol.items,
+    );
     this.productsCol = new MockProductsCollection(data.products, this.ctx);
     this.categoriesCol = new MockCategoriesCollection(
       data.productCategories,

@@ -1,17 +1,17 @@
 <div class="gap-section flex flex-col">
   <pos-page-header
-    title="Image Gallery"
-    subtitle="Manage product and category imagery from one shared library."
-    tag="MEDIA // ASSET MANAGER"
+    [title]="i18n.t('console.gallery.title')"
+    [subtitle]="i18n.t('console.gallery.subtitle')"
+    [tag]="i18n.t('console.gallery.tag')"
     tagTone="kaya"
     icon="perm_media"
   >
     <div posPageActions class="flex w-full items-center gap-2 md:w-auto">
       <pos-console-ui-simple-tabs
-        ariaLabel="Gallery layout"
+        [ariaLabel]="i18n.t('console.gallery.layout')"
         size="medium"
         [iconOnly]="!breakpoint.md()"
-        [options]="layoutOptions"
+        [options]="layoutOptions()"
         [active]="layout()"
         (activeChange)="layout.set($event)"
       />
@@ -21,18 +21,18 @@
         type="file"
         accept="image/jpeg,image/png,image/webp"
         multiple
-        aria-label="Upload images"
+        [attr.aria-label]="i18n.t('console.gallery.upload')"
         (change)="onFileInput($event)"
       />
       <button
         type="button"
         matButton="filled"
         class="ml-auto md:ml-0"
-        aria-label="Upload images"
+        [attr.aria-label]="i18n.t('console.gallery.upload')"
         (click)="openFilePicker()"
       >
         <mat-icon>upload</mat-icon>
-        <span>Upload images</span>
+        <span>{{ i18n.t('console.gallery.upload') }}</span>
       </button>
     </div>
   </pos-page-header>
@@ -45,20 +45,20 @@
       posCyberSurface="card"
       class="gallery-sidebar flex flex-col gap-5"
       [class.gallery-sidebar--collapsed]="isSidebarCollapsed()"
-      aria-label="Image tags"
+      [attr.aria-label]="i18n.t('console.gallery.tags')"
     >
       <div class="gallery-sidebar__heading flex items-center justify-between">
         <span
           class="text-on-surface-variant font-mono text-[10px] font-bold tracking-[0.18em]"
         >
-          TAGS
+          {{ i18n.t('console.gallery.tagsHeading') }}
         </span>
         <button
           type="button"
           matIconButton
           class="gallery-tag-create-button--desktop"
-          aria-label="Create image tag"
-          matTooltip="Create image tag"
+          [attr.aria-label]="i18n.t('console.gallery.createTag')"
+          [matTooltip]="i18n.t('console.gallery.createTag')"
           (click)="openTagForm()"
         >
           <mat-icon>new_label</mat-icon>
@@ -70,7 +70,7 @@
           (click)="openTagForm()"
         >
           <mat-icon>new_label</mat-icon>
-          <span>Create image tag</span>
+          <span>{{ i18n.t('console.gallery.createTag') }}</span>
         </button>
         <button
           type="button"
@@ -79,14 +79,18 @@
           [attr.aria-expanded]="!isSidebarCollapsed()"
           aria-controls="gallery-tag-filters"
           [attr.aria-label]="
-            isSidebarCollapsed()
-              ? 'Expand image tags sidebar'
-              : 'Collapse image tags sidebar'
+            i18n.t(
+              isSidebarCollapsed()
+                ? 'console.gallery.expandTags'
+                : 'console.gallery.collapseTags'
+            )
           "
           [matTooltip]="
-            isSidebarCollapsed()
-              ? 'Expand image tags sidebar'
-              : 'Collapse image tags sidebar'
+            i18n.t(
+              isSidebarCollapsed()
+                ? 'console.gallery.expandTags'
+                : 'console.gallery.collapseTags'
+            )
           "
           (click)="toggleSidebar()"
         >
@@ -98,19 +102,23 @@
 
       @if (tagFormOpen()) {
         <form class="gallery-tag-form" (submit)="createTag($event)">
-          <label for="gallery-tag-name">New tag</label>
+          <label for="gallery-tag-name">{{
+            i18n.t('console.gallery.newTag')
+          }}</label>
           <input
             id="gallery-tag-name"
             type="text"
             maxlength="64"
             autocomplete="off"
             autofocus
-            placeholder="e.g. Seasonal"
+            [placeholder]="i18n.t('console.gallery.tagNamePlaceholder')"
             [value]="newTagName()"
             [disabled]="isCreatingTag()"
             (input)="setNewTagName($event)"
           />
-          <label for="gallery-tag-color">Tag color</label>
+          <label for="gallery-tag-color">{{
+            i18n.t('console.gallery.tagColor')
+          }}</label>
           <input
             id="gallery-tag-color"
             class="gallery-tag-form__color-input"
@@ -131,7 +139,7 @@
               [disabled]="isCreatingTag()"
               (click)="closeTagForm()"
             >
-              Cancel
+              {{ i18n.t('console.gallery.cancel') }}
             </button>
             <button
               type="submit"
@@ -139,9 +147,9 @@
               [disabled]="isCreatingTag() || !newTagName().trim()"
             >
               @if (isCreatingTag()) {
-                Creating...
+                {{ i18n.t('console.gallery.creating') }}
               } @else {
-                Create
+                {{ i18n.t('console.gallery.create') }}
               }
             </button>
           </div>
@@ -151,62 +159,62 @@
       <nav
         id="gallery-tag-filters"
         class="flex flex-col gap-1 text-nowrap"
-        aria-label="Gallery tag filters"
+        [attr.aria-label]="i18n.t('console.gallery.tagFilters')"
       >
         <button
           type="button"
           class="gallery-tag-filter"
-          aria-label="All images"
-          matTooltip="All images"
+          [attr.aria-label]="i18n.t('console.gallery.allImages')"
+          [matTooltip]="i18n.t('console.gallery.allImages')"
           [matTooltipDisabled]="!isSidebarCollapsed()"
           [class.gallery-tag-filter--active]="tagFilter().kind === 'all'"
           [attr.aria-current]="tagFilter().kind === 'all' ? 'page' : null"
           (click)="selectTagFilter({ kind: 'all' })"
         >
           <mat-icon>photo_library</mat-icon>
-          <span>All images</span>
+          <span>{{ i18n.t('console.gallery.allImages') }}</span>
           <span class="gallery-tag-filter__count">{{ totalImages() }}</span>
         </button>
         <button
           type="button"
           class="gallery-tag-filter"
-          aria-label="My uploads"
-          matTooltip="My uploads"
+          [attr.aria-label]="i18n.t('console.gallery.myUploads')"
+          [matTooltip]="i18n.t('console.gallery.myUploads')"
           [matTooltipDisabled]="!isSidebarCollapsed()"
           [class.gallery-tag-filter--active]="tagFilter().kind === 'uploads'"
           [attr.aria-current]="tagFilter().kind === 'uploads' ? 'page' : null"
           (click)="selectTagFilter({ kind: 'uploads' })"
         >
           <mat-icon>cloud_upload</mat-icon>
-          <span>My uploads</span>
+          <span>{{ i18n.t('console.gallery.myUploads') }}</span>
           <span class="gallery-tag-filter__count">{{ uploadCount() }}</span>
         </button>
         <button
           type="button"
           class="gallery-tag-filter"
-          aria-label="Seed library"
-          matTooltip="Seed library"
+          [attr.aria-label]="i18n.t('console.gallery.seedLibrary')"
+          [matTooltip]="i18n.t('console.gallery.seedLibrary')"
           [matTooltipDisabled]="!isSidebarCollapsed()"
           [class.gallery-tag-filter--active]="tagFilter().kind === 'library'"
           [attr.aria-current]="tagFilter().kind === 'library' ? 'page' : null"
           (click)="selectTagFilter({ kind: 'library' })"
         >
           <mat-icon>auto_awesome</mat-icon>
-          <span>Seed library</span>
+          <span>{{ i18n.t('console.gallery.seedLibrary') }}</span>
           <span class="gallery-tag-filter__count">{{ libraryCount() }}</span>
         </button>
         <button
           type="button"
           class="gallery-tag-filter"
-          aria-label="Untagged"
-          matTooltip="Untagged"
+          [attr.aria-label]="i18n.t('console.gallery.untagged')"
+          [matTooltip]="i18n.t('console.gallery.untagged')"
           [matTooltipDisabled]="!isSidebarCollapsed()"
           [class.gallery-tag-filter--active]="tagFilter().kind === 'untagged'"
           [attr.aria-current]="tagFilter().kind === 'untagged' ? 'page' : null"
           (click)="selectTagFilter({ kind: 'untagged' })"
         >
           <mat-icon>sell</mat-icon>
-          <span>Untagged</span>
+          <span>{{ i18n.t('console.gallery.untagged') }}</span>
           <span class="gallery-tag-filter__count">
             {{ untaggedImageCount() }}
           </span>
@@ -221,7 +229,13 @@
               [matTooltip]="tag.name"
               [matTooltipDisabled]="!isSidebarCollapsed()"
               [attr.aria-current]="isTagFilterSelected(tag.id) ? 'page' : null"
-              [attr.aria-label]="tag.name + ', ' + tagCount(tag.id) + ' images'"
+              [attr.aria-label]="
+                i18n.t('console.gallery.tagImageCount', {
+                  tag: tag.name,
+                  count:
+                    i18n.formatNumber(tagCount(tag.id)) ?? tagCount(tag.id),
+                })
+              "
               (click)="selectTagFilter({ kind: 'tag', id: tag.id })"
             >
               <mat-icon>sell</mat-icon>
@@ -235,7 +249,9 @@
               type="color"
               [value]="tag.color"
               [disabled]="isUpdatingTagColor()"
-              [attr.aria-label]="'Change ' + tag.name + ' tag color'"
+              [attr.aria-label]="
+                i18n.t('console.gallery.changeTagColor', { tag: tag.name })
+              "
               (change)="updateTagColor(tag, $event)"
             />
           </div>
@@ -245,8 +261,8 @@
       <div class="gallery-storage-note">
         <mat-icon>database</mat-icon>
         <div>
-          <span>LOCAL MOCK STORAGE</span>
-          <p>Uploads stay in this browser.</p>
+          <span>{{ i18n.t('console.gallery.localStorage') }}</span>
+          <p>{{ i18n.t('console.gallery.localStorageDescription') }}</p>
         </div>
       </div>
     </aside>
@@ -255,7 +271,7 @@
       <section
         class="gallery-dropzone"
         [class.gallery-dropzone--active]="dragDepth() > 0"
-        aria-label="Image upload drop zone"
+        [attr.aria-label]="i18n.t('console.gallery.dropZone')"
         (dragenter)="onDragEnter($event)"
         (dragleave)="onDragLeave($event)"
         (dragover)="onDragOver($event)"
@@ -265,15 +281,15 @@
           <mat-icon>add_photo_alternate</mat-icon>
         </div>
         <div class="min-w-0 flex-1">
-          <h2>Drop images here</h2>
-          <p>JPEG, PNG, or WebP · up to 5 MB each · optimized on upload</p>
+          <h2>{{ i18n.t('console.gallery.dropImages') }}</h2>
+          <p>{{ i18n.t('console.gallery.uploadRequirements') }}</p>
           <span class="gallery-dropzone__destination">
-            Upload tag · {{ uploadTagName() }}
+            {{ i18n.t('console.gallery.uploadTag', { tag: uploadTagName() }) }}
           </span>
         </div>
         <button type="button" matButton="outlined" (click)="openFilePicker()">
           <mat-icon>folder_open</mat-icon>
-          Browse files
+          {{ i18n.t('console.gallery.browseFiles') }}
         </button>
       </section>
 
@@ -281,14 +297,16 @@
         <div class="min-w-0">
           <div class="gallery-breadcrumb">
             <mat-icon>folder</mat-icon>
-            <span>Gallery</span>
+            <span>{{ i18n.t('console.gallery.breadcrumb') }}</span>
             <mat-icon>chevron_right</mat-icon>
             <strong>{{ selectedTagName() }}</strong>
           </div>
           <span class="gallery-count">
-            {{ images().length }} image{{ images().length === 1 ? '' : 's' }}
+            {{ i18n.tPlural('console.gallery.imageCount', images().length) }}
             @if (search()) {
-              <span> matching “{{ search() }}”</span>
+              <span>{{
+                i18n.t('console.gallery.matching', { query: search() })
+              }}</span>
             }
           </span>
         </div>
@@ -297,15 +315,15 @@
           <mat-icon>search</mat-icon>
           <input
             type="search"
-            placeholder="Search images..."
-            aria-label="Search images"
+            [placeholder]="i18n.t('console.gallery.searchPlaceholder')"
+            [attr.aria-label]="i18n.t('console.gallery.searchPlaceholder')"
             [value]="search()"
             (input)="setSearch($event)"
           />
           @if (search()) {
             <button
               type="button"
-              aria-label="Clear image search"
+              [attr.aria-label]="i18n.t('console.gallery.clearSearch')"
               (click)="search.set('')"
             >
               <mat-icon>close</mat-icon>
@@ -318,27 +336,35 @@
         <pos-loading-state
           variant="cards"
           [count]="6"
-          label="Loading image library..."
+          [label]="i18n.t('console.gallery.loading')"
         />
       } @else if (images().length === 0) {
         <pos-empty-state
-          [title]="search() ? 'No matching images' : 'This tag is empty'"
+          [title]="
+            i18n.t(
+              search()
+                ? 'console.gallery.noMatches'
+                : 'console.gallery.emptyTag'
+            )
+          "
           [description]="
-            search()
-              ? 'Try another search or clear the current query.'
-              : 'Drop images here or upload from your device to grow the library.'
+            i18n.t(
+              search()
+                ? 'console.gallery.emptySearchDescription'
+                : 'console.gallery.emptyTagDescription'
+            )
           "
           [icon]="search() ? 'image_search' : 'add_photo_alternate'"
           tone="kaya"
         >
           @if (search()) {
             <button type="button" matButton="tonal" (click)="search.set('')">
-              Clear search
+              {{ i18n.t('console.gallery.clearSearchAction') }}
             </button>
           } @else {
             <button type="button" matButton="filled" (click)="openFilePicker()">
               <mat-icon>upload</mat-icon>
-              Upload images
+              {{ i18n.t('console.gallery.upload') }}
             </button>
           }
         </pos-empty-state>
@@ -347,7 +373,7 @@
           class="gallery-items"
           [class.gallery-items--grid]="layout() === 'grid'"
           [class.gallery-items--list]="layout() === 'compact'"
-          aria-label="Gallery images"
+          [attr.aria-label]="i18n.t('console.gallery.galleryImages')"
         >
           @for (image of images(); track image.id) {
             <article
@@ -358,7 +384,9 @@
                 type="button"
                 class="gallery-item__select"
                 [attr.aria-pressed]="selectedImage().id === image.id"
-                [attr.aria-label]="'Preview ' + imageName(image)"
+                [attr.aria-label]="
+                  i18n.t('console.gallery.preview', { name: imageName(image) })
+                "
                 (click)="selectImage(image.id)"
               >
                 <span class="gallery-item__thumb">
@@ -372,10 +400,14 @@
                   } @else {
                     <span class="gallery-item__broken">
                       <mat-icon>broken_image</mat-icon>
-                      <span>PREVIEW UNAVAILABLE</span>
+                      <span>{{
+                        i18n.t('console.gallery.previewUnavailable')
+                      }}</span>
                     </span>
                   }
-                  <span class="gallery-item__type">IMAGE</span>
+                  <span class="gallery-item__type">{{
+                    i18n.t('console.gallery.image')
+                  }}</span>
                   @if (selectedImage().id === image.id) {
                     <span class="gallery-item__selected-mark">
                       <mat-icon>check</mat-icon>
@@ -389,15 +421,18 @@
                   <span [title]="image.imagePath ?? image.url">{{
                     image.imagePath ?? image.url
                   }}</span>
-                  <small>{{ image.createdAt | date: 'mediumDate' }}</small>
+                  <small>{{
+                    image.createdAt
+                      | date: 'mediumDate' : undefined : i18n.locale()
+                  }}</small>
                 </span>
               </button>
               <div class="gallery-item__actions">
                 <button
                   type="button"
                   matIconButton
-                  aria-label="Crop or resize image"
-                  matTooltip="Crop or resize"
+                  [attr.aria-label]="i18n.t('console.gallery.crop')"
+                  [matTooltip]="i18n.t('console.gallery.cropTooltip')"
                   (click)="cropImage(image)"
                 >
                   <mat-icon>crop</mat-icon>
@@ -405,8 +440,8 @@
                 <button
                   type="button"
                   matIconButton
-                  aria-label="Remove image"
-                  matTooltip="Remove image"
+                  [attr.aria-label]="i18n.t('console.gallery.remove')"
+                  [matTooltip]="i18n.t('console.gallery.removeTooltip')"
                   (click)="removeImage(image)"
                 >
                   <mat-icon>delete_outline</mat-icon>
@@ -424,16 +459,16 @@
         posCyberSurface="card"
         class="gallery-inspector"
         [class.gallery-inspector--sheet]="inspectorSheetOpen()"
-        aria-label="Selected image details"
+        [attr.aria-label]="i18n.t('console.gallery.selected')"
       >
         @if (selectedImage(); as image) {
           <div class="gallery-inspector__heading">
-            <span>ASSET INSPECTOR</span>
+            <span>{{ i18n.t('console.gallery.inspector') }}</span>
             @if (inspectorSheetOpen()) {
               <button
                 type="button"
                 matIconButton
-                aria-label="Close image inspector"
+                [attr.aria-label]="i18n.t('console.gallery.closeInspector')"
                 (click)="closeInspectorSheet()"
               >
                 <mat-icon>close</mat-icon>
@@ -454,7 +489,7 @@
             }
             <span class="gallery-inspector__badge">
               <mat-icon>check_circle</mat-icon>
-              ACTIVE PREVIEW
+              {{ i18n.t('console.gallery.activePreview') }}
             </span>
           </div>
           <div class="gallery-inspector__details">
@@ -466,19 +501,19 @@
               }}</mat-icon>
               {{
                 image.imagePath?.startsWith('mock/images/')
-                  ? 'MY UPLOAD'
-                  : 'SEED LIBRARY'
+                  ? i18n.t('console.gallery.myUpload')
+                  : i18n.t('console.gallery.seedLibrary')
               }}
             </span>
             <h2 [title]="imageName(image)">{{ imageName(image) }}</h2>
             <div class="gallery-inspector__field">
-              <span>FILE REFERENCE</span>
+              <span>{{ i18n.t('console.gallery.fileReference') }}</span>
               <code [title]="image.imagePath ?? image.url">{{
                 image.imagePath ?? image.url
               }}</code>
             </div>
             <div class="gallery-inspector__field">
-              <span>IMAGE TAGS</span>
+              <span>{{ i18n.t('console.gallery.imageTags') }}</span>
               <div class="gallery-image-tags">
                 @for (tag of assignedTags(image); track tag.id) {
                   <button
@@ -491,23 +526,25 @@
                     <mat-icon
                       class="cursor-pointer"
                       [attr.aria-label]="
-                        'Remove ' + tag.name + ' tag from image'
+                        i18n.t('console.gallery.removeTag', { tag: tag.name })
                       "
-                      [matTooltip]="'Remove ' + tag.name + ' tag from image'"
+                      [matTooltip]="
+                        i18n.t('console.gallery.removeTag', { tag: tag.name })
+                      "
                       (click)="removeTagFromImage(image, tag.id)"
                     >
                       close
                     </mat-icon>
                   </button>
                 } @empty {
-                  <span class="gallery-image-tags__empty"
-                    >No tags assigned</span
-                  >
+                  <span class="gallery-image-tags__empty">{{
+                    i18n.t('console.gallery.noTags')
+                  }}</span>
                 }
               </div>
               <div class="gallery-tag-assignment">
                 <select
-                  aria-label="Select a tag to add"
+                  [attr.aria-label]="i18n.t('console.gallery.selectTagToAdd')"
                   [value]="tagToAdd()"
                   [disabled]="
                     availableTags(image).length === 0 || isUpdatingImageTags()
@@ -517,10 +554,10 @@
                   <option value="">
                     {{
                       availableTags(image).length > 0
-                        ? 'Choose a tag...'
+                        ? i18n.t('console.gallery.chooseTag')
                         : tags().length > 0
-                          ? 'All tags assigned'
-                          : 'Create a tag first'
+                          ? i18n.t('console.gallery.allTagsAssigned')
+                          : i18n.t('console.gallery.createTagFirst')
                     }}
                   </option>
                   @for (tag of availableTags(image); track tag.id) {
@@ -530,8 +567,8 @@
                 <button
                   type="button"
                   matIconButton
-                  aria-label="Add tag to image"
-                  matTooltip="Add tag"
+                  [attr.aria-label]="i18n.t('console.gallery.addTag')"
+                  [matTooltip]="i18n.t('console.gallery.addTag')"
                   [disabled]="
                     !tagToAdd() ||
                     isUpdatingImageTags() ||
@@ -544,19 +581,19 @@
               </div>
               @if (tags().length === 0) {
                 <p class="gallery-tag-assignment__hint">
-                  Create a tag from the sidebar to make it available here.
+                  {{ i18n.t('console.gallery.createTagHint') }}
                 </p>
               }
             </div>
             <div class="gallery-inspector__field">
-              <span>ADDED</span>
+              <span>{{ i18n.t('console.gallery.added') }}</span>
               <code>{{ image.createdAt | date: 'medium' }}</code>
             </div>
           </div>
           <div class="gallery-inspector__actions">
             <button type="button" matButton="filled" (click)="cropImage(image)">
               <mat-icon>crop</mat-icon>
-              Crop / resize
+              {{ i18n.t('console.gallery.cropResize') }}
             </button>
             <button
               type="button"
@@ -565,14 +602,14 @@
               (click)="removeImage(image)"
             >
               <mat-icon>delete_outline</mat-icon>
-              Remove from gallery
+              {{ i18n.t('console.gallery.removeFromGallery') }}
             </button>
           </div>
         } @else {
           <div class="gallery-inspector__empty">
             <mat-icon>image</mat-icon>
-            <h2>Select an image</h2>
-            <p>Choose an asset to preview its details and available actions.</p>
+            <h2>{{ i18n.t('console.gallery.selectAnImage') }}</h2>
+            <p>{{ i18n.t('console.gallery.selectImageHint') }}</p>
           </div>
         }
       </aside>
@@ -584,7 +621,7 @@
   <section
     class="gallery-upload-queue"
     [class.gallery-upload-queue--collapsed]="queueCollapsed()"
-    aria-label="Image upload progress"
+    [attr.aria-label]="i18n.t('console.gallery.uploadProgress')"
     aria-live="polite"
   >
     <header class="gallery-upload-queue__header">
@@ -595,7 +632,7 @@
         (click)="queueCollapsed.update((collapsed) => !collapsed)"
       >
         <mat-icon>cloud_upload</mat-icon>
-        <span>Image uploads</span>
+        <span>{{ i18n.t('console.gallery.uploadProgress') }}</span>
         <span class="gallery-upload-queue__count">{{ uploads().length }}</span>
       </button>
       <div class="flex items-center gap-1">
@@ -603,8 +640,8 @@
           <button
             type="button"
             matIconButton
-            aria-label="Clear finished uploads"
-            matTooltip="Clear finished"
+            [attr.aria-label]="i18n.t('console.gallery.clearFinished')"
+            [matTooltip]="i18n.t('console.gallery.clearFinishedTooltip')"
             (click)="clearFinishedUploads()"
           >
             <mat-icon>done_all</mat-icon>
@@ -613,8 +650,8 @@
         <button
           type="button"
           matIconButton
-          aria-label="Collapse upload progress"
-          matTooltip="Collapse"
+          [attr.aria-label]="i18n.t('console.gallery.collapseProgress')"
+          [matTooltip]="i18n.t('console.gallery.collapse')"
           (click)="queueCollapsed.set(!queueCollapsed())"
         >
           <mat-icon>{{
@@ -651,22 +688,32 @@
               <div class="gallery-upload-task__status">
                 @switch (task.status) {
                   @case ('queued') {
-                    Waiting...
+                    {{ i18n.t('console.gallery.waiting') }}
                   }
                   @case ('processing') {
-                    Optimizing image · {{ task.progress }}%
+                    {{
+                      i18n.t('console.gallery.optimizing', {
+                        progress:
+                          i18n.formatNumber(task.progress) ?? task.progress,
+                      })
+                    }}
                   }
                   @case ('uploading') {
-                    Uploading · {{ task.progress }}%
+                    {{
+                      i18n.t('console.gallery.uploading', {
+                        progress:
+                          i18n.formatNumber(task.progress) ?? task.progress,
+                      })
+                    }}
                   }
                   @case ('complete') {
-                    Upload complete
+                    {{ i18n.t('console.gallery.uploadComplete') }}
                   }
                   @case ('failed') {
                     {{ task.error }}
                   }
                   @case ('cancelled') {
-                    Upload cancelled
+                    {{ i18n.t('console.gallery.uploadCancelled') }}
                   }
                 }
               </div>
@@ -676,7 +723,11 @@
                 <mat-progress-bar
                   mode="determinate"
                   [value]="task.progress"
-                  [attr.aria-label]="'Uploading ' + task.file.name"
+                  [attr.aria-label]="
+                    i18n.t('console.gallery.uploadingFile', {
+                      name: task.file.name,
+                    })
+                  "
                 />
               }
             </div>
@@ -684,7 +735,11 @@
               <button
                 type="button"
                 matIconButton
-                [attr.aria-label]="'Cancel upload of ' + task.file.name"
+                [attr.aria-label]="
+                  i18n.t('console.gallery.cancelUpload', {
+                    name: task.file.name,
+                  })
+                "
                 (click)="cancelUpload(task.id)"
               >
                 <mat-icon>close</mat-icon>
@@ -695,7 +750,11 @@
               <button
                 type="button"
                 matIconButton
-                [attr.aria-label]="'Retry upload of ' + task.file.name"
+                [attr.aria-label]="
+                  i18n.t('console.gallery.retryUpload', {
+                    name: task.file.name,
+                  })
+                "
                 (click)="retryUpload(task.id)"
               >
                 <mat-icon>refresh</mat-icon>
@@ -704,7 +763,11 @@
               <button
                 type="button"
                 matIconButton
-                [attr.aria-label]="'Dismiss upload of ' + task.file.name"
+                [attr.aria-label]="
+                  i18n.t('console.gallery.dismissUpload', {
+                    name: task.file.name,
+                  })
+                "
                 (click)="removeUpload(task.id)"
               >
                 <mat-icon>close</mat-icon>

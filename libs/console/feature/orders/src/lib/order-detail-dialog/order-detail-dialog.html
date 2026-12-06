@@ -1,7 +1,12 @@
 <pos-console-ui-dialog-shell
   (closeDialog)="close()"
-  [dialogTitle]="order.customerName || 'Walking customer'"
-  [dialogSubtitle]="'Order #' + displayId + ' · Cashier ' + cashierName"
+  [dialogTitle]="order.customerName || i18n.t('console.orders.walkInCustomer')"
+  [dialogSubtitle]="
+    i18n.t('console.orders.dialogSubtitle', {
+      id: displayId,
+      cashier: cashierName,
+    })
+  "
   [headerTag]="'ORDER // ' + order.status"
   [iconName]="statusIcon()"
   [tone]="tone()"
@@ -25,7 +30,9 @@
         [posTone]="'dagon'"
         posToneVariant="soft"
       >
-        <span class="font-mono font-bold uppercase">Cancel Reason:</span>
+        <span class="font-mono font-bold uppercase">{{
+          i18n.t('console.orders.cancelReason')
+        }}</span>
         {{ order.cancelReason }}
       </div>
     }
@@ -35,7 +42,11 @@
       [expanded]="order.items.length <= 3"
     >
       <mat-expansion-panel-header>
-        <mat-panel-title>Line Items ({{ order.items.length }})</mat-panel-title>
+        <mat-panel-title>{{
+          i18n.t('console.orders.lineItems', {
+            count: i18n.formatNumber(order.items.length) ?? order.items.length,
+          })
+        }}</mat-panel-title>
       </mat-expansion-panel-header>
       <ng-template matExpansionPanelContent>
         <ul
@@ -56,7 +67,7 @@
                     [posTone]="'radiance'"
                     style="color: var(--pos-on-tone-container)"
                   >
-                    Note: "{{ item.note }}"
+                    {{ i18n.t('console.orders.note', { note: item.note }) }}
                   </p>
                 }
               </div>
@@ -73,7 +84,7 @@
 
     <div posCyberSurface="panel" class="space-y-1.5 font-mono text-xs">
       <div class="text-on-surface-variant flex justify-between">
-        <span>Subtotal</span>
+        <span>{{ i18n.t('console.orders.subtotal') }}</span>
         <span>{{ order.subtotal | posCurrency }}</span>
       </div>
       @if (order.discount > 0) {
@@ -82,18 +93,18 @@
           [posTone]="'yasha'"
           style="color: var(--pos-on-tone-container)"
         >
-          <span>Discount</span>
+          <span>{{ i18n.t('console.orders.discount') }}</span>
           <span>-{{ order.discount | posCurrency }}</span>
         </div>
       }
       <div class="text-on-surface-variant flex justify-between">
-        <span>Tax</span>
+        <span>{{ i18n.t('console.orders.tax') }}</span>
         <span>{{ order.tax | posCurrency }}</span>
       </div>
       <div
         class="border-outline-variant text-on-surface flex justify-between border-t pt-2 text-sm font-extrabold"
       >
-        <span>TOTAL</span>
+        <span>{{ i18n.t('console.orders.total') }}</span>
         <span class="text-primary">{{ order.total | posCurrency }}</span>
       </div>
     </div>
@@ -101,7 +112,9 @@
     <div
       class="gap-gap-sm mt-2 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end"
     >
-      <button type="button" matButton="text" (click)="close()">Close</button>
+      <button type="button" matButton="text" (click)="close()">
+        {{ i18n.t('console.common.close') }}
+      </button>
 
       @if (order.status === 'PENDING') {
         <button
@@ -113,7 +126,7 @@
           (click)="close('cancel')"
         >
           <mat-icon>cancel</mat-icon>
-          <span>Cancel Order</span>
+          <span>{{ i18n.t('console.orders.cancelOrder') }}</span>
         </button>
         <button
           type="button"
@@ -122,12 +135,12 @@
           (click)="close('pay')"
         >
           <mat-icon>payments</mat-icon>
-          <span>Take Payment</span>
+          <span>{{ i18n.t('console.orders.takePayment') }}</span>
         </button>
       } @else if (order.status === 'PAID') {
         <button type="button" matButton="filled" (click)="close('print')">
           <mat-icon>print</mat-icon>
-          <span>Print Receipt</span>
+          <span>{{ i18n.t('console.orders.printReceipt') }}</span>
         </button>
       }
     </div>

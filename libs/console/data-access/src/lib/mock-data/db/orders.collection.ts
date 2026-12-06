@@ -9,6 +9,7 @@ import {
   OrderStats,
   OrderStatus,
   PaginatedOrder,
+  Product,
   UpdateOrdersStatus,
   UpdateOrdersStatusSchema,
   User,
@@ -28,6 +29,7 @@ export class MockOrdersCollection {
   constructor(
     public items: Order[],
     private readonly ctx: MockStoreContext,
+    private readonly getProducts: () => readonly Product[],
   ) {}
 
   list(query: OrderQuery, actor: User | null = null): PaginatedOrder {
@@ -74,6 +76,25 @@ export class MockOrdersCollection {
       ...input,
       cashierId: input.cashierId || cashier.id,
     });
+
+    const productsById = new Map(
+      this.getProducts().map((product) => [product.id, product] as const),
+    );
+    for (const item of validatedInput.items) {
+      const product = productsById.get(item.productId);
+      if (!product?.isActive) {
+        throw new RepositoryError(
+          'NOT_FOUND',
+          `Product ${item.productId} is no longer available.`,
+        );
+      }
+      if (item.name !== product.name || item.unitPrice !== product.price) {
+        throw new RepositoryError(
+          'CONFLICT',
+          `Product ${item.productId} changed. Review the current catalog price and try again.`,
+        );
+      }
+    }
 
     const items = validatedInput.items.map((item) => ({
       ...item,

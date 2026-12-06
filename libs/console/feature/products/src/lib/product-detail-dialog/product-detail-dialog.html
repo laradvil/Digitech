@@ -12,9 +12,13 @@
         class="size-full object-cover opacity-80"
       />
     } @else {
-      <div class="text-slate-400 absolute inset-0 grid place-content-center justify-items-center gap-2">
+      <div
+        class="absolute inset-0 grid place-content-center justify-items-center gap-2 text-slate-400"
+      >
         <mat-icon class="size-12! text-5xl!">add_photo_alternate</mat-icon>
-        <span class="text-xs font-semibold tracking-wide">No product image</span>
+        <span class="text-xs font-semibold tracking-wide">{{
+          i18n.t('console.products.noImage')
+        }}</span>
       </div>
     }
     <div
@@ -32,7 +36,7 @@
       <button
         type="button"
         (click)="selectImage()"
-        aria-label="Choose product image"
+        [attr.aria-label]="i18n.t('console.products.chooseImage')"
         class="flex size-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/60 text-white backdrop-blur-md transition-colors hover:bg-black/80"
       >
         <mat-icon>edit</mat-icon>
@@ -51,9 +55,9 @@
         @let station = data.product?.station ?? 'N/A';
         @let createdAt = data.product?.createdAt ?? now;
         <p class="mt-0.5 font-mono text-xs text-slate-300">
-          <span>• STATION: {{ station }}</span>
+          <span>• {{ i18n.t('console.products.station') }}: {{ station }}</span>
           <span
-            >• ADDED
+            >• {{ i18n.t('console.products.added') }}
             {{
               createdAt | date: 'mediumDate' : undefined : i18n.locale()
             }}</span
@@ -64,7 +68,7 @@
         class="self-start rounded-2xl border border-white/15 bg-black/65 px-3 py-1.5 backdrop-blur-md sm:self-auto"
       >
         <span class="block font-mono text-[10px] text-slate-300">
-          PROFIT MARGIN
+          {{ i18n.t('console.products.profitMargin') }}
         </span>
         <span
           class="font-mono text-sm font-bold"
@@ -80,8 +84,8 @@
 
 <pos-console-ui-dialog-shell
   (closeDialog)="close()"
-  [dialogTitle]="data.dialogTitle ?? 'Product Form'"
-  dialogSubtitle="View or update product's detail"
+  [dialogTitle]="data.dialogTitle ?? i18n.t('console.products.formTitle')"
+  [dialogSubtitle]="i18n.t('console.products.formSubtitle')"
   tone="info"
 >
   <ng-template [ngTemplateOutlet]="imagePreview" />
@@ -98,7 +102,7 @@
           subscriptSizing="dynamic"
           class="pos-form-field"
         >
-          <mat-label>Product Name</mat-label>
+          <mat-label>{{ i18n.t('console.products.name') }}</mat-label>
           <input matInput [formField]="form.name" />
           <mat-error>
             @if (form.name().touched() && form.name().invalid()) {
@@ -116,7 +120,7 @@
           subscriptSizing="dynamic"
           class="pos-form-field"
         >
-          <mat-label>Categories</mat-label>
+          <mat-label>{{ i18n.t('console.products.categories') }}</mat-label>
           <mat-select
             multiple
             panelClass="pos-select-panel"
@@ -151,7 +155,7 @@
           subscriptSizing="dynamic"
           class="pos-form-field"
         >
-          <mat-label>Cost</mat-label>
+          <mat-label>{{ i18n.t('console.products.cost') }}</mat-label>
           <input
             matInput
             type="text"
@@ -176,7 +180,7 @@
           subscriptSizing="dynamic"
           class="pos-form-field"
         >
-          <mat-label>Retail Price</mat-label>
+          <mat-label>{{ i18n.t('console.products.retailPrice') }}</mat-label>
           <input
             matInput
             type="text"
@@ -201,7 +205,7 @@
           subscriptSizing="dynamic"
           class="pos-form-field"
         >
-          <mat-label>Stock Units</mat-label>
+          <mat-label>{{ i18n.t('console.products.stockUnits') }}</mat-label>
           <input matInput step="1" type="number" [formField]="form.stock" />
           <mat-error>
             @if (form.stock().touched() && form.stock().invalid()) {
@@ -218,17 +222,32 @@
       <div class="flex justify-between gap-4 p-4">
         <div>
           <div class="text-on-surface text-xs font-semibold sm:text-sm">
-            POS Visibility Status ({{ formV().isActive ? 'ACTIVE' : 'HIDDEN' }})
+            {{
+              i18n.t('console.products.visibilityStatus', {
+                status: i18n.t(
+                  formV().isActive
+                    ? 'console.products.activeBadge'
+                    : 'console.products.hiddenBadge'
+                ),
+              })
+            }}
           </div>
           <div class="text-on-surface-variant text-[11px]">
-            Hidden products remain in inventory but are concealed from cashier
-            terminals
+            {{ i18n.t('console.products.hiddenFromCashiers') }}
           </div>
         </div>
         <mat-slide-toggle
           [formField]="form.isActive"
           class="pos-slide-toggle shrink-0"
-          aria-label="Product active"
+          [attr.aria-label]="
+            i18n.t('console.products.visibilityStatus', {
+              status: i18n.t(
+                formV().isActive
+                  ? 'console.products.activeBadge'
+                  : 'console.products.hiddenBadge'
+              ),
+            })
+          "
         />
       </div>
     </mat-card>
@@ -239,7 +258,7 @@
         subscriptSizing="dynamic"
         class="pos-form-field"
       >
-        <mat-label>Description</mat-label>
+        <mat-label>{{ i18n.t('console.products.description') }}</mat-label>
         <textarea matInput [formField]="form.description"></textarea>
       </mat-form-field>
     </div>
@@ -256,11 +275,11 @@
           [disabled]="isRemoving"
         >
           <mat-icon>delete</mat-icon>
-          <span>Delete product</span>
+          <span>{{ i18n.t('console.products.delete') }}</span>
           <mat-progress-spinner
             progressIndicator
             mode="indeterminate"
-            aria-label="Deleting product"
+            [attr.aria-label]="i18n.t('console.products.deleting')"
             diameter="20"
           />
           <p
@@ -270,7 +289,7 @@
             aria-valuemin="0"
             aria-valuemax="100"
           >
-            Deleting...
+            {{ i18n.t('console.products.deleting') }}
           </p>
         </button>
       }
@@ -284,7 +303,7 @@
           class="text-xs! font-bold! sm:text-sm!"
           (click)="close()"
         >
-          <span>Cancel</span>
+          <span>{{ i18n.t('console.common.cancel') }}</span>
         </button>
         <button
           type="submit"
@@ -294,11 +313,11 @@
           [disabled]="isSubmitting || form().invalid() || !form().dirty()"
         >
           <mat-icon matIconPrefix>save</mat-icon>
-          <span>Save Product</span>
+          <span>{{ i18n.t('console.products.saveProduct') }}</span>
           <mat-progress-spinner
             progressIndicator
             mode="indeterminate"
-            aria-label="Submitting"
+            [attr.aria-label]="i18n.t('console.products.submitting')"
             diameter="20"
           />
           <p
@@ -308,7 +327,7 @@
             aria-valuemin="0"
             aria-valuemax="100"
           >
-            Saving...
+            {{ i18n.t('console.products.saving') }}
           </p>
         </button>
       </div>

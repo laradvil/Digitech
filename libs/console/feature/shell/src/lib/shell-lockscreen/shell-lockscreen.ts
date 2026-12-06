@@ -221,12 +221,8 @@ export class ShellLockscreen {
       await this.auth.signUp(handle);
       await this.router.navigateByUrl('/terminal/orders');
       if (!this.destroyRef.destroyed) this.unlockedDone.emit();
-    } catch (error) {
-      this.unlockError.set(
-        error instanceof Error
-          ? error.message
-          : 'Could not create mock account.',
-      );
+    } catch {
+      this.unlockError.set(this.i18n.t('shell.auth.createError'));
     } finally {
       this.unlocking.set(false);
     }

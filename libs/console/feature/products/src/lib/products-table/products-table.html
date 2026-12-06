@@ -3,7 +3,9 @@
     <mat-table [dataSource]="store.items()" class="pos-mat-table">
       <ng-container matColumnDef="index">
         <mat-header-cell *matHeaderCellDef>
-          <span class="text-nowrap"># No.</span>
+          <span class="text-nowrap">{{
+            i18n.t('console.products.rowNumber')
+          }}</span>
         </mat-header-cell>
         <mat-cell *matCellDef="let i = index">
           {{ i + 1 }}
@@ -11,7 +13,9 @@
       </ng-container>
 
       <ng-container matColumnDef="name">
-        <mat-header-cell *matHeaderCellDef>Product</mat-header-cell>
+        <mat-header-cell *matHeaderCellDef>{{
+          i18n.t('console.products.tableProduct')
+        }}</mat-header-cell>
         <mat-cell *matCellDef="let item">
           <div class="flex items-center gap-3 py-1">
             @let catMap = catStore.itemsMap();
@@ -41,7 +45,9 @@
       </ng-container>
 
       <ng-container matColumnDef="price">
-        <mat-header-cell *matHeaderCellDef>Price</mat-header-cell>
+        <mat-header-cell *matHeaderCellDef>{{
+          i18n.t('console.products.tablePrice')
+        }}</mat-header-cell>
         <mat-cell *matCellDef="let item">
           <span
             class="bg-surface-container-high text-on-surface-variant rounded-lg px-2.5 py-1 font-mono text-xs whitespace-nowrap"
@@ -52,17 +58,19 @@
       </ng-container>
 
       <ng-container matColumnDef="description">
-        <mat-header-cell *matHeaderCellDef>Description</mat-header-cell>
+        <mat-header-cell *matHeaderCellDef>{{
+          i18n.t('console.products.tableDescription')
+        }}</mat-header-cell>
         <mat-cell *matCellDef="let item">
           <span class="text-on-surface-variant line-clamp-2 font-mono text-xs">
-            {{ item.description ?? 'No description available' }}
+            {{ item.description ?? i18n.t('console.products.noDescription') }}
           </span>
         </mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="sku">
         <mat-header-cell *matHeaderCellDef class="text-right!">
-          SKU
+          {{ i18n.t('console.products.tableSku') }}
         </mat-header-cell>
         <mat-cell
           *matCellDef="let item"
@@ -73,12 +81,20 @@
       </ng-container>
 
       <ng-container matColumnDef="status">
-        <mat-header-cell *matHeaderCellDef>Status</mat-header-cell>
+        <mat-header-cell *matHeaderCellDef>{{
+          i18n.t('console.products.tableStatus')
+        }}</mat-header-cell>
         <mat-cell *matCellDef="let item">
           <pos-status-badge
             [tone]="item.isActive ? 'yasha' : 'radiance'"
             [pulse]="item.isActive"
-            [label]="item.isActive ? 'ACTIVE' : 'HIDDEN'"
+            [label]="
+              i18n.t(
+                item.isActive
+                  ? 'console.products.activeBadge'
+                  : 'console.products.hiddenBadge'
+              )
+            "
             size="sm"
           />
         </mat-cell>
@@ -86,7 +102,7 @@
 
       <ng-container matColumnDef="createdAt">
         <mat-header-cell *matHeaderCellDef class="text-right!">
-          Created at
+          {{ i18n.t('console.products.tableCreatedAt') }}
         </mat-header-cell>
         <mat-cell
           *matCellDef="let item"

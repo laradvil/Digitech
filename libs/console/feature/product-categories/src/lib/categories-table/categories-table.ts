@@ -1,7 +1,8 @@
-import { Component, input, model, output } from '@angular/core';
+import { Component, inject, input, model, output } from '@angular/core';
 import { MatRipple } from '@angular/material/core';
 import { MatIcon } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
+import { LocalizationService } from '@lib/console-core';
 import { ProductCategory } from '@lib/shared-domain';
 import { PosCyberSurfaceDirective, StatusBadge } from '@lib/shared-ui';
 import { StringUtil } from '@lib/shared-utils';
@@ -19,6 +20,7 @@ import { StringUtil } from '@lib/shared-utils';
   ],
 })
 export class CategoriesTable {
+  protected readonly i18n = inject(LocalizationService);
   readonly categories = input.required<ProductCategory[]>();
   readonly selectedId = model<string>();
   readonly editMode = model(false);

@@ -3,6 +3,7 @@ import type { RepoRequestOptions } from '@lib/shared-data-access';
 import type {
   AddProduct,
   Id,
+  OrderableProductSearch,
   PaginatedProduct,
   PatchProduct,
   Product,
@@ -36,6 +37,16 @@ export class MockProductRepo extends MockBase implements ProductRepo {
   stats(query: ProductQuery, opts?: RepoRequestOptions): Promise<ProductStats> {
     return this.respondInPromise(
       () => this.db.getStats(query, this.actor),
+      opts?.signal,
+    );
+  }
+
+  listOrderableProducts(
+    search: OrderableProductSearch,
+    opts?: RepoRequestOptions,
+  ): Promise<Product[]> {
+    return this.respondInPromise(
+      () => this.db.listOrderableProducts(search, this.actor),
       opts?.signal,
     );
   }

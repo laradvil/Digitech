@@ -1,4 +1,10 @@
-import { Component, inject, signal, ViewContainerRef } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  signal,
+  ViewContainerRef,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import {
   MatChipSelectionChange,
@@ -10,7 +16,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { BreakpointService, RouteTransitionService } from '@lib/console-core';
+import {
+  BreakpointService,
+  LocalizationService,
+  RouteTransitionService,
+} from '@lib/console-core';
 import {
   ProductCategoriesStore as CategoryStore,
   ImagePresetsStore,
@@ -61,6 +71,7 @@ import { ProductsTable } from './products-table/products-table';
 })
 export class ProductsPage {
   readonly bp = inject(BreakpointService);
+  readonly i18n = inject(LocalizationService);
   readonly store = inject(ProductStore);
   private readonly viewContainerRef = inject(ViewContainerRef);
   readonly transitions = inject(RouteTransitionService);
@@ -69,16 +80,24 @@ export class ProductsPage {
   readonly dialog = inject(MatDialog);
   readonly viewLayout = signal<ViewLayout>('grid');
 
-  readonly tabOptions: TabOptions = [
-    { label: 'Grid', value: 'grid', icon: 'grid_view' },
-    { label: 'Compact', value: 'compact', icon: 'table_rows' },
-  ];
+  readonly tabOptions = computed<TabOptions>(() => [
+    {
+      label: this.i18n.t('console.common.grid'),
+      value: 'grid',
+      icon: 'grid_view',
+    },
+    {
+      label: this.i18n.t('console.common.compact'),
+      value: 'compact',
+      icon: 'table_rows',
+    },
+  ]);
 
-  readonly visibilityOptions: FilterPillOptions = [
-    { label: 'All', value: 'all' },
-    { label: 'Active', value: 'active' },
-    { label: 'Hidden', value: 'hidden' },
-  ];
+  readonly visibilityOptions = computed<FilterPillOptions>(() => [
+    { label: this.i18n.t('console.products.all'), value: 'all' },
+    { label: this.i18n.t('console.common.active'), value: 'active' },
+    { label: this.i18n.t('console.products.hidden'), value: 'hidden' },
+  ]);
 
   protected toggleLayout(): void {
     this.transitions.run(() =>
@@ -101,7 +120,9 @@ export class ProductsPage {
   protected async openProductForm(product?: Product): Promise<void> {
     const { ProductDetailDialog: Dialog } =
       await import('./product-detail-dialog/product-detail-dialog');
-    const dialogTitle = product?.id ? 'Product Detail' : 'Add Product';
+    const dialogTitle = product?.id
+      ? this.i18n.t('console.products.detail')
+      : this.i18n.t('console.products.add');
     this.dialog
       .open<
         ProductDetailDialog,

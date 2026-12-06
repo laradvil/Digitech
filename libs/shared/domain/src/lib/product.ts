@@ -29,6 +29,12 @@ export const ProductSchema = z.object({
 
 export type Product = z.infer<typeof ProductSchema>;
 
+export const OrderableProductSearchSchema = z.string().trim().max(120);
+
+export type OrderableProductSearch = z.infer<
+  typeof OrderableProductSearchSchema
+>;
+
 export const ProductQuerySchema = QuerySchema.extend({
   categoryIds: z.array(IdSchema).default([]),
   visibility: VisibilityFilterSchema.default('all'),

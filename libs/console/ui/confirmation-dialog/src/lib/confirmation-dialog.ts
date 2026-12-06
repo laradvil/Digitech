@@ -6,6 +6,7 @@ import {
   MatDialogRef,
 } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
+import { LocalizationService } from '@lib/console-core';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
 import { PosTone, PosToneDirective } from '@lib/shared-ui';
 
@@ -35,6 +36,7 @@ export interface ConfirmDialogData {
 export class ConfirmationDialog {
   readonly dialogRef = inject(MatDialogRef<ConfirmationDialog, boolean>);
   readonly data = inject<ConfirmDialogData>(MAT_DIALOG_DATA);
+  protected readonly i18n = inject(LocalizationService);
 
   get tone(): 'danger' | 'warning' | 'info' {
     return this.data.tone ?? 'info';

@@ -103,7 +103,7 @@ export class Shell {
       },
       {
         path: '/terminal/image-gallery',
-        label: 'Image Gallery',
+        labelKey: 'shell.nav.image-gallery',
         icon: 'perm_media',
         roles: ['ADMIN', 'OWNER'],
       },

@@ -40,10 +40,10 @@
       (keydown)="onKeyDown($event)"
     >
       <span class="pos-ic-visually-hidden">
-        Press Enter to crop. Use arrow keys to move the crop area. Hold Shift and drag or use Shift+Arrow to pan the image. Hold Shift and scroll to zoom; Ctrl+drag to rotate. Press Home to reset the crop.
+        {{ cropFrameInstructions() }}
       </span>
       @if (!resolvedConfig().hideResizeSquares && !isStaticSize()) {
-        @for (handle of resizeHandles; track handle.direction) {
+        @for (handle of resizeHandles(); track handle.direction) {
           <button
             type="button"
             [class]="handle.className"
@@ -58,7 +58,7 @@
       <span class="pos-ic-error" role="alert">{{ message }}</span>
     }
   } @else if (isLoading()) {
-    <span class="pos-ic-status" role="status">Loading image…</span>
+    <span class="pos-ic-status" role="status">{{ loadingLabel() }}</span>
   } @else if (errorMessage(); as message) {
     <span class="pos-ic-error" role="alert">{{ message }}</span>
   }

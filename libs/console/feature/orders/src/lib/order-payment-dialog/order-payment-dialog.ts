@@ -90,7 +90,7 @@ export class OrderPaymentDialog implements OnDestroy {
   protected readonly auth = inject(AuthRepo);
   private readonly store = inject(OrderStore);
   private readonly notify = inject(NotificationService);
-  private readonly i18n = inject(LocalizationService);
+  protected readonly i18n = inject(LocalizationService);
 
   protected readonly order = this.data;
   protected readonly formModel = signal<PaymentFormModel>({
@@ -101,7 +101,7 @@ export class OrderPaymentDialog implements OnDestroy {
   });
   protected readonly form = form(this.formModel, (schema) => {
     min(schema.amountTendered, this.order.total, {
-      message: 'Cash received must cover the order total.',
+      message: this.i18n.t('console.payment.cashMustCover'),
       when: ({ valueOf }) => valueOf(schema.method) === 'CASH',
     });
   });
@@ -174,14 +174,20 @@ export class OrderPaymentDialog implements OnDestroy {
     this.previewUrl.set(URL.createObjectURL(file));
 
     try {
-      const payload = await decodeQrisImage(file);
+      const payload = await decodeQrisImage(file, (key) =>
+        this.i18n.t(`console.payment.${key}`),
+      );
       const parsed = parseQrisPayload(payload);
-      if (!parsed.success) throw new Error(parsed.error);
+      if (!parsed.success) {
+        throw new Error(this.i18n.t('console.payment.invalidQrisData'));
+      }
       this.scannedPayload.set(parsed.data);
       this.scanState.set('valid');
     } catch (error) {
       this.scanError.set(
-        error instanceof Error ? error.message : 'Unable to scan this image.',
+        error instanceof Error
+          ? error.message
+          : this.i18n.t('console.payment.unableToScan'),
       );
       this.scanState.set('invalid');
     }
@@ -222,12 +228,11 @@ export class OrderPaymentDialog implements OnDestroy {
     this.confirmationPending.set(true);
     try {
       const canceled = await this.openConfirmation({
-        title: 'Cancel payment?',
-        subtitle: 'No payment will be recorded',
-        message:
-          'Discard this payment flow? The order will remain pending and no transaction or receipt will be created.',
-        confirmText: 'Discard payment',
-        cancelText: 'Keep payment',
+        title: this.i18n.t('console.payment.cancelConfirmationTitle'),
+        subtitle: this.i18n.t('console.payment.cancelConfirmationSubtitle'),
+        message: this.i18n.t('console.payment.cancelConfirmationMessage'),
+        confirmText: this.i18n.t('console.payment.discard'),
+        cancelText: this.i18n.t('console.payment.keep'),
         icon: 'warning',
         tone: 'danger',
       });
@@ -267,13 +272,13 @@ export class OrderPaymentDialog implements OnDestroy {
     this.submitError.set('');
     try {
       this.completion.set(await this.store.completePayment(request));
-      this.notify.success('Payment recorded successfully.');
+      this.notify.success(this.i18n.t('console.payment.recordedSuccess'));
     } catch (error) {
       this.notify.error(error);
       this.submitError.set(
         error instanceof Error
           ? error.message
-          : 'Unable to record this payment. Try again.',
+          : this.i18n.t('console.payment.unableToRecord'),
       );
     } finally {
       this.submitting.set(false);
@@ -289,7 +294,7 @@ export class OrderPaymentDialog implements OnDestroy {
       'popup,width=420,height=720',
     );
     if (!printWindow) {
-      this.notify.error(new Error('Allow pop-ups to print the receipt.'));
+      this.notify.error(new Error(this.i18n.t('console.payment.allowPopups')));
       return;
     }
 
@@ -326,26 +331,26 @@ export class OrderPaymentDialog implements OnDestroy {
     this.appendPrintLine(
       printDocument,
       content,
-      'Receipt',
+      this.i18n.t('console.payment.receipt'),
       receipt.receiptNumber,
     );
     this.appendPrintLine(
       printDocument,
       content,
-      'Issued',
+      this.i18n.t('console.payment.issued'),
       this.i18n.formatDate(receipt.issuedAt, 'medium'),
     );
     this.appendPrintLine(
       printDocument,
       content,
-      'Cashier',
+      this.i18n.t('console.payment.cashier'),
       receipt.cashierName,
     );
     if (receipt.customerName) {
       this.appendPrintLine(
         printDocument,
         content,
-        'Customer',
+        this.i18n.t('console.payment.customer'),
         receipt.customerName,
       );
     }
@@ -369,50 +374,50 @@ export class OrderPaymentDialog implements OnDestroy {
     this.appendPrintLine(
       printDocument,
       content,
-      'Subtotal',
+      this.i18n.t('console.payment.subtotal'),
       this.i18n.formatCurrency(receipt.subtotal) ?? '',
     );
     this.appendPrintLine(
       printDocument,
       content,
-      'Discount',
+      this.i18n.t('console.payment.discount'),
       this.i18n.formatCurrency(receipt.discount) ?? '',
     );
     this.appendPrintLine(
       printDocument,
       content,
-      'Tax',
+      this.i18n.t('console.payment.tax'),
       this.i18n.formatCurrency(receipt.tax) ?? '',
     );
     this.appendPrintLine(
       printDocument,
       content,
-      'Total',
+      this.i18n.t('console.payment.total'),
       this.i18n.formatCurrency(receipt.total) ?? '',
       'total',
     );
     this.appendPrintLine(
       printDocument,
       content,
-      'Method',
+      this.i18n.t('console.payment.method'),
       receipt.paymentMethod,
     );
     this.appendPrintLine(
       printDocument,
       content,
-      'Paid',
+      this.i18n.t('console.payment.paid'),
       this.i18n.formatCurrency(receipt.amountPaid) ?? '',
     );
     this.appendPrintLine(
       printDocument,
       content,
-      'Change',
+      this.i18n.t('console.payment.changeDue'),
       this.i18n.formatCurrency(receipt.change) ?? '',
     );
 
     const footer = printDocument.createElement('p');
     footer.className = 'center footer';
-    footer.textContent = 'Thank you for your purchase';
+    footer.textContent = this.i18n.t('console.payment.thankYou');
     content.append(footer);
     printDocument.body.replaceChildren(content);
 
@@ -430,6 +435,10 @@ export class OrderPaymentDialog implements OnDestroy {
 
   protected close(): void {
     this.dialogRef.close();
+  }
+
+  protected methodLabel(method: PaymentMethod): string {
+    return this.i18n.t(`console.payment.methods.${method}`);
   }
 
   private async openConfirmation(data: ConfirmDialogData): Promise<boolean> {
@@ -453,20 +462,28 @@ export class OrderPaymentDialog implements OnDestroy {
   private paymentConfirmationData(): ConfirmDialogData {
     const model = this.formModel();
     const total = this.i18n.formatCurrency(this.order.total) ?? '';
+    const methodLabel = this.methodLabel(model.method);
     const methodDetails: Record<PaymentMethod, string> = {
-      CASH: `Confirm that you received ${this.i18n.formatCurrency(model.amountTendered)} in cash. Change due: ${this.i18n.formatCurrency(this.cashChange())}. This records the manual payment locally.`,
-      CARD: 'Confirm that the card payment was approved on the external card terminal. This records the manual payment locally; no processor is contacted.',
-      E_WALLET:
-        'Confirm that you verified the e-wallet payment was received. This records the manual payment locally; no provider is contacted.',
-      QRIS: 'Confirm that you verified the payment was received. Scanning the QR image only reads its contents and does not verify funds.',
+      CASH: this.i18n.t('console.payment.cashConfirmation', {
+        received: this.i18n.formatCurrency(model.amountTendered) ?? '',
+        change: this.i18n.formatCurrency(this.cashChange()) ?? '',
+      }),
+      CARD: this.i18n.t('console.payment.cardConfirmation'),
+      E_WALLET: this.i18n.t('console.payment.ewalletConfirmation'),
+      QRIS: this.i18n.t('console.payment.qrisConfirmation'),
     };
 
     return {
-      title: 'Record payment?',
-      subtitle: `${model.method} // MANUAL CHECK`,
-      message: `${methodDetails[model.method]} Order total: ${total}.`,
-      confirmText: 'Record payment',
-      cancelText: 'Review payment',
+      title: this.i18n.t('console.payment.recordConfirmationTitle'),
+      subtitle: this.i18n.t('console.payment.manualCheck', {
+        method: methodLabel,
+      }),
+      message: this.i18n.t('console.payment.confirmationMessage', {
+        details: methodDetails[model.method],
+        total,
+      }),
+      confirmText: this.i18n.t('console.payment.record'),
+      cancelText: this.i18n.t('console.payment.reviewPayment'),
       icon: 'verified_user',
       tone: 'warning',
     };

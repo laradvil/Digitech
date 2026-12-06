@@ -1,7 +1,11 @@
 <pos-console-ui-dialog-shell
   (closeDialog)="requestCancel()"
-  [dialogTitle]="completion() ? 'Payment recorded' : 'Take payment'"
-  [dialogSubtitle]="'Order #' + order.id"
+  [dialogTitle]="
+    completion()
+      ? i18n.t('console.payment.recorded')
+      : i18n.t('console.payment.takePayment')
+  "
+  [dialogSubtitle]="i18n.t('console.payment.subtitle', { id: order.id })"
   [headerTag]="
     completion() ? 'PAYMENT // RECORDED' : 'PAYMENT // ' + formModel().method
   "
@@ -16,32 +20,43 @@
         posToneVariant="soft"
         role="status"
       >
-        <p class="m-0 text-sm font-bold">Payment recorded</p>
+        <p class="m-0 text-sm font-bold">
+          {{ i18n.t('console.payment.recorded') }}
+        </p>
         <p class="text-on-surface-variant mt-1 mb-0 text-xs">
-          This is a local record only. Cash, card, and e-wallet settlement was
-          confirmed manually; scanning a QR code does not verify funds.
+          {{ i18n.t('console.payment.localOnly') }}
         </p>
       </div>
 
       <div posCyberSurface="panel" class="space-y-2 font-mono text-sm">
         <div class="flex justify-between gap-3">
-          <span class="text-on-surface-variant">Receipt</span>
+          <span class="text-on-surface-variant">{{
+            i18n.t('console.payment.receipt')
+          }}</span>
           <span class="text-on-surface text-right font-semibold">
             {{ result.receipt.receiptNumber }}
           </span>
         </div>
         <div class="flex justify-between gap-3">
-          <span class="text-on-surface-variant">Method</span>
-          <span class="text-on-surface">{{ result.payment.method }}</span>
+          <span class="text-on-surface-variant">{{
+            i18n.t('console.payment.method')
+          }}</span>
+          <span class="text-on-surface">{{
+            methodLabel(result.payment.method)
+          }}</span>
         </div>
         <div class="flex justify-between gap-3">
-          <span class="text-on-surface-variant">Total</span>
+          <span class="text-on-surface-variant">{{
+            i18n.t('console.payment.total')
+          }}</span>
           <span class="text-on-surface font-bold">
             {{ result.receipt.total | posCurrency }}
           </span>
         </div>
         <div class="flex justify-between gap-3">
-          <span class="text-on-surface-variant">Cashier</span>
+          <span class="text-on-surface-variant">{{
+            i18n.t('console.payment.cashier')
+          }}</span>
           <span class="text-on-surface">{{ result.receipt.cashierName }}</span>
         </div>
       </div>
@@ -52,7 +67,13 @@
       >
         <mat-expansion-panel-header>
           <mat-panel-title>
-            Receipt items ({{ result.receipt.lines.length }})
+            {{
+              i18n.t('console.payment.receiptItems', {
+                count:
+                  i18n.formatNumber(result.receipt.lines.length) ??
+                  result.receipt.lines.length,
+              })
+            }}
           </mat-panel-title>
         </mat-expansion-panel-header>
         <ng-template matExpansionPanelContent>
@@ -74,10 +95,12 @@
       </mat-expansion-panel>
 
       <div class="flex flex-col-reverse justify-end gap-2 sm:flex-row">
-        <button type="button" matButton="text" (click)="close()">Close</button>
+        <button type="button" matButton="text" (click)="close()">
+          {{ i18n.t('console.common.close') }}
+        </button>
         <button type="button" matButton="filled" (click)="printReceipt()">
           <mat-icon>print</mat-icon>
-          Print receipt
+          {{ i18n.t('console.orders.printReceipt') }}
         </button>
       </div>
     </div>
@@ -85,17 +108,22 @@
     <form class="gap-section flex flex-col" (submit)="confirmPayment($event)">
       <div posCyberSurface="panel" class="space-y-panel">
         <div class="flex justify-between gap-3 text-sm">
-          <span class="text-on-surface-variant">Cashier</span>
+          <span class="text-on-surface-variant">{{
+            i18n.t('console.payment.cashier')
+          }}</span>
           <span class="text-on-surface">
-            {{ auth.currentUser()?.handle ?? 'Current cashier' }}
+            {{
+              auth.currentUser()?.handle ??
+                i18n.t('console.payment.currentCashier')
+            }}
           </span>
         </div>
         <div
           class="border-outline-variant mt-2 flex justify-between gap-3 border-t pt-2"
         >
-          <span class="text-on-surface-variant font-mono text-xs"
-            >AMOUNT DUE</span
-          >
+          <span class="text-on-surface-variant font-mono text-xs">{{
+            i18n.t('console.payment.amountDue')
+          }}</span>
           <span class="text-primary font-mono text-lg font-extrabold">
             {{ order.total | posCurrency }}
           </span>
@@ -107,9 +135,12 @@
         [expanded]="order.items.length <= 3"
       >
         <mat-expansion-panel-header>
-          <mat-panel-title
-            >Order items ({{ order.items.length }})</mat-panel-title
-          >
+          <mat-panel-title>{{
+            i18n.t('console.payment.orderItems', {
+              count:
+                i18n.formatNumber(order.items.length) ?? order.items.length,
+            })
+          }}</mat-panel-title>
         </mat-expansion-panel-header>
         <ng-template matExpansionPanelContent>
           <ul
@@ -136,15 +167,23 @@
         subscriptSizing="dynamic"
         class="pos-form-field w-full"
       >
-        <mat-label>Payment method</mat-label>
+        <mat-label>{{ i18n.t('console.payment.paymentMethod') }}</mat-label>
         <mat-select
           [formField]="form.method"
           (selectionChange)="resetPaymentAttestations()"
         >
-          <mat-option value="CASH">Cash</mat-option>
-          <mat-option value="CARD">Card</mat-option>
-          <mat-option value="E_WALLET">E-wallet</mat-option>
-          <mat-option value="QRIS">QRIS image scan</mat-option>
+          <mat-option value="CASH">{{
+            i18n.t('console.payment.cash')
+          }}</mat-option>
+          <mat-option value="CARD">{{
+            i18n.t('console.payment.card')
+          }}</mat-option>
+          <mat-option value="E_WALLET">{{
+            i18n.t('console.payment.ewallet')
+          }}</mat-option>
+          <mat-option value="QRIS">{{
+            i18n.t('console.payment.qris')
+          }}</mat-option>
         </mat-select>
       </mat-form-field>
 
@@ -155,10 +194,11 @@
             [posTone]="'kaya'"
             posToneVariant="soft"
           >
-            <p class="m-0 text-sm font-semibold">Manual cash payment</p>
+            <p class="m-0 text-sm font-semibold">
+              {{ i18n.t('console.payment.manualCash') }}
+            </p>
             <p class="text-on-surface-variant mt-1 mb-0 text-xs">
-              Accept the cash at the counter, enter the amount received, and
-              return the calculated change before recording.
+              {{ i18n.t('console.payment.cashInstructions') }}
             </p>
           </div>
           <div class="gap-panel grid grid-cols-1 sm:grid-cols-2">
@@ -167,7 +207,9 @@
               subscriptSizing="dynamic"
               class="pos-form-field w-full"
             >
-              <mat-label>Cash received</mat-label>
+              <mat-label>{{
+                i18n.t('console.payment.cashReceived')
+              }}</mat-label>
               <input
                 matInput
                 type="text"
@@ -182,9 +224,9 @@
               ) {
                 <mat-error>
                   @if (!cashTenderIsWhole()) {
-                    Enter a whole IDR amount.
+                    {{ i18n.t('console.payment.cashWholeIdr') }}
                   } @else {
-                    Cash received must cover the order total.
+                    {{ i18n.t('console.payment.cashMustCover') }}
                   }
                 </mat-error>
               }
@@ -194,14 +236,16 @@
               subscriptSizing="dynamic"
               class="pos-form-field w-full"
             >
-              <mat-label>Change due</mat-label>
+              <mat-label>{{ i18n.t('console.payment.changeDue') }}</mat-label>
               <input
                 matInput
                 readonly
                 [value]="cashChange() | posCurrency"
-                aria-label="Change due, calculated from cash received"
+                [attr.aria-label]="i18n.t('console.payment.changeInputLabel')"
               />
-              <mat-hint>Calculated automatically</mat-hint>
+              <mat-hint>{{
+                i18n.t('console.payment.changeCalculated')
+              }}</mat-hint>
             </mat-form-field>
           </div>
         </section>
@@ -212,11 +256,10 @@
         >
           <div>
             <h3 class="text-on-surface m-0 text-sm font-bold">
-              Scan a saved QRIS image
+              {{ i18n.t('console.payment.scanTitle') }}
             </h3>
             <p class="text-on-surface-variant mt-1 mb-0 text-xs">
-              The image is decoded on this device and is not uploaded. Scanning
-              does not verify that funds were received.
+              {{ i18n.t('console.payment.scanPrivacy') }}
             </p>
           </div>
 
@@ -228,12 +271,12 @@
             [class.opacity-60]="scanState() === 'decoding' || submitting()"
           >
             <mat-icon>image_search</mat-icon>
-            Choose image
+            {{ i18n.t('console.payment.chooseImage') }}
             <input
               class="sr-only"
               type="file"
               accept="image/jpeg,image/png,image/webp"
-              aria-label="Choose a QRIS image from your device"
+              [attr.aria-label]="i18n.t('console.payment.chooseQrisImage')"
               [disabled]="scanState() === 'decoding' || submitting()"
               (change)="selectQrImage($event)"
             />
@@ -244,7 +287,7 @@
               <img
                 class="bg-surface-container-high max-h-40 max-w-full rounded-xl object-contain"
                 [src]="previewUrl()"
-                alt="Selected QRIS image preview"
+                [attr.alt]="i18n.t('console.payment.imagePreview')"
               />
               <button
                 type="button"
@@ -253,7 +296,7 @@
                 (click)="clearQrImage()"
               >
                 <mat-icon>close</mat-icon>
-                Clear image
+                {{ i18n.t('console.payment.clearImage') }}
               </button>
             </div>
           }
@@ -268,7 +311,7 @@
                 class="bg-surface-container-high h-10 w-24 rounded-lg motion-safe:animate-pulse"
               ></div>
               <p class="text-on-surface-variant m-0 text-sm">
-                Reading QRIS code…
+                {{ i18n.t('console.payment.readingQris') }}
               </p>
             </div>
           } @else if (scanState() === 'invalid') {
@@ -283,7 +326,9 @@
               aria-live="polite"
             >
               <p class="m-0 text-sm font-bold">
-                {{ scan.merchantName || 'QRIS merchant' }}
+                {{
+                  scan.merchantName || i18n.t('console.payment.qrisMerchant')
+                }}
               </p>
               <p class="text-on-surface-variant mt-1 mb-0 text-xs">
                 {{ scan.initiationMethod }} · IDR ·
@@ -294,25 +339,25 @@
               </p>
               @if (scan.amount !== undefined) {
                 <div class="mt-2 flex justify-between gap-3 text-sm">
-                  <span class="text-on-surface-variant">QR amount</span>
+                  <span class="text-on-surface-variant">{{
+                    i18n.t('console.payment.qrisAmount')
+                  }}</span>
                   <span class="font-mono font-bold">
                     {{ scan.amount | posCurrency }}
                   </span>
                 </div>
                 @if (!qrisAmountMatches()) {
                   <p class="text-dagon mt-2 mb-0 text-xs" role="alert">
-                    QR amount does not match the order total. Choose another
-                    image.
+                    {{ i18n.t('console.payment.qrisMismatch') }}
                   </p>
                 } @else {
                   <p class="text-yasha mt-2 mb-0 text-xs">
-                    Amount matches the order total.
+                    {{ i18n.t('console.payment.qrisMatch') }}
                   </p>
                 }
               } @else {
                 <p class="text-radiance mt-2 mb-0 text-xs">
-                  This static QR does not include an amount. Verify the received
-                  amount before confirming.
+                  {{ i18n.t('console.payment.staticQris') }}
                 </p>
                 <label class="mt-3 flex items-start gap-2 text-xs">
                   <input
@@ -320,9 +365,7 @@
                     class="accent-primary mt-0.5 size-4"
                     [formField]="form.staticQrAttested"
                   />
-                  <span
-                    >I verified the payment was received for this order.</span
-                  >
+                  <span>{{ i18n.t('console.payment.staticAttestation') }}</span>
                 </label>
               }
             </div>
@@ -336,13 +379,17 @@
         >
           <div>
             <h3 class="text-on-surface m-0 text-sm font-bold">
-              Manual
-              {{ formModel().method === 'CARD' ? 'card terminal' : 'e-wallet' }}
-              payment
+              {{
+                i18n.t('console.payment.manualExternal', {
+                  method:
+                    formModel().method === 'CARD'
+                      ? i18n.t('console.payment.card')
+                      : i18n.t('console.payment.ewallet'),
+                })
+              }}
             </h3>
             <p class="text-on-surface-variant mt-1 mb-0 text-xs">
-              Complete the payment outside this console. Do not enter card or
-              wallet credentials here; record it only after confirming funds.
+              {{ i18n.t('console.payment.externalInstructions') }}
             </p>
           </div>
           <label class="flex items-start gap-2 text-sm">
@@ -353,9 +400,9 @@
             />
             <span>
               @if (formModel().method === 'CARD') {
-                I confirmed the payment was approved on the card terminal.
+                {{ i18n.t('console.payment.cardAttestation') }}
               } @else {
-                I verified the e-wallet payment was received.
+                {{ i18n.t('console.payment.ewalletAttestation') }}
               }
             </span>
           </label>
@@ -366,7 +413,7 @@
           [posTone]="'kaya'"
           posToneVariant="soft"
         >
-          Scan the QR image and verify funds before recording the payment.
+          {{ i18n.t('console.payment.scanBeforeRecord') }}
         </div>
       }
 
@@ -385,7 +432,7 @@
           (click)="requestCancel()"
         >
           <mat-icon>cancel</mat-icon>
-          Cancel payment
+          {{ i18n.t('console.payment.cancel') }}
         </button>
         <button
           type="submit"
@@ -395,11 +442,11 @@
           [disabled]="!canSubmit()"
         >
           <mat-icon matIconPrefix>task_alt</mat-icon>
-          <span>Record payment</span>
+          <span>{{ i18n.t('console.payment.record') }}</span>
           <mat-progress-spinner
             progressIndicator
             mode="indeterminate"
-            aria-label="Recording payment"
+            [attr.aria-label]="i18n.t('console.payment.recording')"
             diameter="20"
           />
           <p
@@ -409,7 +456,7 @@
             aria-valuemin="0"
             aria-valuemax="100"
           >
-            Recording...
+            {{ i18n.t('console.payment.recording') }}
           </p>
         </button>
       </div>

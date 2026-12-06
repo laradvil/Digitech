@@ -1,19 +1,22 @@
-<div class="flex flex-col gap-section">
+<div class="gap-section flex flex-col">
   <pos-page-header
-    title="Orders"
+    [title]="i18n.t('console.orders.title')"
     [subtitle]="
-      'Operator: ' +
-      (auth.currentUser()?.handle ?? 'Guest') +
-      ' · ' +
-      displayDateLabel()
+      i18n.t('console.orders.subtitle', {
+        operator: auth.currentUser()?.handle ?? i18n.t('console.auth.guest'),
+        date: displayDateLabel(),
+      })
     "
-    tag="POS CONSOLE"
+    [tag]="i18n.t('console.orders.tag')"
     tagTone="kaya"
     icon="receipt_long"
   >
-    <div posPageActions class="flex w-full flex-wrap items-center gap-gap-sm md:w-auto">
+    <div
+      posPageActions
+      class="gap-gap-sm flex w-full flex-wrap items-center md:w-auto"
+    >
       <pos-console-ui-simple-tabs
-        ariaLabel="Orders View Mode"
+        [ariaLabel]="i18n.t('console.orders.viewMode')"
         size="medium"
         [iconOnly]="!bp.md()"
         [options]="tabOptions"
@@ -25,8 +28,9 @@
         <button
           type="button"
           matIconButton
-          title="Refresh orders"
-          aria-label="Refresh orders"
+          [title]="i18n.t('console.orders.refresh')"
+          [attr.aria-label]="i18n.t('console.orders.refresh')"
+          [disabled]="queueLoading()"
           class="bg-primary! text-on-primary!"
           (click)="refreshOrders()"
         >
@@ -36,26 +40,60 @@
         <button
           type="button"
           matButton="outlined"
-          title="Refresh orders"
-          aria-label="Refresh orders"
+          [title]="i18n.t('console.orders.refresh')"
+          [attr.aria-label]="i18n.t('console.orders.refresh')"
+          [disabled]="queueLoading()"
           (click)="refreshOrders()"
         >
           <mat-icon>sync</mat-icon>
-          <span class="font-mono">REFRESH</span>
+          <span class="font-mono">{{
+            i18n.t('console.orders.refreshAction')
+          }}</span>
         </button>
       }
 
       <button
         type="button"
         matButton="filled"
-        aria-label="New order"
+        [attr.aria-label]="i18n.t('console.orders.newOrder')"
         class="ml-auto md:ml-0"
+        (click)="openNewOrder()"
       >
         <mat-icon>add</mat-icon>
-        <span class="font-mono text-nowrap">NEW ORDER</span>
+        <span class="font-mono text-nowrap">{{
+          i18n.t('console.orders.newOrder')
+        }}</span>
       </button>
     </div>
   </pos-page-header>
+
+  @if (queueLoading() && store.resource.hasValue()) {
+    <p
+      class="text-on-surface-variant m-0 text-sm"
+      role="status"
+      aria-live="polite"
+    >
+      {{ i18n.t('console.orders.refreshing') }}
+    </p>
+  }
+  @if (queueFailed()) {
+    <div
+      class="rounded-panel p-panel border-outline-variant flex flex-col gap-2 border sm:flex-row sm:items-center sm:justify-between"
+      role="alert"
+    >
+      <p class="text-on-surface m-0 text-sm">
+        {{ i18n.t('console.orders.refreshFailed') }}
+      </p>
+      <button
+        type="button"
+        matButton="outlined"
+        [disabled]="queueLoading()"
+        (click)="refreshOrders()"
+      >
+        {{ i18n.t('console.common.retry') }}
+      </button>
+    </div>
+  }
 
   <pos-orders-toolbar
     [selectedStatus]="selectedStatus()"
@@ -74,12 +112,15 @@
     (sortChange)="setActiveOrderSort($event)"
   />
 
-  <section class="flex flex-col gap-gap">
+  <section
+    class="gap-gap flex flex-col"
+    [attr.aria-busy]="queueLoading()"
+  >
     @if (store.resource.isLoading() && !store.resource.hasValue()) {
       <pos-loading-state
         [variant]="viewLayout() === 'grid' ? 'cards' : 'rows'"
         [count]="6"
-        label="Loading order queue..."
+        [label]="i18n.t('console.orders.loading')"
       />
     } @else if (store.itemsCount() > 0) {
       @if (viewLayout() === 'grid') {
@@ -109,13 +150,16 @@
     } @else {
       <pos-empty-state
         [title]="
-          (selectedStatus() === 'PENDING'
-            ? 'Active'
-            : selectedStatus() === 'PAID'
-              ? 'Completed'
-              : 'Canceled') + ' orders'
+          i18n.t(
+            'console.orders.emptyTitle.' +
+              (selectedStatus() === 'PENDING'
+                ? 'active'
+                : selectedStatus() === 'PAID'
+                  ? 'completed'
+                  : 'canceled')
+          )
         "
-        description="No orders match the active status and date range."
+        [description]="i18n.t('console.orders.emptyDescription')"
         [icon]="
           selectedStatus() === 'PENDING'
             ? 'pending_actions'
@@ -135,7 +179,7 @@
 
     <div posCyberSurface="panel" class="p-2!">
       <mat-paginator
-        aria-label="Orders pagination"
+        [attr.aria-label]="i18n.t('console.orders.pagination')"
         class="bg-transparent!"
         [length]="store.total()"
         [pageIndex]="currentPageIndex()"

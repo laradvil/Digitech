@@ -17,6 +17,8 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+
+import type { ImageCroppedEvent, LoadedImage } from '../models/cropper-events';
 import {
   CropperOptionsSchema,
   DEFAULT_CROPPER_OPTIONS,
@@ -30,9 +32,8 @@ import type {
   Dimensions,
   ResizeDirection,
 } from '../models/cropper-position';
-import type { ImageCroppedEvent, LoadedImage } from '../models/cropper-events';
-import type { ImageSource } from '../models/image-source';
 import type { CropperTheme } from '../models/cropper-theme';
+import type { ImageSource } from '../models/image-source';
 import {
   ImageTransformSchema,
   type ImageTransform,
@@ -104,7 +105,9 @@ export class ImageCropper {
   readonly output = input<OutputType>('blob');
   readonly aspectRatio = input(1, { transform: numberAttribute });
   readonly maintainAspectRatio = input(true, { transform: booleanAttribute });
-  readonly containWithinAspectRatio = input(false, { transform: booleanAttribute });
+  readonly containWithinAspectRatio = input(false, {
+    transform: booleanAttribute,
+  });
   readonly resizeToWidth = input(0, { transform: numberAttribute });
   readonly resizeToHeight = input(0, { transform: numberAttribute });
   readonly cropperStaticWidth = input(0, { transform: numberAttribute });
@@ -124,11 +127,20 @@ export class ImageCropper {
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly canvasRotation = input(0, { transform: numberAttribute });
   readonly allowMoveImage = input(false, { transform: booleanAttribute });
-  readonly maxSourceBytes = input(3 * 1024 * 1024, { transform: numberAttribute });
+  readonly maxSourceBytes = input(3 * 1024 * 1024, {
+    transform: numberAttribute,
+  });
   readonly shutterSound = input(true, { transform: booleanAttribute });
   readonly enableWheelZoom = input(true, { transform: booleanAttribute });
   readonly imageAltText = input('');
   readonly cropperFrameAriaLabel = input('Crop photo');
+  readonly cropFrameInstructions = input(
+    'Press Enter to crop. Use arrow keys to move the crop area. Hold Shift and drag or use Shift+Arrow to pan the image. Hold Shift and scroll to zoom; Ctrl+drag to rotate. Press Home to reset the crop.',
+  );
+  readonly loadingLabel = input('Loading image…');
+  readonly resizeHandleLabels = input<Partial<Record<ResizeDirection, string>>>(
+    {},
+  );
   readonly options = input<CropperOptionsPatch | undefined>(undefined);
   readonly theme = input<CropperTheme>('system');
   readonly accentColor = input<string | undefined>(undefined);
@@ -156,8 +168,11 @@ export class ImageCropper {
   readonly hasValue = computed(() => this.loadedImage() !== null);
   readonly errorMessage = computed(() => {
     const config = this.configResult();
-    return this.error()?.message ?? this.transformErrorMessage() ??
-      (config.success ? null : formatIssues(config.error.issues));
+    return (
+      this.error()?.message ??
+      this.transformErrorMessage() ??
+      (config.success ? null : formatIssues(config.error.issues))
+    );
   });
   private readonly transformResult = computed(() =>
     ImageTransformSchema.safeParse(this.transform()),
@@ -170,8 +185,12 @@ export class ImageCropper {
     const result = this.transformResult();
     return result.success ? null : formatIssues(result.error.issues);
   });
-  readonly cropperWidth = computed(() => Math.max(0, this.cropper().x2 - this.cropper().x1));
-  readonly cropperHeight = computed(() => Math.max(0, this.cropper().y2 - this.cropper().y1));
+  readonly cropperWidth = computed(() =>
+    Math.max(0, this.cropper().x2 - this.cropper().x1),
+  );
+  readonly cropperHeight = computed(() =>
+    Math.max(0, this.cropper().y2 - this.cropper().y1),
+  );
   readonly effectiveStepSize = computed(
     () => this.stepSizeOverride() ?? this.resolvedConfig().initialStepSize,
   );
@@ -179,12 +198,14 @@ export class ImageCropper {
     const transform = this.resolvedTransform();
     const size = this.loadedImage()?.transformed.size;
     const displaySize = this.baseDisplaySize();
-    const translateH = size && displaySize && size.width > 0
-      ? ((transform.translateH ?? 0) * displaySize.width) / size.width
-      : transform.translateH ?? 0;
-    const translateV = size && displaySize && size.height > 0
-      ? ((transform.translateV ?? 0) * displaySize.height) / size.height
-      : transform.translateV ?? 0;
+    const translateH =
+      size && displaySize && size.width > 0
+        ? ((transform.translateH ?? 0) * displaySize.width) / size.width
+        : (transform.translateH ?? 0);
+    const translateV =
+      size && displaySize && size.height > 0
+        ? ((transform.translateV ?? 0) * displaySize.height) / size.height
+        : (transform.translateV ?? 0);
     return [
       `translate(${translateH}px, ${translateV}px)`,
       `rotate(${transform.rotate ?? 0}deg)`,
@@ -194,16 +215,51 @@ export class ImageCropper {
     ].join(' ');
   });
 
-  readonly resizeHandles: readonly ResizeHandle[] = [
-    { direction: 'topleft', className: 'pos-ic-handle pos-ic-handle--top-left', label: 'Resize from top left' },
-    { direction: 'top', className: 'pos-ic-handle pos-ic-handle--top', label: 'Resize from top' },
-    { direction: 'topright', className: 'pos-ic-handle pos-ic-handle--top-right', label: 'Resize from top right' },
-    { direction: 'right', className: 'pos-ic-handle pos-ic-handle--right', label: 'Resize from right' },
-    { direction: 'bottomright', className: 'pos-ic-handle pos-ic-handle--bottom-right', label: 'Resize from bottom right' },
-    { direction: 'bottom', className: 'pos-ic-handle pos-ic-handle--bottom', label: 'Resize from bottom' },
-    { direction: 'bottomleft', className: 'pos-ic-handle pos-ic-handle--bottom-left', label: 'Resize from bottom left' },
-    { direction: 'left', className: 'pos-ic-handle pos-ic-handle--left', label: 'Resize from left' },
-  ];
+  readonly resizeHandles = computed<readonly ResizeHandle[]>(() => {
+    const labels = this.resizeHandleLabels();
+    return [
+      {
+        direction: 'topleft',
+        className: 'pos-ic-handle pos-ic-handle--top-left',
+        label: labels.topleft ?? 'Resize from top left',
+      },
+      {
+        direction: 'top',
+        className: 'pos-ic-handle pos-ic-handle--top',
+        label: labels.top ?? 'Resize from top',
+      },
+      {
+        direction: 'topright',
+        className: 'pos-ic-handle pos-ic-handle--top-right',
+        label: labels.topright ?? 'Resize from top right',
+      },
+      {
+        direction: 'right',
+        className: 'pos-ic-handle pos-ic-handle--right',
+        label: labels.right ?? 'Resize from right',
+      },
+      {
+        direction: 'bottomright',
+        className: 'pos-ic-handle pos-ic-handle--bottom-right',
+        label: labels.bottomright ?? 'Resize from bottom right',
+      },
+      {
+        direction: 'bottom',
+        className: 'pos-ic-handle pos-ic-handle--bottom',
+        label: labels.bottom ?? 'Resize from bottom',
+      },
+      {
+        direction: 'bottomleft',
+        className: 'pos-ic-handle pos-ic-handle--bottom-left',
+        label: labels.bottomleft ?? 'Resize from bottom left',
+      },
+      {
+        direction: 'left',
+        className: 'pos-ic-handle pos-ic-handle--left',
+        label: labels.left ?? 'Resize from left',
+      },
+    ];
+  });
 
   private readonly individualOptions = computed<CropperOptions>(() => ({
     format: this.format(),
@@ -266,21 +322,29 @@ export class ImageCropper {
     return source ? { kind: 'source', source } : { kind: 'none' };
   });
 
-  private readonly normalizationOptions = computed(() => {
-    const config = this.resolvedConfig();
-    return {
-      aspectRatio: config.aspectRatio,
-      containWithinAspectRatio: config.containWithinAspectRatio,
-      canvasRotation: config.canvasRotation,
-      backgroundColor: config.backgroundColor,
-    };
-  }, { equal: (a, b) =>
-    a.containWithinAspectRatio === b.containWithinAspectRatio &&
-    (!a.containWithinAspectRatio || a.aspectRatio === b.aspectRatio) &&
-    a.canvasRotation === b.canvasRotation && a.backgroundColor === b.backgroundColor });
+  private readonly normalizationOptions = computed(
+    () => {
+      const config = this.resolvedConfig();
+      return {
+        aspectRatio: config.aspectRatio,
+        containWithinAspectRatio: config.containWithinAspectRatio,
+        canvasRotation: config.canvasRotation,
+        backgroundColor: config.backgroundColor,
+      };
+    },
+    {
+      equal: (a, b) =>
+        a.containWithinAspectRatio === b.containWithinAspectRatio &&
+        (!a.containWithinAspectRatio || a.aspectRatio === b.aspectRatio) &&
+        a.canvasRotation === b.canvasRotation &&
+        a.backgroundColor === b.backgroundColor,
+    },
+  );
 
-  private readonly cropperViewport = viewChild<ElementRef<HTMLDivElement>>('cropperViewport');
-  private readonly sourceImage = viewChild<ElementRef<HTMLImageElement>>('sourceImage');
+  private readonly cropperViewport =
+    viewChild<ElementRef<HTMLDivElement>>('cropperViewport');
+  private readonly sourceImage =
+    viewChild<ElementRef<HTMLImageElement>>('sourceImage');
   private readonly imagePosition = signal<CropperPosition | null>(null);
   private readonly baseDisplaySize = signal<Dimensions | null>(null);
   private readonly positionInitialized = signal(false);
@@ -311,7 +375,9 @@ export class ImageCropper {
         return;
       }
       if (selection.kind === 'conflict') {
-        this.failLoad(new Error(`Provide one image source; received ${selection.count}.`));
+        this.failLoad(
+          new Error(`Provide one image source; received ${selection.count}.`),
+        );
         return;
       }
       const controller = new AbortController();
@@ -327,7 +393,9 @@ export class ImageCropper {
           selection.source,
           {
             ...this.normalizationOptions(),
-            maxSourceBytes: untracked(() => this.resolvedConfig().maxSourceBytes),
+            maxSourceBytes: untracked(
+              () => this.resolvedConfig().maxSourceBytes,
+            ),
           },
           controller.signal,
         )
@@ -357,7 +425,8 @@ export class ImageCropper {
       mixedReadWrite: () => {
         this.resolvedTransform();
         const config = this.resolvedConfig();
-        const geometryChanged = this.lastFrameAspectRatio !== null &&
+        const geometryChanged =
+          this.lastFrameAspectRatio !== null &&
           (this.lastFrameAspectRatio !== config.aspectRatio ||
             this.lastFrameMaintainAspectRatio !== config.maintainAspectRatio);
         this.lastFrameAspectRatio = config.aspectRatio;
@@ -390,12 +459,17 @@ export class ImageCropper {
       this.resolvedConfig().disabled ||
       this.isCropAnimating() ||
       this.isCropping()
-    ) return;
+    )
+      return;
     event.preventDefault();
     const current = this.resolvedTransform();
     this.transform.set({
       ...current,
-      scale: clamp((current.scale ?? 1) * Math.exp(-event.deltaY * 0.002), 0.1, 10),
+      scale: clamp(
+        (current.scale ?? 1) * Math.exp(-event.deltaY * 0.002),
+        0.1,
+        10,
+      ),
     });
   }
 
@@ -412,26 +486,34 @@ export class ImageCropper {
       !this.positionInitialized() ||
       this.isCropAnimating() ||
       this.isCropping()
-    ) return;
+    )
+      return;
 
     const target = event.target;
     if (direction === 'move' && target instanceof HTMLElement) {
       target.focus({ preventScroll: true });
     }
-    if (target instanceof HTMLElement && typeof target.setPointerCapture === 'function') {
+    if (
+      target instanceof HTMLElement &&
+      typeof target.setPointerCapture === 'function'
+    ) {
       try {
         target.setPointerCapture(event.pointerId);
       } catch {
         // Synthetic pointer events and detached targets cannot capture pointers.
       }
     }
-    this.activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    this.activePointers.set(event.pointerId, {
+      x: event.clientX,
+      y: event.clientY,
+    });
 
     if (this.activePointers.size === 1) {
       const actualDirection =
         event.ctrlKey && (direction === 'move' || direction === 'move-image')
           ? 'rotate-image'
-          : event.shiftKey && (direction === 'move' || direction === 'move-image')
+          : event.shiftKey &&
+              (direction === 'move' || direction === 'move-image')
             ? 'move-image'
             : direction === 'move' && this.resolvedConfig().allowMoveImage
               ? 'move-image'
@@ -466,9 +548,15 @@ export class ImageCropper {
   onPointerMove(event: PointerEvent): void {
     if (!this.activePointers.has(event.pointerId)) return;
     event.preventDefault();
-    this.activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    this.activePointers.set(event.pointerId, {
+      x: event.clientX,
+      y: event.clientY,
+    });
 
-    if (this.activePointers.size === 2 && this.pointerGesture?.kind === 'pinch') {
+    if (
+      this.activePointers.size === 2 &&
+      this.pointerGesture?.kind === 'pinch'
+    ) {
       const pointers = [...this.activePointers.values()];
       const first = pointers[0];
       const second = pointers[1];
@@ -508,7 +596,10 @@ export class ImageCropper {
       return;
     }
     if (gesture.direction === 'rotate-image') {
-      this.transform.set({ ...gesture.transform, rotate: (gesture.transform.rotate ?? 0) + deltaX * 0.5 });
+      this.transform.set({
+        ...gesture.transform,
+        rotate: (gesture.transform.rotate ?? 0) + deltaX * 0.5,
+      });
       return;
     }
 
@@ -537,7 +628,12 @@ export class ImageCropper {
   }
 
   onKeyDown(event: KeyboardEvent): void {
-    if (this.resolvedConfig().disabled || this.isCropAnimating() || this.isCropping()) return;
+    if (
+      this.resolvedConfig().disabled ||
+      this.isCropAnimating() ||
+      this.isCropping()
+    )
+      return;
     if (
       event.key === 'Enter' &&
       event.target === event.currentTarget &&
@@ -561,15 +657,16 @@ export class ImageCropper {
     }
 
     const step = this.effectiveStepSize() * (event.shiftKey ? 10 : 1);
-    const delta = event.key === 'ArrowLeft'
-      ? [-step, 0]
-      : event.key === 'ArrowRight'
-        ? [step, 0]
-        : event.key === 'ArrowUp'
-          ? [0, -step]
-          : event.key === 'ArrowDown'
-            ? [0, step]
-            : null;
+    const delta =
+      event.key === 'ArrowLeft'
+        ? [-step, 0]
+        : event.key === 'ArrowRight'
+          ? [step, 0]
+          : event.key === 'ArrowUp'
+            ? [0, -step]
+            : event.key === 'ArrowDown'
+              ? [0, step]
+              : null;
     if (!delta) return;
     if (event.shiftKey) {
       this.panImage(delta[0] ?? 0, delta[1] ?? 0);
@@ -577,7 +674,12 @@ export class ImageCropper {
       if (this.resolvedConfig().autoCrop) void this.crop();
       return;
     }
-    this.applyCropperDelta(this.cropper(), delta[0] ?? 0, delta[1] ?? 0, 'move');
+    this.applyCropperDelta(
+      this.cropper(),
+      delta[0] ?? 0,
+      delta[1] ?? 0,
+      'move',
+    );
     event.preventDefault();
     if (this.resolvedConfig().autoCrop) void this.crop();
   }
@@ -599,8 +701,10 @@ export class ImageCropper {
   }
 
   isStaticSize(): boolean {
-    return this.resolvedConfig().cropperStaticWidth > 0 &&
-      this.resolvedConfig().cropperStaticHeight > 0;
+    return (
+      this.resolvedConfig().cropperStaticWidth > 0 &&
+      this.resolvedConfig().cropperStaticHeight > 0
+    );
   }
 
   private applyCropperDelta(
@@ -668,7 +772,10 @@ export class ImageCropper {
         width: imagePosition.x2 - imagePosition.x1,
         height: imagePosition.y2 - imagePosition.y1,
       },
-      getTransformedDimensions(loaded.transformed.size, this.resolvedTransform()),
+      getTransformedDimensions(
+        loaded.transformed.size,
+        this.resolvedTransform(),
+      ),
       this.resolvedConfig(),
     );
     this.cropper.set({
@@ -683,7 +790,8 @@ export class ImageCropper {
     const bounds = this.imagePosition();
     const current = this.cropper();
     const config = this.resolvedConfig();
-    if (!bounds || !config.maintainAspectRatio || !this.positionInitialized()) return;
+    if (!bounds || !config.maintainAspectRatio || !this.positionInitialized())
+      return;
 
     const centerX = (current.x1 + current.x2) / 2;
     const centerY = (current.y1 + current.y2) / 2;
@@ -717,7 +825,9 @@ export class ImageCropper {
       this.loadStatus() === 'loading' ||
       this.resolvedConfig().disabled
     ) {
-      this.error.set(new Error('The image and crop area must be ready before cropping.'));
+      this.error.set(
+        new Error('The image and crop area must be ready before cropping.'),
+      );
       return null;
     }
 
@@ -749,10 +859,12 @@ export class ImageCropper {
     try {
       if (animate) {
         await delay(CROP_BORDER_ROTATION_MS + 50);
-        if (this.destroyRef.destroyed || this.loadedImage() !== loaded) return null;
+        if (this.destroyRef.destroyed || this.loadedImage() !== loaded)
+          return null;
         this.isShutterClosing.set(true);
         await delay(CROP_SHUTTER_DURATION_MS);
-        if (this.destroyRef.destroyed || this.loadedImage() !== loaded) return null;
+        if (this.destroyRef.destroyed || this.loadedImage() !== loaded)
+          return null;
       }
       if (parsedOptions.data.shutterSound) this.shutterAudio.play();
       this.isCropping.set(true);
@@ -795,7 +907,10 @@ export class ImageCropper {
     const viewportRect = viewport.getBoundingClientRect();
     const imageRect = image.getBoundingClientRect();
     if (imageRect.width <= 0 || imageRect.height <= 0) return;
-    this.baseDisplaySize.set({ width: image.offsetWidth, height: image.offsetHeight });
+    this.baseDisplaySize.set({
+      width: image.offsetWidth,
+      height: image.offsetHeight,
+    });
 
     const nextImagePosition: CropperPosition = {
       x1: imageRect.left - viewportRect.left,
@@ -818,14 +933,20 @@ export class ImageCropper {
     const previousWidth = previousImagePosition.x2 - previousImagePosition.x1;
     const previousHeight = previousImagePosition.y2 - previousImagePosition.y1;
     if (previousWidth <= 0 || previousHeight <= 0) return;
-    const scaleX = (nextImagePosition.x2 - nextImagePosition.x1) / previousWidth;
-    const scaleY = (nextImagePosition.y2 - nextImagePosition.y1) / previousHeight;
+    const scaleX =
+      (nextImagePosition.x2 - nextImagePosition.x1) / previousWidth;
+    const scaleY =
+      (nextImagePosition.y2 - nextImagePosition.y1) / previousHeight;
     const current = this.cropper();
     this.cropper.set({
-      x1: nextImagePosition.x1 + (current.x1 - previousImagePosition.x1) * scaleX,
-      y1: nextImagePosition.y1 + (current.y1 - previousImagePosition.y1) * scaleY,
-      x2: nextImagePosition.x1 + (current.x2 - previousImagePosition.x1) * scaleX,
-      y2: nextImagePosition.y1 + (current.y2 - previousImagePosition.y1) * scaleY,
+      x1:
+        nextImagePosition.x1 + (current.x1 - previousImagePosition.x1) * scaleX,
+      y1:
+        nextImagePosition.y1 + (current.y1 - previousImagePosition.y1) * scaleY,
+      x2:
+        nextImagePosition.x1 + (current.x2 - previousImagePosition.x1) * scaleX,
+      y2:
+        nextImagePosition.y1 + (current.y2 - previousImagePosition.y1) * scaleY,
     });
   }
 
@@ -845,7 +966,10 @@ function formatIssues(
   issues: readonly { readonly path: PropertyKey[]; readonly message: string }[],
 ): string {
   return issues
-    .map((issue) => `${issue.path.map(String).join('.') || 'configuration'}: ${issue.message}`)
+    .map(
+      (issue) =>
+        `${issue.path.map(String).join('.') || 'configuration'}: ${issue.message}`,
+    )
     .join('; ');
 }
 
@@ -858,8 +982,10 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 function prefersReducedMotion(): boolean {
-  return typeof matchMedia !== 'undefined' &&
-    matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return (
+    typeof matchMedia !== 'undefined' &&
+    matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
 }
 
 function delay(durationMs: number): Promise<void> {

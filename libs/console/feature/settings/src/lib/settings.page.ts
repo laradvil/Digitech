@@ -124,15 +124,21 @@ export class SettingsPage {
   protected onDensityChange(density: LayoutDensity): void {
     this.theme.setDensity(density);
     this.notify.info(
-      density === 'loose'
-        ? 'Density: Loose (Big Picture)'
-        : 'Density: Compact (POS Terminal)',
+      this.i18n.t(
+        density === 'loose'
+          ? 'settings.looseDensityChanged'
+          : 'settings.compactDensityChanged',
+      ),
     );
   }
 
   protected onPresetChange(preset: AccentPresetId): void {
     this.theme.setAccentPreset(preset);
-    this.notify.accent(`Accent preset: ${ACCENT_PRESETS[preset].label}`);
+    this.notify.accent(
+      this.i18n.t('settings.accentPresetChanged', {
+        preset: this.i18n.t(`settings.accentPresets.${preset}`),
+      }),
+    );
   }
 
   protected onCustomAccentPick(role: ThemeSeedRole, hex: string): void {
@@ -141,7 +147,7 @@ export class SettingsPage {
 
   protected onResetAccents(): void {
     this.theme.resetAccents();
-    this.notify.success('Restored default cyber accent palette.');
+    this.notify.success(this.i18n.t('settings.accentsRestored'));
   }
 
   protected currentAccentValue(option: AccentRoleOption): string {
@@ -160,17 +166,25 @@ export class SettingsPage {
 
   protected onCurrencyChange(currency: AppCurrencyCode): void {
     this.i18n.setCurrencyCode(currency);
-    this.notify.info(`Display currency set to ${currency}.`);
+    this.notify.info(this.i18n.t('settings.currencyChanged', { currency }));
   }
 
   protected toggleTransitions(): void {
     const enabled = this.transitions.toggleEnabled();
-    this.notify.info(`Route transitions ${enabled ? 'enabled' : 'disabled'}.`);
+    this.notify.info(
+      this.i18n.t('settings.transitionsChanged', {
+        status: this.i18n.t(enabled ? 'settings.enabled' : 'settings.disabled'),
+      }),
+    );
   }
 
   protected onInactivityTimeoutChange(minutes: number): void {
     this.inactivityTimeout.set(minutes);
     localStorage.setItem('console.inactivityTimeoutMinutes', String(minutes));
-    this.notify.info(`Inactivity lock set to ${minutes} minutes.`);
+    this.notify.info(
+      this.i18n.t('settings.inactivityChanged', {
+        minutes: this.i18n.formatNumber(minutes) ?? minutes,
+      }),
+    );
   }
 }

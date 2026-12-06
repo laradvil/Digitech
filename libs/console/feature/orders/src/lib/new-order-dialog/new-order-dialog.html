@@ -1,0 +1,304 @@
+<pos-console-ui-dialog-shell
+  [dialogTitle]="i18n.t('console.orders.newOrder')"
+  [dialogSubtitle]="i18n.t('console.orders.newOrderSubtitle')"
+  [closeLabel]="i18n.t('console.common.closeDialog')"
+  [headerTag]="i18n.t('console.orders.newOrderTag')"
+  iconName="add_shopping_cart"
+  [tone]="'kaya'"
+  (closeDialog)="requestClose()"
+>
+  <div class="new-order-dialog-content gap-panel flex flex-col">
+    <div
+      class="gap-panel grid min-h-0 lg:grid-cols-[minmax(0,1.1fr)_minmax(340px,0.9fr)]"
+    >
+      <section
+        posCyberSurface="panel"
+        class="new-order-pane gap-gap p-panel flex min-h-0 flex-col"
+        [attr.aria-label]="i18n.t('console.orders.productCatalog')"
+      >
+        <label
+          class="text-on-surface flex flex-col gap-1 text-sm font-semibold"
+        >
+          {{ i18n.t('console.orders.searchProducts') }}
+          <input
+            type="search"
+            maxlength="120"
+            [value]="productSearch()"
+            [attr.aria-label]="i18n.t('console.orders.searchProducts')"
+            [placeholder]="i18n.t('console.orders.searchProductsPlaceholder')"
+            class="bg-surface-container-high border-outline-variant text-on-surface placeholder:text-on-surface-variant focus:border-primary rounded-lg border px-3 py-2 outline-none focus-visible:ring-2"
+            (input)="setProductSearch($event)"
+          />
+        </label>
+
+        @if (products.isLoading()) {
+          <p
+            role="status"
+            aria-live="polite"
+            class="text-on-surface-variant m-0 text-sm"
+          >
+            {{ i18n.t('console.orders.loadingProducts') }}
+          </p>
+        } @else if (products.error()) {
+          <div
+            class="rounded-panel p-panel border-outline-variant border"
+            role="alert"
+          >
+            <p class="text-on-surface m-0 text-sm">
+              {{ i18n.t('console.orders.productsFailed') }}
+            </p>
+            <button
+              type="button"
+              matButton="outlined"
+              class="mt-2"
+              [disabled]="products.isLoading()"
+              (click)="products.reload()"
+            >
+              {{ i18n.t('console.common.retry') }}
+            </button>
+          </div>
+        } @else if (products.value().length === 0) {
+          <p class="text-on-surface-variant m-0 text-sm">
+            {{ i18n.t('console.orders.noProducts') }}
+          </p>
+        } @else {
+          <ul
+            class="new-order-product-list m-0 flex list-none flex-col gap-2 overflow-y-auto p-0"
+          >
+            @for (product of products.value(); track product.id) {
+              <li>
+                <button
+                  type="button"
+                  matButton="outlined"
+                  class="border-outline-variant! text-on-surface! flex! w-full! justify-between! gap-3! text-left!"
+                  [attr.aria-label]="
+                    i18n.t('console.orders.addProduct', {
+                      name: product.name,
+                      price:
+                        i18n.formatCurrency(product.price) ?? product.price,
+                    })
+                  "
+                  (click)="addProduct(product)"
+                >
+                  <span class="min-w-0 truncate">{{ product.name }}</span>
+                  <span class="text-primary shrink-0 font-mono">
+                    {{ product.price | posCurrency }}
+                  </span>
+                  <mat-icon aria-hidden="true">add</mat-icon>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section
+        posCyberSurface="panel"
+        class="new-order-pane gap-gap p-panel flex min-h-0 flex-col"
+        [attr.aria-label]="i18n.t('console.orders.cart')"
+      >
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="text-on-surface m-0 text-base font-bold">
+            {{ i18n.t('console.orders.cart') }}
+          </h3>
+          <span class="text-on-surface-variant font-mono text-xs">
+            {{
+              i18n.tPlural('console.orders.cartLines', cart().length, {
+                count: i18n.formatNumber(cart().length) ?? cart().length,
+              })
+            }}
+          </span>
+        </div>
+
+        @if (cart().length === 0) {
+          <p class="text-on-surface-variant m-0 text-sm">
+            {{ i18n.t('console.orders.emptyCart') }}
+          </p>
+        } @else {
+          <ul
+            class="new-order-cart-list divide-outline-variant m-0 flex list-none flex-col divide-y overflow-y-auto p-0"
+          >
+            @for (line of cart(); track line.product.id) {
+              <li class="gap-gap flex flex-col py-3">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="text-on-surface min-w-0 font-semibold">
+                    {{ line.product.name }}
+                  </span>
+                  <button
+                    type="button"
+                    matIconButton
+                    [attr.aria-label]="
+                      i18n.t('console.orders.removeProduct', {
+                        name: line.product.name,
+                      })
+                    "
+                    (click)="removeProduct(line.product.id)"
+                  >
+                    <mat-icon>delete_outline</mat-icon>
+                  </button>
+                </div>
+
+                <div class="flex items-center justify-between gap-2">
+                  <label
+                    class="text-on-surface-variant flex items-center gap-2 text-xs"
+                  >
+                    {{ i18n.t('console.orders.quantity') }}
+                    <input
+                      type="number"
+                      min="1"
+                      step="1"
+                      [value]="line.quantity"
+                      [attr.aria-label]="
+                        i18n.t('console.orders.quantityFor', {
+                          name: line.product.name,
+                        })
+                      "
+                      class="bg-surface-container-high border-outline-variant text-on-surface w-20 rounded-md border px-2 py-1 font-mono"
+                      (change)="setQuantity(line.product.id, $event)"
+                    />
+                  </label>
+                  <span class="text-on-surface shrink-0 font-mono text-sm">
+                    {{ line.product.price * line.quantity | posCurrency }}
+                  </span>
+                </div>
+
+                <label
+                  class="text-on-surface-variant flex flex-col gap-1 text-xs"
+                >
+                  {{ i18n.t('console.orders.itemNote') }}
+                  <input
+                    type="text"
+                    maxlength="180"
+                    [value]="line.note"
+                    [attr.aria-label]="
+                      i18n.t('console.orders.itemNoteFor', {
+                        name: line.product.name,
+                      })
+                    "
+                    class="bg-surface-container-high border-outline-variant text-on-surface rounded-md border px-2 py-1"
+                    (input)="setItemNote(line.product.id, $event)"
+                  />
+                </label>
+              </li>
+            }
+          </ul>
+        }
+
+        @if (cartInputError()) {
+          <p class="text-error m-0 text-sm" role="alert">
+            {{ cartInputError() }}
+          </p>
+        }
+      </section>
+    </div>
+
+    <section
+      posCyberSurface="panel"
+      class="gap-panel p-panel grid md:grid-cols-2"
+    >
+      <label class="text-on-surface flex flex-col gap-1 text-sm font-semibold">
+        {{ i18n.t('console.orders.customerName') }}
+        <input
+          type="text"
+          autocomplete="off"
+          [attr.aria-label]="i18n.t('console.orders.customerName')"
+          [formField]="form.customerName"
+          class="bg-surface-container-high border-outline-variant text-on-surface rounded-lg border px-3 py-2"
+        />
+      </label>
+      <label class="text-on-surface flex flex-col gap-1 text-sm font-semibold">
+        {{ i18n.t('console.orders.discount') }}
+        <input
+          type="number"
+          step="1"
+          [attr.aria-label]="i18n.t('console.orders.discount')"
+          [formField]="form.discountAmount"
+          class="bg-surface-container-high border-outline-variant text-on-surface rounded-lg border px-3 py-2"
+        />
+      </label>
+      @if (discountError()) {
+        <p class="text-error m-0 text-sm md:col-span-2" role="alert">
+          {{ discountError() }}
+        </p>
+      }
+    </section>
+
+    <section
+      posCyberSurface="panel"
+      class="p-panel space-y-2"
+      [attr.aria-label]="i18n.t('console.orders.orderTotals')"
+      aria-live="polite"
+    >
+      <div class="flex justify-between gap-3 text-sm">
+        <span class="text-on-surface-variant">{{
+          i18n.t('console.orders.subtotal')
+        }}</span>
+        <span class="text-on-surface font-mono">{{
+          totals().subtotal | posCurrency
+        }}</span>
+      </div>
+      <div class="flex justify-between gap-3 text-sm">
+        <span class="text-on-surface-variant">{{
+          i18n.t('console.orders.discount')
+        }}</span>
+        <span class="text-on-surface font-mono">{{
+          totals().discount | posCurrency
+        }}</span>
+      </div>
+      <div class="flex justify-between gap-3 text-sm">
+        <span class="text-on-surface-variant">{{
+          i18n.t('console.orders.tax')
+        }}</span>
+        <span class="text-on-surface font-mono">{{
+          totals().tax | posCurrency
+        }}</span>
+      </div>
+      <div
+        class="border-outline-variant flex justify-between gap-3 border-t pt-2"
+      >
+        <span class="text-on-surface font-bold">{{
+          i18n.t('console.orders.total')
+        }}</span>
+        <span class="text-primary font-mono text-lg font-extrabold">{{
+          totals().total | posCurrency
+        }}</span>
+      </div>
+    </section>
+
+    @if (submitError()) {
+      <p class="text-error m-0 text-sm" role="alert">{{ submitError() }}</p>
+    }
+
+    <div class="flex flex-col-reverse justify-end gap-2 sm:flex-row">
+      <button
+        type="button"
+        matButton="text"
+        [disabled]="submitting() || confirmationPending()"
+        (click)="requestClose()"
+      >
+        {{ i18n.t('console.common.cancel') }}
+      </button>
+      <button
+        type="button"
+        matButton="outlined"
+        [disabled]="!canSubmit()"
+        (click)="saveAsPending()"
+      >
+        @if (submitting()) {
+          {{ i18n.t('console.orders.savingOrder') }}
+        } @else {
+          {{ i18n.t('console.orders.saveAsPending') }}
+        }
+      </button>
+      <button
+        type="button"
+        matButton="filled"
+        [disabled]="!canSubmit()"
+        (click)="continueToPayment()"
+      >
+        <mat-icon>payments</mat-icon>
+        {{ i18n.t('console.orders.continueToPayment') }}
+      </button>
+    </div>
+  </div>
+</pos-console-ui-dialog-shell>

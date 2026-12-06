@@ -8,10 +8,14 @@
     subscriptSizing="dynamic"
     class="pos-form-field w-full"
   >
-    <mat-label>Category Name</mat-label>
-    <input matInput [formField]="form.name" placeholder="e.g. Hot Coffee" />
+    <mat-label>{{ i18n.t('console.categories.name') }}</mat-label>
+    <input
+      matInput
+      [formField]="form.name"
+      [placeholder]="i18n.t('console.categories.namePlaceholder')"
+    />
     @if (form.name().invalid() && form.name().touched()) {
-      <mat-error>Category name is required</mat-error>
+      <mat-error>{{ i18n.t('console.categories.nameRequired') }}</mat-error>
     }
   </mat-form-field>
 
@@ -21,18 +25,20 @@
       subscriptSizing="dynamic"
       class="pos-form-field"
     >
-      <mat-label>POS Code</mat-label>
+      <mat-label>{{ i18n.t('console.categories.code') }}</mat-label>
       <input
         matInput
         [formField]="form.code"
         class="font-mono uppercase!"
-        placeholder="e.g. CAT-BRW"
+        [placeholder]="i18n.t('console.categories.codePlaceholder')"
       />
     </mat-form-field>
     <div
       class="bg-surface-container-high border-outline-variant flex items-center justify-between gap-3 rounded-4xl border px-3.5 py-3"
     >
-      <p class="text-on-surface text-xs font-semibold">Set Active</p>
+      <p class="text-on-surface text-xs font-semibold">
+        {{ i18n.t('console.categories.setActive') }}
+      </p>
       <mat-slide-toggle
         [formField]="form.active"
         class="pos-slide-toggle shrink-0"
@@ -43,7 +49,7 @@
   <div>
     @let c = form.icon();
     <pos-console-ui-icon-select-input
-      title="Category Icon"
+      [title]="i18n.t('console.categories.icon')"
       [iconOptions]="store.icons()"
       [(selectedIcon)]="c.value"
       (valueDistinct)="f.markAsDirty()"
@@ -55,7 +61,7 @@
   <div>
     @let f = form.color();
     <pos-console-ui-color-input
-      title="Accent Color Token"
+      [title]="i18n.t('console.categories.accentColor')"
       [colorOptions]="store.colors()"
       [(selectedColor)]="f.value"
       (valueDistinct)="f.markAsDirty()"
@@ -79,7 +85,7 @@
         type="button"
         class="pos-danger-btn shrink-0"
         [posTone]="'dagon'"
-        matTooltip="Delete Category"
+        [matTooltip]="i18n.t('console.categories.delete')"
         matIconButton="filled"
         (click)="removeCategory(category()?.id)"
       >
@@ -97,12 +103,16 @@
         {{ !isEditMode ? 'add_circle' : 'save' }}
       </mat-icon>
       <span>
-        {{ !isEditMode ? 'Create category' : 'Save changes' }}
+        {{
+          !isEditMode
+            ? i18n.t('console.categories.add')
+            : i18n.t('console.common.save')
+        }}
       </span>
       <mat-progress-spinner
         progressIndicator
         mode="indeterminate"
-        aria-label="Submitting"
+        [attr.aria-label]="i18n.t('console.categories.saving')"
         diameter="20"
       />
       <p
@@ -112,7 +122,7 @@
         aria-valuemin="0"
         aria-valuemax="100"
       >
-        Saving...
+        {{ i18n.t('console.categories.saving') }}
       </p>
     </button>
   </div>

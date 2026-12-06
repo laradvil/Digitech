@@ -2,6 +2,7 @@ import type { RepoRequestOptions } from '@lib/shared-data-access';
 import type {
   AddProduct,
   Id,
+  OrderableProductSearch,
   PaginatedProduct,
   PatchProduct,
   Product,
@@ -14,6 +15,10 @@ export abstract class ProductRepo {
     query: ProductQuery,
     opts?: RepoRequestOptions,
   ): Promise<PaginatedProduct>;
+  abstract listOrderableProducts(
+    search: OrderableProductSearch,
+    opts?: RepoRequestOptions,
+  ): Promise<Product[]>;
   abstract stats(
     query: ProductQuery,
     opts?: RepoRequestOptions,

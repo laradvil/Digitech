@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
+import { LocalizationService } from '@lib/console-core';
 import type {
   ImagePickerDialogData,
   ImagePickerDialogResult,
@@ -17,13 +18,15 @@ import { ImageSelectInput } from '@lib/console-ui-image-select-input';
 })
 export class ImagePickerDialog {
   readonly data = inject<ImagePickerDialogData>(MAT_DIALOG_DATA);
+  protected readonly i18n = inject(LocalizationService);
   readonly selectedPath = signal(
     this.data.selectedImagePath || this.data.selectedUrl,
   );
   readonly selectedUrl = signal(this.data.selectedUrl ?? '');
-  readonly dialogRef = inject<
-    MatDialogRef<ImagePickerDialog, ImagePickerDialogResult>
-  >(MatDialogRef);
+  readonly dialogRef =
+    inject<MatDialogRef<ImagePickerDialog, ImagePickerDialogResult>>(
+      MatDialogRef,
+    );
 
   close(withData = false): void {
     if (!withData) {

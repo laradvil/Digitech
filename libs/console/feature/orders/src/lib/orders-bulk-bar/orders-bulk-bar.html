@@ -1,4 +1,7 @@
-<div class="bulk-actions-panel" aria-label="Selected order actions">
+<div
+  class="bulk-actions-panel"
+  [attr.aria-label]="i18n.t('console.orders.selectedActions')"
+>
   <div class="selection-summary">
     <span
       class="selection-count font-mono"
@@ -7,9 +10,9 @@
     >
       {{ selectedCount() }}
     </span>
-    <span>SELECTED</span>
+    <span>{{ i18n.t('console.orders.selected') }}</span>
     <button matButton="text" type="button" (click)="clearSelection.emit()">
-      CLEAR
+      {{ i18n.t('console.orders.clearSelection') }}
     </button>
   </div>
 
@@ -21,7 +24,11 @@
       [disabled]="pendingCount() === 0"
       (click)="confirmSelected.emit()"
     >
-      <span>CASH CONFIRM ({{ pendingCount() }})</span>
+      <span>{{
+        i18n.t('console.orders.cashConfirm', {
+          count: i18n.formatNumber(pendingCount()) ?? pendingCount(),
+        })
+      }}</span>
     </button>
     <button
       matButton="filled"
@@ -32,7 +39,11 @@
       [disabled]="cancelableCount() === 0"
       (click)="cancelSelected.emit()"
     >
-      <span>CANCEL ({{ cancelableCount() }})</span>
+      <span>{{
+        i18n.t('console.orders.cancelSelected', {
+          count: i18n.formatNumber(cancelableCount()) ?? cancelableCount(),
+        })
+      }}</span>
     </button>
     <button
       type="button"
@@ -41,7 +52,11 @@
       (click)="printSelected.emit()"
     >
       <mat-icon>print</mat-icon>
-      <span>PRINT ({{ printableCount() }})</span>
+      <span>{{
+        i18n.t('console.orders.printSelected', {
+          count: i18n.formatNumber(printableCount()) ?? printableCount(),
+        })
+      }}</span>
     </button>
   </div>
 </div>

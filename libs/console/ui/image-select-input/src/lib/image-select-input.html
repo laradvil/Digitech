@@ -1,8 +1,11 @@
-<section class="image-select" aria-label="Choose an available image">
+<section
+  class="image-select"
+  [attr.aria-label]="i18n.t('console.imageSelect.chooseAvailable')"
+>
   <div class="image-select__heading">
     <div>
-      <h2>Choose image</h2>
-      <p>Select one of the images already in the library.</p>
+      <h2>{{ i18n.t('console.imageSelect.chooseImage') }}</h2>
+      <p>{{ i18n.t('console.imageSelect.chooseFromLibrary') }}</p>
     </div>
     @if (previewUrl() || selectedPath()) {
       <button
@@ -11,7 +14,7 @@
         class="image-select__clear"
         (click)="clearSelection()"
       >
-        Clear
+        {{ i18n.t('console.common.clear') }}
       </button>
     }
   </div>
@@ -19,22 +22,33 @@
   <div class="image-select__selection">
     @if (previewUrl()) {
       <div class="image-select__preview">
-        <img [src]="previewUrl()" alt="Selected image preview" />
+        <img
+          [src]="previewUrl()"
+          [alt]="i18n.t('console.imageSelect.preview')"
+        />
         <span class="image-select__preview-status">
           <mat-icon>check_circle</mat-icon>
-          <span>PREVIEW</span>
+          <span>{{ i18n.t('console.imageSelect.previewBadge') }}</span>
         </span>
       </div>
       <div class="image-select__meta">
         @if (selectedImage(); as image) {
-          <span class="image-select__eyebrow">SELECTED ASSET</span>
+          <span class="image-select__eyebrow">{{
+            i18n.t('console.imageSelect.selectedAsset')
+          }}</span>
           <span class="font-mono text-2xl">{{ imageLabel(image) }}</span>
           <span class="image-select__date">
-            Added {{ image.createdAt | date: 'mediumDate' }}
+            {{
+              i18n.t('console.imageSelect.added', {
+                date: i18n.formatDate(image.createdAt, 'mediumDate'),
+              })
+            }}
           </span>
         } @else {
-          <span class="image-select__eyebrow">SELECTED ASSET</span>
-          <strong>Selected image</strong>
+          <span class="image-select__eyebrow">{{
+            i18n.t('console.imageSelect.selectedAsset')
+          }}</span>
+          <strong>{{ i18n.t('console.imageSelect.selectedImage') }}</strong>
         }
         <div class="image-select__url">
           <mat-icon aria-hidden="true">link</mat-icon>
@@ -42,8 +56,8 @@
           <button
             type="button"
             matIconButton
-            matTooltip="Copy image URL"
-            aria-label="Copy image URL"
+            [matTooltip]="i18n.t('console.imageSelect.copyUrl')"
+            [attr.aria-label]="i18n.t('console.imageSelect.copyUrl')"
             [disabled]="!imageReference()"
             (click)="copyImageUrl()"
           >
@@ -56,17 +70,20 @@
         <mat-icon>image</mat-icon>
       </div>
       <div class="image-select__meta">
-        <strong>No image selected</strong>
-        <span>Choose an image from the available list.</span>
+        <strong>{{ i18n.t('console.imageSelect.noSelection') }}</strong>
+        <span>{{ i18n.t('console.imageSelect.chooseFromList') }}</span>
       </div>
     }
   </div>
 
-  <div class="image-select__list no-scrollbar" aria-label="Available images">
+  <div
+    class="image-select__list no-scrollbar"
+    [attr.aria-label]="i18n.t('console.imageSelect.availableImages')"
+  >
     <button
       type="button"
       class="image-select__empty-choice"
-      aria-label="No image"
+      [attr.aria-label]="i18n.t('console.imageSelect.noImage')"
       [attr.aria-pressed]="!selectedUrl() && !selectedPath()"
       (click)="clearSelection()"
     >

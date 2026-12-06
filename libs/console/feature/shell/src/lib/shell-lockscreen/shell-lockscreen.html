@@ -4,7 +4,7 @@
   >
     <div class="flex items-end gap-3">
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>Mock user</mat-label>
+        <mat-label>{{ t('shell.auth.mockUser') }}</mat-label>
         <mat-select
           [value]="selectedUserId()"
           [disabled]="unlocking()"
@@ -24,7 +24,7 @@
           [disabled]="unlocking()"
           (click)="signOut()"
         >
-          Sign out
+          {{ t('shell.auth.signOut') }}
         </button>
       }
       @if (!auth.currentUser()) {
@@ -34,7 +34,11 @@
           [disabled]="unlocking()"
           (click)="signUpMode.set(!signUpMode())"
         >
-          {{ signUpMode() ? 'Use existing user' : 'Sign up' }}
+          {{
+            signUpMode()
+              ? t('shell.auth.useExistingUser')
+              : t('shell.auth.signUp')
+          }}
         </button>
       }
     </div>
@@ -48,7 +52,7 @@
           subscriptSizing="dynamic"
           class="flex-1"
         >
-          <mat-label>Mock handle</mat-label>
+          <mat-label>{{ t('shell.auth.mockHandle') }}</mat-label>
           <input
             matInput
             [value]="signUpHandle()"
@@ -61,7 +65,7 @@
           matButton="filled"
           [disabled]="signUpHandle().trim().length < 2 || unlocking()"
         >
-          Create cashier
+          {{ t('shell.auth.createCashier') }}
         </button>
       </form>
     }

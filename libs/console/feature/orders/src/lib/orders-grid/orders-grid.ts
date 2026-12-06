@@ -44,6 +44,15 @@ export class OrdersGrid {
 
   protected readonly statusTone = orderStatusTone;
   protected readonly statusIcon = orderStatusIcon;
+  protected statusLabel(status: Order['status']): string {
+    const key =
+      status === 'PENDING'
+        ? 'active'
+        : status === 'PAID'
+          ? 'completed'
+          : 'canceled';
+    return this.i18n.t(`console.orders.status.${key}`);
+  }
   protected readonly displayOrderId = getDisplayOrderId;
   protected readonly cashierName = getOrderCashierDisplay;
   protected readonly firstNote = getFirstOrderNote;

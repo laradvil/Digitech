@@ -23,7 +23,7 @@
       class="text-xs! font-semibold! sm:text-sm!"
       cdkFocusInitial
     >
-      <span>{{ data.cancelText || 'Cancel' }}</span>
+      <span>{{ data.cancelText || i18n.t('console.common.cancel') }}</span>
     </button>
 
     <button
@@ -36,7 +36,7 @@
       [class.pos-fill-dagon]="tone === 'danger'"
     >
       <mat-icon matIconPrefix>{{ iconName }}</mat-icon>
-      <span>{{ data.confirmText || 'Confirm' }}</span>
+      <span>{{ data.confirmText || i18n.t('console.common.confirm') }}</span>
     </button>
   </div>
 </pos-console-ui-dialog-shell>

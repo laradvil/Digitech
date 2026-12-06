@@ -5,6 +5,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
+import { LocalizationService } from '@lib/console-core';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
 import { ColorPreset } from '@lib/shared-domain';
 
@@ -33,14 +34,21 @@ export class ColorPickerDialog {
     MatDialogRef<ColorPickerDialog, ColorPreset | null>,
   );
   readonly data = inject<ColorPickerDialogData>(MAT_DIALOG_DATA);
+  protected readonly i18n = inject(LocalizationService);
   readonly formModel = signal<ColorPreset>({
-    name: 'Suci',
+    name: this.i18n.t('console.colorPicker.defaultName'),
     hex: '#FFFFFF',
   });
   readonly form = form(this.formModel, (schema) => {
-    required(schema.name, { message: "Color's name is required." });
-    required(schema.hex, { message: "Color's code is required." });
-    maxLength(schema.hex, 7, { message: 'Too long! Unsupported.' });
+    required(schema.name, {
+      message: this.i18n.t('console.colorPicker.nameRequired'),
+    });
+    required(schema.hex, {
+      message: this.i18n.t('console.colorPicker.codeRequired'),
+    });
+    maxLength(schema.hex, 7, {
+      message: this.i18n.t('console.colorPicker.codeTooLong'),
+    });
   });
 
   submit(e: Event): void {

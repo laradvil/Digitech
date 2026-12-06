@@ -5,12 +5,24 @@ const MAX_QRIS_IMAGE_PIXELS = 40_000_000;
 const MAX_DECODE_DIMENSION = 2048;
 const ACCEPTED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
-export async function decodeQrisImage(file: File): Promise<string> {
+const DEFAULT_ERROR_MESSAGES = {
+  qrisWrongType: 'Choose a JPG, PNG, or WebP QR image.',
+  qrisFileTooLarge: 'The QR image must be smaller than 10 MB.',
+  qrisDimensionsUnsupported: 'The QR image dimensions are not supported.',
+  qrisDecodeUnavailable: 'Image decoding is unavailable in this browser.',
+  qrisNotFound: 'No readable QR code was found in this image.',
+} as const;
+
+export async function decodeQrisImage(
+  file: File,
+  translate: (key: keyof typeof DEFAULT_ERROR_MESSAGES) => string = (key) =>
+    DEFAULT_ERROR_MESSAGES[key],
+): Promise<string> {
   if (!ACCEPTED_IMAGE_TYPES.has(file.type)) {
-    throw new Error('Choose a JPG, PNG, or WebP QR image.');
+    throw new Error(translate('qrisWrongType'));
   }
   if (file.size === 0 || file.size > MAX_QRIS_IMAGE_BYTES) {
-    throw new Error('The QR image must be smaller than 10 MB.');
+    throw new Error(translate('qrisFileTooLarge'));
   }
 
   const bitmap = await createImageBitmap(file);
@@ -20,7 +32,7 @@ export async function decodeQrisImage(file: File): Promise<string> {
       bitmap.height === 0 ||
       bitmap.width * bitmap.height > MAX_QRIS_IMAGE_PIXELS
     ) {
-      throw new Error('The QR image dimensions are not supported.');
+      throw new Error(translate('qrisDimensionsUnsupported'));
     }
 
     const scale = Math.min(
@@ -34,7 +46,7 @@ export async function decodeQrisImage(file: File): Promise<string> {
     canvas.height = height;
     const context = canvas.getContext('2d', { willReadFrequently: true });
     if (!context) {
-      throw new Error('Image decoding is unavailable in this browser.');
+      throw new Error(translate('qrisDecodeUnavailable'));
     }
 
     context.drawImage(bitmap, 0, 0, width, height);
@@ -43,7 +55,7 @@ export async function decodeQrisImage(file: File): Promise<string> {
       inversionAttempts: 'attemptBoth',
     });
     if (!decoded) {
-      throw new Error('No readable QR code was found in this image.');
+      throw new Error(translate('qrisNotFound'));
     }
 
     return decoded.data;

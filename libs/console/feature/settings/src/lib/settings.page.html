@@ -2,8 +2,8 @@
   <div class="settings-page gap-section flex flex-col">
     <pos-page-header
       [title]="t('settings.title')"
-      subtitle="Personalize display density, cyberpunk accents, locale, and terminal behavior."
-      tag="SYSTEM // PREFERENCES"
+      [subtitle]="t('settings.subtitle')"
+      [tag]="t('settings.tag')"
       tagTone="kaya"
       icon="tune"
     />
@@ -35,7 +35,7 @@
 
         <mat-button-toggle-group
           class="responsive-toggle-group two-up"
-          aria-label="Store currency"
+          [attr.aria-label]="t('settings.storeCurrency')"
           (change)="onCurrencyChange($event.value)"
           [value]="i18n.currencyCode()"
         >
@@ -81,16 +81,17 @@
     <section posCyberSurface="card" class="gap-gap flex flex-col">
       <div class="gap-gap-sm flex flex-wrap items-start justify-between">
         <div class="section-heading mb-0!">
-          <h2 class="type-title">Layout Density</h2>
+          <h2 class="type-title">{{ t('settings.layoutDensity') }}</h2>
           <p class="type-body text-on-surface-variant">
-            Switch between Steam Big Picture touch ergonomics and high-density
-            POS workstation mode.
+            {{ t('settings.layoutDensityDescription') }}
           </p>
         </div>
         <pos-status-badge
           [tone]="theme.isLoose() ? 'kaya' : 'sange'"
           [label]="
-            theme.isLoose() ? 'LOOSE // BIG PICTURE' : 'COMPACT // TERMINAL'
+            theme.isLoose()
+              ? t('settings.loosePicture')
+              : t('settings.compactTerminal')
           "
           size="sm"
         />
@@ -98,17 +99,17 @@
 
       <mat-button-toggle-group
         class="responsive-toggle-group two-up"
-        aria-label="Layout density"
+        [attr.aria-label]="t('settings.layoutDensity')"
         [value]="theme.density()"
         (change)="onDensityChange($event.value)"
       >
         <mat-button-toggle value="loose">
           <mat-icon>view_cozy</mat-icon>
-          <span class="ml-1.5">Loose (Touch)</span>
+          <span class="ml-1.5">{{ t('settings.looseTouch') }}</span>
         </mat-button-toggle>
         <mat-button-toggle value="compact">
           <mat-icon>view_compact</mat-icon>
-          <span class="ml-1.5">Compact (Dense)</span>
+          <span class="ml-1.5">{{ t('settings.compactDense') }}</span>
         </mat-button-toggle>
       </mat-button-toggle-group>
     </section>
@@ -116,16 +117,15 @@
     <section posCyberSurface="card" class="gap-gap flex flex-col">
       <div class="gap-gap-sm flex flex-wrap items-start justify-between">
         <div class="section-heading mb-0!">
-          <h2 class="type-title">Cyber Accents &amp; Telemetry Colors</h2>
+          <h2 class="type-title">{{ t('settings.cyberAccents') }}</h2>
           <p class="type-body text-on-surface-variant">
-            Select a preset or override individual semantic seed colors live
-            without rebuilding.
+            {{ t('settings.cyberAccentsDescription') }}
           </p>
         </div>
         @if (hasCustomAccents()) {
           <button type="button" matButton="outlined" (click)="onResetAccents()">
             <mat-icon>restart_alt</mat-icon>
-            <span>Reset Accents</span>
+            <span>{{ t('settings.resetAccents') }}</span>
           </button>
         }
       </div>
@@ -140,10 +140,14 @@
             (click)="onPresetChange(preset.id)"
           >
             <span class="font-display text-sm font-bold">
-              {{ preset.label }}
+              {{ t('settings.accentPresets.' + preset.id) }}
             </span>
             @if (theme.accentPreset() === preset.id) {
-              <pos-status-badge tone="yasha" label="ACTIVE" size="sm" />
+              <pos-status-badge
+                tone="yasha"
+                [label]="t('settings.active')"
+                size="sm"
+              />
             }
           </button>
         }
@@ -159,7 +163,7 @@
               <span
                 class="block truncate font-mono text-xs font-bold uppercase"
               >
-                {{ item.label }}
+                {{ t('settings.accentRoles.' + item.role) }}
               </span>
               <span class="text-on-surface-variant font-mono text-[11px]">
                 {{ currentAccentValue(item) }}
@@ -181,7 +185,11 @@
                 (input)="
                   onCustomAccentPick(item.role, $any($event.target).value)
                 "
-                [attr.aria-label]="'Customize ' + item.label + ' color'"
+                [attr.aria-label]="
+                  t('settings.customizeColor', {
+                    label: t('settings.accentRoles.' + item.role),
+                  })
+                "
               />
             </div>
           </label>
@@ -196,10 +204,16 @@
         <div class="flex items-center gap-2">
           <pos-status-badge
             [tone]="config.enabled ? 'yasha' : 'dagon'"
-            [label]="config.enabled ? 'ENABLED' : 'DISABLED'"
+            [label]="
+              config.enabled ? t('settings.enabled') : t('settings.disabled')
+            "
             size="sm"
           />
-          <pos-status-badge tone="kaya" [label]="config.preset" size="sm" />
+          <pos-status-badge
+            tone="kaya"
+            [label]="t('settings.routeAnimationPresets.' + config.preset)"
+            size="sm"
+          />
         </div>
       </div>
 
@@ -227,7 +241,9 @@
         >
           @for (name of transitions.getAvailablePresets(); track name) {
             <mat-button-toggle [value]="name">
-              <span class="uppercase">{{ name }}</span>
+              <span class="uppercase">{{
+                t('settings.routeAnimationPresets.' + name)
+              }}</span>
             </mat-button-toggle>
           }
         </mat-button-toggle-group>
@@ -243,14 +259,17 @@
       </div>
 
       <div class="lockscreen-setting-list">
-        <div posCyberSurface="panel" class="lockscreen-setting-row">
+        <div
+          posCyberSurface="panel"
+          class="lockscreen-setting-row lockscreen-timeout-row"
+        >
           <div class="setting-copy">
-            <h3>Inactivity timeout</h3>
-            <p>Lock the terminal without signing out after inactivity.</p>
+            <h3>{{ t('settings.inactivityTimeout') }}</h3>
+            <p>{{ t('settings.inactivityTimeoutDescription') }}</p>
           </div>
           <mat-button-toggle-group
-            class="responsive-toggle-group"
-            aria-label="Inactivity timeout"
+            class="responsive-toggle-group inactivity-timeout-options"
+            [attr.aria-label]="t('settings.inactivityTimeoutLabel')"
             [value]="inactivityTimeout()"
             (change)="onInactivityTimeoutChange($event.value)"
           >

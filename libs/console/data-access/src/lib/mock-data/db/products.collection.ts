@@ -3,6 +3,7 @@ import {
   AddProduct,
   AddProductSchema,
   Id,
+  OrderableProductSearchSchema,
   PaginatedProduct,
   PatchProduct,
   PatchProductSchema,
@@ -23,6 +24,24 @@ export class MockProductsCollection {
     public items: Product[],
     private readonly ctx: MockStoreContext,
   ) {}
+
+  listOrderable(search: string, actor: User | null = null): Product[] {
+    this.ctx.requireCashier(actor);
+    const normalizedSearch = parseOrThrow(
+      OrderableProductSearchSchema,
+      search,
+    ).toLowerCase();
+    const products = this.items
+      .filter(
+        (product) =>
+          product.isActive &&
+          (!normalizedSearch ||
+            product.name.toLowerCase().includes(normalizedSearch) ||
+            product.sku.toLowerCase().includes(normalizedSearch)),
+      )
+      .sort((a, b) => a.name.localeCompare(b.name));
+    return ObjectUtil.copy(products);
+  }
 
   list(query: ProductQuery, actor: User | null = null): PaginatedProduct {
     this.ctx.requireManagement(actor);

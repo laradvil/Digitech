@@ -225,13 +225,79 @@ lock-screen widgets remain future work.
 
 ## Phase 9 — Translation and Copy Migration
 
-- [ ] Inventory remaining English UI copy and prioritize stable keys
-- [ ] Introduce or extend existing scoped translation resources only when a dedicated migration is approved
-- [ ] Replace hardcoded feature copy with `LocalizationService.t()`/`tPlural()` or existing Transloco bindings
-- [ ] Add locale-aware date, number, currency, plural, and direction behavior
-- [ ] Add localization coverage for authorization, image upload, crop, QRIS, and authentication copy
+- [x] Inventory remaining English UI copy and prioritize stable keys
+- [x] Introduce or extend existing scoped translation resources only when a dedicated migration is approved
+- [x] Replace hardcoded feature copy with `LocalizationService.t()`/`tPlural()` or existing Transloco bindings
+- [x] Add locale-aware date, number, currency, plural, and direction behavior
+- [x] Add localization coverage for authorization, image upload, crop, QRIS, and authentication copy
 
 **Exit criteria:** existing JSON behavior remains intact and new UI copy is not brittle or concatenated.
+
+## Phase 9B — Orders Page Completion
+
+Complete the Orders page from refreshing the current queue through creating an
+order, saving it as pending or completing payment and printing its receipt.
+Build on the existing provider-neutral order and payment contracts; Firebase
+integration is out of scope.
+
+### Brick 1 — Refresh the order queue
+
+- [ ] Wire the Refresh action to reload the current order query.
+- [ ] Preserve the selected status, date range, sort order, and other active filters during refresh.
+- [ ] Show accessible loading and failure states; prevent duplicate refresh requests and allow retry.
+- [ ] Add tests for refresh behavior, query-state preservation, and failures.
+
+### Brick 2 — Define new-order draft behavior
+
+- [ ] Map the order draft to existing domain schemas and repository contracts.
+- [ ] Reuse existing pricing, validation, and payment rules for subtotal, discount, tax, and total calculations.
+- [ ] Define draft cancellation, validation, and create/save failure behavior without losing the user's cart.
+- [ ] Prevent repeated submissions from creating duplicate orders.
+
+### Brick 3 — Build the responsive New Order dialog
+
+- [ ] Open New Order in a near-full-viewport dialog on desktop and a full-screen dialog on mobile.
+- [ ] Preserve keyboard focus, accessible dialog labeling, and focus restoration when closing.
+- [ ] Confirm before discarding a non-empty draft; keep explicit cancel and close behavior.
+- [ ] Verify mobile, tablet, desktop, compact/loose density, and reduced-motion behavior.
+
+### Brick 4 — Implement full cart building
+
+- [ ] Browse and search eligible products, then add products to the draft.
+- [ ] Edit quantities and item notes, remove cart lines, and capture the supported customer details.
+- [ ] Display locale-aware line subtotals and order totals using the existing pricing rules.
+- [ ] Validate empty carts, quantities, unavailable products, and invalid or stale draft data.
+- [ ] Add focused tests for cart edits, totals, and validation.
+
+### Brick 5 — Save as pending
+
+- [ ] Add a Save as Pending action that creates the order through the existing repository contract.
+- [ ] Close the dialog only after a successful save, then refresh the Orders view and expose the new order.
+- [ ] Preserve the draft and surface a recoverable error if saving fails.
+- [ ] Test successful persistence, failure recovery, and duplicate-submit protection.
+
+### Brick 6 — Continue directly to payment
+
+- [ ] Add a checkout action that creates the order and hands it to the existing payment flow.
+- [ ] Keep a created order pending if payment is cancelled or fails; allow the cashier to find and retry it.
+- [ ] Reuse existing payment validation and repository operations; do not mark an order paid before payment succeeds.
+- [ ] Test payment-method selection, cancellation, retry, and successful payment without duplicate orders or payments.
+
+### Brick 7 — Complete the receipt flow
+
+- [ ] Show the successful payment and receipt summary after checkout.
+- [ ] Offer receipt printing from the completed flow and handle blocked or failed print windows clearly.
+- [ ] Ensure retrying print does not submit payment again.
+- [ ] Test receipt details, print failure/retry, and order/payment state after completion.
+
+### Brick 8 — End-to-end verification
+
+- [ ] Localize new dialog, cart, validation, payment-handoff, and receipt copy in English and Indonesian.
+- [ ] Add integration coverage from product selection through pending save and direct payment to receipt.
+- [ ] Verify refresh, keyboard-only operation, focus management, screen-reader announcements, and touch targets.
+- [ ] Manually verify the full workflow at mobile, tablet, and desktop breakpoints.
+
+**Exit criteria:** cashiers can refresh without losing their current query, build an order in the responsive dialog, save it pending or complete payment and print its receipt, with failures and cancellation leaving order/payment state consistent.
 
 ## Phase 10 — Production Repository Integration
 

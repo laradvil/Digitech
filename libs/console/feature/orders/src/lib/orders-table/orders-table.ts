@@ -76,6 +76,15 @@ export class OrdersTable {
   protected readonly statusTone = orderStatusTone;
   protected readonly statusIcon = orderStatusIcon;
   protected readonly displayOrderId = getDisplayOrderId;
+  protected statusLabel(status: Order['status']): string {
+    const key =
+      status === 'PENDING'
+        ? 'active'
+        : status === 'PAID'
+          ? 'completed'
+          : 'canceled';
+    return this.i18n.t(`console.orders.status.${key}`);
+  }
 
   protected isSelected(id: Id): boolean {
     return this.selectedOrderIds().some((selectedId) => selectedId === id);

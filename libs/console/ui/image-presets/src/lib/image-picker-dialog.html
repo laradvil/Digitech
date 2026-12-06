@@ -1,7 +1,9 @@
 <pos-console-ui-dialog-shell
   (closeDialog)="dialogRef.close()"
-  [dialogTitle]="data.title ?? 'Choose image'"
-  [dialogSubtitle]="data.subtitle ?? 'Select an image already in the gallery'"
+  [dialogTitle]="data.title ?? i18n.t('console.imageSelect.chooseImage')"
+  [dialogSubtitle]="
+    data.subtitle ?? i18n.t('console.imageSelect.chooseFromLibrary')
+  "
   iconName="image"
   tone="info"
 >
@@ -18,7 +20,7 @@
       cdkFocusInitial
       (click)="close()"
     >
-      <span>Cancel</span>
+      <span>{{ i18n.t('console.common.cancel') }}</span>
     </button>
 
     <button
@@ -28,7 +30,7 @@
       (click)="close(true)"
     >
       <mat-icon matIconPrefix>check</mat-icon>
-      <span>Select this image</span>
+      <span>{{ i18n.t('console.imageSelect.selectThisImage') }}</span>
     </button>
   </div>
 </pos-console-ui-dialog-shell>

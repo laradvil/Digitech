@@ -3,7 +3,7 @@
   [dialogTitle]="data.title"
   [dialogSubtitle]="data.subtitle"
   [iconName]="data.prefixIcon"
-  headerTag="INPUT // PARAMETER."
+  [headerTag]="i18n.t('console.common.inputParameter')"
 >
   <form (submit)="submit($event)">
     <div class="flex flex-col gap-2 py-2">
@@ -31,7 +31,7 @@
             matSuffix
             matIconButton
             type="button"
-            aria-label="Clear input"
+            [attr.aria-label]="i18n.t('console.common.clearInput')"
             class="right-2! flex! size-8! items-center! justify-center! text-sm!"
             (click)="valueControl.setValue('')"
           >
@@ -39,14 +39,16 @@
           </button>
         }
         @if (valueControl.invalid && valueControl.touched) {
-          <mat-error>This field is required</mat-error>
+          <mat-error>{{ i18n.t('console.common.required') }}</mat-error>
         }
       </mat-form-field>
 
       <div
         class="text-on-surface-variant flex items-center justify-between px-1 font-mono text-[11px]"
       >
-        <span>{{ data.hint || 'Press ENTER to commit value' }}</span>
+        <span>{{
+          data.hint || i18n.t('console.common.pressEnterToCommit')
+        }}</span>
         <span>{{ (valueControl.value || '').length }} / {{ maxLen }}</span>
       </div>
     </div>
@@ -58,7 +60,7 @@
         (click)="cancel()"
         class="text-xs! font-semibold! sm:text-sm!"
       >
-        <span>{{ data.cancelText || 'Cancel' }}</span>
+        <span>{{ data.cancelText || i18n.t('console.common.cancel') }}</span>
       </button>
 
       <button
@@ -68,7 +70,7 @@
         class="text-xs! font-bold! sm:text-sm!"
       >
         <mat-icon>check</mat-icon>
-        <span>{{ data.confirmText || 'Apply' }}</span>
+        <span>{{ data.confirmText || i18n.t('console.common.apply') }}</span>
       </button>
     </div>
   </form>

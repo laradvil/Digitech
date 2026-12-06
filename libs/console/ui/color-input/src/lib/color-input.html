@@ -39,7 +39,7 @@
     type="button"
     matIconButton
     class="pos-swatch-button"
-    matTooltip="Add new color"
+    [matTooltip]="i18n.t('console.colorPicker.addColor')"
     (click)="addColor()"
   >
     <mat-icon>add</mat-icon>

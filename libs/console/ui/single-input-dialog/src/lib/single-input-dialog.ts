@@ -9,6 +9,7 @@ import {
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { LocalizationService } from '@lib/console-core';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
 
 export interface SingleInputDialogData {
@@ -44,6 +45,7 @@ export interface SingleInputDialogData {
 export class SingleInputDialog {
   readonly dialogRef = inject(MatDialogRef<SingleInputDialog, string | null>);
   readonly data = inject<SingleInputDialogData>(MAT_DIALOG_DATA);
+  protected readonly i18n = inject(LocalizationService);
 
   readonly maxLen = this.data.maxLength ?? 48;
   readonly valueControl = new FormControl<string>(

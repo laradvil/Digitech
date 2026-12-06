@@ -1,6 +1,43 @@
 {
   "title": "Settings",
+  "subtitle": "Personalize display density, cyberpunk accents, locale, and terminal behavior.",
+  "tag": "SYSTEM // PREFERENCES",
+  "storeCurrency": "Store currency",
   "appearance": "Appearance",
+  "layoutDensity": "Layout density",
+  "layoutDensityDescription": "Switch between Steam Big Picture touch ergonomics and high-density POS workstation mode.",
+  "loosePicture": "LOOSE // BIG PICTURE",
+  "compactTerminal": "COMPACT // TERMINAL",
+  "looseTouch": "Loose (Touch)",
+  "compactDense": "Compact (Dense)",
+  "cyberAccents": "Cyber accents and telemetry colors",
+  "cyberAccentsDescription": "Select a preset or override individual semantic seed colors live without rebuilding.",
+  "resetAccents": "Reset accents",
+  "active": "ACTIVE",
+  "enabled": "ENABLED",
+  "disabled": "DISABLED",
+  "accentPresets": {
+    "default": "Cyber Terminal (Default)",
+    "netrunner": "Netrunner Violet",
+    "samurai": "Samurai Crimson",
+    "emerald": "Bio-Grid Emerald"
+  },
+  "accentRoles": {
+    "primary": "Primary",
+    "kaya": "Kaya (Info)",
+    "sange": "Sange (Accent)",
+    "yasha": "Yasha (Success)",
+    "radiance": "Radiance (Warn)",
+    "dagon": "Dagon (Danger)"
+  },
+  "customizeColor": "Customize {{label}} color",
+  "looseDensityChanged": "Density: Loose (Big Picture)",
+  "compactDensityChanged": "Density: Compact (POS Terminal)",
+  "accentPresetChanged": "Accent preset: {{preset}}",
+  "accentsRestored": "Restored default cyber accent palette.",
+  "currencyChanged": "Display currency set to {{currency}}.",
+  "transitionsChanged": "Route transitions {{status}}.",
+  "inactivityChanged": "Inactivity lock set to {{minutes}} minutes.",
   "showingTheme": "Currently showing the {{theme}} theme.",
   "language": "Language",
   "languageDescription": "Choose the language used across the application.",
@@ -26,5 +63,14 @@
   "neonGrid": "Neon grid",
   "neonGridDescription": "Show the cyberpunk grid background.",
   "globe": "3D globe",
-  "globeDescription": "Show the interactive globe background."
+  "globeDescription": "Show the interactive globe background.",
+  "inactivityTimeout": "Inactivity timeout",
+  "inactivityTimeoutDescription": "Lock the terminal without signing out after inactivity.",
+  "inactivityTimeoutLabel": "Inactivity lock timeout",
+  "minutes": "{{count}} minutes",
+  "routeAnimationPresets": {
+    "cyber-slide": "Cyber Slide",
+    "matrix-fade": "Matrix Fade",
+    "holo-zoom": "Holo Zoom"
+  }
 }

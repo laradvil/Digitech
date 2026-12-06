@@ -1,7 +1,7 @@
 <section
   posCyberSurface="panel"
   class="orders-table-card overflow-hidden p-0!"
-  aria-label="Orders table"
+  [attr.aria-label]="i18n.t('console.orders.table')"
 >
   @if (selectedCurrentOrders().length > 0) {
     <pos-orders-bulk-bar
@@ -25,12 +25,9 @@
       [dataSource]="orders()"
     >
       <ng-container matColumnDef="select">
-        <mat-header-cell
-          *matHeaderCellDef
-          class="table-select-cell"
-        >
+        <mat-header-cell *matHeaderCellDef class="table-select-cell">
           <mat-checkbox
-            aria-label="Select all"
+            [attr.aria-label]="i18n.t('console.orders.selectAll')"
             [checked]="allSelected()"
             [indeterminate]="someSelected()"
             (change)="toggleSelectAll.emit($event.checked)"
@@ -39,7 +36,9 @@
         <mat-cell *matCellDef="let order" class="table-select-cell">
           <mat-checkbox
             [checked]="isSelected(order.id)"
-            [attr.aria-label]="'Select order ' + order.id"
+            [attr.aria-label]="
+              i18n.t('console.orders.selectOrder', { id: order.id })
+            "
             (click)="$event.stopPropagation()"
             (change)="toggleOrderSelect.emit(order.id)"
           />
@@ -48,12 +47,14 @@
 
       <ng-container matColumnDef="orderId">
         <mat-header-cell *matHeaderCellDef class="flex-[0_0_120px]!">
-          <span>ID</span>
+          <span>{{ i18n.t('console.orders.id') }}</span>
         </mat-header-cell>
         <mat-cell *matCellDef="let order" class="flex-[0_0_120px]!">
           <span
             class="text-primary font-mono font-bold uppercase"
-            [attr.aria-label]="'Order ' + order.id"
+            [attr.aria-label]="
+              i18n.t('console.orders.inspectOrder', { id: order.id })
+            "
             [title]="order.id"
           >
             #{{ displayOrderId(order.id) }}
@@ -63,24 +64,30 @@
 
       <ng-container matColumnDef="customerName">
         <mat-header-cell *matHeaderCellDef class="flex-[0_0_160px]!">
-          Customer
+          {{ i18n.t('console.orders.customer') }}
         </mat-header-cell>
         <mat-cell *matCellDef="let order" class="flex-[0_0_160px]!">
           <span class="truncate font-medium">
-            {{ order.customerName ?? 'Walking customer' }}
+            {{ order.customerName ?? i18n.t('console.orders.walkInCustomer') }}
           </span>
         </mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="items">
         <mat-header-cell *matHeaderCellDef class="flex-[1_1_220px]!">
-          Items
+          {{ i18n.t('console.orders.items') }}
         </mat-header-cell>
         <mat-cell *matCellDef="let order" class="flex-[1_1_220px]!">
           <span class="text-on-surface-variant max-w-xs truncate text-xs">
             {{ order.items[0]?.name }}
             @if (order.items.length > 1) {
-              +{{ order.items.length - 1 }} more
+              {{
+                i18n.t('console.orders.moreItems', {
+                  count:
+                    i18n.formatNumber(order.items.length - 1) ??
+                    order.items.length - 1,
+                })
+              }}
             }
           </span>
         </mat-cell>
@@ -88,7 +95,7 @@
 
       <ng-container matColumnDef="createdAt">
         <mat-header-cell *matHeaderCellDef class="flex-[0_0_110px]!">
-          Time
+          {{ i18n.t('console.orders.time') }}
         </mat-header-cell>
         <mat-cell *matCellDef="let order" class="flex-[0_0_110px]!">
           {{ order.createdAt | date: 'HH:mm' : undefined : i18n.locale() }}
@@ -97,7 +104,7 @@
 
       <ng-container matColumnDef="total">
         <mat-header-cell *matHeaderCellDef class="flex-[0_0_140px]!">
-          Total
+          {{ i18n.t('console.orders.total') }}
         </mat-header-cell>
         <mat-cell *matCellDef="let order" class="flex-[0_0_140px]!">
           <span class="text-primary font-mono font-bold">
@@ -108,13 +115,13 @@
 
       <ng-container matColumnDef="status">
         <mat-header-cell *matHeaderCellDef class="flex-[0_0_168px]!">
-          Status
+          {{ i18n.t('console.common.status') }}
         </mat-header-cell>
         <mat-cell *matCellDef="let order" class="flex-[0_0_168px]!">
           <pos-status-badge
             [tone]="statusTone(order.status)"
             [icon]="statusIcon(order.status)"
-            [label]="order.status"
+            [label]="statusLabel(order.status)"
             size="sm"
           />
         </mat-cell>

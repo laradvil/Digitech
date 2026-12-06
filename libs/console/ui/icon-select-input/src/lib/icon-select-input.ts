@@ -10,6 +10,7 @@ import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
+import { LocalizationService } from '@lib/console-core';
 import {
   ConfirmationDialog,
   ConfirmDialogData,
@@ -29,7 +30,8 @@ import { PosIcon } from '@lib/shared-domain';
 })
 export class IconSelectInput {
   protected readonly dialog = inject(MatDialog);
-  readonly title = input('Category Icon');
+  protected readonly i18n = inject(LocalizationService);
+  readonly title = input(this.i18n.t('console.categories.icon'));
   readonly iconOptions = input.required<PosIcon[]>();
   readonly selectedIcon = model<string>('');
   readonly valueDistinct = output<string>();
@@ -47,7 +49,7 @@ export class IconSelectInput {
       panelClass: 'pos-cyber-dialog',
       backdropClass: 'pos-dialog-backdrop-blur',
       data: {
-        dialogTitle: 'Add your own icon',
+        dialogTitle: this.i18n.t('console.iconPicker.title'),
         iconName: 'local_drink',
       },
     });
@@ -61,12 +63,11 @@ export class IconSelectInput {
 
   removeIcon(hex: string): void {
     const data: ConfirmDialogData = {
-      title: 'Confirm Removal',
-      subtitle: 'Remove category icon',
-      message:
-        "Are you sure to remove this icon? This action can't be undone, proceed with caution.",
-      confirmText: 'Yes, confirm',
-      cancelText: 'Cancel',
+      title: this.i18n.t('console.categories.deleteTitle'),
+      subtitle: this.i18n.t('console.categories.removeIconSubtitle'),
+      message: this.i18n.t('console.categories.removeIconMessage'),
+      confirmText: this.i18n.t('console.categories.deleteConfirm'),
+      cancelText: this.i18n.t('console.categories.deleteCancel'),
       tone: 'danger',
     };
     const ref = this.dialog.open<

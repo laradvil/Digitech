@@ -1,6 +1,43 @@
 {
   "title": "Pengaturan",
+  "subtitle": "Atur kepadatan tampilan, aksen cyberpunk, bahasa, dan perilaku terminal.",
+  "tag": "SISTEM // PREFERENSI",
+  "storeCurrency": "Mata uang toko",
   "appearance": "Tampilan",
+  "layoutDensity": "Kepadatan tata letak",
+  "layoutDensityDescription": "Pilih ergonomi sentuh Steam Big Picture atau mode workstation POS berkepadatan tinggi.",
+  "loosePicture": "LONGGAR // BIG PICTURE",
+  "compactTerminal": "RINGKAS // TERMINAL",
+  "looseTouch": "Longgar (Sentuh)",
+  "compactDense": "Ringkas (Padat)",
+  "cyberAccents": "Aksen cyber dan warna telemetri",
+  "cyberAccentsDescription": "Pilih preset atau ubah warna semantik secara langsung tanpa membangun ulang.",
+  "resetAccents": "Atur ulang aksen",
+  "active": "AKTIF",
+  "enabled": "AKTIF",
+  "disabled": "NONAKTIF",
+  "accentPresets": {
+    "default": "Terminal Cyber (Default)",
+    "netrunner": "Violet Netrunner",
+    "samurai": "Merah Samurai",
+    "emerald": "Zamrud Bio-Grid"
+  },
+  "accentRoles": {
+    "primary": "Utama",
+    "kaya": "Kaya (Info)",
+    "sange": "Sange (Aksen)",
+    "yasha": "Yasha (Sukses)",
+    "radiance": "Radiance (Peringatan)",
+    "dagon": "Dagon (Bahaya)"
+  },
+  "customizeColor": "Atur warna {{label}}",
+  "looseDensityChanged": "Kepadatan: Longgar (Big Picture)",
+  "compactDensityChanged": "Kepadatan: Ringkas (Terminal POS)",
+  "accentPresetChanged": "Preset aksen: {{preset}}",
+  "accentsRestored": "Palet aksen cyber default dipulihkan.",
+  "currencyChanged": "Mata uang tampilan diatur ke {{currency}}.",
+  "transitionsChanged": "Transisi route {{status}}.",
+  "inactivityChanged": "Kunci karena tidak aktif diatur ke {{minutes}} menit.",
   "showingTheme": "Tema yang sedang digunakan: {{theme}}.",
   "language": "Bahasa",
   "languageDescription": "Pilih bahasa yang digunakan di seluruh aplikasi.",
@@ -26,5 +63,14 @@
   "neonGrid": "Grid neon",
   "neonGridDescription": "Tampilkan latar grid bergaya cyberpunk.",
   "globe": "Globe 3D",
-  "globeDescription": "Tampilkan latar globe interaktif."
+  "globeDescription": "Tampilkan latar globe interaktif.",
+  "inactivityTimeout": "Batas waktu tidak aktif",
+  "inactivityTimeoutDescription": "Kunci terminal tanpa keluar setelah tidak aktif.",
+  "inactivityTimeoutLabel": "Batas waktu kunci karena tidak aktif",
+  "minutes": "{{count}} menit",
+  "routeAnimationPresets": {
+    "cyber-slide": "Geser Cyber",
+    "matrix-fade": "Pudar Matriks",
+    "holo-zoom": "Zoom Hologram"
+  }
 }

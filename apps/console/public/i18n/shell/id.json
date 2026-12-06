@@ -5,8 +5,10 @@
     "orders": "Pesanan",
     "product-catalog": "Produk",
     "product-categories": "Kategori",
+    "image-gallery": "Galeri gambar",
     "toggle": "Tampilkan navigasi"
   },
+  "accountMenu": "Menu akun {{name}}",
   "lockScreen": "Layar kunci",
   "scrollRuler": "Posisi gulir",
   "switchLight": "Beralih ke tema terang",
@@ -36,5 +38,21 @@
     "queueItem": "{{count}} item",
     "queueEmpty": "Semua sudah ditangani",
     "queueEmptyDescription": "Tidak ada pesanan aktif saat ini"
+  },
+  "auth": {
+    "mockUser": "Pengguna mock",
+    "signOut": "Keluar",
+    "signUp": "Daftar",
+    "useExistingUser": "Gunakan pengguna yang ada",
+    "mockHandle": "Nama pengguna mock",
+    "createCashier": "Buat akun kasir",
+    "createError": "Akun mock tidak dapat dibuat."
+  },
+  "profile": {
+    "accountOptions": "Opsi akun",
+    "profile": "Profil",
+    "userId": "ID Pengguna",
+    "role": "Peran",
+    "close": "Tutup"
   }
 }

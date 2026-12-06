@@ -16,7 +16,11 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { BreakpointService, NotificationService } from '@lib/console-core';
+import {
+  BreakpointService,
+  LocalizationService,
+  NotificationService,
+} from '@lib/console-core';
 import {
   ImagePresetsStore,
   ImageStorageRepo,
@@ -46,7 +50,10 @@ import {
   PageHeader,
   PosCyberSurfaceDirective,
 } from '@lib/shared-ui';
-import { ImageCropperDialogService } from '@lib/shared-ui-image-cropper/dialog';
+import {
+  ImageCropperDialogService,
+  type ImageCropperDialogTranslations,
+} from '@lib/shared-ui-image-cropper/dialog';
 import { firstValueFrom } from 'rxjs';
 
 import {
@@ -107,6 +114,7 @@ export class ImageGalleryPage {
   private readonly dialog = inject(MatDialog);
   private readonly cropper = inject(ImageCropperDialogService);
   private readonly notify = inject(NotificationService);
+  protected readonly i18n = inject(LocalizationService);
   private readonly imageTagRepo = inject(ImageTagRepo);
   private readonly imageStorage = inject(ImageStorageRepo);
   private readonly productRepo = inject(ProductRepo);
@@ -135,10 +143,18 @@ export class ImageGalleryPage {
   readonly isUpdatingImageTags = signal(false);
   readonly search = signal('');
   readonly layout = signal<ViewLayout>('grid');
-  readonly layoutOptions: TabOptions = [
-    { label: 'Grid', value: 'grid', icon: 'grid_view' },
-    { label: 'List', value: 'compact', icon: 'view_list' },
-  ];
+  readonly layoutOptions = computed<TabOptions>(() => [
+    {
+      label: this.i18n.t('console.gallery.grid'),
+      value: 'grid',
+      icon: 'grid_view',
+    },
+    {
+      label: this.i18n.t('console.gallery.list'),
+      value: 'compact',
+      icon: 'view_list',
+    },
+  ]);
   readonly selectedImageId = signal<string | null>(null);
   readonly uploads = signal<UploadTask[]>([]);
   readonly queueCollapsed = signal(false);
@@ -167,22 +183,27 @@ export class ImageGalleryPage {
   readonly selectedTagName = computed(() => {
     const selected = this.tagFilter();
     if (selected.kind === 'tag') {
-      return this.tags().find((tag) => tag.id === selected.id)?.name ?? 'Tag';
+      return (
+        this.tags().find((tag) => tag.id === selected.id)?.name ??
+        this.i18n.t('console.common.tag')
+      );
     }
     switch (selected.kind) {
       case 'all':
-        return 'All images';
+        return this.i18n.t('console.gallery.allImages');
       case 'uploads':
-        return 'My uploads';
+        return this.i18n.t('console.gallery.myUploads');
       case 'library':
-        return 'Seed library';
+        return this.i18n.t('console.gallery.seedLibrary');
       case 'untagged':
-        return 'Untagged';
+        return this.i18n.t('console.gallery.untagged');
     }
   });
   readonly uploadTagName = computed(() => {
     const selected = this.tagFilter();
-    return selected.kind === 'tag' ? this.selectedTagName() : 'Untagged';
+    return selected.kind === 'tag'
+      ? this.selectedTagName()
+      : this.i18n.t('console.gallery.untagged');
   });
   readonly selectedImage = computed(
     () =>
@@ -268,7 +289,7 @@ export class ImageGalleryPage {
     if (!template || this.inspectorSheetOpen()) return;
 
     const ref = this.bottomSheet.open(template, {
-      ariaLabel: 'Selected image details',
+      ariaLabel: this.i18n.t('console.gallery.selected'),
       panelClass: 'gallery-inspector-sheet-container',
     });
     this.inspectorSheetOpen.set(true);
@@ -332,10 +353,14 @@ export class ImageGalleryPage {
       this.closeTagForm();
       this.newTagName.set('');
       this.newTagColor.set(DEFAULT_IMAGE_TAG_COLOR);
-      this.notify.success(`Created tag "${tag.name}".`);
+      this.notify.success(
+        this.i18n.t('console.gallery.tagCreated', { name: tag.name }),
+      );
     } catch (error) {
       this.tagError.set(
-        error instanceof Error ? error.message : 'Could not create tag.',
+        error instanceof Error
+          ? error.message
+          : this.i18n.t('console.gallery.createTagError'),
       );
       this.notify.error(error);
     } finally {
@@ -449,11 +474,15 @@ export class ImageGalleryPage {
     try {
       const response = await fetch(sourceUrl, { mode: 'cors' });
       if (!response.ok) {
-        throw new Error(`Could not load image (${response.status}).`);
+        throw new Error(
+          this.i18n.t('console.gallery.imageLoadError', {
+            status: response.status,
+          }),
+        );
       }
       const sourceBlob = await response.blob();
       if (!sourceBlob.type.startsWith('image/')) {
-        throw new Error('The selected item is not a supported image.');
+        throw new Error(this.i18n.t('console.gallery.unsupportedImage'));
       }
       const sourceFile = new File([sourceBlob], getGalleryImageName(image), {
         type: sourceBlob.type,
@@ -461,7 +490,10 @@ export class ImageGalleryPage {
       const result = await firstValueFrom(
         this.cropper
           .open({
-            dialogTitle: `Crop ${getGalleryImageName(image)}`,
+            dialogTitle: this.i18n.t('console.gallery.cropTitle', {
+              name: getGalleryImageName(image),
+            }),
+            translations: this.cropperTranslations(),
             imageFile: sourceFile,
             aspectRatio: null,
             format: 'webp',
@@ -489,11 +521,13 @@ export class ImageGalleryPage {
       const { ConfirmationDialog } =
         await import('@lib/console-ui-confirmation-dialog');
       const data: ConfirmDialogData = {
-        title: 'Remove this image?',
-        subtitle: 'This action cannot be undone',
-        message: `Remove "${getGalleryImageName(image)}" from the image gallery?`,
-        confirmText: 'Remove image',
-        cancelText: 'Keep image',
+        title: this.i18n.t('console.gallery.removeConfirmationTitle'),
+        subtitle: this.i18n.t('console.gallery.removeConfirmationSubtitle'),
+        message: this.i18n.t('console.gallery.removeConfirmationMessage', {
+          name: getGalleryImageName(image),
+        }),
+        confirmText: this.i18n.t('console.gallery.removeConfirmation'),
+        cancelText: this.i18n.t('console.gallery.keepImage'),
         tone: 'danger',
         icon: 'delete',
       };
@@ -512,9 +546,7 @@ export class ImageGalleryPage {
 
       const imagePath = image.imagePath;
       if (isStoredUpload && imagePath && (await this.isReferenced(imagePath))) {
-        throw new Error(
-          'This image is used by a product or category. Remove that reference before deleting the stored image.',
-        );
+        throw new Error(this.i18n.t('console.gallery.imageInUse'));
       }
 
       await this.store.removeItem(image.id);
@@ -522,10 +554,73 @@ export class ImageGalleryPage {
         await this.imageStorage.remove(imagePath);
       }
       if (this.selectedImageId() === image.id) this.selectedImageId.set(null);
-      this.notify.success('Image removed from the gallery.');
+      this.notify.success(this.i18n.t('console.gallery.removed'));
     } catch (error) {
       this.notify.error(error);
     }
+  }
+
+  private cropperTranslations(): Partial<ImageCropperDialogTranslations> {
+    const t = (key: string) => this.i18n.t(`console.imageEditor.${key}`);
+    return {
+      instructions: t('instructions'),
+      editingActions: t('editingActions'),
+      cropShape: t('cropShape'),
+      rectangular: t('rectangular'),
+      rounded: t('rounded'),
+      aspectRatio: t('aspectRatio'),
+      format: t('format'),
+      undo: t('undo'),
+      reset: t('reset'),
+      flipHorizontal: t('flipHorizontal'),
+      flipVertical: t('flipVertical'),
+      shortcuts: t('shortcuts'),
+      updatePreview: t('updatePreview'),
+      clearImage: t('clearImage'),
+      close: t('close'),
+      workspace: t('workspace'),
+      views: t('views'),
+      edit: t('edit'),
+      result: t('result'),
+      editor: t('editor'),
+      resultPreview: t('resultPreview'),
+      emptyResult: t('emptyResult'),
+      chooseImage: t('chooseImage'),
+      dropHint: t('dropHint'),
+      selectImage: t('selectImage'),
+      cancel: this.i18n.t('console.common.cancel'),
+      apply: t('apply'),
+      free: t('free'),
+      square: t('square'),
+      portrait: t('portrait'),
+      landscape: t('landscape'),
+      widescreen: t('widescreen'),
+      closeShortcuts: t('closeShortcuts'),
+      shortcutsTitle: t('shortcutsTitle'),
+      applyCropShortcut: t('applyCropShortcut'),
+      updateResultShortcut: t('updateResultShortcut'),
+      moveFrameShortcut: t('moveFrameShortcut'),
+      panImageShortcut: t('panImageShortcut'),
+      zoomImageShortcut: t('zoomImageShortcut'),
+      rotateImageShortcut: t('rotateImageShortcut'),
+      resetFrameShortcut: t('resetFrameShortcut'),
+      cropFrameLabel: t('cropFrameLabel'),
+      cropFrameInstructions: t('cropFrameInstructions'),
+      loadingImage: t('loadingImage'),
+      maximumFileSize: t('maximumFileSize'),
+      resizeHandles: {
+        topleft: t('resizeTopLeft'),
+        top: t('resizeTop'),
+        topright: t('resizeTopRight'),
+        right: t('resizeRight'),
+        bottomright: t('resizeBottomRight'),
+        bottom: t('resizeBottom'),
+        bottomleft: t('resizeBottomLeft'),
+        left: t('resizeLeft'),
+        move: t('resizeMove'),
+        'move-image': t('resizeMoveImage'),
+      },
+    };
   }
 
   cancelUpload(taskId: string): void {
@@ -561,7 +656,7 @@ export class ImageGalleryPage {
     const rejectedCount = files.length - imageFiles.length;
     if (rejectedCount > 0) {
       this.notify.warning(
-        `${rejectedCount} non-image file${rejectedCount === 1 ? ' was' : 's were'} ignored.`,
+        this.i18n.tPlural('console.gallery.uploadNonImage', rejectedCount),
       );
     }
     if (imageFiles.length === 0) return;
@@ -595,6 +690,7 @@ export class ImageGalleryPage {
       const input = await prepareImageUpload(
         file,
         controller.signal,
+        (key) => this.i18n.t(`console.gallery.${key}`),
         (progress) =>
           this.updateUpload(taskId, {
             status: 'processing',
@@ -628,7 +724,7 @@ export class ImageGalleryPage {
           this.notify.error(
             new AggregateError(
               [error, cleanupError],
-              'Image upload failed and its temporary file could not be removed.',
+              this.i18n.t('console.gallery.uploadCleanupError'),
             ),
           );
         }
@@ -637,12 +733,12 @@ export class ImageGalleryPage {
         this.updateUpload(taskId, {
           status: 'cancelled',
           progress: 0,
-          error: 'Upload cancelled',
+          error: this.i18n.t('console.gallery.uploadCancelledError'),
         });
       } else {
         this.updateUpload(taskId, {
           status: 'failed',
-          error: errorMessage(error),
+          error: errorMessage(error, this.i18n),
         });
         this.notify.error(error);
       }
@@ -678,7 +774,7 @@ export class ImageGalleryPage {
     this.isUpdatingImageTags.set(true);
     try {
       await this.store.updateTags(image.id, { tagIds: [...tagIds] });
-      this.notify.success('Image tags updated.');
+      this.notify.success(this.i18n.t('console.gallery.tagsUpdated'));
       return true;
     } catch (error) {
       this.notify.error(error);
@@ -750,22 +846,23 @@ export class ImageGalleryPage {
 async function prepareImageUpload(
   file: File,
   signal: AbortSignal,
+  translate: (key: string) => string,
   reportProgress: (progress: number) => void,
 ): Promise<ImageUploadInput> {
   if (!IMAGE_CONFIG.acceptedFormats.some((format) => format === file.type)) {
-    throw new Error('Choose a JPEG, PNG, or WebP image.');
+    throw new Error(translate('invalidImageType'));
   }
   if (file.size > IMAGE_CONFIG.maxSourceBytes) {
-    throw new Error('This image exceeds the 5 MB source file limit.');
+    throw new Error(translate('sourceTooLarge'));
   }
-  if (signal.aborted) throw abortError();
+  if (signal.aborted) throw abortError(translate);
   reportProgress(8);
 
   const bitmap = await createImageBitmap(file, {
     imageOrientation: 'from-image',
   });
   try {
-    if (signal.aborted) throw abortError();
+    if (signal.aborted) throw abortError(translate);
     reportProgress(28);
     const scale = Math.min(
       1,
@@ -777,28 +874,28 @@ async function prepareImageUpload(
     canvas.width = width;
     canvas.height = height;
     const context = canvas.getContext('2d');
-    if (!context) throw new Error('The browser could not process this image.');
+    if (!context) throw new Error(translate('processImageError'));
     context.drawImage(bitmap, 0, 0, width, height);
     const blob = await new Promise<Blob>((resolve, reject) => {
       canvas.toBlob(
         (result) =>
           result
             ? resolve(result)
-            : reject(new Error('The browser could not encode this image.')),
+            : reject(new Error(translate('encodeImageError'))),
         IMAGE_CONFIG.output.format,
         IMAGE_CONFIG.output.quality,
       );
     });
-    if (signal.aborted) throw abortError();
+    if (signal.aborted) throw abortError(translate);
     if (blob.type !== IMAGE_CONFIG.output.format) {
-      throw new Error('This browser could not encode the image as WebP.');
+      throw new Error(translate('webpUnsupported'));
     }
     if (blob.size > IMAGE_CONFIG.maxUploadBytes) {
-      throw new Error('The processed image exceeds the 8 MB upload limit.');
+      throw new Error(translate('uploadTooLarge'));
     }
     reportProgress(45);
 
-    const dataUrl = await readAsDataUrl(blob, signal);
+    const dataUrl = await readAsDataUrl(blob, signal, translate);
     reportProgress(54);
     return {
       fileName: outputFileName(file.name),
@@ -813,7 +910,11 @@ async function prepareImageUpload(
   }
 }
 
-function readAsDataUrl(blob: Blob, signal: AbortSignal): Promise<string> {
+function readAsDataUrl(
+  blob: Blob,
+  signal: AbortSignal,
+  translate: (key: string) => string,
+): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     const cleanup = (): void => {
@@ -826,21 +927,19 @@ function readAsDataUrl(blob: Blob, signal: AbortSignal): Promise<string> {
     const onLoad = (): void => {
       cleanup();
       if (typeof reader.result === 'string') resolve(reader.result);
-      else reject(new Error('The browser could not read this image.'));
+      else reject(new Error(translate('readImageError')));
     };
     const onError = (): void => {
       cleanup();
-      reject(
-        reader.error ?? new Error('The browser could not read this image.'),
-      );
+      reject(reader.error ?? new Error(translate('readImageError')));
     };
     const onReaderAbort = (): void => {
       cleanup();
-      reject(abortError());
+      reject(abortError(translate));
     };
 
     if (signal.aborted) {
-      reject(abortError());
+      reject(abortError(translate));
       return;
     }
     signal.addEventListener('abort', onAbort, { once: true });
@@ -856,10 +955,12 @@ function outputFileName(name: string): string {
   return `${withoutExtension.slice(0, 250)}.webp`;
 }
 
-function abortError(): DOMException {
-  return new DOMException('The image upload was cancelled.', 'AbortError');
+function abortError(translate: (key: string) => string): DOMException {
+  return new DOMException(translate('cancelImageUploadError'), 'AbortError');
 }
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : 'Unexpected upload error';
+function errorMessage(error: unknown, i18n: LocalizationService): string {
+  return error instanceof Error
+    ? error.message
+    : i18n.t('console.gallery.unexpectedUploadError');
 }

@@ -55,6 +55,10 @@ import {
 } from './orders-helpers';
 import { OrdersTable } from './orders-table/orders-table';
 import { OrdersToolbar } from './orders-toolbar/orders-toolbar';
+import type {
+  NewOrderDialog as NewOrderDialogComponent,
+  NewOrderDialogResult,
+} from './new-order-dialog/new-order-dialog';
 
 @Component({
   selector: 'pos-console-feature-orders',
@@ -86,8 +90,16 @@ export class OrdersPage {
 
   readonly viewLayout = signal<ViewLayout>('grid');
   readonly tabOptions: TabOptions = [
-    { label: 'GRID', value: 'grid', icon: 'grid_view' },
-    { label: 'COMPACT', value: 'compact', icon: 'table_rows' },
+    {
+      label: this.i18n.t('console.common.grid'),
+      value: 'grid',
+      icon: 'grid_view',
+    },
+    {
+      label: this.i18n.t('console.common.compact'),
+      value: 'compact',
+      icon: 'table_rows',
+    },
   ];
 
   readonly selectedOrderIds = signal<Id[]>([]);
@@ -117,6 +129,17 @@ export class OrdersPage {
   readonly currentTotalSum = computed(() => this.store.stats().totalVolume);
 
   readonly paginatedOrders = this.store.items;
+  readonly queueLoading = computed(
+    () =>
+      this.store.resource.isLoading() ||
+      this.store.statsResource.isLoading(),
+  );
+  readonly queueFailed = computed(
+    () =>
+      !this.queueLoading() &&
+      (Boolean(this.store.resource.error()) ||
+        Boolean(this.store.statsResource.error())),
+  );
 
   readonly pageCount = computed(() =>
     Math.max(1, Math.ceil(this.store.total() / this.pageSize())),
@@ -153,9 +176,9 @@ export class OrdersPage {
       case 'yesterday':
         return formatDateDisplay(getYesterdayString(), this.i18n.locale());
       case 'last_week':
-        return 'Last week';
+        return this.i18n.t('console.orders.lastWeek');
       case 'last_month':
-        return 'Last month';
+        return this.i18n.t('console.orders.lastMonth');
       case 'custom':
         return formatDateDisplay(this.selectedDate(), this.i18n.locale());
     }
@@ -166,15 +189,47 @@ export class OrdersPage {
   }
 
   toggleLayout(): void {
-    this.transitions.run(() =>
-      this.viewLayout.update((x) => (x === 'compact' ? 'grid' : 'compact')),
-    );
+    this.transitions.run(() => {
+      this.viewLayout.update((x) => (x === 'compact' ? 'grid' : 'compact'));
+    });
   }
 
   refreshOrders(): void {
+    if (this.queueLoading()) return;
     this.store.reloadAll();
     this.tabAnimationIndex.update((i) => i + 1);
-    this.notify.info('Refreshing order queue...');
+  }
+
+  async openNewOrder(): Promise<void> {
+    const { NewOrderDialog } =
+      await import('./new-order-dialog/new-order-dialog');
+    const ref = this.dialog.open<
+      NewOrderDialogComponent,
+      undefined,
+      NewOrderDialogResult | null
+    >(NewOrderDialog, {
+      width: this.bp.sm() ? 'min(1200px, 96vw)' : '100vw',
+      height: this.bp.sm() ? 'min(920px, 94dvh)' : '100dvh',
+      maxWidth: this.bp.sm() ? '96vw' : '100vw',
+      maxHeight: this.bp.sm() ? '94dvh' : '100dvh',
+      panelClass: ['pos-cyber-dialog', 'pos-new-order-dialog'],
+      backdropClass: 'pos-dialog-backdrop-blur',
+      ariaLabel: this.i18n.t('console.orders.newOrder'),
+      autoFocus: 'first-tabbable',
+      restoreFocus: true,
+      disableClose: true,
+      viewContainerRef: this.viewContainerRef,
+    });
+
+    ref.afterClosed().subscribe((result) => {
+      if (!result) return;
+      this.showPendingOrderQueue();
+      if (result.checkout) {
+        void this.openPaymentDialog(result.order);
+      } else {
+        this.notify.success(this.i18n.t('console.orders.pendingSaved'));
+      }
+    });
   }
 
   clearSelection(): void {
@@ -257,8 +312,8 @@ export class OrdersPage {
       } else if (action === 'cancel') {
         void this.applyCancellation(
           [order.id],
-          `Order #${shortId} canceled.`,
-          'Canceled from order detail dialog',
+          this.i18n.t('console.orders.orderCancelled', { id: shortId }),
+          this.i18n.t('console.orders.cancelFromDetail'),
         );
       } else if (action === 'print') {
         this.notify.info(`Printing receipt for #${shortId}...`);
@@ -272,7 +327,7 @@ export class OrdersPage {
     try {
       const completions = await this.store.completeCashPayments(ids);
       this.notify.success(
-        `Confirmed ${completions.length} pending order(s) with cash.`,
+        this.i18n.tPlural('console.orders.cashConfirmed', completions.length),
       );
       this.clearSelection();
     } catch (error) {
@@ -285,8 +340,8 @@ export class OrdersPage {
     if (!ids.length) return;
     const canceled = await this.applyCancellation(
       ids,
-      `Canceled ${ids.length} pending order(s).`,
-      'Bulk canceled from POS console',
+      this.i18n.tPlural('console.orders.ordersCancelled', ids.length),
+      this.i18n.t('console.orders.bulkCancelReason'),
     );
     if (canceled) this.clearSelection();
   }
@@ -294,7 +349,9 @@ export class OrdersPage {
   bulkPrintSelected(): void {
     const count = this.printableSelectedOrders().length;
     if (!count) return;
-    this.notify.info(`Printing ${count} receipt(s)...`);
+    this.notify.info(
+      this.i18n.tPlural('console.orders.receiptPrintCount', count),
+    );
     this.clearSelection();
   }
 
@@ -334,14 +391,31 @@ export class OrdersPage {
       const firstOrderId = orderIds[0];
       const orderLabel =
         isBatch || !firstOrderId
-          ? `${orderIds.length} pending orders`
-          : `order #${getDisplayOrderId(firstOrderId)}`;
+          ? this.i18n.tPlural(
+              'console.orders.pendingOrderCount',
+              orderIds.length,
+            )
+          : this.i18n.t('console.orders.orderNumber', {
+              id: getDisplayOrderId(firstOrderId ?? ''),
+            });
       const data: ConfirmDialogData = {
-        title: isBatch ? 'Cancel selected orders?' : 'Cancel this order?',
-        subtitle: 'This action cannot be undone',
-        message: `Cancel ${orderLabel}? The order will be marked canceled and will not be available for payment.`,
-        confirmText: isBatch ? 'Cancel orders' : 'Cancel order',
-        cancelText: isBatch ? 'Keep orders' : 'Keep order',
+        title: this.i18n.t(
+          isBatch
+            ? 'console.orders.cancelSelectedTitle'
+            : 'console.orders.cancelSingleTitle',
+        ),
+        subtitle: this.i18n.t('console.orders.cancelConfirmationSubtitle'),
+        message: this.i18n.t('console.orders.cancelConfirmationMessage', {
+          order: orderLabel,
+        }),
+        confirmText: this.i18n.t(
+          isBatch
+            ? 'console.orders.cancelOrders'
+            : 'console.orders.cancelOrder',
+        ),
+        cancelText: this.i18n.t(
+          isBatch ? 'console.orders.keepOrders' : 'console.orders.keepOrder',
+        ),
         icon: 'warning',
         tone: 'danger',
       };
@@ -385,6 +459,19 @@ export class OrdersPage {
       disableClose: true,
       data: order,
       viewContainerRef: this.viewContainerRef,
+    });
+  }
+
+  private showPendingOrderQueue(): void {
+    this.transitions.run(() => {
+      this.clearSelection();
+      this.selectedStatus.set('PENDING');
+      this.dateFilterMode.set('today');
+      this.selectedDate.set(getTodayString());
+      this.activeOrderSort.set('time-desc');
+      this.pageIndex.set(0);
+      this.tabAnimationIndex.update((i) => i + 1);
+      this.syncStoreQuery();
     });
   }
 

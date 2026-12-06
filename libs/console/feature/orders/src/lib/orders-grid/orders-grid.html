@@ -1,6 +1,6 @@
 <div
   [attr.data-anim-key]="animKey()"
-  class="grid grid-cols-1 gap-gap md:grid-cols-2 xl:grid-cols-3"
+  class="gap-gap grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3"
 >
   @for (order of orders(); track order.id; let i = $index) {
     <article
@@ -11,7 +11,9 @@
       class="group flex flex-col justify-between"
       tabindex="0"
       role="button"
-      [attr.aria-label]="'Inspect order ' + order.id"
+      [attr.aria-label]="
+        i18n.t('console.orders.inspectOrder', { id: order.id })
+      "
       (click)="selectOrder.emit(order)"
       (keydown.enter)="selectOrder.emit(order)"
     >
@@ -36,7 +38,7 @@
         <pos-status-badge
           [tone]="statusTone(order.status)"
           [icon]="statusIcon(order.status)"
-          [label]="order.status"
+          [label]="statusLabel(order.status)"
           size="sm"
         />
       </div>
@@ -46,13 +48,15 @@
           <h3
             class="font-display text-on-surface group-hover:text-primary truncate text-lg font-bold transition-colors"
           >
-            {{ order.customerName || 'Walking customer' }}
+            {{ order.customerName || i18n.t('console.orders.walkInCustomer') }}
           </h3>
           <p
             class="text-on-surface-variant mt-0.5 flex items-center gap-1 text-xs"
           >
             <mat-icon class="meta-icon" aria-hidden="true">badge</mat-icon>
-            <span>Cashier: {{ cashierName(order) }}</span>
+            <span>{{
+              i18n.t('console.orders.cashier', { name: cashierName(order) })
+            }}</span>
           </p>
         </div>
 
@@ -106,7 +110,7 @@
           <span
             class="text-on-surface-variant block text-[10px] font-bold tracking-widest uppercase"
           >
-            Total
+            {{ i18n.t('console.orders.total') }}
           </span>
           <span class="text-primary font-mono text-base font-extrabold">
             {{ order.total | posCurrency }}
@@ -116,7 +120,7 @@
         <div
           class="text-on-surface-variant group-hover:text-primary inline-flex items-center gap-1 text-xs font-bold tracking-wider uppercase transition-colors"
         >
-          <span>Details</span>
+          <span>{{ i18n.t('console.orders.details') }}</span>
           <mat-icon
             class="detail-arrow transition-transform group-hover:translate-x-1"
             aria-hidden="true"

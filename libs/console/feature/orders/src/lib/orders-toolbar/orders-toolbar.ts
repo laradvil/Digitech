@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import {
   MatDatepickerInputEvent,
@@ -6,7 +6,7 @@ import {
 } from '@angular/material/datepicker';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import { PosCurrencyPipe } from '@lib/console-core';
+import { LocalizationService, PosCurrencyPipe } from '@lib/console-core';
 import { OrderStatus } from '@lib/shared-domain';
 import { PosCyberSurfaceDirective, PosToneDirective } from '@lib/shared-ui';
 
@@ -31,6 +31,7 @@ import {
   ],
 })
 export class OrdersToolbar {
+  protected readonly i18n = inject(LocalizationService);
   readonly selectedStatus = input.required<OrderStatus>();
   readonly counts = input.required<OrderTabCounts>();
   readonly dateFilterMode = input.required<DateFilterMode>();
@@ -50,22 +51,22 @@ export class OrdersToolbar {
   protected readonly activeOrderSortLabel = computed(() => {
     switch (this.activeOrderSort()) {
       case 'status':
-        return 'Status (Pending first)';
+        return this.i18n.t('console.orders.pendingFirst');
       case 'time-asc':
-        return 'Oldest first';
+        return this.i18n.t('console.orders.oldestFirst');
       default:
-        return 'Newest first';
+        return this.i18n.t('console.orders.newestFirst');
     }
   });
 
   protected readonly statusSummaryLabel = computed(() => {
     switch (this.selectedStatus()) {
       case 'PENDING':
-        return 'active';
+        return this.i18n.t('console.orders.status.active');
       case 'PAID':
-        return 'completed';
+        return this.i18n.t('console.orders.status.completed');
       case 'CANCELED':
-        return 'canceled';
+        return this.i18n.t('console.orders.status.canceled');
     }
   });
 

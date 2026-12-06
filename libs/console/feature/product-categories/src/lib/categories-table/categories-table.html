@@ -5,7 +5,9 @@
   <div class="overflow-x-auto">
     <mat-table [dataSource]="categories()" class="pos-mat-table">
       <ng-container matColumnDef="category">
-        <mat-header-cell *matHeaderCellDef>Category</mat-header-cell>
+        <mat-header-cell *matHeaderCellDef>{{
+          i18n.t('console.categories.tableCategory')
+        }}</mat-header-cell>
         <mat-cell *matCellDef="let cat">
           <div class="flex items-center gap-3 py-1">
             <span
@@ -38,14 +40,19 @@
                   <span
                     class="badge bg-primary text-on-primary rounded px-1.5 py-0.5 font-mono text-[10px]"
                   >
-                    EDITING
+                    {{ i18n.t('console.categories.editing') }}
                   </span>
                 }
               </div>
               <div
                 class="text-on-surface-variant font-mono text-[11px] sm:hidden"
               >
-                {{ cat.code }} • {{ cat.itemCount }} SKUs
+                {{ cat.code }} •
+                {{
+                  i18n.t('console.categories.itemSkus', {
+                    count: i18n.formatNumber(cat.itemCount) ?? cat.itemCount,
+                  })
+                }}
               </div>
             </div>
           </div>
@@ -54,7 +61,7 @@
 
       <ng-container matColumnDef="code">
         <mat-header-cell *matHeaderCellDef class="hidden sm:table-cell">
-          Code
+          {{ i18n.t('console.categories.tableCode') }}
         </mat-header-cell>
         <mat-cell *matCellDef="let cat" class="hidden sm:table-cell">
           <span
@@ -67,7 +74,7 @@
 
       <ng-container matColumnDef="visual">
         <mat-header-cell *matHeaderCellDef class="hidden md:table-cell">
-          Visual Mode
+          {{ i18n.t('console.categories.visualMode') }}
         </mat-header-cell>
         <mat-cell *matCellDef="let cat" class="hidden md:table-cell">
           <div
@@ -80,7 +87,13 @@
               {{ cat.icon }}
             </mat-icon>
             <span class="text-nowrap">
-              {{ cat.imageUrl || cat.imagePath ? 'IMG + ICON' : 'ICON ONLY' }}
+              {{
+                i18n.t(
+                  cat.imageUrl || cat.imagePath
+                    ? 'console.categories.withIcon'
+                    : 'console.categories.iconOnlyMode'
+                )
+              }}
             </span>
           </div>
         </mat-cell>
@@ -99,12 +112,20 @@
       </ng-container>
 
       <ng-container matColumnDef="status">
-        <mat-header-cell *matHeaderCellDef>Status</mat-header-cell>
+        <mat-header-cell *matHeaderCellDef>{{
+          i18n.t('console.categories.tableStatus')
+        }}</mat-header-cell>
         <mat-cell *matCellDef="let cat">
           <pos-status-badge
             [tone]="cat.active ? 'yasha' : 'radiance'"
             [pulse]="cat.active"
-            [label]="cat.active ? 'ACTIVE' : 'HIDDEN'"
+            [label]="
+              i18n.t(
+                cat.active
+                  ? 'console.products.activeBadge'
+                  : 'console.products.hiddenBadge'
+              )
+            "
             size="sm"
           />
         </mat-cell>

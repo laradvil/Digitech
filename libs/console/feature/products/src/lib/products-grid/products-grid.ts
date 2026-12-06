@@ -4,7 +4,11 @@ import { MatCardModule } from '@angular/material/card';
 import { MatRippleModule } from '@angular/material/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { LocalizationService, NotificationService, PosCurrencyPipe } from '@lib/console-core';
+import {
+  LocalizationService,
+  NotificationService,
+  PosCurrencyPipe,
+} from '@lib/console-core';
 import { ProductCategoriesStore, ProductStore } from '@lib/console-data-access';
 import { Product } from '@lib/shared-domain';
 import {
@@ -46,7 +50,12 @@ export class ProductsGrid {
     try {
       const updated = await this.store.toggleItemVisibility(product);
       this.notify.success(
-        `${updated.name} marked as ${updated.isActive ? 'ACTIVE' : 'HIDDEN'}`,
+        this.i18n.t(
+          updated.isActive
+            ? 'console.products.activated'
+            : 'console.products.markedHidden',
+          { name: updated.name },
+        ),
       );
     } catch (e) {
       this.notify.error(e);

@@ -6,6 +6,7 @@ import {
   MatDialogRef,
 } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
+import { LocalizationService } from '@lib/console-core';
 import type { User } from '@lib/shared-domain';
 
 @Component({
@@ -33,21 +34,28 @@ import type { User } from '@lib/shared-domain';
           <p class="mt-4 whitespace-pre-wrap">{{ user.bio }}</p>
         }
         <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-          <dt class="text-on-surface-variant">User ID</dt>
+          <dt class="text-on-surface-variant">
+            {{ i18n.t('shell.profile.userId') }}
+          </dt>
           <dd class="m-0 break-all">{{ user.id }}</dd>
-          <dt class="text-on-surface-variant">Role</dt>
+          <dt class="text-on-surface-variant">
+            {{ i18n.t('shell.profile.role') }}
+          </dt>
           <dd class="m-0">{{ user.role }}</dd>
         </dl>
       </div>
     </div>
 
     <div mat-dialog-actions align="end" class="px-6 pb-5">
-      <button matButton type="button" (click)="dialogRef.close()">Close</button>
+      <button matButton type="button" (click)="dialogRef.close()">
+        {{ i18n.t('shell.profile.close') }}
+      </button>
     </div>
   `,
   imports: [MatButtonModule, MatDialogModule, MatIconModule],
 })
 export class UserProfileDialog {
+  protected readonly i18n = inject(LocalizationService);
   protected readonly user = inject<User>(MAT_DIALOG_DATA);
   protected readonly dialogRef = inject(MatDialogRef<UserProfileDialog>);
   protected readonly initials = computed(() =>

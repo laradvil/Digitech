@@ -1,5 +1,5 @@
 <div
-  class="pos-dialog-shell relative flex flex-col gap-panel p-card"
+  class="pos-dialog-shell gap-panel p-card relative flex flex-col"
   [posTone]="resolvedTone()"
 >
   @if (headerTag(); as tag) {
@@ -15,7 +15,7 @@
     <button
       type="button"
       matIconButton
-      aria-label="Close dialog"
+      [attr.aria-label]="closeLabel()"
       class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high cursor-pointer transition-colors"
       (click)="closeDialog.emit()"
     >
@@ -23,7 +23,7 @@
     </button>
   </div>
 
-  <div class="flex items-start gap-gap pr-10">
+  <div class="gap-gap flex items-start pr-10">
     @if (iconName(); as icon) {
       <div
         class="dialog-icon-well"

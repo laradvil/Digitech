@@ -1,5 +1,6 @@
 import {
   Component,
+  computed,
   DestroyRef,
   ElementRef,
   effect,
@@ -26,7 +27,59 @@ import {
   type CropperPosition,
   type ImageTransform,
   type OutputFormat,
+  type ResizeDirection,
 } from '@lib/shared-ui-image-cropper';
+
+export interface ImageCropperDialogTranslations {
+  readonly dialog: string;
+  readonly cropImage: string;
+  readonly instructions: string;
+  readonly editingActions: string;
+  readonly cropShape: string;
+  readonly rectangular: string;
+  readonly rounded: string;
+  readonly aspectRatio: string;
+  readonly format: string;
+  readonly undo: string;
+  readonly reset: string;
+  readonly flipHorizontal: string;
+  readonly flipVertical: string;
+  readonly shortcuts: string;
+  readonly updatePreview: string;
+  readonly clearImage: string;
+  readonly close: string;
+  readonly workspace: string;
+  readonly views: string;
+  readonly edit: string;
+  readonly result: string;
+  readonly editor: string;
+  readonly resultPreview: string;
+  readonly emptyResult: string;
+  readonly chooseImage: string;
+  readonly dropHint: string;
+  readonly selectImage: string;
+  readonly cancel: string;
+  readonly apply: string;
+  readonly free: string;
+  readonly square: string;
+  readonly portrait: string;
+  readonly landscape: string;
+  readonly widescreen: string;
+  readonly closeShortcuts: string;
+  readonly shortcutsTitle: string;
+  readonly applyCropShortcut: string;
+  readonly updateResultShortcut: string;
+  readonly moveFrameShortcut: string;
+  readonly panImageShortcut: string;
+  readonly zoomImageShortcut: string;
+  readonly rotateImageShortcut: string;
+  readonly resetFrameShortcut: string;
+  readonly cropFrameLabel: string;
+  readonly cropFrameInstructions: string;
+  readonly loadingImage: string;
+  readonly maximumFileSize: string;
+  readonly resizeHandles: Readonly<Record<ResizeDirection, string>>;
+}
 
 export interface ImageCropperDialogData {
   readonly dialogTitle?: string;
@@ -36,6 +89,7 @@ export interface ImageCropperDialogData {
   readonly format?: OutputFormat;
   readonly backgroundColor?: string;
   readonly maxSourceBytes?: number;
+  readonly translations?: Partial<ImageCropperDialogTranslations>;
 }
 
 export interface ImageCropperDialogResult {
@@ -62,13 +116,68 @@ interface AspectRatioChoice {
   readonly ratio: number | null;
 }
 
-const ASPECT_RATIOS: readonly AspectRatioChoice[] = [
-  { label: 'Free', ratio: null },
-  { label: 'Square · 1:1', ratio: 1 },
-  { label: 'Portrait · 3:4', ratio: 3 / 4 },
-  { label: 'Landscape · 4:3', ratio: 4 / 3 },
-  { label: 'Widescreen · 16:9', ratio: 16 / 9 },
-];
+const DEFAULT_TRANSLATIONS: ImageCropperDialogTranslations = {
+  dialog: 'Image cropper dialog',
+  cropImage: 'Crop image',
+  instructions: 'Select, frame, and export an image',
+  editingActions: 'Image editing actions',
+  cropShape: 'Crop shape',
+  rectangular: 'Rectangular crop',
+  rounded: 'Rounded crop',
+  aspectRatio: 'Aspect ratio',
+  format: 'Format',
+  undo: 'Undo last adjustment',
+  reset: 'Reset crop and transforms',
+  flipHorizontal: 'Flip horizontally',
+  flipVertical: 'Flip vertically',
+  shortcuts: 'Show keyboard and gesture shortcuts',
+  updatePreview: 'Update preview',
+  clearImage: 'Clear image',
+  close: 'Close image editor',
+  workspace: 'Image cropper',
+  views: 'Crop views',
+  edit: 'Edit',
+  result: 'Result',
+  editor: 'Crop editor',
+  resultPreview: 'Cropped result preview',
+  emptyResult: 'The cropped result will appear here.',
+  chooseImage: 'Choose an image to crop',
+  dropHint: 'Drag and drop an image here, or select one from your device.',
+  selectImage: 'Select image',
+  cancel: 'Cancel',
+  apply: 'Apply crop',
+  free: 'Free',
+  square: 'Square · 1:1',
+  portrait: 'Portrait · 3:4',
+  landscape: 'Landscape · 4:3',
+  widescreen: 'Widescreen · 16:9',
+  closeShortcuts: 'Close shortcuts',
+  shortcutsTitle: 'Cropper shortcuts',
+  applyCropShortcut: 'Apply the crop',
+  updateResultShortcut: 'Update the crop result',
+  moveFrameShortcut: 'Move the crop frame',
+  panImageShortcut: 'Pan the image',
+  zoomImageShortcut: 'Zoom the image',
+  rotateImageShortcut: 'Rotate the image',
+  resetFrameShortcut: 'Reset the crop frame',
+  cropFrameLabel: 'Crop photo',
+  cropFrameInstructions:
+    'Press Enter to crop. Use arrow keys to move the crop area. Hold Shift and drag or use Shift+Arrow to pan the image. Hold Shift and scroll to zoom; Ctrl+drag to rotate. Press Home to reset the crop.',
+  loadingImage: 'Loading image…',
+  maximumFileSize: 'Maximum file size: {{size}} MB',
+  resizeHandles: {
+    topleft: 'Resize from top left',
+    top: 'Resize from top',
+    topright: 'Resize from top right',
+    right: 'Resize from right',
+    bottomright: 'Resize from bottom right',
+    bottom: 'Resize from bottom',
+    bottomleft: 'Resize from bottom left',
+    left: 'Resize from left',
+    move: 'Move crop frame',
+    'move-image': 'Pan image',
+  },
+};
 const OUTPUT_FORMATS: readonly OutputFormat[] = [
   'png',
   'jpeg',
@@ -104,7 +213,19 @@ export class ImageCropperDialog {
   readonly cropper = viewChild(ImageCropper);
   readonly workspace = viewChild<ElementRef<HTMLElement>>('workspace');
 
-  protected readonly title = this.data.dialogTitle ?? 'Crop image';
+  protected readonly labels: ImageCropperDialogTranslations = {
+    ...DEFAULT_TRANSLATIONS,
+    ...this.data.translations,
+    resizeHandles: {
+      ...DEFAULT_TRANSLATIONS.resizeHandles,
+      ...this.data.translations?.resizeHandles,
+    },
+  };
+  protected readonly title = this.data.dialogTitle ?? this.labels.cropImage;
+  protected readonly maximumFileSize = this.labels.maximumFileSize.replace(
+    '{{size}}',
+    String((this.data.maxSourceBytes ?? 3145728) / 1048576),
+  );
   protected readonly currentFile = signal<File | null>(
     this.data.imageFile ?? null,
   );
@@ -122,18 +243,27 @@ export class ImageCropperDialog {
   protected readonly view = signal<ImageCropperDialogView>('edit');
   protected readonly busy = signal(false);
   protected readonly isCompact = signal(false);
-  protected readonly aspectRatios = ASPECT_RATIOS;
+  protected readonly aspectRatios = computed<readonly AspectRatioChoice[]>(
+    () => [
+      { label: this.labels.free, ratio: null },
+      { label: this.labels.square, ratio: 1 },
+      { label: this.labels.portrait, ratio: 3 / 4 },
+      { label: this.labels.landscape, ratio: 4 / 3 },
+      { label: this.labels.widescreen, ratio: 16 / 9 },
+    ],
+  );
   protected readonly outputFormats = OUTPUT_FORMATS;
   protected readonly helpDialogData = {
-    dialogTitle: 'Cropper shortcuts',
+    dialogTitle: this.labels.shortcutsTitle,
+    closeLabel: this.labels.closeShortcuts,
     shortcuts: [
-      ['Ctrl + Enter', 'Apply the crop'],
-      ['Enter', 'Update the crop result'],
-      ['Arrow keys', 'Move the crop frame'],
-      ['Shift + Arrow', 'Pan the image'],
-      ['Shift + scroll', 'Zoom the image'],
-      ['Ctrl + drag', 'Rotate the image'],
-      ['Home', 'Reset the crop frame'],
+      ['Ctrl + Enter', this.labels.applyCropShortcut],
+      ['Enter', this.labels.updateResultShortcut],
+      ['Arrow keys', this.labels.moveFrameShortcut],
+      ['Shift + Arrow', this.labels.panImageShortcut],
+      ['Shift + scroll', this.labels.zoomImageShortcut],
+      ['Ctrl + drag', this.labels.rotateImageShortcut],
+      ['Home', this.labels.resetFrameShortcut],
     ],
   };
 
@@ -411,6 +541,7 @@ function isOutputFormat(value: unknown): value is OutputFormat {
 
 interface CropperShortcutsData {
   readonly dialogTitle: string;
+  readonly closeLabel: string;
   readonly shortcuts: readonly (readonly [string, string])[];
 }
 
@@ -423,7 +554,7 @@ interface CropperShortcutsData {
         <button
           matIconButton
           type="button"
-          aria-label="Close shortcuts"
+          [attr.aria-label]="data.closeLabel"
           (click)="close()"
         >
           <mat-icon>close</mat-icon>

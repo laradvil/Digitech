@@ -1,6 +1,7 @@
-import { Component, input, model, output } from '@angular/core';
+import { Component, inject, input, model, output } from '@angular/core';
 import { MatCard } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
+import { LocalizationService } from '@lib/console-core';
 import { ProductCategory } from '@lib/shared-domain';
 import {
   PosCascadeItemDirective,
@@ -22,6 +23,7 @@ import { StringUtil } from '@lib/shared-utils';
   ],
 })
 export class CategoriesGrid {
+  protected readonly i18n = inject(LocalizationService);
   readonly categories = input.required<ProductCategory[]>();
   readonly selectedId = model<string>();
   readonly editMode = model(false);

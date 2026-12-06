@@ -10,7 +10,7 @@
       type="button"
       matIconButton
       class="add-icon-button"
-      matTooltip="Add new icon"
+      [matTooltip]="i18n.t('console.iconPicker.addIcon')"
       (click)="addIcon()"
     >
       <mat-icon>add</mat-icon>

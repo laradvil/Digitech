@@ -24,6 +24,21 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+.inactivity-timeout-options {
+  justify-self: stretch;
+  width: 100%;
+  max-width: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.inactivity-timeout-options mat-button-toggle {
+  width: 100%;
+}
+
+.lockscreen-setting-row.lockscreen-timeout-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .preset-btn {
   cursor: pointer;
 }
@@ -99,5 +114,15 @@
 
   .setting-copy p {
     font-size: 0.78rem;
+  }
+}
+
+@media (min-width: 40rem) {
+  .lockscreen-setting-row.lockscreen-timeout-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .inactivity-timeout-options {
+    width: auto;
   }
 }

@@ -1,6 +1,7 @@
-import { Component, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
+import { LocalizationService } from '@lib/console-core';
 import { PosToneDirective } from '@lib/shared-ui';
 
 @Component({
@@ -10,6 +11,7 @@ import { PosToneDirective } from '@lib/shared-ui';
   imports: [MatButtonModule, MatIcon, PosToneDirective],
 })
 export class OrdersBulkBar {
+  protected readonly i18n = inject(LocalizationService);
   readonly selectedCount = input.required<number>();
   readonly pendingCount = input.required<number>();
   readonly cancelableCount = input.required<number>();

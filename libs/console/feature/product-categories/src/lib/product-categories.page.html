@@ -3,18 +3,18 @@
 
 <div class="gap-section flex flex-col">
   <pos-page-header
-    title="Product Categories"
-    subtitle="Configure POS routing, icons, accent colors, and category visibility."
-    tag="TAXONOMY // ROUTING"
+    [title]="i18n.t('console.categories.title')"
+    [subtitle]="i18n.t('console.categories.subtitle')"
+    [tag]="i18n.t('console.categories.pageTag')"
     tagTone="kaya"
     icon="category"
   >
     <div posPageActions>
       <pos-console-ui-simple-tabs
         size="medium"
-        ariaLabel="Category View Mode"
+        [ariaLabel]="i18n.t('console.categories.viewMode')"
         [iconOnly]="!bp.md()"
-        [options]="tabOptions"
+        [options]="tabOptions()"
         [active]="viewLayout()"
         (activeChange)="toggleLayout($event)"
       />
@@ -26,7 +26,7 @@
       <div posCyberSurface="panel" class="gap-gap flex flex-col">
         <pos-console-ui-simple-search
           iconName="search"
-          placeholder="Filter by category name, POS code, or printer route..."
+          [placeholder]="i18n.t('console.categories.filterPlaceholder')"
           [searchQuery]="q.search"
           (searchQueryChange)="store.patchQuery({ search: $event })"
           (clear)="store.patchQuery({ search: '' })"
@@ -35,8 +35,8 @@
         <div class="gap-gap-sm flex flex-wrap items-center justify-between">
           <pos-console-ui-filter-pill
             class="min-w-0 flex-1"
-            inputLabel="Select category"
-            [options]="filterOptions"
+            [inputLabel]="i18n.t('console.categories.select')"
+            [options]="filterOptions()"
             [active]="q.visibility"
             (activeChange)="store.patchQuery({ visibility: $any($event) })"
             [displayStyle]="bp.lg() ? 'capsule' : 'dropdown'"
@@ -44,7 +44,13 @@
           <span
             class="text-on-surface-variant font-mono text-xs whitespace-nowrap"
           >
-            {{ categories.length }} of {{ totalItems() }}
+            {{
+              i18n.t('console.categories.showing', {
+                count:
+                  i18n.formatNumber(categories.length) ?? categories.length,
+                total: i18n.formatNumber(totalItems()) ?? totalItems(),
+              })
+            }}
           </span>
         </div>
       </div>
@@ -53,18 +59,18 @@
         <pos-loading-state
           [variant]="viewLayout() === 'grid' ? 'cards' : 'rows'"
           [count]="6"
-          label="Loading category nodes..."
+          [label]="i18n.t('console.categories.loading')"
         />
       } @else if (categories.length === 0) {
         <pos-empty-state
-          title="No matching category nodes"
-          description="Clear your search query or click Add Category in the inspector."
+          [title]="i18n.t('console.categories.emptyTitle')"
+          [description]="i18n.t('console.categories.emptyDescription')"
           icon="search_off"
           tone="kaya"
         >
           <button type="button" matButton="filled" (click)="enterCreateMode()">
             <mat-icon>add</mat-icon>
-            <span>Add Category</span>
+            <span>{{ i18n.t('console.categories.add') }}</span>
           </button>
         </pos-empty-state>
       } @else if (viewLayout() === 'grid') {
@@ -97,13 +103,23 @@
           <div>
             <pos-status-badge
               [tone]="editMode() ? 'kaya' : 'sange'"
-              [label]="editMode() ? 'INSPECTOR // EDIT' : 'NEW NODE // CREATE'"
+              [label]="
+                editMode()
+                  ? i18n.t('console.categories.inspectorEdit')
+                  : i18n.t('console.categories.inspectorCreate')
+              "
               size="sm"
             />
             <h2
               class="font-display text-on-surface mt-2 text-lg leading-tight font-bold"
             >
-              {{ !editMode() ? 'Add New Category' : 'Edit Category' }}
+              {{
+                i18n.t(
+                  !editMode()
+                    ? 'console.categories.new'
+                    : 'console.categories.edit'
+                )
+              }}
             </h2>
           </div>
 
@@ -115,7 +131,7 @@
               class="text-xs! font-semibold! sm:text-sm!"
             >
               <mat-icon>add</mat-icon>
-              <span>Add Category</span>
+              <span>{{ i18n.t('console.categories.add') }}</span>
             </button>
           } @else {
             <button
@@ -125,7 +141,7 @@
               class="text-xs! font-semibold!"
             >
               <mat-icon>close</mat-icon>
-              <span>Cancel</span>
+              <span>{{ i18n.t('console.common.cancel') }}</span>
             </button>
           }
         </div>
@@ -137,7 +153,7 @@
             <mat-icon class="text-primary h-min! w-min! text-[15px]!">
               visibility
             </mat-icon>
-            <span>Product category preview</span>
+            <span>{{ i18n.t('console.categories.preview') }}</span>
           </span>
           <span class="text-on-surface-variant font-mono text-xs">
             {{ selectedCategory()?.code }}
@@ -157,18 +173,22 @@
   <section
     class="pos-cyber-dialog p-card flex max-h-[92vh] flex-col gap-4 overflow-y-auto"
     role="dialog"
-    aria-label="Category editor"
+    [attr.aria-label]="i18n.t('console.categories.editor')"
   >
     <header
       class="border-outline-variant flex items-center justify-between border-b pb-3"
     >
       <h2 class="font-display text-on-surface text-lg font-bold">
-        {{ editMode() ? 'Edit Category' : 'Add New Category' }}
+        {{
+          i18n.t(
+            editMode() ? 'console.categories.edit' : 'console.categories.new'
+          )
+        }}
       </h2>
       <button
         type="button"
         matIconButton
-        aria-label="Close category editor"
+        [attr.aria-label]="i18n.t('console.categories.closeEditor')"
         (click)="closeCategoryEditor()"
       >
         <mat-icon>close</mat-icon>

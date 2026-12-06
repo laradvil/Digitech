@@ -10,6 +10,7 @@ import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
+import { LocalizationService } from '@lib/console-core';
 import {
   ColorPickerDialog,
   ColorPickerDialogData,
@@ -29,7 +30,8 @@ import { ColorPreset } from '@lib/shared-domain';
 })
 export class ColorInput {
   protected readonly dialog = inject(MatDialog);
-  readonly title = input('Accent Color');
+  protected readonly i18n = inject(LocalizationService);
+  readonly title = input(this.i18n.t('console.categories.accentColor'));
   readonly colorOptions = input.required<ColorPreset[]>();
   readonly selectedColor = model<string>('');
   readonly valueDistinct = output<string>();
@@ -47,7 +49,7 @@ export class ColorInput {
       panelClass: 'pos-cyber-dialog',
       backdropClass: 'pos-dialog-backdrop-blur',
       data: {
-        dialogTitle: 'Pick Your Color',
+        dialogTitle: this.i18n.t('console.colorPicker.title'),
         color: {
           name: 'fufu',
           hex: '#FFFFFF',
@@ -64,12 +66,11 @@ export class ColorInput {
 
   removeColor(hex: string): void {
     const data: ConfirmDialogData = {
-      title: 'Confirm Removal',
-      subtitle: 'Remove category color',
-      message:
-        "Are you sure to remove this color? This action can't be undone, proceed with caution.",
-      confirmText: 'Yes, confirm',
-      cancelText: 'Cancel',
+      title: this.i18n.t('console.categories.deleteTitle'),
+      subtitle: this.i18n.t('console.categories.removeColorSubtitle'),
+      message: this.i18n.t('console.categories.removeColorMessage'),
+      confirmText: this.i18n.t('console.categories.deleteConfirm'),
+      cancelText: this.i18n.t('console.categories.deleteCancel'),
       tone: 'danger',
     };
     const ref = this.dialog.open<

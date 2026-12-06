@@ -5,6 +5,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
+import { LocalizationService } from '@lib/console-core';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
 import { PosIcon } from '@lib/shared-domain';
 
@@ -30,9 +31,12 @@ export interface IconPickerDialogData {
 export class IconPickerDialog {
   readonly dialogRef = inject(MatDialogRef<IconPickerDialog, PosIcon | null>);
   readonly data = inject<IconPickerDialogData>(MAT_DIALOG_DATA);
+  protected readonly i18n = inject(LocalizationService);
   readonly formModel = signal<PosIcon>('local_drink');
   readonly form = form(this.formModel, (schema) => {
-    required(schema, { message: "Icon's name is required." });
+    required(schema, {
+      message: this.i18n.t('console.iconPicker.nameRequired'),
+    });
   });
 
   submit(e: Event): void {

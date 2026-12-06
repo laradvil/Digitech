@@ -1,11 +1,7 @@
 import { Component, computed, input, model, output } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import {
-  PosTone,
-  PosToneDirective,
-  StatusBadge,
-} from '@lib/shared-ui';
+import { PosTone, PosToneDirective, StatusBadge } from '@lib/shared-ui';
 
 export type DialogShellTone = 'danger' | 'warning' | 'info' | PosTone;
 
@@ -35,6 +31,7 @@ function mapToneToSemantic(tone: DialogShellTone): PosTone {
 export class DialogShell {
   readonly tone = model<DialogShellTone>('info');
   readonly dialogTitle = input.required<string>();
+  readonly closeLabel = input('Close dialog');
   readonly headerTag = input<string | null>(null, { transform: stringOrNull });
   readonly iconName = input<string | null>(null, { transform: stringOrNull });
   readonly dialogSubtitle = input<string | null>(null, {

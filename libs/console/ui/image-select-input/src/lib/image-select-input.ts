@@ -1,5 +1,4 @@
 import { Clipboard } from '@angular/cdk/clipboard';
-import { DatePipe } from '@angular/common';
 import {
   Component,
   computed,
@@ -12,19 +11,19 @@ import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltip } from '@angular/material/tooltip';
-import { Router } from '@angular/router';
+import { LocalizationService } from '@lib/console-core';
 import type { ImagePreset } from '@lib/shared-domain';
 
 @Component({
   selector: 'pos-console-ui-image-select-input',
   templateUrl: './image-select-input.html',
   styleUrl: './image-select-input.css',
-  imports: [DatePipe, MatIcon, MatIconButton, MatTooltip],
+  imports: [MatIcon, MatIconButton, MatTooltip],
 })
 export class ImageSelectInput {
-  private readonly router = inject(Router);
   private readonly clipboard = inject(Clipboard);
   private readonly snackBar = inject(MatSnackBar);
+  protected readonly i18n = inject(LocalizationService);
   readonly options = input.required<readonly ImagePreset[]>();
   readonly selectedUrl = model<string>('');
   readonly selectedPath = model<string>('');
@@ -70,12 +69,16 @@ export class ImageSelectInput {
   }
 
   protected imageLabel(preset: ImagePreset): string {
-    return preset.label ?? 'Image';
+    return preset.label ?? this.i18n.t('console.imageSelect.image');
   }
 
   protected copyImageUrl(): void {
     const url = this.imageReference();
     if (!url || !this.clipboard.copy(url)) return;
-    this.snackBar.open('Image URL copied', 'OK', { duration: 1800 });
+    this.snackBar.open(
+      this.i18n.t('console.imageSelect.copied'),
+      this.i18n.t('console.common.ok'),
+      { duration: 1800 },
+    );
   }
 }

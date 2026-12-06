@@ -5,8 +5,10 @@
     "orders": "Orders",
     "product-catalog": "Products",
     "product-categories": "Categories",
+    "image-gallery": "Image Gallery",
     "toggle": "Toggle navigation"
   },
+  "accountMenu": "Account menu for {{name}}",
   "lockScreen": "Lock screen",
   "scrollRuler": "Scroll position",
   "switchLight": "Switch to light theme",
@@ -36,5 +38,21 @@
     "queueItem": "{{count}} item",
     "queueEmpty": "All caught up",
     "queueEmptyDescription": "No active orders right now"
+  },
+  "auth": {
+    "mockUser": "Mock user",
+    "signOut": "Sign out",
+    "signUp": "Sign up",
+    "useExistingUser": "Use existing user",
+    "mockHandle": "Mock handle",
+    "createCashier": "Create cashier",
+    "createError": "Could not create mock account."
+  },
+  "profile": {
+    "accountOptions": "Account options",
+    "profile": "Profile",
+    "userId": "User ID",
+    "role": "Role",
+    "close": "Close"
   }
 }
