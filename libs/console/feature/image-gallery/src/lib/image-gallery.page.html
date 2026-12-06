@@ -1,0 +1,492 @@
+<div class="gap-section flex flex-col">
+  <pos-page-header
+    title="Image Gallery"
+    subtitle="Manage product and category imagery from one shared library."
+    tag="MEDIA // ASSET MANAGER"
+    tagTone="kaya"
+    icon="perm_media"
+  >
+    <div posPageActions class="flex items-center gap-2">
+      <div class="gallery-view-toggle" role="group" aria-label="Gallery layout">
+        <button
+          type="button"
+          aria-label="Grid view"
+          matTooltip="Grid view"
+          [attr.aria-pressed]="layout() === 'grid'"
+          (click)="layout.set('grid')"
+        >
+          <mat-icon>grid_view</mat-icon>
+        </button>
+        <button
+          type="button"
+          aria-label="List view"
+          matTooltip="List view"
+          [attr.aria-pressed]="layout() === 'list'"
+          (click)="layout.set('list')"
+        >
+          <mat-icon>view_list</mat-icon>
+        </button>
+      </div>
+      <input
+        #fileInput
+        class="sr-only"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        multiple
+        aria-label="Upload images"
+        (change)="onFileInput($event)"
+      />
+      <button
+        type="button"
+        matButton="filled"
+        aria-label="Upload images"
+        (click)="openFilePicker()"
+      >
+        <mat-icon>upload</mat-icon>
+        <span class="hidden sm:inline">Upload images</span>
+      </button>
+    </div>
+  </pos-page-header>
+
+  <div class="gallery-layout">
+    <aside
+      posCyberSurface="card"
+      class="gallery-sidebar flex flex-col gap-5"
+      aria-label="Image folders"
+    >
+      <div class="flex items-center justify-between">
+        <span
+          class="text-on-surface-variant font-mono text-[10px] font-bold tracking-[0.18em]"
+        >
+          LIBRARY
+        </span>
+        <mat-icon class="text-primary!">folder_copy</mat-icon>
+      </div>
+
+      <nav class="flex flex-col gap-1" aria-label="Gallery folders">
+        <button
+          type="button"
+          class="gallery-folder"
+          [class.gallery-folder--active]="folder() === 'all'"
+          [attr.aria-current]="folder() === 'all' ? 'page' : null"
+          (click)="selectFolder('all')"
+        >
+          <mat-icon>photo_library</mat-icon>
+          <span>All images</span>
+          <span class="gallery-folder__count">{{ totalImages() }}</span>
+        </button>
+        <button
+          type="button"
+          class="gallery-folder"
+          [class.gallery-folder--active]="folder() === 'uploads'"
+          [attr.aria-current]="folder() === 'uploads' ? 'page' : null"
+          (click)="selectFolder('uploads')"
+        >
+          <mat-icon>cloud_upload</mat-icon>
+          <span>My uploads</span>
+          <span class="gallery-folder__count">{{ uploadCount() }}</span>
+        </button>
+        <button
+          type="button"
+          class="gallery-folder"
+          [class.gallery-folder--active]="folder() === 'library'"
+          [attr.aria-current]="folder() === 'library' ? 'page' : null"
+          (click)="selectFolder('library')"
+        >
+          <mat-icon>auto_awesome</mat-icon>
+          <span>Seed library</span>
+          <span class="gallery-folder__count">{{ libraryCount() }}</span>
+        </button>
+      </nav>
+
+      <div class="gallery-storage-note">
+        <mat-icon>database</mat-icon>
+        <div>
+          <span>LOCAL MOCK STORAGE</span>
+          <p>Uploads stay in this browser.</p>
+        </div>
+      </div>
+    </aside>
+
+    <main class="gallery-main min-w-0">
+      <section
+        class="gallery-dropzone"
+        [class.gallery-dropzone--active]="dragDepth() > 0"
+        aria-label="Image upload drop zone"
+        (dragenter)="onDragEnter($event)"
+        (dragleave)="onDragLeave($event)"
+        (dragover)="onDragOver($event)"
+        (drop)="onDrop($event)"
+      >
+        <div class="gallery-dropzone__icon">
+          <mat-icon>add_photo_alternate</mat-icon>
+        </div>
+        <div class="min-w-0 flex-1">
+          <h2>Drop images here</h2>
+          <p>JPEG, PNG, or WebP · up to 5 MB each · optimized on upload</p>
+        </div>
+        <button type="button" matButton="outlined" (click)="openFilePicker()">
+          <mat-icon>folder_open</mat-icon>
+          Browse files
+        </button>
+      </section>
+
+      <section posCyberSurface="panel" class="gallery-toolbar">
+        <div class="min-w-0">
+          <div class="gallery-breadcrumb">
+            <mat-icon>folder</mat-icon>
+            <span>Gallery</span>
+            <mat-icon>chevron_right</mat-icon>
+            <strong>{{
+              folder() === 'all'
+                ? 'All images'
+                : folder() === 'uploads'
+                  ? 'My uploads'
+                  : 'Seed library'
+            }}</strong>
+          </div>
+          <span class="gallery-count">
+            {{ images().length }} image{{ images().length === 1 ? '' : 's' }}
+            @if (search()) {
+              <span> matching “{{ search() }}”</span>
+            }
+          </span>
+        </div>
+
+        <label class="gallery-search">
+          <mat-icon>search</mat-icon>
+          <input
+            type="search"
+            placeholder="Search images..."
+            aria-label="Search images"
+            [value]="search()"
+            (input)="setSearch($event)"
+          />
+          @if (search()) {
+            <button
+              type="button"
+              aria-label="Clear image search"
+              (click)="search.set('')"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </label>
+      </section>
+
+      @if (store.resource.isLoading() && !store.resource.hasValue()) {
+        <pos-loading-state
+          variant="cards"
+          [count]="6"
+          label="Loading image library..."
+        />
+      } @else if (images().length === 0) {
+        <pos-empty-state
+          [title]="search() ? 'No matching images' : 'This folder is empty'"
+          [description]="
+            search()
+              ? 'Try another search or clear the current query.'
+              : 'Drop images here or upload from your device to grow the library.'
+          "
+          [icon]="search() ? 'image_search' : 'add_photo_alternate'"
+          tone="kaya"
+        >
+          @if (search()) {
+            <button type="button" matButton="tonal" (click)="search.set('')">
+              Clear search
+            </button>
+          } @else {
+            <button type="button" matButton="filled" (click)="openFilePicker()">
+              <mat-icon>upload</mat-icon>
+              Upload images
+            </button>
+          }
+        </pos-empty-state>
+      } @else {
+        <div
+          class="gallery-items"
+          [class.gallery-items--grid]="layout() === 'grid'"
+          [class.gallery-items--list]="layout() === 'list'"
+          aria-label="Gallery images"
+        >
+          @for (image of images(); track image.id) {
+            <article
+              class="gallery-item"
+              [class.gallery-item--selected]="selectedImage().id === image.id"
+            >
+              <button
+                type="button"
+                class="gallery-item__select"
+                [attr.aria-pressed]="selectedImage().id === image.id"
+                [attr.aria-label]="'Preview ' + imageName(image)"
+                (click)="selectedImageId.set(image.id)"
+              >
+                <span class="gallery-item__thumb">
+                  @if (!imageErrors().has(image.id)) {
+                    <img
+                      [src]="image.url"
+                      [alt]="imageName(image)"
+                      loading="lazy"
+                      (error)="onImageError(image.id)"
+                    />
+                  } @else {
+                    <span class="gallery-item__broken">
+                      <mat-icon>broken_image</mat-icon>
+                      <span>PREVIEW UNAVAILABLE</span>
+                    </span>
+                  }
+                  <span class="gallery-item__type">IMAGE</span>
+                  @if (selectedImage().id === image.id) {
+                    <span class="gallery-item__selected-mark">
+                      <mat-icon>check</mat-icon>
+                    </span>
+                  }
+                </span>
+                <span class="gallery-item__meta">
+                  <strong [title]="imageName(image)">{{
+                    imageName(image)
+                  }}</strong>
+                  <span [title]="image.imagePath ?? image.url">{{
+                    image.imagePath ?? image.url
+                  }}</span>
+                  <small>{{ image.createdAt | date: 'mediumDate' }}</small>
+                </span>
+              </button>
+              <div class="gallery-item__actions">
+                <button
+                  type="button"
+                  matIconButton
+                  aria-label="Crop or resize image"
+                  matTooltip="Crop or resize"
+                  (click)="cropImage(image)"
+                >
+                  <mat-icon>crop</mat-icon>
+                </button>
+                <button
+                  type="button"
+                  matIconButton
+                  aria-label="Remove image"
+                  matTooltip="Remove image"
+                  (click)="removeImage(image)"
+                >
+                  <mat-icon>delete_outline</mat-icon>
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </main>
+
+    <aside
+      posCyberSurface="card"
+      class="gallery-inspector"
+      aria-label="Selected image details"
+    >
+      @if (selectedImage(); as image) {
+        <div class="gallery-inspector__heading">
+          <span>ASSET INSPECTOR</span>
+          <mat-icon>tune</mat-icon>
+        </div>
+        <div class="gallery-inspector__preview">
+          @if (!imageErrors().has(image.id)) {
+            <img
+              [src]="image.url"
+              [alt]="imageName(image)"
+              (error)="onImageError(image.id)"
+            />
+          } @else {
+            <mat-icon>broken_image</mat-icon>
+          }
+          <span class="gallery-inspector__badge">
+            <mat-icon>check_circle</mat-icon>
+            ACTIVE PREVIEW
+          </span>
+        </div>
+        <div class="gallery-inspector__details">
+          <span class="gallery-inspector__kind">
+            <mat-icon>{{
+              image.imagePath?.startsWith('mock/images/')
+                ? 'cloud_upload'
+                : 'auto_awesome'
+            }}</mat-icon>
+            {{
+              image.imagePath?.startsWith('mock/images/')
+                ? 'MY UPLOAD'
+                : 'SEED LIBRARY'
+            }}
+          </span>
+          <h2 [title]="imageName(image)">{{ imageName(image) }}</h2>
+          <div class="gallery-inspector__field">
+            <span>FILE REFERENCE</span>
+            <code [title]="image.imagePath ?? image.url">{{
+              image.imagePath ?? image.url
+            }}</code>
+          </div>
+          <div class="gallery-inspector__field">
+            <span>ADDED</span>
+            <code>{{ image.createdAt | date: 'medium' }}</code>
+          </div>
+        </div>
+        <div class="gallery-inspector__actions">
+          <button type="button" matButton="filled" (click)="cropImage(image)">
+            <mat-icon>crop</mat-icon>
+            Crop / resize
+          </button>
+          <button
+            type="button"
+            matButton="outlined"
+            class="gallery-inspector__remove"
+            (click)="removeImage(image)"
+          >
+            <mat-icon>delete_outline</mat-icon>
+            Remove from gallery
+          </button>
+        </div>
+      } @else {
+        <div class="gallery-inspector__empty">
+          <mat-icon>image</mat-icon>
+          <h2>Select an image</h2>
+          <p>Choose an asset to preview its details and available actions.</p>
+        </div>
+      }
+    </aside>
+  </div>
+</div>
+
+@if (uploads().length > 0) {
+  <section
+    class="gallery-upload-queue"
+    [class.gallery-upload-queue--collapsed]="queueCollapsed()"
+    aria-label="Image upload progress"
+    aria-live="polite"
+  >
+    <header class="gallery-upload-queue__header">
+      <button
+        type="button"
+        class="gallery-upload-queue__title"
+        [attr.aria-expanded]="!queueCollapsed()"
+        (click)="queueCollapsed.update((collapsed) => !collapsed)"
+      >
+        <mat-icon>cloud_upload</mat-icon>
+        <span>Image uploads</span>
+        <span class="gallery-upload-queue__count">{{ uploads().length }}</span>
+      </button>
+      <div class="flex items-center gap-1">
+        @if (finishedUploadCount() > 0) {
+          <button
+            type="button"
+            matIconButton
+            aria-label="Clear finished uploads"
+            matTooltip="Clear finished"
+            (click)="clearFinishedUploads()"
+          >
+            <mat-icon>done_all</mat-icon>
+          </button>
+        }
+        <button
+          type="button"
+          matIconButton
+          aria-label="Collapse upload progress"
+          matTooltip="Collapse"
+          (click)="queueCollapsed.set(!queueCollapsed())"
+        >
+          <mat-icon>{{
+            queueCollapsed() ? 'expand_less' : 'expand_more'
+          }}</mat-icon>
+        </button>
+      </div>
+    </header>
+
+    @if (!queueCollapsed()) {
+      <div class="gallery-upload-queue__items">
+        @for (task of uploads(); track task.id) {
+          <article class="gallery-upload-task">
+            <div class="gallery-upload-task__icon">
+              @switch (task.status) {
+                @case ('complete') {
+                  <mat-icon class="is-complete">check_circle</mat-icon>
+                }
+                @case ('failed') {
+                  <mat-icon class="is-failed">error</mat-icon>
+                }
+                @case ('cancelled') {
+                  <mat-icon>cancel</mat-icon>
+                }
+                @default {
+                  <mat-icon class="is-active">image</mat-icon>
+                }
+              }
+            </div>
+            <div class="gallery-upload-task__body">
+              <div class="gallery-upload-task__name" [title]="task.file.name">
+                {{ task.file.name }}
+              </div>
+              <div class="gallery-upload-task__status">
+                @switch (task.status) {
+                  @case ('queued') {
+                    Waiting...
+                  }
+                  @case ('processing') {
+                    Optimizing image · {{ task.progress }}%
+                  }
+                  @case ('uploading') {
+                    Uploading · {{ task.progress }}%
+                  }
+                  @case ('complete') {
+                    Upload complete
+                  }
+                  @case ('failed') {
+                    {{ task.error }}
+                  }
+                  @case ('cancelled') {
+                    Upload cancelled
+                  }
+                }
+              </div>
+              @if (
+                task.status === 'processing' || task.status === 'uploading'
+              ) {
+                <mat-progress-bar
+                  mode="determinate"
+                  [value]="task.progress"
+                  [attr.aria-label]="'Uploading ' + task.file.name"
+                />
+              }
+            </div>
+            @if (task.status === 'processing' || task.status === 'uploading') {
+              <button
+                type="button"
+                matIconButton
+                [attr.aria-label]="'Cancel upload of ' + task.file.name"
+                (click)="cancelUpload(task.id)"
+              >
+                <mat-icon>close</mat-icon>
+              </button>
+            } @else if (
+              task.status === 'failed' || task.status === 'cancelled'
+            ) {
+              <button
+                type="button"
+                matIconButton
+                [attr.aria-label]="'Retry upload of ' + task.file.name"
+                (click)="retryUpload(task.id)"
+              >
+                <mat-icon>refresh</mat-icon>
+              </button>
+            } @else {
+              <button
+                type="button"
+                matIconButton
+                [attr.aria-label]="'Dismiss upload of ' + task.file.name"
+                (click)="removeUpload(task.id)"
+              >
+                <mat-icon>close</mat-icon>
+              </button>
+            }
+          </article>
+        }
+      </div>
+    }
+  </section>
+}

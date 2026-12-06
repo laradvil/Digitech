@@ -35,6 +35,12 @@ export default defineConfig({
           import.meta.url,
         ),
       ),
+      '@lib/console-feature-image-gallery': fileURLToPath(
+        new URL(
+          './libs/console/feature/image-gallery/src/index.ts',
+          import.meta.url,
+        ),
+      ),
       '@lib/console-feature-shell': fileURLToPath(
         new URL('./libs/console/feature/shell/src/index.ts', import.meta.url),
       ),

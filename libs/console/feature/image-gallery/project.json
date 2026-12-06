@@ -1,0 +1,9 @@
+{
+  "name": "console-feature-image-gallery",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/console/feature/image-gallery/src",
+  "prefix": "pos",
+  "projectType": "library",
+  "tags": ["scope:console", "type:feature", "platform:web", "surface:console"],
+  "targets": {}
+}

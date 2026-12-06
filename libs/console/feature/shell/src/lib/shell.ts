@@ -18,7 +18,8 @@ import { SmoothScroll } from './smooth-scroll';
 
 interface NavItem {
   readonly path: string;
-  readonly labelKey: string;
+  readonly labelKey?: string;
+  readonly label?: string;
   readonly icon: string;
   readonly roles: readonly UserRole[];
 }
@@ -69,6 +70,12 @@ export class Shell {
         path: '/terminal/product-categories',
         labelKey: 'shell.nav.product-categories',
         icon: 'category',
+        roles: ['ADMIN', 'OWNER'],
+      },
+      {
+        path: '/terminal/image-gallery',
+        label: 'Image Gallery',
+        icon: 'perm_media',
         roles: ['ADMIN', 'OWNER'],
       },
       {

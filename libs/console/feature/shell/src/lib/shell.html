@@ -27,7 +27,9 @@
             (click)="onNavigate()"
           >
             <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
-            <span matListItemTitle>{{ t(item.labelKey) }}</span>
+            <span matListItemTitle>{{
+              item.label ?? t(item.labelKey ?? '')
+            }}</span>
           </a>
         }
       </mat-nav-list>
