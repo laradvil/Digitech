@@ -20,6 +20,13 @@ export class MockProductCategoryRepo
 {
   private readonly imageStorage = inject(ImageStorageRepo);
 
+  listOrderable(opts?: RepoRequestOptions): Promise<ProductCategory[]> {
+    return this.respondInPromise(
+      () => this.db.listOrderableProductCategories(this.actor),
+      opts?.signal,
+    );
+  }
+
   list(
     query: ProductCategoryQuery,
     opts?: RepoRequestOptions,

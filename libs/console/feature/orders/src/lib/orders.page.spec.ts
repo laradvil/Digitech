@@ -1,6 +1,7 @@
-import { signal } from '@angular/core';
+import { ViewContainerRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
+import { Router } from '@angular/router';
 import {
   BreakpointService,
   LocalizationService,
@@ -12,11 +13,10 @@ import type { Order } from '@lib/shared-domain';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
-import { NewOrderDialog } from './new-order-dialog/new-order-dialog';
-import { OrderPaymentDialog } from './order-payment-dialog/order-payment-dialog';
 import { OrdersPage } from './orders.page';
 
 function setup() {
+  TestBed.resetTestingModule();
   let query: Record<string, unknown> = {};
   const store = {
     items: signal([]),
@@ -40,6 +40,8 @@ function setup() {
       query = { ...query, ...changes };
     }),
     reloadAll: vi.fn(),
+    updateOrdersStatus: vi.fn().mockResolvedValue([]),
+    completeCashPayments: vi.fn().mockResolvedValue([]),
   };
   const localization = {
     t: (key: string) => key,
@@ -50,9 +52,9 @@ function setup() {
     formatCurrency: (value: number) => String(value),
   };
   const dialogOpen = vi.fn();
+  const navigate = vi.fn().mockResolvedValue(true);
 
   TestBed.configureTestingModule({
-    imports: [OrdersPage],
     providers: [
       { provide: OrderStore, useValue: store },
       { provide: AuthRepo, useValue: { currentUser: signal(null) } },
@@ -75,14 +77,17 @@ function setup() {
         },
       },
       { provide: MatDialog, useValue: { open: dialogOpen } },
+      { provide: Router, useValue: { navigate } },
+      { provide: ViewContainerRef, useValue: {} },
     ],
   });
 
-  const fixture = TestBed.createComponent(OrdersPage);
+  const component = TestBed.runInInjectionContext(() => new OrdersPage());
   return {
-    component: fixture.componentInstance,
+    component,
     store,
     dialogOpen,
+    navigate,
     currentQuery: () => query,
   };
 }
@@ -119,9 +124,18 @@ describe('OrdersPage refresh', () => {
     expect(store.reloadAll).toHaveBeenCalledOnce();
   });
 
-  it('hands a newly created pending order to the existing payment dialog', async () => {
-    const order: Order = {
-      id: 'ord-new',
+  it('routes New order to the dedicated page without opening a dialog', async () => {
+    const { component, dialogOpen, navigate } = setup();
+
+    await component.openNewOrder();
+
+    expect(navigate).toHaveBeenCalledWith(['/terminal/orders/new']);
+    expect(dialogOpen).not.toHaveBeenCalled();
+  });
+
+  it('only opens payment from a pending order in the pending list', async () => {
+    const pendingOrder: Order = {
+      id: 'ord-pending',
       cashierId: 'cashier-1',
       items: [
         {
@@ -140,22 +154,63 @@ describe('OrdersPage refresh', () => {
       createdAt: '2026-01-01T00:00:00Z',
       updatedAt: '2026-01-01T00:00:00Z',
     };
-    const { component, dialogOpen, currentQuery } = setup();
-    dialogOpen
-      .mockReturnValueOnce({
-        afterClosed: () => of({ order, checkout: true }),
-      })
-      .mockReturnValue({ afterClosed: () => of(null) });
-
-    await component.openNewOrder();
-    await vi.waitFor(() => expect(dialogOpen).toHaveBeenCalledTimes(2));
-
-    expect(dialogOpen.mock.calls[0]?.[0]).toBe(NewOrderDialog);
-    expect(dialogOpen.mock.calls[1]?.[0]).toBe(OrderPaymentDialog);
-    expect(currentQuery()).toMatchObject({
-      status: 'PENDING',
-      pageIndex: 0,
-      sort: 'time-desc',
+    const { component, dialogOpen } = setup();
+    dialogOpen.mockReturnValue({
+      afterClosed: () => of('pay'),
     });
+
+    component.openOrderDetailDialog(pendingOrder);
+    await vi.waitFor(() => expect(dialogOpen).toHaveBeenCalledTimes(2));
+    expect(dialogOpen.mock.calls[1]?.[1]).toMatchObject({
+      data: pendingOrder,
+    });
+
+    dialogOpen.mockClear();
+    component.switchTab('PAID');
+    component.openOrderDetailDialog({ ...pendingOrder, status: 'PAID' });
+    await vi.waitFor(() => expect(dialogOpen).toHaveBeenCalledOnce());
+    expect(dialogOpen).toHaveBeenCalledOnce();
+  });
+
+  it('only allows order cancellation from the pending order list', async () => {
+    const pendingOrder: Order = {
+      id: 'ord-pending',
+      cashierId: 'cashier-1',
+      items: [
+        {
+          productId: 'product-1',
+          name: 'Coffee',
+          unitPrice: 2500,
+          quantity: 1,
+          subtotal: 2500,
+        },
+      ],
+      subtotal: 2500,
+      discount: 0,
+      tax: 0,
+      total: 2500,
+      status: 'PENDING',
+      createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+    };
+    const { component, dialogOpen, store } = setup();
+    dialogOpen
+      .mockReturnValueOnce({ afterClosed: () => of('cancel') })
+      .mockReturnValueOnce({ afterClosed: () => of(true) });
+
+    component.openOrderDetailDialog(pendingOrder);
+    await vi.waitFor(() =>
+      expect(store.updateOrdersStatus).toHaveBeenCalledOnce(),
+    );
+    expect(store.updateOrdersStatus).toHaveBeenCalledWith({
+      orderIds: [pendingOrder.id],
+      status: 'CANCELED',
+      cancelReason: 'console.orders.cancelFromDetail',
+    });
+
+    dialogOpen.mockClear();
+    component.switchTab('PAID');
+    component.openOrderDetailDialog(pendingOrder);
+    expect(dialogOpen).not.toHaveBeenCalled();
   });
 });

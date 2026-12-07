@@ -10,7 +10,7 @@ export const OrderItemSchema = z
     unitPrice: MoneySchema,
     quantity: z.int().positive(),
     subtotal: MoneySchema,
-    note: z.string().optional(),
+    note: z.string().trim().max(180).optional(),
   })
   .refine((item) => item.subtotal === item.unitPrice * item.quantity, {
     message: 'Order item subtotal must match its unit price and quantity.',

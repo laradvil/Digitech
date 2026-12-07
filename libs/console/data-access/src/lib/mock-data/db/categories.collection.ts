@@ -24,6 +24,19 @@ export class MockCategoriesCollection {
     private readonly ctx: MockStoreContext,
   ) {}
 
+  listOrderable(
+    assignedCategoryIds: readonly Id[],
+    actor: User | null = null,
+  ): ProductCategory[] {
+    this.ctx.requireCashier(actor);
+    const assigned = new Set(assignedCategoryIds);
+    return ObjectUtil.copy(
+      this.items
+        .filter((category) => category.active && assigned.has(category.id))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    );
+  }
+
   list(
     query: ProductCategoryQuery,
     actor: User | null = null,

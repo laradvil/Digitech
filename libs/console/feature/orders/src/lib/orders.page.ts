@@ -9,6 +9,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { Router } from '@angular/router';
 import {
   BreakpointService,
   LocalizationService,
@@ -55,11 +56,6 @@ import {
 } from './orders-helpers';
 import { OrdersTable } from './orders-table/orders-table';
 import { OrdersToolbar } from './orders-toolbar/orders-toolbar';
-import type {
-  NewOrderDialog as NewOrderDialogComponent,
-  NewOrderDialogResult,
-} from './new-order-dialog/new-order-dialog';
-
 @Component({
   selector: 'pos-console-feature-orders',
   templateUrl: './orders.page.html',
@@ -87,6 +83,7 @@ export class OrdersPage {
   private readonly viewContainerRef = inject(ViewContainerRef);
   private readonly dialog = inject(MatDialog);
   private readonly notify = inject(NotificationService);
+  private readonly router = inject(Router);
 
   readonly viewLayout = signal<ViewLayout>('grid');
   readonly tabOptions: TabOptions = [
@@ -131,8 +128,7 @@ export class OrdersPage {
   readonly paginatedOrders = this.store.items;
   readonly queueLoading = computed(
     () =>
-      this.store.resource.isLoading() ||
-      this.store.statsResource.isLoading(),
+      this.store.resource.isLoading() || this.store.statsResource.isLoading(),
   );
   readonly queueFailed = computed(
     () =>
@@ -201,35 +197,16 @@ export class OrdersPage {
   }
 
   async openNewOrder(): Promise<void> {
-    const { NewOrderDialog } =
-      await import('./new-order-dialog/new-order-dialog');
-    const ref = this.dialog.open<
-      NewOrderDialogComponent,
-      undefined,
-      NewOrderDialogResult | null
-    >(NewOrderDialog, {
-      width: this.bp.sm() ? 'min(1200px, 96vw)' : '100vw',
-      height: this.bp.sm() ? 'min(920px, 94dvh)' : '100dvh',
-      maxWidth: this.bp.sm() ? '96vw' : '100vw',
-      maxHeight: this.bp.sm() ? '94dvh' : '100dvh',
-      panelClass: ['pos-cyber-dialog', 'pos-new-order-dialog'],
-      backdropClass: 'pos-dialog-backdrop-blur',
-      ariaLabel: this.i18n.t('console.orders.newOrder'),
-      autoFocus: 'first-tabbable',
-      restoreFocus: true,
-      disableClose: true,
-      viewContainerRef: this.viewContainerRef,
-    });
-
-    ref.afterClosed().subscribe((result) => {
-      if (!result) return;
-      this.showPendingOrderQueue();
-      if (result.checkout) {
-        void this.openPaymentDialog(result.order);
-      } else {
-        this.notify.success(this.i18n.t('console.orders.pendingSaved'));
+    try {
+      const navigated = await this.router.navigate(['/terminal/orders/new']);
+      if (!navigated) {
+        this.notify.error(
+          new Error(this.i18n.t('console.orders.newOrderNavigationFailed')),
+        );
       }
-    });
+    } catch (error) {
+      this.notify.error(error);
+    }
   }
 
   clearSelection(): void {
@@ -291,6 +268,8 @@ export class OrdersPage {
   }
 
   openOrderDetailDialog(order: Order): void {
+    if (order.status !== this.selectedStatus()) return;
+
     const ref = this.dialog.open<
       OrderDetailDialog,
       OrderDetailDialogData,
@@ -307,21 +286,22 @@ export class OrdersPage {
     ref.afterClosed().subscribe((action) => {
       if (!action) return;
       const shortId = getDisplayOrderId(order.id);
-      if (action === 'pay') {
+      if (action === 'pay' && order.status === 'PENDING') {
         void this.openPaymentDialog(order);
-      } else if (action === 'cancel') {
+      } else if (action === 'cancel' && order.status === 'PENDING') {
         void this.applyCancellation(
           [order.id],
           this.i18n.t('console.orders.orderCancelled', { id: shortId }),
           this.i18n.t('console.orders.cancelFromDetail'),
         );
-      } else if (action === 'print') {
+      } else if (action === 'print' && order.status === 'PAID') {
         this.notify.info(`Printing receipt for #${shortId}...`);
       }
     });
   }
 
   async bulkConfirmSelected(): Promise<void> {
+    if (this.selectedStatus() !== 'PENDING') return;
     const ids = this.pendingSelectedOrders().map((o) => o.id);
     if (!ids.length) return;
     try {
@@ -336,6 +316,7 @@ export class OrdersPage {
   }
 
   async bulkCancelSelected(): Promise<void> {
+    if (this.selectedStatus() !== 'PENDING') return;
     const ids = this.cancelableSelectedOrders().map((o) => o.id);
     if (!ids.length) return;
     const canceled = await this.applyCancellation(
@@ -382,7 +363,7 @@ export class OrdersPage {
     successMessage: string,
     cancelReason: string,
   ): Promise<boolean> {
-    if (!orderIds.length) return false;
+    if (this.selectedStatus() !== 'PENDING' || !orderIds.length) return false;
 
     try {
       const { ConfirmationDialog } =
@@ -449,6 +430,9 @@ export class OrdersPage {
   }
 
   private async openPaymentDialog(order: Order): Promise<void> {
+    if (this.selectedStatus() !== 'PENDING' || order.status !== 'PENDING') {
+      return;
+    }
     const { OrderPaymentDialog } =
       await import('./order-payment-dialog/order-payment-dialog');
     this.dialog.open(OrderPaymentDialog, {
@@ -459,19 +443,6 @@ export class OrdersPage {
       disableClose: true,
       data: order,
       viewContainerRef: this.viewContainerRef,
-    });
-  }
-
-  private showPendingOrderQueue(): void {
-    this.transitions.run(() => {
-      this.clearSelection();
-      this.selectedStatus.set('PENDING');
-      this.dateFilterMode.set('today');
-      this.selectedDate.set(getTodayString());
-      this.activeOrderSort.set('time-desc');
-      this.pageIndex.set(0);
-      this.tabAnimationIndex.update((i) => i + 1);
-      this.syncStoreQuery();
     });
   }
 

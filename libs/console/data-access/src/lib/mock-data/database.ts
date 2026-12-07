@@ -286,6 +286,14 @@ export class MockDatabase {
     return this.productsCol.listOrderable(search, actor);
   }
 
+  listOrderableProductCategories(actor: User | null = null): ProductCategory[] {
+    const products = this.productsCol.listOrderable('', actor);
+    const categoryIds = new Set(
+      products.flatMap((product) => product.categoryIds),
+    );
+    return this.categoriesCol.listOrderable([...categoryIds], actor);
+  }
+
   getStats(query: ProductQuery, actor: User | null = null): ProductStats {
     return this.productsCol.stats(query, actor);
   }

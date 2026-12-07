@@ -1,0 +1,47 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.new-order-layout {
+  align-items: start;
+}
+
+.new-order-product-visual {
+  height: 10rem;
+  overflow: hidden;
+  background: var(--mat-sys-surface-container-high);
+}
+
+.new-order-product-icon {
+  width: 4rem;
+  height: 4rem;
+  font-size: 4rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.new-order-product-scrim {
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--mat-sys-scrim) 65%, transparent),
+    transparent 70%
+  );
+}
+
+.new-order-cart-panel {
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--pos-radius-panel);
+  box-shadow: var(--pos-cyber-card-shadow);
+}
+
+.new-order-category-chips {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .new-order-product-card,
+  .new-order-product-card img {
+    transition: none;
+  }
+}

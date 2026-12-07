@@ -3,6 +3,7 @@ import {
   calculateOrderTotals,
   CreateOrder,
   CreateOrderSchema,
+  Id,
   Order,
   OrderQuery,
   OrderQuerySchema,
@@ -80,6 +81,7 @@ export class MockOrdersCollection {
     const productsById = new Map(
       this.getProducts().map((product) => [product.id, product] as const),
     );
+    const requestedQuantities = new Map<Id, number>();
     for (const item of validatedInput.items) {
       const product = productsById.get(item.productId);
       if (!product?.isActive) {
@@ -92,6 +94,20 @@ export class MockOrdersCollection {
         throw new RepositoryError(
           'CONFLICT',
           `Product ${item.productId} changed. Review the current catalog price and try again.`,
+        );
+      }
+      requestedQuantities.set(
+        item.productId,
+        (requestedQuantities.get(item.productId) ?? 0) + item.quantity,
+      );
+    }
+
+    for (const [productId, quantity] of requestedQuantities) {
+      const product = productsById.get(productId);
+      if (product && quantity > product.stock) {
+        throw new RepositoryError(
+          'CONFLICT',
+          `Product ${productId} stock changed. Review the cart quantities and try again.`,
         );
       }
     }

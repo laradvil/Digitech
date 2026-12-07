@@ -1,0 +1,486 @@
+<div class="gap-section flex flex-col">
+  <pos-page-header
+    [title]="i18n.t('console.orders.newOrder')"
+    [subtitle]="i18n.t('console.orders.newOrderSubtitle')"
+    [tag]="i18n.t('console.orders.newOrderTag')"
+    tagTone="kaya"
+    icon="add_shopping_cart"
+  >
+    <div posPageActions class="flex flex-wrap items-center justify-end gap-2">
+      <button
+        type="button"
+        matButton="text"
+        [disabled]="submitting() || confirmationPending()"
+        (click)="returnToOrders()"
+      >
+        {{ i18n.t('console.common.cancel') }}
+      </button>
+      <button
+        type="button"
+        matButton="filled"
+        [disabled]="!savedOrder() && !canSave()"
+        (click)="saveAsPending()"
+      >
+        @if (!submitting() && !savedOrder()) {
+          <mat-icon matIconPrefix>save</mat-icon>
+        }
+        @if (submitting()) {
+          {{ i18n.t('console.orders.savingOrder') }}
+        } @else if (savedOrder()) {
+          {{ i18n.t('console.orders.backToPending') }}
+        } @else {
+          {{ i18n.t('console.orders.saveAsPending') }}
+        }
+      </button>
+    </div>
+  </pos-page-header>
+
+  @if (submitError()) {
+    <p class="text-error m-0 text-sm" role="alert">{{ submitError() }}</p>
+  }
+
+  <section
+    class="new-order-layout gap-panel grid min-w-0 grid-cols-1 lg:grid-cols-[minmax(0,1.3fr)_minmax(22rem,0.7fr)]"
+    [attr.aria-busy]="submitting()"
+    [attr.aria-label]="i18n.t('console.orders.newOrder')"
+  >
+    <section
+      posCyberSurface="panel"
+      class="new-order-cart gap-panel flex min-w-0 flex-col lg:order-2"
+      [attr.aria-label]="i18n.t('console.orders.cart')"
+    >
+      <mat-expansion-panel
+        class="new-order-cart-panel"
+        [expanded]="cartExpanded()"
+        (opened)="cartExpanded.set(true)"
+        (closed)="cartExpanded.set(false)"
+      >
+        <mat-expansion-panel-header>
+          <mat-panel-title class="font-display font-bold">
+            {{ i18n.t('console.orders.cart') }}
+          </mat-panel-title>
+          <mat-panel-description class="justify-end!">
+            <span class="text-primary font-mono font-bold" aria-live="polite">
+              {{
+                i18n.tPlural('console.orders.cartItemCount', cartItemCount(), {
+                  count: i18n.formatNumber(cartItemCount()) ?? cartItemCount(),
+                })
+              }}
+            </span>
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+
+        <div class="gap-panel flex flex-col">
+          @if (cart().length === 0) {
+            <p class="text-on-surface-variant m-0 text-sm">
+              {{ i18n.t('console.orders.emptyCart') }}
+            </p>
+          } @else {
+            <ul
+              class="divide-outline-variant m-0 flex list-none flex-col divide-y p-0"
+            >
+              @for (line of cart(); track line.product.id) {
+                <li class="gap-gap flex flex-col py-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="text-on-surface min-w-0 font-semibold">
+                      {{ line.product.name }}
+                    </span>
+                    <button
+                      type="button"
+                      matIconButton
+                      [attr.aria-label]="
+                        i18n.t('console.orders.removeProduct', {
+                          name: line.product.name,
+                        })
+                      "
+                      [disabled]="!!savedOrder()"
+                      (click)="removeProduct(line.product.id)"
+                    >
+                      <mat-icon>delete_outline</mat-icon>
+                    </button>
+                  </div>
+
+                  <div
+                    class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:grid-cols-[minmax(8rem,1fr)_auto_auto]"
+                  >
+                    <mat-form-field
+                      appearance="outline"
+                      subscriptSizing="dynamic"
+                      class="pos-form-field w-full min-w-0"
+                    >
+                      <mat-label>{{
+                        i18n.t('console.orders.quantityFor', {
+                          name: line.product.name,
+                        })
+                      }}</mat-label>
+                      <input
+                        matInput
+                        type="number"
+                        min="1"
+                        [max]="line.product.stock"
+                        step="1"
+                        [value]="line.quantity"
+                        [disabled]="!!savedOrder()"
+                        (change)="setQuantity(line.product.id, $event)"
+                      />
+                    </mat-form-field>
+                    <div class="flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        matIconButton
+                        [attr.aria-label]="
+                          i18n.t('console.orders.decreaseQuantity', {
+                            name: line.product.name,
+                          })
+                        "
+                        [disabled]="!!savedOrder() || line.quantity <= 1"
+                        (click)="adjustQuantity(line.product.id, -1)"
+                      >
+                        <mat-icon>remove</mat-icon>
+                      </button>
+                      <button
+                        type="button"
+                        matIconButton
+                        [attr.aria-label]="
+                          i18n.t('console.orders.increaseQuantity', {
+                            name: line.product.name,
+                          })
+                        "
+                        [disabled]="
+                          !!savedOrder() || line.quantity >= line.product.stock
+                        "
+                        (click)="adjustQuantity(line.product.id, 1)"
+                      >
+                        <mat-icon>add</mat-icon>
+                      </button>
+                    </div>
+                    <span
+                      class="text-on-surface col-span-2 text-right font-mono text-sm sm:col-span-1"
+                    >
+                      {{ line.product.price * line.quantity | posCurrency }}
+                    </span>
+                  </div>
+
+                  <mat-form-field
+                    appearance="outline"
+                    subscriptSizing="dynamic"
+                    class="pos-form-field w-full"
+                  >
+                    <mat-label>{{
+                      i18n.t('console.orders.itemNoteFor', {
+                        name: line.product.name,
+                      })
+                    }}</mat-label>
+                    <input
+                      matInput
+                      type="text"
+                      maxlength="180"
+                      [value]="line.note"
+                      [disabled]="!!savedOrder()"
+                      (input)="setItemNote(line.product.id, $event)"
+                    />
+                  </mat-form-field>
+                </li>
+              }
+            </ul>
+          }
+
+          @if (cartInputError()) {
+            <p class="text-error m-0 text-sm" role="alert">
+              {{ cartInputError() }}
+            </p>
+          }
+
+          <div class="gap-panel grid grid-cols-1 sm:grid-cols-2">
+            <mat-form-field
+              appearance="outline"
+              subscriptSizing="dynamic"
+              class="pos-form-field w-full"
+            >
+              <mat-label>{{ i18n.t('console.orders.customerName') }}</mat-label>
+              <input
+                matInput
+                type="text"
+                autocomplete="off"
+                [formField]="form.customerName"
+              />
+              @if (form.customerName().invalid()) {
+                <mat-error>{{
+                  i18n.t('console.orders.customerNameTooLong')
+                }}</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field
+              appearance="outline"
+              subscriptSizing="dynamic"
+              class="pos-form-field w-full"
+            >
+              <mat-label>{{ i18n.t('console.orders.discount') }}</mat-label>
+              <input
+                matInput
+                type="number"
+                step="1"
+                [formField]="form.discountAmount"
+              />
+            </mat-form-field>
+          </div>
+          @if (discountError()) {
+            <p class="text-error m-0 text-sm" role="alert">
+              {{ discountError() }}
+            </p>
+          }
+        </div>
+      </mat-expansion-panel>
+
+      <section
+        posCyberSurface="panel"
+        class="space-y-2"
+        [attr.aria-label]="i18n.t('console.orders.orderTotals')"
+        aria-live="polite"
+      >
+        <h2 class="font-display text-on-surface m-0 text-sm font-bold">
+          {{ i18n.t('console.orders.orderTotals') }}
+        </h2>
+        <div class="flex justify-between gap-3 text-sm">
+          <span class="text-on-surface-variant">{{
+            i18n.t('console.orders.subtotal')
+          }}</span>
+          <span class="text-on-surface font-mono">{{
+            totals().subtotal | posCurrency
+          }}</span>
+        </div>
+        <div class="flex justify-between gap-3 text-sm">
+          <span class="text-on-surface-variant">{{
+            i18n.t('console.orders.discount')
+          }}</span>
+          <span class="text-on-surface font-mono">{{
+            totals().discount | posCurrency
+          }}</span>
+        </div>
+        <div class="flex justify-between gap-3 text-sm">
+          <span class="text-on-surface-variant">{{
+            i18n.t('console.orders.tax')
+          }}</span>
+          <span class="text-on-surface font-mono">{{
+            totals().tax | posCurrency
+          }}</span>
+        </div>
+        <div
+          class="border-outline-variant flex justify-between gap-3 border-t pt-2"
+        >
+          <span class="text-on-surface font-bold">{{
+            i18n.t('console.orders.total')
+          }}</span>
+          <span class="text-primary font-mono text-lg font-extrabold">
+            {{ totals().total | posCurrency }}
+          </span>
+        </div>
+      </section>
+    </section>
+
+    <section
+      posCyberSurface="panel"
+      class="new-order-catalog gap-panel flex min-w-0 flex-col lg:order-1"
+      [attr.aria-label]="i18n.t('console.orders.productCatalog')"
+    >
+      <mat-form-field
+        appearance="outline"
+        subscriptSizing="dynamic"
+        class="pos-form-field w-full"
+      >
+        <mat-label>{{ i18n.t('console.orders.searchProducts') }}</mat-label>
+        <input
+          matInput
+          type="search"
+          maxlength="120"
+          [value]="productSearch()"
+          [placeholder]="i18n.t('console.orders.searchProductsPlaceholder')"
+          (input)="setProductSearch($event)"
+        />
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      @if (categories.isLoading()) {
+        <p
+          role="status"
+          aria-live="polite"
+          class="text-on-surface-variant m-0 text-sm"
+        >
+          {{ i18n.t('console.orders.loadingCategories') }}
+        </p>
+      } @else if (categories.error()) {
+        <div
+          role="alert"
+          class="rounded-panel p-panel border-outline-variant border"
+        >
+          <p class="text-on-surface m-0 text-sm">
+            {{ i18n.t('console.orders.categoriesFailed') }}
+          </p>
+          <button
+            type="button"
+            matButton="outlined"
+            class="mt-2"
+            (click)="categories.reload()"
+          >
+            {{ i18n.t('console.common.retry') }}
+          </button>
+        </div>
+      } @else if (categories.value().length > 0) {
+        <mat-chip-set
+          class="new-order-category-chips"
+          [attr.aria-label]="i18n.t('console.products.categoryChips')"
+        >
+          <mat-chip-option
+            class="pos-chip-option"
+            [selected]="selectedCategoryIds().length === 0"
+            (selectionChange)="selectCategory('', $event.selected)"
+          >
+            {{ i18n.t('console.orders.allCategories') }}
+          </mat-chip-option>
+          @for (category of categories.value(); track category.id) {
+            <mat-chip-option
+              class="pos-chip-option"
+              [selected]="selectedCategoryIds().includes(category.id)"
+              [style.--pos-chip-color]="category.color"
+              (selectionChange)="selectCategory(category.id, $event.selected)"
+            >
+              <mat-icon matChipTrailingIcon>{{ category.icon }}</mat-icon>
+              <span>{{ category.name }}</span>
+            </mat-chip-option>
+          }
+        </mat-chip-set>
+      }
+
+      @if (products.isLoading() && products.value().length === 0) {
+        <div class="flex min-h-32 items-center justify-center" role="status">
+          <mat-progress-spinner
+            mode="indeterminate"
+            diameter="36"
+            [attr.aria-label]="i18n.t('console.orders.loadingProducts')"
+          />
+        </div>
+      } @else if (products.error()) {
+        <div
+          class="rounded-panel p-panel border-outline-variant border"
+          role="alert"
+        >
+          <p class="text-on-surface m-0 text-sm">
+            {{ i18n.t('console.orders.productsFailed') }}
+          </p>
+          <button
+            type="button"
+            matButton="outlined"
+            class="mt-2"
+            [disabled]="products.isLoading()"
+            (click)="products.reload()"
+          >
+            {{ i18n.t('console.common.retry') }}
+          </button>
+        </div>
+      } @else if (visibleProducts().length === 0) {
+        <p class="text-on-surface-variant m-0 text-sm" role="status">
+          {{ i18n.t('console.orders.noProducts') }}
+        </p>
+      } @else {
+        @if (products.isLoading()) {
+          <p
+            role="status"
+            aria-live="polite"
+            class="text-on-surface-variant m-0 text-sm"
+          >
+            {{ i18n.t('console.orders.loadingProducts') }}
+          </p>
+        }
+        <div
+          class="gap-gap grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3"
+          [attr.aria-label]="i18n.t('console.orders.productCatalog')"
+        >
+          @for (
+            product of visibleProducts();
+            track product.id;
+            let i = $index
+          ) {
+            <mat-card
+              appearance="outlined"
+              posInteractiveCard
+              [posCascadeItem]="i"
+              [posTone]="'kaya'"
+              class="new-order-product-card group rounded-card! min-h-64 cursor-pointer overflow-hidden"
+              role="button"
+              [attr.aria-label]="
+                i18n.t('console.orders.addProduct', {
+                  name: product.name,
+                  price: i18n.formatCurrency(product.price) ?? product.price,
+                })
+              "
+              [attr.aria-disabled]="!canAddProduct(product)"
+              [tabindex]="canAddProduct(product) ? 0 : -1"
+              [matRippleDisabled]="!canAddProduct(product)"
+              matRipple
+              (click)="addProduct(product)"
+              (keydown.enter)="addProduct(product)"
+              (keydown.space)="$event.preventDefault(); addProduct(product)"
+            >
+              <div class="new-order-product-visual relative">
+                @if (product.imageUrl || product.imagePath; as image) {
+                  <img
+                    [src]="image"
+                    [alt]="product.name"
+                    loading="lazy"
+                    class="size-full object-cover transition-transform duration-200 group-hover:scale-105"
+                  />
+                } @else {
+                  <div class="flex size-full items-center justify-center">
+                    <mat-icon class="new-order-product-icon">
+                      {{ categoryIcon(product) }}
+                    </mat-icon>
+                  </div>
+                }
+                <div class="new-order-product-scrim absolute inset-0"></div>
+                <span
+                  class="absolute right-3 bottom-3 left-3 font-mono text-lg font-bold text-white"
+                >
+                  {{ product.price | posCurrency }}
+                </span>
+              </div>
+              <div
+                class="gap-gap p-card flex min-h-28 flex-col justify-between"
+              >
+                <div class="min-w-0">
+                  <h2
+                    class="font-display text-on-surface group-hover:text-primary m-0 truncate text-base font-bold"
+                  >
+                    {{ product.name }}
+                  </h2>
+                  @if (categoryName(product); as category) {
+                    <p
+                      class="text-on-surface-variant mt-1 mb-0 truncate text-xs"
+                    >
+                      {{ category }}
+                    </p>
+                  }
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span
+                    class="font-mono text-xs font-semibold"
+                    [posTone]="product.stock > 0 ? 'yasha' : 'dagon'"
+                  >
+                    @if (product.stock > 0) {
+                      {{ i18n.formatNumber(product.stock) }}
+                      {{ i18n.t('console.products.inStock') }}
+                    } @else {
+                      {{ i18n.t('console.orders.outOfStock') }}
+                    }
+                  </span>
+                  <mat-icon class="text-primary" aria-hidden="true">
+                    {{ canAddProduct(product) ? 'add_shopping_cart' : 'check' }}
+                  </mat-icon>
+                </div>
+              </div>
+            </mat-card>
+          }
+        </div>
+      }
+    </section>
+  </section>
+</div>

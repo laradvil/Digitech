@@ -16,6 +16,21 @@
 - Keep components focused, lazy where established by the feature architecture, and provider-neutral at repository boundaries.
 - Reuse existing feature, UI, domain, and data-access abstractions before introducing new ones.
 - Preserve mobile-first responsive behavior, keyboard navigation, visible focus, accessibility announcements, and reduced-motion support.
+- Angular Material is the binding default for interactive and focusable UI. Use Material for buttons, icon buttons, inputs, text areas, selects, checkboxes, toggles, radio controls, date pickers, menus, paginators, tabs, expansion panels, progress indicators, snackbars, and dialogs.
+- Native HTML controls may only be used for a specific browser primitive that Material cannot express cleanly, or as an implementation detail inside an existing Material control. Do not implement an equivalent standalone native control or substitute native controls for Material form-field infrastructure.
+- Use `matFormField`/`matInput` for text, number, search, and quantity fields; `mat-checkbox` for binary attestations and verification; `mat-select` or `mat-radio-button` for Material selection controls; and `matButton`/`matIconButton` for actions.
+- Keep Tailwind CSS for layout, spacing, typography, sizing, responsive behavior, and density utilities. Do not reproduce Material control styling with raw borders, shadows, focus rings, or custom native control states.
+- Dialog and overlay behavior must use Angular Material `MatDialog`; route pages must use Angular routing and must not be replaced with an ad-hoc overlay.
+
+### Angular Material Component Baseline
+
+- Every new or replaced interactive screen must declare and use the specific Material modules it needs in its standalone imports.
+- Material form fields must use stable labels and Angular signal forms or reactive forms for validation state.
+- Material checkboxes and radio controls must expose visible labels and remain keyboard operable.
+- Material date pickers, menus, paginator, tabs, and expansion panels must preserve their Material keyboard and screen-reader behavior.
+- Loading states must use `mat-progress-spinner`, `mat-progress-bar`, or established shared loading primitives instead of custom interactive controls.
+- Custom CSS may adjust geometry or overlay integration, but must not override control semantics or replace Material focus, hover, ripple, disabled, or validation behavior.
+- New Material controls must remain compatible with compact/loose density, visible focus, reduced motion, and the existing `--pos-*` and `--mat-sys-*` token system.
 
 ### Tailwind CSS
 
@@ -46,6 +61,25 @@
 - Reuse shared directives such as `PosToneDirective`, `PosCyberSurfaceDirective`, `PosInteractiveCardDirective`, and `PosCascadeItemDirective` for recurring design behavior.
 - Preserve the existing Steam Big Picture/cyberpunk terminal visual direction and do not scatter raw brand or status colors.
 - Keep custom CSS scoped and limited to genuinely specialized behavior.
+
+### Routed New Order Flow
+
+- The cashier New Order workflow is a routed feature page at `/terminal/orders/new`, not the default Orders-page modal entry.
+- The Orders-page **New order** action must navigate to the routed page through Angular Router.
+- Keep existing dialogs for narrowly scoped confirmation, payment, and receipt workflows. They must not become the New Order page shell.
+- The routed page must own cart, customer, discount, validation, pending-order save, and draft-discard state. It must not initiate payment or order cancellation.
+- Creating an order always saves it as `PENDING` and returns the cashier to the pending/active Orders list, where the new order is discoverable.
+- Payment and order cancellation may only be initiated from the pending/active Orders list. Do not expose either action in the New Order flow or on paid/canceled order views.
+- If payment is canceled or fails, the order remains pending and the cashier returns to or stays on the pending/active list to retry.
+- The route remains inside the existing `CASHIER`-guarded Orders feature and must not introduce a separate role or repository boundary.
+- Navigation, browser refresh, route leave, and discard behavior must preserve or deliberately clear the draft according to the approved Phase 9B checklist.
+- Present eligible products as touch-friendly cards with an obvious add-to-cart action and Angular Material ripple feedback. Cards/actions must remain keyboard accessible.
+- Provide category filters as selectable capsules, following the active Products page's Material chip pattern, with a suitable small-screen layout. Selecting any specific category deselects **All categories**; selecting **All categories** clears specific filters.
+- Use a Material expansion panel for the cart. It starts expanded on desktop and collapsed on mobile; its header shows the current total cart-item quantity aligned to the trailing/right side.
+- On mobile, place the cart panel before product search and results so the cart is immediately available at the top of the page.
+- Keep order totals visible outside the expandable cart contents, and keep the Cancel and Save as Pending actions available near the top of the page.
+- Pair each quantity input with accessible Material decrement/increment buttons positioned side by side next to the field. Respect minimum quantity and current product stock when enabling or applying those controls.
+- Preserve the Steam Big Picture feel through generous touch targets and density-aware spacing, and the cyberpunk feel through shared semantic accents and restrained token-based glow. Do not introduce raw brand colors or unbounded glow effects.
 
 ## Image Upload Contract
 

@@ -9,6 +9,7 @@ import type {
 } from '@lib/shared-domain';
 
 export abstract class ProductCategoryRepo {
+  abstract listOrderable(opts?: RepoRequestOptions): Promise<ProductCategory[]>;
   abstract list(
     query: ProductCategoryQuery,
     opts?: RepoRequestOptions,

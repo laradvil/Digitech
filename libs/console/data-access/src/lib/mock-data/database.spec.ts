@@ -46,6 +46,17 @@ describe('MockDatabase query semantics', () => {
     ).not.toContain(product.id);
   });
 
+  it('lists only assigned active categories for cashier order filters', () => {
+    const db = new MockDatabase(loadSeed());
+    const cashier = db.users.find((user) => user.role === 'CASHIER')!;
+    const owner = db.users.find((user) => user.role === 'OWNER')!;
+    const orderableCategories = db.listOrderableProductCategories(cashier);
+
+    expect(orderableCategories.length).toBeGreaterThan(0);
+    expect(orderableCategories.every((category) => category.active)).toBe(true);
+    expect(() => db.listOrderableProductCategories(owner)).toThrow();
+  });
+
   it('filters, sorts, and slices orders while reporting the filtered total', () => {
     const db = new MockDatabase(loadSeed());
     const seedQuery = {
@@ -116,6 +127,54 @@ describe('MockDatabase query semantics', () => {
       'is no longer available',
     );
     expect(db.orders).toHaveLength(initialOrderCount);
+  });
+
+  it('rejects cart quantities above stock across duplicate lines', () => {
+    const db = new MockDatabase(loadSeed());
+    const cashier = db.users.find((user) => user.role === 'CASHIER')!;
+    const product = db.products.find((item) => item.isActive)!;
+    product.stock = 1;
+    const initialOrderCount = db.orders.length;
+
+    expect(() =>
+      db.createPendingOrder(
+        {
+          items: [1, 2].map(() => ({
+            productId: product.id,
+            name: product.name,
+            unitPrice: product.price,
+            quantity: 1,
+            subtotal: product.price,
+          })),
+        },
+        cashier,
+      ),
+    ).toThrow('stock changed');
+    expect(db.orders).toHaveLength(initialOrderCount);
+  });
+
+  it('rejects item notes longer than the shared order-item contract', () => {
+    const db = new MockDatabase(loadSeed());
+    const cashier = db.users.find((user) => user.role === 'CASHIER')!;
+    const product = db.products.find((item) => item.isActive)!;
+
+    expect(() =>
+      db.createPendingOrder(
+        {
+          items: [
+            {
+              productId: product.id,
+              name: product.name,
+              unitPrice: product.price,
+              quantity: 1,
+              subtotal: product.price,
+              note: 'x'.repeat(181),
+            },
+          ],
+        },
+        cashier,
+      ),
+    ).toThrow('Validation failed');
   });
 
   it('allows only cashiers to read and create orders', () => {

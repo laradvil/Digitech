@@ -17,6 +17,18 @@ export default defineConfig({
       '@lib/console-feature-orders': fileURLToPath(
         new URL('./libs/console/feature/orders/src/index.ts', import.meta.url),
       ),
+      '@lib/console-ui-confirmation-dialog': fileURLToPath(
+        new URL(
+          './libs/console/ui/confirmation-dialog/src/index.ts',
+          import.meta.url,
+        ),
+      ),
+      '@lib/console-ui-dialog-shell': fileURLToPath(
+        new URL('./libs/console/ui/dialog-shell/src/index.ts', import.meta.url),
+      ),
+      '@lib/console-ui-simple-tabs': fileURLToPath(
+        new URL('./libs/console/ui/simple-tabs/src/index.ts', import.meta.url),
+      ),
       '@lib/console-feature-product-categories': fileURLToPath(
         new URL(
           './libs/console/feature/product-categories/src/index.ts',
@@ -49,6 +61,9 @@ export default defineConfig({
       ),
       '@lib/shared-domain': fileURLToPath(
         new URL('./libs/shared/domain/src/index.ts', import.meta.url),
+      ),
+      '@lib/shared-ui': fileURLToPath(
+        new URL('./libs/shared/ui/src/index.ts', import.meta.url),
       ),
       '@lib/shared-utils': fileURLToPath(
         new URL('./libs/shared/utils/src/index.ts', import.meta.url),
