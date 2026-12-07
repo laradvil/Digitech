@@ -2,6 +2,16 @@
   "title": "Settings",
   "subtitle": "Personalize display density, cyberpunk accents, locale, and terminal behavior.",
   "tag": "SYSTEM // PREFERENCES",
+  "categories": {
+    "navigationLabel": "Settings categories",
+    "general": "General",
+    "uiUx": "UI/UX",
+    "widgets": "Widgets",
+    "access": "Access",
+    "translation": "Translation"
+  },
+  "accessManagementComingSoon": "Workspace role and permission management will be available here in a future update.",
+  "translationEditorComingSoon": "The ADMIN-only editor for this app's translation catalogs is planned for a future update.",
   "storeCurrency": "Store currency",
   "appearance": "Appearance",
   "layoutDensity": "Layout density",

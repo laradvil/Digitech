@@ -95,9 +95,7 @@ export class OrdersPage {
   readonly todayOnly = computed(
     () => this.canReadOrders() && !this.canFilterAnyDate(),
   );
-  readonly canModifyOrders = computed(() =>
-    this.access.can('orders.write'),
-  );
+  readonly canModifyOrders = computed(() => this.access.can('orders.write'));
   readonly isReadOnly = computed(() => !this.canModifyOrders());
   readonly canCreateOrders = this.canModifyOrders;
   readonly bp = inject(BreakpointService);
@@ -111,7 +109,7 @@ export class OrdersPage {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly viewLayout = signal<ViewLayout>('grid');
-  readonly tabOptions: TabOptions = [
+  readonly tabOptions: TabOptions<ViewLayout> = [
     {
       label: this.i18n.t('console.common.grid'),
       value: 'grid',
@@ -523,9 +521,7 @@ export class OrdersPage {
   }
 
   private syncStoreQuery(overrides: Partial<OrderQuery> = {}): void {
-    const dateFilterMode = this.todayOnly()
-      ? 'today'
-      : this.dateFilterMode();
+    const dateFilterMode = this.todayOnly() ? 'today' : this.dateFilterMode();
     const selectedDate = this.todayOnly()
       ? getTodayString()
       : this.selectedDate();

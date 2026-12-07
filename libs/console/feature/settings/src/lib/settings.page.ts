@@ -6,6 +6,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTooltip } from '@angular/material/tooltip';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import {
+  BreakpointService,
   ACCENT_PRESETS,
   AccentPresetId,
   AppCurrencyCode,
@@ -19,6 +20,8 @@ import {
   ThemeSeedRole,
   ThemeService,
 } from '@lib/console-core';
+import { RoleAccessService } from '@lib/console-data-access';
+import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
 import {
   PageHeader,
   PosCyberSurfaceDirective,
@@ -34,6 +37,13 @@ interface AccentRoleOption {
   readonly defaultHexDark: string;
   readonly defaultHexLight: string;
 }
+
+type SettingsCategory =
+  | 'general'
+  | 'ui-ux'
+  | 'widgets'
+  | 'access'
+  | 'translation';
 
 const ACCENT_ROLE_OPTIONS: readonly AccentRoleOption[] = [
   {
@@ -94,12 +104,15 @@ const ACCENT_ROLE_OPTIONS: readonly AccentRoleOption[] = [
     PageHeader,
     PosCyberSurfaceDirective,
     PosToneDirective,
+    SimpleTabs,
     StatusBadge,
     TranslocoDirective,
   ],
 })
 export class SettingsPage {
   private readonly notify = inject(NotificationService);
+  protected readonly breakpoint = inject(BreakpointService);
+  protected readonly access = inject(RoleAccessService);
   protected readonly theme = inject(ThemeService);
   protected readonly lockscreen = inject(LockScreenService);
   protected readonly i18n = inject(LocalizationService);
@@ -107,6 +120,61 @@ export class SettingsPage {
   protected readonly inactivityTimeout = signal(
     Number(localStorage.getItem('console.inactivityTimeoutMinutes')) || 15,
   );
+  protected readonly activeCategory = signal<SettingsCategory>('general');
+  protected readonly canEditTranslations = computed(
+    () => this.access.role() === 'ADMIN',
+  );
+
+  protected readonly settingsCategories = computed<
+    TabOptions<SettingsCategory>
+  >(() => {
+    const categories: TabOptions<SettingsCategory>[number][] = [
+      {
+        label: this.i18n.t('settings.categories.general'),
+        icon: 'settings',
+        value: 'general',
+      },
+      {
+        label: this.i18n.t('settings.categories.uiUx'),
+        icon: 'palette',
+        value: 'ui-ux',
+      },
+      {
+        label: this.i18n.t('settings.categories.widgets'),
+        icon: 'widgets',
+        value: 'widgets',
+      },
+    ];
+
+    if (this.access.can('catalog.manage')) {
+      categories.push({
+        label: this.i18n.t('settings.categories.access'),
+        icon: 'admin_panel_settings',
+        value: 'access',
+      });
+    }
+
+    if (this.canEditTranslations()) {
+      categories.push({
+        label: this.i18n.t('settings.categories.translation'),
+        icon: 'translate',
+        value: 'translation',
+      });
+    }
+
+    return categories;
+  });
+
+  protected readonly visibleCategory = computed(() => {
+    const category = this.activeCategory();
+    if (
+      (category === 'access' && !this.access.can('catalog.manage')) ||
+      (category === 'translation' && !this.canEditTranslations())
+    ) {
+      return 'general';
+    }
+    return category;
+  });
 
   protected readonly accentPresets = Object.values(ACCENT_PRESETS);
   protected readonly accentRoles = ACCENT_ROLE_OPTIONS;

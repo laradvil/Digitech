@@ -2,6 +2,16 @@
   "title": "Pengaturan",
   "subtitle": "Atur kepadatan tampilan, aksen cyberpunk, bahasa, dan perilaku terminal.",
   "tag": "SISTEM // PREFERENSI",
+  "categories": {
+    "navigationLabel": "Kategori pengaturan",
+    "general": "Umum",
+    "uiUx": "UI/UX",
+    "widgets": "Widget",
+    "access": "Akses",
+    "translation": "Terjemahan"
+  },
+  "accessManagementComingSoon": "Pengelolaan peran dan izin workspace akan tersedia di sini pada pembaruan mendatang.",
+  "translationEditorComingSoon": "Editor khusus ADMIN untuk katalog terjemahan aplikasi ini direncanakan pada pembaruan mendatang.",
   "storeCurrency": "Mata uang toko",
   "appearance": "Tampilan",
   "layoutDensity": "Kepadatan tata letak",

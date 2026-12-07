@@ -62,7 +62,7 @@
 - Access administration must be limited to authorized workspace administrators, prevent self-escalation and removal of the last authorized administrator, and record role/grant changes. Define the concrete approval and audit model in Phase 10.
 - Preserve cashier order ownership as an object-level data boundary even when roles and grants are configurable. Seed the current CASHIER/ADMIN/OWNER access matrix, including Today-only cashier Orders access and separate image reading/management, while explicitly identifying non-overridable invariants.
 - Widgets are resources with explicit eligibility grants. A user may select only widgets they can access; widget selections and associated user-specific state must belong to that user, and losing a grant must block both rendering and data access.
-- Personal Settings (General, UI/UX, Widgets, and Translation) remain available to every role. Workspace Access and workspace-wide configuration are restricted to authorized ADMIN/OWNER identities. Language/locale preferences are personal; translation catalogs remain code-managed unless separately approved.
+- Personal Settings (General, UI/UX, and Widgets) remain available to every role. Language and currency preferences are personal and belong to General. Workspace Access is restricted to authorized ADMIN/OWNER identities. The Translation category edits the current app's catalogs and is restricted to ADMIN; enforce this at trusted repository/provider boundaries, not only in the UI.
 - Persist role/resource/action grants as required by the approved Phase 10 dynamic access model. Do not allow arbitrary client-defined resources or actions unless explicitly approved; define the supported catalog and grant model as part of the contract.
 
 ## Design System

@@ -80,7 +80,7 @@ export class ProductsPage {
   readonly dialog = inject(MatDialog);
   readonly viewLayout = signal<ViewLayout>('grid');
 
-  readonly tabOptions = computed<TabOptions>(() => [
+  readonly tabOptions = computed<TabOptions<ViewLayout>>(() => [
     {
       label: this.i18n.t('console.common.grid'),
       value: 'grid',

@@ -75,7 +75,7 @@ export class ProductCategoriesPage {
 
   readonly totalItems = this.store.total;
 
-  readonly tabOptions = computed<TabOptions>(() => [
+  readonly tabOptions = computed<TabOptions<ViewLayout>>(() => [
     {
       label: this.i18n.t('console.common.grid'),
       value: 'grid',

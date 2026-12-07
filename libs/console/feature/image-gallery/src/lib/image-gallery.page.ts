@@ -143,7 +143,7 @@ export class ImageGalleryPage {
   readonly isUpdatingImageTags = signal(false);
   readonly search = signal('');
   readonly layout = signal<ViewLayout>('grid');
-  readonly layoutOptions = computed<TabOptions>(() => [
+  readonly layoutOptions = computed<TabOptions<ViewLayout>>(() => [
     {
       label: this.i18n.t('console.gallery.grid'),
       value: 'grid',

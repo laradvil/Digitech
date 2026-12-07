@@ -148,16 +148,16 @@ The product detail dialog coordinates product, category, preset, confirmation, a
 - route-transition enablement;
 - lock-screen controls.
 
-Current Settings are personal preferences and remain available to every role.
+Current personal preferences remain available to every role. Language and currency selection belongs to General.
 Phase 10 will organize Settings into five categories:
 
-| Category    | Scope and access                                                                                        |
-| ----------- | ------------------------------------------------------------------------------------------------------- |
-| General     | Personal preferences, available to every user                                                           |
-| UI/UX       | Personal appearance and interaction preferences, available to every user                                |
-| Widgets     | Per-user widget selection and layout, limited to widgets the user is authorized to access               |
-| Access      | Workspace role assignments and resource/action grants, limited to authorized ADMIN/OWNER users          |
-| Translation | Personal language/locale preferences, available to every user; translation catalogs remain code-managed |
+| Category    | Scope and access                                                                                      |
+| ----------- | ----------------------------------------------------------------------------------------------------- |
+| General     | Personal preferences, including language and currency, available to every user                        |
+| UI/UX       | Personal appearance and interaction preferences, available to every user                              |
+| Widgets     | Per-user widget selection and layout, limited to widgets the user is authorized to access             |
+| Access      | Workspace role assignments and resource/action grants, limited to authorized ADMIN/OWNER users        |
+| Translation | Edit the current app's translation catalogs; ADMIN-only. The editor is planned and not yet available. |
 
 ### Authorization
 

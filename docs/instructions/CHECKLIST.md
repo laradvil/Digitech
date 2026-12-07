@@ -352,7 +352,7 @@ cancellation are initiated only from the pending/active Orders list.
 
 Replace the fixed role-to-capability map with provider-neutral, data-backed role/resource/action authorization. Keep implementation mock-first; production repositories and Firebase enforcement remain in Phases 11 and 12.
 
-- [ ] Define category boundaries and access scope: General, UI/UX, Widgets, and Translation are personal; Access is workspace-wide and ADMIN/OWNER-only
+- [x] Define category boundaries and access scope: General, UI/UX, and Widgets are personal; Access is workspace-wide and ADMIN/OWNER-only; Translation edits app catalogs and is ADMIN-only
 - [ ] Decide whether roles and assignments are global or workspace-scoped, which built-in roles are editable, and whether custom roles are supported
 - [ ] Define the supported resource/action catalog, grant precedence and deny-by-default behavior; decide which system rules cannot be overridden
 - [ ] Define safe access administration: who can grant/revoke roles and permissions, prevent self-escalation and loss of the last authorized administrator, and record access changes
@@ -365,10 +365,11 @@ Replace the fixed role-to-capability map with provider-neutral, data-backed role
 - [ ] Replace static-only authorization checks with a shared evaluator consumed by `RoleAccessService`, `*posAccessFor`, route guards, navigation, stores, and repository boundaries
 - [ ] Enforce default-deny checks and actor revalidation in mock repositories; preserve cashier order assignment and image read/manage boundaries
 - [ ] Build the workspace Access category for authorized ADMIN/OWNER users to create/edit/archive supported roles, assign users, and configure grants over the resource/action catalog
-- [ ] Split Settings into General, UI/UX, Widgets, Access, and Translation categories with responsive, keyboard-accessible navigation
+- [x] Split Settings into General, UI/UX, Widgets, Access, and Translation categories with responsive, keyboard-accessible navigation
 - [ ] Persist General and UI/UX preferences per user and migrate existing appearance, density, accent, currency, and transition settings without cross-user leakage
 - [ ] Let users configure only their own eligible lock-screen widgets; enforce widget grants at both the UI and data-access boundary
-- [ ] Keep language/locale selection personal and available to every role; keep translation catalogs code-managed unless separately approved
+- [x] Keep language and currency selection personal, available to every role, and under General
+- [ ] Build an ADMIN-only Translation editor for the current app's catalogs and enforce authorization at the trusted data boundary
 - [ ] Test role/grant evaluation, unauthorized and self-escalating changes, role migration, per-user preference isolation, widget grant/revocation, cashier ownership, image access, and category navigation
 
 **Dependencies:** settle policy and scope decisions before schemas; finish schemas and repository contracts before the mock evaluator; complete the evaluator before Access UI and widget eligibility; then migrate settings and run integration/regression checks.
