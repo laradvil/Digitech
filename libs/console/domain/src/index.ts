@@ -33,7 +33,7 @@ export interface ImagePickerDialogData {
   readonly images: readonly ImagePreset[];
 }
 
-export type ActiveOrderSort = 'time-desc' | 'time-asc' | 'status';
+export type ActiveOrderSort = 'time-desc' | 'time-asc';
 
 export type DateFilterMode =
   | 'today'

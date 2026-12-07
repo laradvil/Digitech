@@ -50,8 +50,6 @@ export class OrdersToolbar {
 
   protected readonly activeOrderSortLabel = computed(() => {
     switch (this.activeOrderSort()) {
-      case 'status':
-        return this.i18n.t('console.orders.pendingFirst');
       case 'time-asc':
         return this.i18n.t('console.orders.oldestFirst');
       default:

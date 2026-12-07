@@ -60,9 +60,9 @@
         (click)="openNewOrder()"
       >
         <mat-icon>add</mat-icon>
-        <span class="font-mono text-nowrap">{{
-          i18n.t('console.orders.newOrder')
-        }}</span>
+        <span class="font-mono text-nowrap">
+          {{ i18n.t('console.orders.newOrder') }}
+        </span>
       </button>
     </div>
   </pos-page-header>
@@ -112,10 +112,7 @@
     (sortChange)="setActiveOrderSort($event)"
   />
 
-  <section
-    class="gap-gap flex flex-col"
-    [attr.aria-busy]="queueLoading()"
-  >
+  <section class="gap-gap flex flex-col" [attr.aria-busy]="queueLoading()">
     @if (store.resource.isLoading() && !store.resource.hasValue()) {
       <pos-loading-state
         [variant]="viewLayout() === 'grid' ? 'cards' : 'rows'"

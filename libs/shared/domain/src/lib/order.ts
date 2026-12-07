@@ -59,7 +59,7 @@ export const OrderSchema = z
 export type Order = z.infer<typeof OrderSchema>;
 
 export const OrderSortSchema = z
-  .enum(['time-desc', 'time-asc', 'status', 'createdAt'])
+  .enum(['time-desc', 'time-asc', 'createdAt'])
   .default('time-desc');
 
 export type OrderSort = z.infer<typeof OrderSortSchema>;

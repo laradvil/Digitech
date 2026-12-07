@@ -8,7 +8,6 @@ import {
   OrderQuery,
   OrderQuerySchema,
   OrderStats,
-  OrderStatus,
   PaginatedOrder,
   Product,
   UpdateOrdersStatus,
@@ -19,12 +18,6 @@ import { ObjectUtil } from '@lib/shared-utils';
 
 import { MockStoreContext } from './mock-store-context';
 import { paginate } from './paginate';
-
-const STATUS_RANK: Record<OrderStatus, number> = {
-  PENDING: 0,
-  PAID: 1,
-  CANCELED: 2,
-};
 
 export class MockOrdersCollection {
   constructor(
@@ -216,10 +209,6 @@ export class MockOrdersCollection {
     return [...list].sort((a, b) => {
       if (sort === 'time-asc') {
         return Date.parse(a.createdAt) - Date.parse(b.createdAt);
-      }
-      if (sort === 'status') {
-        const rankDiff = STATUS_RANK[a.status] - STATUS_RANK[b.status];
-        if (rankDiff !== 0) return rankDiff;
       }
       return Date.parse(b.createdAt) - Date.parse(a.createdAt);
     });

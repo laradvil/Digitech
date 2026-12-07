@@ -227,16 +227,6 @@
           <mat-icon>north</mat-icon>
           <span>{{ i18n.t('console.orders.oldestFirst') }}</span>
         </button>
-        <button
-          mat-menu-item
-          role="menuitemradio"
-          [attr.aria-checked]="activeOrderSort() === 'status'"
-          [class.active-menu-option]="activeOrderSort() === 'status'"
-          (click)="sortChange.emit('status')"
-        >
-          <mat-icon>sort_by_alpha</mat-icon>
-          <span>{{ i18n.t('console.orders.pendingFirst') }}</span>
-        </button>
       </mat-menu>
     </div>
   }
