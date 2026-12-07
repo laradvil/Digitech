@@ -428,11 +428,11 @@ Priority order: **P0** settles account, credential, and authorization policy; **
 
 ### Phase 10F — PIN activation, sign-in, and lock-screen experience (P1)
 
-- [ ] Remove the unauthenticated public `signUp` (`createCashier`) form and the open mock-user dropdown from `/lock`, replacing public sign-in with `handle`/`email` + exact 6-digit numeric PIN authentication under the anti-enumeration policy
-- [ ] Let a `PENDING_ACTIVATION` user prove account ownership with the 24h activation code and enroll a 6-digit PIN; transition to `ACTIVE` only after successful enrollment
-- [ ] Add public PIN sign-in with active-workspace resolution (`ws-default` for `ADMIN`, owning workspace for workspace users, rejecting `PENDING_ACTIVATION` or `SUSPENDED` users), localized validation, generic failure states, 5-attempt/5-minute cooldown feedback, and capability-driven default workspace routing (`orders:read` → `/terminal/orders`, else `catalog:manage` → `/terminal/products`, else `settings:access` → `/terminal/settings`)
-- [ ] Require the active user's 6-digit PIN to unlock an in-session lock; preserve that user's active workspace, role, and session state without switching accounts, while providing an explicit **"Sign out `<user>`"** escape hatch on abandoned terminals (safely handling unsaved `/terminal/orders/new` drafts)
-- [ ] Integrate PIN reauthentication with manual and personal inactivity locks, stop `Shell`'s inactivity timer from locking while signed out, keep user-enabled `activeOrders` and `shiftSummary` widgets visible during in-session locks (while hidden when signed out), and apply fixed safe guest defaults on `/lock` when signed out
+- [x] Remove the unauthenticated public `signUp` (`createCashier`) form and the open mock-user dropdown from `/lock`, replacing public sign-in with `handle`/`email` + exact 6-digit numeric PIN authentication under the anti-enumeration policy
+- [x] Let a `PENDING_ACTIVATION` user prove account ownership with the 24h activation code and enroll a 6-digit PIN; transition to `ACTIVE` only after successful enrollment
+- [x] Add public PIN sign-in with active-workspace resolution (`ws-default` for `ADMIN`, owning workspace for workspace users, rejecting `PENDING_ACTIVATION` or `SUSPENDED` users), localized validation, generic failure states, 5-attempt/5-minute cooldown feedback, and capability-driven default workspace routing (`orders:read` → `/terminal/orders`, else `catalog:manage` → `/terminal/products`, else `settings:access` → `/terminal/settings`)
+- [x] Require the active user's 6-digit PIN to unlock an in-session lock; preserve that user's active workspace, role, and session state without switching accounts, while providing an explicit **"Sign out `<user>`"** escape hatch on abandoned terminals (safely handling unsaved `/terminal/orders/new` drafts)
+- [x] Integrate PIN reauthentication with manual and personal inactivity locks, stop `Shell`'s inactivity timer from locking while signed out, keep user-enabled `activeOrders` and `shiftSummary` widgets visible during in-session locks (while hidden when signed out), and apply fixed safe guest defaults on `/lock` when signed out
 
 **Depends on:** Phase 10D; activation and reset controls must use the authorized Users workflow from Phase 10E.
 

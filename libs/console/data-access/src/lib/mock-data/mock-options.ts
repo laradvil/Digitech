@@ -10,7 +10,7 @@ export interface MockOptions {
   persistDb: boolean;
   /** Signed-in user at startup, or null to start as a guest. */
   initialUserId: Id | null;
-  /** Remember the signed-in mock user across page reloads (localStorage). */
+  /** Remember identity across reloads; a restored session remains locked until PIN reauthentication. */
   persistUser: boolean;
 }
 

@@ -41,13 +41,23 @@
     "queueEmptyDescription": "Tidak ada pesanan aktif saat ini"
   },
   "auth": {
-    "mockUser": "Pengguna mock",
+    "panelLabel": "Masuk atau buka kunci kasir",
+    "identifier": "Nama pengguna atau email",
+    "pin": "PIN 6 digit",
+    "pinFormatError": "Masukkan tepat 6 angka.",
+    "identifierError": "Masukkan nama pengguna atau alamat email.",
+    "createPin": "Buat PIN 6 digit",
+    "activationCode": "Kode aktivasi",
+    "activationCodeError": "Masukkan kode aktivasi yang valid.",
+    "activateAccount": "Aktifkan akun",
+    "finishActivation": "Aktifkan dan masuk",
+    "backToSignIn": "Kembali ke halaman masuk",
     "signOut": "Keluar",
-    "signUp": "Daftar",
-    "useExistingUser": "Gunakan pengguna yang ada",
-    "mockHandle": "Nama pengguna mock",
-    "createCashier": "Buat akun kasir",
-    "createError": "Akun mock tidak dapat dibuat."
+    "unlockAs": "Membuka kunci sebagai {{name}}",
+    "signOutAs": "Keluar dari {{name}}",
+    "invalidCredentials": "Tidak dapat masuk. Periksa data Anda lalu coba lagi.",
+    "activationFailed": "Tidak dapat mengaktifkan akun ini. Periksa data Anda lalu coba lagi.",
+    "cooldown": "Terlalu banyak PIN yang salah. Coba lagi dalam 5 menit."
   },
   "profile": {
     "accountOptions": "Opsi akun",

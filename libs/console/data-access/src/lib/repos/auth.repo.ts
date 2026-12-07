@@ -32,12 +32,17 @@ export type SessionInvalidationReason =
 export abstract class AuthRepo {
   /** Null = signed out (guest). */
   abstract readonly currentUser: Signal<User | null>;
+  /** True when a remembered mock identity was restored but still needs PIN reauthentication. */
+  abstract readonly requiresReauthentication: Signal<boolean>;
   /** Resolved active workspace ID (`ws-default` for global ADMIN, owning workspace otherwise, null when signed out). */
   abstract readonly activeWorkspaceId: Signal<WorkspaceId | null>;
   /** Monotonic revision bumped when session, role assignment, or grants change. */
   abstract readonly sessionRevision: Signal<number>;
 
-  /** @deprecated Legacy mock user-id sign-in; replaced by signInWithPin in Phase 10F. */
+  /**
+   * @deprecated Legacy compatibility entry point; implementations must reject
+   * ID-only sign-in.
+   */
   abstract signIn(userId: Id): Promise<void>;
   abstract signInWithPin(input: PinSignInInput): Promise<AuthSessionResult>;
   abstract activateWithPin(

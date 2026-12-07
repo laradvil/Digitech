@@ -10,7 +10,7 @@ export const routes: Routes = [
       provideConsoleData({
         mode: 'mock',
         latencyMs: 250,
-        initialUserId: 'u-owner-1',
+        initialUserId: null,
       }),
     ],
     children: [

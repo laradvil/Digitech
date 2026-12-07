@@ -22,6 +22,7 @@ import { BreakpointService } from '@lib/console-core';
 import {
   AuthRepo,
   RoleAccessService,
+  UserPreferencesRepo,
 } from '@lib/console-data-access';
 import type { AccessPermission } from '@lib/shared-domain';
 import { ShellLoader, ShellLoaderService } from '@lib/shared-ui';
@@ -66,23 +67,33 @@ interface NavItem {
 export class Shell {
   readonly auth = inject(AuthRepo);
   readonly access = inject(RoleAccessService);
+  private readonly preferences = inject(UserPreferencesRepo);
   readonly breakpoint = inject(BreakpointService);
   readonly loaders = inject(ShellLoaderService);
   private readonly router = inject(Router);
 
-  readonly lockState = createShellLockState(this.auth.currentUser);
+  readonly lockState = createShellLockState(
+    this.auth.currentUser,
+    this.auth.requiresReauthentication,
+  );
   readonly sidenav = viewChild.required(MatSidenav);
 
   private lastActivityAt = Date.now();
   private readonly inactivityTimer = globalThis.setInterval(() => {
-    const stored = Number(
-      localStorage.getItem('console.inactivityTimeoutMinutes'),
-    );
-    const timeoutMinutes = Number.isFinite(stored) && stored > 0 ? stored : 15;
-    if (Date.now() - this.lastActivityAt >= timeoutMinutes * 60_000) {
-      this.lockState.lock();
-      this.lastActivityAt = Date.now();
-    }
+    const userId = this.auth.currentUser()?.id;
+    if (!userId || this.lockState.isLocked()) return;
+    void this.preferences
+      .getForCurrentUser()
+      .then((preferences) => {
+        if (this.auth.currentUser()?.id !== userId) return;
+        const timeoutMinutes =
+          preferences?.general.inactivityTimeoutMinutes ?? 15;
+        if (Date.now() - this.lastActivityAt >= timeoutMinutes * 60_000) {
+          this.lockState.lock();
+          this.lastActivityAt = Date.now();
+        }
+      })
+      .catch(() => undefined);
   }, 30_000);
 
   constructor() {

@@ -21,7 +21,11 @@ import {
   ThemeSeedRole,
   ThemeService,
 } from '@lib/console-core';
-import { RoleAccessService } from '@lib/console-data-access';
+import {
+  AuthRepo,
+  RoleAccessService,
+  UserPreferencesRepo,
+} from '@lib/console-data-access';
 import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
 import {
   PageHeader,
@@ -112,6 +116,8 @@ const ACCENT_ROLE_OPTIONS: readonly AccentRoleOption[] = [
 })
 export class SettingsPage {
   private readonly notify = inject(NotificationService);
+  private readonly auth = inject(AuthRepo);
+  private readonly preferences = inject(UserPreferencesRepo);
   protected readonly breakpoint = inject(BreakpointService);
   protected readonly access = inject(RoleAccessService);
   protected readonly theme = inject(ThemeService);
@@ -120,7 +126,7 @@ export class SettingsPage {
   protected readonly transitions = inject(RouteTransitionService);
   protected readonly smoothScroll = inject(SmoothScrollPreferenceService);
   protected readonly inactivityTimeout = signal(
-    Number(localStorage.getItem('console.inactivityTimeoutMinutes')) || 15,
+    15,
   );
   protected readonly activeCategory = signal<SettingsCategory>('general');
   protected readonly canEditTranslations = computed(() =>
@@ -186,6 +192,22 @@ export class SettingsPage {
       this.theme.accentPreset() !== 'default' ||
       Object.keys(this.theme.customAccents()).length > 0,
   );
+
+  constructor() {
+    const userId = this.auth.currentUser()?.id;
+    if (userId) {
+      void this.preferences
+        .getForCurrentUser()
+        .then((preferences) => {
+          if (this.auth.currentUser()?.id === userId && preferences) {
+            this.inactivityTimeout.set(
+              preferences.general.inactivityTimeoutMinutes,
+            );
+          }
+        })
+        .catch(() => undefined);
+    }
+  }
 
   protected onChange(mode: ThemeMode): void {
     this.theme.setMode(mode);
@@ -257,9 +279,16 @@ export class SettingsPage {
     );
   }
 
-  protected onInactivityTimeoutChange(minutes: number): void {
-    this.inactivityTimeout.set(minutes);
-    localStorage.setItem('console.inactivityTimeoutMinutes', String(minutes));
+  protected async onInactivityTimeoutChange(minutes: number): Promise<void> {
+    try {
+      await this.preferences.saveForCurrentUser({
+        general: { inactivityTimeoutMinutes: minutes },
+      });
+      this.inactivityTimeout.set(minutes);
+    } catch (error) {
+      this.notify.error(error);
+      return;
+    }
     this.notify.info(
       this.i18n.t('settings.inactivityChanged', {
         minutes: this.i18n.formatNumber(minutes) ?? minutes,

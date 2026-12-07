@@ -1,96 +1,184 @@
 <ng-container *transloco="let t; scope: 'shell'">
-  <div
-    class="fixed top-20 right-6 z-200 flex max-w-[calc(100vw-3rem)] flex-col items-end gap-2"
+  <section
+    class="bg-surface-container/40 border-outline-variant fixed top-20 right-4 z-200 flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-3 rounded-2xl border p-4 shadow-xl backdrop-blur-md sm:right-6"
+    [attr.aria-label]="t('shell.auth.panelLabel')"
   >
-    <div class="flex items-end gap-3">
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>{{ t('shell.auth.mockUser') }}</mat-label>
-        <mat-select
-          [value]="selectedUserId()"
-          [disabled]="unlocking()"
-          (selectionChange)="switchMockUser($event.value)"
-        >
-          @for (user of mockUsers; track user.id) {
-            <mat-option [value]="user.id">
-              {{ user.handle }} · {{ user.role }}
-            </mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-      @if (auth.currentUser()) {
-        <button
-          type="button"
-          matButton="outlined"
-          [disabled]="unlocking()"
-          (click)="signOut()"
-        >
-          {{ t('shell.auth.signOut') }}
-        </button>
-      }
-      @if (!auth.currentUser()) {
-        <button
-          type="button"
-          matButton="outlined"
-          [disabled]="unlocking()"
-          (click)="signUpMode.set(!signUpMode())"
-        >
-          {{
-            signUpMode()
-              ? t('shell.auth.useExistingUser')
-              : t('shell.auth.signUp')
-          }}
-        </button>
-      }
-    </div>
-    @if (signUpMode() && !auth.currentUser()) {
-      <form
-        class="bg-surface-container border-outline-variant flex max-w-sm items-end gap-2 rounded-2xl border p-3"
-        (submit)="signUp($event)"
+    @if (auth.currentUser(); as user) {
+      <p class="text-on-surface text-sm">
+        {{ t('shell.auth.unlockAs', { name: user.displayName || user.handle }) }}
+      </p>
+      <mat-form-field
+        appearance="outline"
+        subscriptSizing="dynamic"
+        class="w-full"
       >
+        <mat-label>{{ t('shell.auth.pin') }}</mat-label>
+        <input
+          matInput
+          type="password"
+          inputmode="numeric"
+          autocomplete="current-password"
+          maxlength="6"
+          pattern="[0-9]{6}"
+          [value]="pin()"
+          [disabled]="unlocking()"
+          (input)="pin.set($any($event.target).value); clearError()"
+        />
+        @if (hasPinError(pin())) {
+          <mat-error>{{ t('shell.auth.pinFormatError') }}</mat-error>
+        }
+      </mat-form-field>
+      <button
+        type="button"
+        matButton="outlined"
+        [disabled]="unlocking()"
+        (click)="signOut()"
+      >
+        {{ t('shell.auth.signOutAs', { name: user.displayName || user.handle }) }}
+      </button>
+    } @else {
+      @if (authMode() === 'sign-in') {
         <mat-form-field
           appearance="outline"
           subscriptSizing="dynamic"
-          class="flex-1"
+          class="w-full"
         >
-          <mat-label>{{ t('shell.auth.mockHandle') }}</mat-label>
+          <mat-label>{{ t('shell.auth.identifier') }}</mat-label>
           <input
             matInput
-            [value]="signUpHandle()"
-            (input)="signUpHandle.set($any($event.target).value)"
-            maxlength="32"
+            type="text"
+            autocomplete="username"
+            maxlength="128"
+            [value]="identifier()"
+            [disabled]="unlocking()"
+            (input)="identifier.set($any($event.target).value); clearError()"
           />
+          @if (hasIdentifierError()) {
+            <mat-error>{{ t('shell.auth.identifierError') }}</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field
+          appearance="outline"
+          subscriptSizing="dynamic"
+          class="w-full"
+        >
+          <mat-label>{{ t('shell.auth.pin') }}</mat-label>
+          <input
+            matInput
+            type="password"
+            inputmode="numeric"
+            autocomplete="current-password"
+            maxlength="6"
+            pattern="[0-9]{6}"
+            [value]="pin()"
+            [disabled]="unlocking()"
+            (input)="pin.set($any($event.target).value); clearError()"
+          />
+          @if (hasPinError(pin())) {
+            <mat-error>{{ t('shell.auth.pinFormatError') }}</mat-error>
+          }
         </mat-form-field>
         <button
-          type="submit"
-          matButton="filled"
-          [disabled]="signUpHandle().trim().length < 2 || unlocking()"
+          type="button"
+          matButton="outlined"
+          [disabled]="unlocking()"
+          (click)="changeAuthMode('activate')"
         >
-          {{ t('shell.auth.createCashier') }}
+          {{ t('shell.auth.activateAccount') }}
         </button>
-      </form>
+      } @else {
+        <mat-form-field
+          appearance="outline"
+          subscriptSizing="dynamic"
+          class="w-full"
+        >
+          <mat-label>{{ t('shell.auth.identifier') }}</mat-label>
+          <input
+            matInput
+            type="text"
+            autocomplete="username"
+            maxlength="128"
+            [value]="identifier()"
+            [disabled]="unlocking()"
+            (input)="identifier.set($any($event.target).value); clearError()"
+          />
+          @if (hasIdentifierError()) {
+            <mat-error>{{ t('shell.auth.identifierError') }}</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field
+          appearance="outline"
+          subscriptSizing="dynamic"
+          class="w-full"
+        >
+          <mat-label>{{ t('shell.auth.activationCode') }}</mat-label>
+          <input
+            matInput
+            type="text"
+            autocomplete="one-time-code"
+            maxlength="64"
+            [value]="activationCode()"
+            [disabled]="unlocking()"
+            (input)="activationCode.set($any($event.target).value); clearError()"
+          />
+          @if (hasActivationCodeError()) {
+            <mat-error>{{ t('shell.auth.activationCodeError') }}</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field
+          appearance="outline"
+          subscriptSizing="dynamic"
+          class="w-full"
+        >
+          <mat-label>{{ t('shell.auth.createPin') }}</mat-label>
+          <input
+            matInput
+            type="password"
+            inputmode="numeric"
+            autocomplete="new-password"
+            maxlength="6"
+            pattern="[0-9]{6}"
+            [value]="activationPin()"
+            [disabled]="unlocking()"
+            (input)="activationPin.set($any($event.target).value); clearError()"
+          />
+          @if (hasPinError(activationPin())) {
+            <mat-error>{{ t('shell.auth.pinFormatError') }}</mat-error>
+          }
+        </mat-form-field>
+        <button
+          type="button"
+          matButton="outlined"
+          [disabled]="unlocking()"
+          (click)="changeAuthMode('sign-in')"
+        >
+          {{ t('shell.auth.backToSignIn') }}
+        </button>
+      }
     }
     @if (unlockError(); as error) {
-      <p class="text-error max-w-sm text-right text-sm" role="alert">
-        {{ error }}
-      </p>
+      <p class="text-error text-sm" role="alert">{{ error }}</p>
     }
-  </div>
+    @if (cooldownMessage(); as message) {
+      <p class="text-error text-sm" role="alert">{{ message }}</p>
+    }
+  </section>
 
   <pos-console-ui-lockscreen
     [config]="lockscreenConfig()"
     [busy]="unlocking()"
     [fading]="unlockFading()"
     [widgetsFading]="unlockWidgetsFading()"
-    [canUnlock]="!!selectedUserId()"
+    [canUnlock]="canUnlock()"
     (unlockRequested)="unlockScreen()"
   >
-    @if (lockscreenPrefs.showGrid()) {
+    @if (auth.currentUser() ? lockscreenPrefs.showGrid() : true) {
       <pos-shared-ui-cyber-grid-bg
         lockscreen-background-layer
         [config]="gridConfig()"
       />
     }
-    @if (lockscreenPrefs.showGlobe()) {
+    @if (auth.currentUser() ? lockscreenPrefs.showGlobe() : true) {
       <pos-shared-ui-cyber-globe
         lockscreen-background
         [config]="globeConfig()"

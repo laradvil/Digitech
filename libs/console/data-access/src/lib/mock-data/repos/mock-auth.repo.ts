@@ -46,9 +46,12 @@ export class MockAuthRepo extends AuthRepo {
   private readonly db = inject(MOCK_DB);
   private readonly options = inject(MOCK_OPTIONS);
   private readonly user = signal<User | null>(null);
+  private readonly reauthenticationRequired = signal(false);
   private readonly revision = signal(0);
 
   readonly currentUser: Signal<User | null> = this.user.asReadonly();
+  readonly requiresReauthentication: Signal<boolean> =
+    this.reauthenticationRequired.asReadonly();
   readonly activeWorkspaceId: Signal<WorkspaceId | null> = computed(() => {
     const active = this.user();
     if (!active) return null;
@@ -58,28 +61,47 @@ export class MockAuthRepo extends AuthRepo {
 
   constructor() {
     super();
-    // A remembered choice wins over initialUserId. An empty string means "guest".
-    const stored = this.readStored();
-    const startId =
-      stored !== null ? stored || null : this.options.initialUserId;
+    // A remembered identity restores only a locked session. PIN verification
+    // is still required before the workspace becomes interactive.
+    const storedId = this.readStored();
+    const startId = storedId || this.options.initialUserId;
     if (startId) {
       try {
         const candidate = this.db.getUser(startId);
-        this.user.set(candidate.status === 'ACTIVE' ? candidate : null);
+        const workspaceId =
+          candidate.status === 'ACTIVE'
+            ? this.db.storeContext.resolveActorWorkspaceId(candidate)
+            : null;
+        const hasPermissions =
+          workspaceId !== null &&
+          evaluateUserPermissions(
+            candidate,
+            this.db.storeContext.snapshotForActor(candidate, workspaceId),
+          ).size > 0;
+        if (candidate.status === 'ACTIVE' && hasPermissions) {
+          this.user.set(candidate);
+          this.reauthenticationRequired.set(storedId !== null);
+        } else {
+          this.persist('');
+        }
       } catch {
-        this.user.set(null); // the stored id no longer exists in the seed
+        this.persist(''); // the stored id no longer exists in the seed
       }
     }
   }
 
   async signOut(): Promise<void> {
     this.user.set(null);
+    this.reauthenticationRequired.set(false);
     this.revision.update((value) => value + 1);
     this.persist('');
   }
 
-  async signIn(userId: Id): Promise<void> {
-    this.signInAs(userId);
+  async signIn(_userId: Id): Promise<void> {
+    throw new RepositoryError(
+      'FORBIDDEN',
+      'PIN verification is required for authentication.',
+    );
   }
 
   async signInWithPin(input: PinSignInInput): Promise<AuthSessionResult> {
@@ -123,7 +145,7 @@ export class MockAuthRepo extends AuthRepo {
     }
 
     this.resetPinAttempts(cred.userId);
-    this.signInAs(user.id);
+    this.setActiveUser(user.id);
     return {
       user: ObjectUtil.copy(user),
       workspaceId,
@@ -199,7 +221,7 @@ export class MockAuthRepo extends AuthRepo {
     });
 
     const activatedUser = this.db.getUser(user.id);
-    this.signInAs(activatedUser.id);
+    this.setActiveUser(activatedUser.id);
     return {
       user: activatedUser,
       workspaceId,
@@ -245,6 +267,7 @@ export class MockAuthRepo extends AuthRepo {
     }
 
     this.resetPinAttempts(active.id);
+    this.reauthenticationRequired.set(false);
     this.refresh();
   }
 
@@ -280,17 +303,22 @@ export class MockAuthRepo extends AuthRepo {
   }
 
   async getPinCooldownState(
-    _identifier?: AccountIdentifier,
+    identifier?: AccountIdentifier,
   ): Promise<PinCooldownState> {
     const active = this.user();
-    if (!active) {
+    const target = active
+      ? active
+      : identifier
+        ? this.findByIdentifier(identifier)
+        : null;
+    if (!target) {
       return {
         failedAttempts: 0,
         cooldownUntil: null,
         isLockedOut: false,
       };
     }
-    const cred = this.db.pinCredentials.find((c) => c.userId === active.id);
+    const cred = this.db.pinCredentials.find((c) => c.userId === target.id);
     if (!cred) {
       return {
         failedAttempts: 0,
@@ -313,6 +341,7 @@ export class MockAuthRepo extends AuthRepo {
     _reason: SessionInvalidationReason = 'MANUAL',
   ): Promise<void> {
     this.user.set(null);
+    this.reauthenticationRequired.set(false);
     this.revision.update((value) => value + 1);
     this.persist('');
   }
@@ -346,18 +375,39 @@ export class MockAuthRepo extends AuthRepo {
     }
   }
 
-  async signUp(handle: string): Promise<User> {
-    const user = this.db.createUser(handle, 'CASHIER');
-    this.signInAs(user.id);
-    return user;
+  /** @deprecated Public self-service provisioning is disabled in Phase 10F. */
+  async signUp(_handle: string): Promise<User> {
+    throw new RepositoryError(
+      'FORBIDDEN',
+      'Accounts must be provisioned through the authorized Users workflow.',
+    );
   }
 
   // Mock only (not part of the AuthRepository contract) ----------------------
 
-  signInAs(userId: Id): void {
+  private setActiveUser(userId: Id): void {
     this.user.set(this.db.getUser(userId));
+    this.reauthenticationRequired.set(false);
     this.revision.update((value) => value + 1);
     this.persist(userId);
+  }
+
+  private readStored(): string | null {
+    if (!this.options.persistUser) return null;
+    try {
+      return globalThis.localStorage?.getItem(STORAGE_KEY) || null;
+    } catch {
+      return null;
+    }
+  }
+
+  private persist(value: string): void {
+    if (!this.options.persistUser) return;
+    try {
+      globalThis.localStorage?.setItem(STORAGE_KEY, value);
+    } catch {
+      // Keep the in-memory session usable when browser storage is unavailable.
+    }
   }
 
   /** Re-read the signed-in user after their profile or access policy changed. */
@@ -455,21 +505,4 @@ export class MockAuthRepo extends AuthRepo {
     }
   }
 
-  private readStored(): string | null {
-    if (!this.options.persistUser) return null;
-    try {
-      return localStorage.getItem(STORAGE_KEY);
-    } catch {
-      return null; // storage blocked, or running on the server
-    }
-  }
-
-  private persist(value: string): void {
-    if (!this.options.persistUser) return;
-    try {
-      localStorage.setItem(STORAGE_KEY, value);
-    } catch {
-      // ignore: persistence is a convenience only
-    }
-  }
 }

@@ -41,13 +41,23 @@
     "queueEmptyDescription": "No active orders right now"
   },
   "auth": {
-    "mockUser": "Mock user",
+    "panelLabel": "Sign in or unlock your register",
+    "identifier": "Handle or email",
+    "pin": "6-digit PIN",
+    "pinFormatError": "Enter exactly 6 numbers.",
+    "identifierError": "Enter a handle or email address.",
+    "createPin": "Create a 6-digit PIN",
+    "activationCode": "Activation code",
+    "activationCodeError": "Enter a valid activation code.",
+    "activateAccount": "Activate account",
+    "finishActivation": "Activate and sign in",
+    "backToSignIn": "Back to sign in",
     "signOut": "Sign out",
-    "signUp": "Sign up",
-    "useExistingUser": "Use existing user",
-    "mockHandle": "Mock handle",
-    "createCashier": "Create cashier",
-    "createError": "Could not create mock account."
+    "unlockAs": "Unlocking as {{name}}",
+    "signOutAs": "Sign out {{name}}",
+    "invalidCredentials": "Unable to sign in. Check your details and try again.",
+    "activationFailed": "Unable to activate this account. Check your details and try again.",
+    "cooldown": "Too many failed PIN attempts. Try again in 5 minutes."
   },
   "profile": {
     "accountOptions": "Account options",
