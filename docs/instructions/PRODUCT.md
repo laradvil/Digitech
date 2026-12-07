@@ -103,7 +103,12 @@ The shell uses `BreakpointService` to align navigation behavior and layout with 
 - bulk pending-to-paid/canceled transitions;
 - order-detail display and status actions.
 
-The page is composed of a toolbar, grid, table, and order-detail dialog. Query data is held in `OrderStore` and delegated to `OrderRepo`/the mock database.
+Cashiers and owners can access Orders; owners have read-only access while
+retaining all filters. Cashiers are limited to the Today date filter. Only
+cashiers can create, pay, or cancel orders.
+
+The page is composed of a toolbar, grid, table, and order-detail dialog. Query
+data is held in `OrderStore` and delegated to `OrderRepo`/the mock database.
 
 ### Products
 
@@ -133,6 +138,7 @@ The product detail dialog coordinates product, category, preset, confirmation, a
 
 `libs/console/feature/settings` is the appearance and localization control center. It exposes:
 
+- settings access for CASHIER, ADMIN, and OWNER users;
 - light, dark, and system theme modes;
 - loose and compact layout density;
 - four accent presets plus role-specific custom colors;
@@ -140,6 +146,26 @@ The product detail dialog coordinates product, category, preset, confirmation, a
 - IDR/USD display-currency selection;
 - route-transition enablement;
 - lock-screen controls.
+
+### Authorization
+
+The persisted `User.role` remains the closed `UserRoleSchema` enum. Authorization
+uses a static, typed capability map in `libs/console/domain`; it is not stored
+as per-user permissions or database resource records.
+
+| Capability | CASHIER | ADMIN | OWNER |
+| --- | --- | --- | --- |
+| `orders.read` | Yes | No | Yes |
+| `orders.write` | Yes | No | No |
+| `orders.filter.any-date` | No | No | Yes |
+| `catalog.manage` | No | Yes | Yes |
+| `images.manage` | No | Yes | Yes |
+| `settings.access` | Yes | Yes | Yes |
+
+`RoleAccessService` and the `*posAccessFor` structural directive expose this
+policy to Angular templates, for example `*posAccessFor="'orders.write'"`.
+Route guards and mock repository boundaries consult the same capability policy;
+UI visibility does not replace backend authorization.
 
 ## Data and State Model
 

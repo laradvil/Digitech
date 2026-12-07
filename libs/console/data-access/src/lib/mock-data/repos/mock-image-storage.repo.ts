@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { parseOrThrow, RepositoryError } from '@lib/shared-data-access';
+import { hasCapability } from '@lib/console-domain';
 import {
   ImageAsset,
   ImageUploadInput,
@@ -95,8 +96,8 @@ export class MockImageStorageRepo extends MockBase implements ImageStorageRepo {
     if (!user) {
       throw new RepositoryError('UNAUTHENTICATED', 'Sign in to manage images.');
     }
-    if (user.role !== 'ADMIN' && user.role !== 'OWNER') {
-      throw new RepositoryError('FORBIDDEN', 'Administrators only.');
+    if (!hasCapability(user.role, 'images.manage')) {
+      throw new RepositoryError('FORBIDDEN', 'Admins and owners only.');
     }
   }
 

@@ -13,8 +13,11 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { BreakpointService } from '@lib/console-core';
-import { AuthRepo } from '@lib/console-data-access';
-import type { UserRole } from '@lib/shared-domain';
+import {
+  AuthRepo,
+  RoleAccessService,
+} from '@lib/console-data-access';
+import type { ConsoleCapability } from '@lib/console-domain';
 import { ShellLoader, ShellLoaderService } from '@lib/shared-ui';
 
 import { ScrollRuler } from './scroll-ruler/scroll-ruler';
@@ -28,7 +31,7 @@ interface NavItem {
   readonly labelKey?: string;
   readonly label?: string;
   readonly icon: string;
-  readonly roles: readonly UserRole[];
+  readonly capability: ConsoleCapability;
 }
 
 @Component({
@@ -56,6 +59,7 @@ interface NavItem {
 })
 export class Shell {
   readonly auth = inject(AuthRepo);
+  readonly access = inject(RoleAccessService);
   readonly breakpoint = inject(BreakpointService);
   readonly loaders = inject(ShellLoaderService);
 
@@ -91,37 +95,34 @@ export class Shell {
         path: '/terminal/orders',
         labelKey: 'shell.nav.orders',
         icon: 'point_of_sale',
-        roles: ['CASHIER'],
+        capability: 'orders.read',
       },
       {
         path: '/terminal/products',
         labelKey: 'shell.nav.product-catalog',
         icon: 'inventory_2',
-        roles: ['ADMIN', 'OWNER'],
+        capability: 'catalog.manage',
       },
       {
         path: '/terminal/product-categories',
         labelKey: 'shell.nav.product-categories',
         icon: 'category',
-        roles: ['ADMIN', 'OWNER'],
+        capability: 'catalog.manage',
       },
       {
         path: '/terminal/image-gallery',
         labelKey: 'shell.nav.image-gallery',
         icon: 'perm_media',
-        roles: ['ADMIN', 'OWNER'],
+        capability: 'images.manage',
       },
       {
         path: '/terminal/settings',
         labelKey: 'shell.nav.settings',
         icon: 'settings',
-        roles: ['ADMIN', 'OWNER'],
+        capability: 'settings.access',
       },
     ];
-    const role = this.auth.currentUser()?.role;
-    return items.filter(
-      (item) => role !== undefined && item.roles.includes(role),
-    );
+    return items.filter((item) => this.access.can(item.capability));
   });
 
   protected onNavigate(): void {

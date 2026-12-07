@@ -1,4 +1,6 @@
 import { RepositoryError } from '@lib/shared-data-access';
+import type { ConsoleCapability } from '@lib/console-domain';
+import { hasCapability } from '@lib/console-domain';
 import type { Id, User } from '@lib/shared-domain';
 import { ObjectUtil, TimeUtil } from '@lib/shared-utils';
 
@@ -55,26 +57,33 @@ export class MockStoreContext {
     return user;
   }
 
-  requireOwner(actor: User | null): User {
-    const user = this.requireUser(actor);
-    if (user.role !== 'OWNER') {
-      throw new RepositoryError('FORBIDDEN', 'Owners only');
-    }
-    return user;
-  }
-
-  requireManagement(actor: User | null): User {
-    const user = this.requireUser(actor);
-    if (user.role !== 'OWNER' && user.role !== 'ADMIN') {
-      throw new RepositoryError('FORBIDDEN', 'Administrators only');
-    }
-    return user;
+  requireManagement(
+    actor: User | null,
+    capability: 'catalog.manage' | 'images.manage' = 'catalog.manage',
+  ): User {
+    return this.requireCapability(actor, capability, 'Admins and owners only');
   }
 
   requireCashier(actor: User | null): User {
+    return this.requireCapability(actor, 'orders.write', 'Cashiers only');
+  }
+
+  requireOrderViewer(actor: User | null): User {
+    return this.requireCapability(
+      actor,
+      'orders.read',
+      'Cashiers and owners only',
+    );
+  }
+
+  private requireCapability(
+    actor: User | null,
+    capability: ConsoleCapability,
+    message: string,
+  ): User {
     const user = this.requireUser(actor);
-    if (user.role !== 'CASHIER') {
-      throw new RepositoryError('FORBIDDEN', 'Cashiers only');
+    if (!hasCapability(user.role, capability)) {
+      throw new RepositoryError('FORBIDDEN', message);
     }
     return user;
   }

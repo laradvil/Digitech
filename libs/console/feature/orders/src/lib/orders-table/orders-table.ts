@@ -39,6 +39,7 @@ export class OrdersTable {
   readonly cancelableCount = input.required<number>();
   readonly printableCount = input.required<number>();
   readonly animKey = input(0);
+  readonly readOnly = input(false);
 
   readonly toggleSelectAll = output<boolean>();
   readonly toggleOrderSelect = output<Id>();
@@ -48,15 +49,15 @@ export class OrdersTable {
   readonly printSelected = output<void>();
   readonly rowClick = output<Order>();
 
-  protected readonly displayedColumns = [
-    'select',
+  protected readonly displayedColumns = computed(() => [
+    ...(this.readOnly() ? [] : ['select']),
     'orderId',
     'customerName',
     'items',
     'status',
     'createdAt',
     'total',
-  ];
+  ]);
 
   protected readonly allSelected = computed(
     () =>

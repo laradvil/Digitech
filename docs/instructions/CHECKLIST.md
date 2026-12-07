@@ -26,30 +26,37 @@ The checklist is additive: completed items stay for auditability, and new work s
 
 This phase completes authorization inside the mock backend flow before image uploads or Firebase work begins.
 
-- [x] Define one canonical authorization matrix for `CASHIER`, `ADMIN`, and `OWNER`
-- [x] Add route guards for terminal routes based on the signed-in user's role
-- [x] Allow only `CASHIER` users to access `/terminal/orders`
+- [x] Define a static, typed role-to-capability policy for `CASHIER`, `ADMIN`, and `OWNER`
+- [x] Keep persisted authorization to the `User.role` enum; do not add database resource-permission tables for the current static policy
+- [x] Add `RoleAccessService` and the `*posAccessFor` capability directive
+- [x] Use the shared capability policy in route guards, shell navigation, feature controls, and mock repository authorization
+- [x] Add route guards for terminal routes
+- [x] Allow `CASHIER` and `OWNER` users to access `/terminal/orders`, with owner access read-only
+- [x] Limit cashier date filtering to Today while preserving all filters for owners
 - [x] Restrict `Products` and `Product Categories` to `ADMIN`/`OWNER`, or another approved management role
-- [x] Restrict Settings to `ADMIN`/`OWNER` unless a specific setting is intentionally user-specific
+- [x] Allow `CASHIER`, `ADMIN`, and `OWNER` users to access Settings
 - [x] Hide inaccessible shell navigation items instead of displaying routes that immediately reject
 - [x] Add mock sign-in/sign-out UI or a lock-screen user switch integrated with `AuthRepo`
 - [x] Make mock sign-in resolve the current user through `MOCK_DB` and persist the same user contract used by repositories
-- [x] Re-read actor role and permissions inside mock collection/repository methods; do not trust the calling component
-- [x] Add owner/cashier/admin checks to order creation, order status changes, product mutations, category mutations, and image mutations
+- [x] Re-read the actor and enforce capability checks inside mock collection/repository methods; do not trust the calling component
+- [x] Enforce order, catalog, and image capabilities inside mock mutations
+- [x] Pause protected Orders resources while signed out and expose safe stats during resource errors
+- [x] Add policy, directive, route, and repository tests for capabilities, owner read-only Orders access, and cashier Today-only date filtering
 - [x] Replace lock-screen placeholder unlock behavior with the mock authentication flow
 - [x] Add guard and mock-backend tests for guest, cashier, admin, and owner sessions
 
 **Role baseline:**
 
-| Capability                  | CASHIER | ADMIN                                | OWNER                                |
-| --------------------------- | ------- | ------------------------------------ | ------------------------------------ |
-| Access Orders               | Yes     | No, unless explicitly expanded later | No, unless explicitly expanded later |
-| Manage Products             | No      | Yes                                  | Yes                                  |
-| Manage Categories           | No      | Yes                                  | Yes                                  |
-| Manage Settings             | No      | Yes                                  | Yes                                  |
-| Sign Out / Switch Mock User | Yes     | Yes                                  | Yes                                  |
+| Capability                   | CASHIER                  | ADMIN | OWNER                        |
+| ---------------------------- | ------------------------ | ----- | ---------------------------- |
+| Access Orders                | Yes; Today date filter   | No    | Yes; read-only, all filters  |
+| Create, Pay, or Cancel Orders | Yes                      | No    | No                           |
+| Manage Products              | No                       | Yes   | Yes                          |
+| Manage Categories            | No                       | Yes   | Yes                          |
+| Access Settings              | Yes                      | Yes   | Yes                          |
+| Sign Out / Switch Mock User  | Yes                      | Yes   | Yes                          |
 
-**Exit criteria:** route and repository permissions reject unauthorized roles, cashier access is isolated to Orders, and mock authentication can be exercised without trusting UI state.
+**Exit criteria:** route and repository permissions reject unauthorized roles; cashiers can use Orders and Settings but are restricted to Today for date filtering; owners can access and filter Orders read-only; only cashiers can create, pay, or cancel orders; and mock authentication can be exercised without trusting UI state.
 
 ## Phase 6 — Image Upload and Image Model
 

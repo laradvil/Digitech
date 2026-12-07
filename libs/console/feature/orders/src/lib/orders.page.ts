@@ -5,6 +5,7 @@ import {
   effect,
   inject,
   signal,
+  untracked,
   ViewContainerRef,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -18,7 +19,12 @@ import {
   NotificationService,
   RouteTransitionService,
 } from '@lib/console-core';
-import { AuthRepo, OrderStore } from '@lib/console-data-access';
+import {
+  AuthRepo,
+  OrderStore,
+  PosAccessForDirective,
+  RoleAccessService,
+} from '@lib/console-data-access';
 import type {
   ActiveOrderSort,
   DateFilterMode,
@@ -73,6 +79,7 @@ import { OrdersToolbar } from './orders-toolbar/orders-toolbar';
     OrdersTable,
     OrdersToolbar,
     PageHeader,
+    PosAccessForDirective,
     PosCyberSurfaceDirective,
     SimpleTabs,
   ],
@@ -80,6 +87,19 @@ import { OrdersToolbar } from './orders-toolbar/orders-toolbar';
 export class OrdersPage {
   readonly store = inject(OrderStore);
   readonly auth = inject(AuthRepo);
+  readonly access = inject(RoleAccessService);
+  readonly canReadOrders = computed(() => this.access.can('orders.read'));
+  readonly canFilterAnyDate = computed(() =>
+    this.access.can('orders.filter.any-date'),
+  );
+  readonly todayOnly = computed(
+    () => this.canReadOrders() && !this.canFilterAnyDate(),
+  );
+  readonly canModifyOrders = computed(() =>
+    this.access.can('orders.write'),
+  );
+  readonly isReadOnly = computed(() => !this.canModifyOrders());
+  readonly canCreateOrders = this.canModifyOrders;
   readonly bp = inject(BreakpointService);
   readonly i18n = inject(LocalizationService);
   readonly transitions = inject(RouteTransitionService);
@@ -176,6 +196,9 @@ export class OrdersPage {
   );
 
   readonly displayDateLabel = computed(() => {
+    if (this.todayOnly()) {
+      return formatDateDisplay(getTodayString(), this.i18n.locale());
+    }
     const mode = this.dateFilterMode();
     switch (mode) {
       case 'today':
@@ -193,6 +216,20 @@ export class OrdersPage {
 
   constructor() {
     this.syncStoreQuery();
+    let previousRole = this.access.role();
+    effect(() => {
+      const currentRole = this.access.role();
+      if (currentRole === previousRole) return;
+      previousRole = currentRole;
+
+      this.clearSelection();
+      this.pageIndex.set(0);
+      if (this.todayOnly()) {
+        this.dateFilterMode.set('today');
+        this.selectedDate.set(getTodayString());
+      }
+      untracked(() => this.syncStoreQuery());
+    });
     effect(() => {
       if (this.queueLoading()) {
         this.shellLoader.openTopLine(
@@ -221,6 +258,7 @@ export class OrdersPage {
   }
 
   async openNewOrder(): Promise<void> {
+    if (!this.canCreateOrders()) return;
     try {
       const navigated = await this.router.navigate(['/terminal/orders/new']);
       if (!navigated) {
@@ -248,6 +286,7 @@ export class OrdersPage {
   }
 
   onSpecificDatePicked(date: Date): void {
+    if (this.todayOnly()) return;
     this.clearSelection();
     this.pageIndex.set(0);
     const newDateStr = localDateKey(date);
@@ -266,6 +305,7 @@ export class OrdersPage {
   }
 
   setDateRangeMode(mode: DateFilterMode): void {
+    if (this.todayOnly() && mode !== 'today') return;
     this.clearSelection();
     this.pageIndex.set(0);
     this.dateFilterMode.set(mode);
@@ -303,12 +343,12 @@ export class OrdersPage {
       maxWidth: '96vw',
       panelClass: 'pos-cyber-dialog',
       backdropClass: 'pos-dialog-backdrop-blur',
-      data: { order },
+      data: { order, readOnly: this.isReadOnly() },
       viewContainerRef: this.viewContainerRef,
     });
 
     ref.afterClosed().subscribe((action) => {
-      if (!action) return;
+      if (!action || this.isReadOnly()) return;
       const shortId = getDisplayOrderId(order.id);
       if (action === 'pay' && order.status === 'PENDING') {
         void this.openPaymentDialog(order);
@@ -325,6 +365,7 @@ export class OrdersPage {
   }
 
   async bulkConfirmSelected(): Promise<void> {
+    if (this.isReadOnly()) return;
     if (this.selectedStatus() !== 'PENDING') return;
     const ids = this.pendingSelectedOrders().map((o) => o.id);
     if (!ids.length) return;
@@ -340,6 +381,7 @@ export class OrdersPage {
   }
 
   async bulkCancelSelected(): Promise<void> {
+    if (this.isReadOnly()) return;
     if (this.selectedStatus() !== 'PENDING') return;
     const ids = this.cancelableSelectedOrders().map((o) => o.id);
     if (!ids.length) return;
@@ -352,6 +394,7 @@ export class OrdersPage {
   }
 
   bulkPrintSelected(): void {
+    if (this.isReadOnly()) return;
     const count = this.printableSelectedOrders().length;
     if (!count) return;
     this.notify.info(
@@ -361,6 +404,7 @@ export class OrdersPage {
   }
 
   toggleOrderSelection(orderId: Id): void {
+    if (this.isReadOnly()) return;
     this.selectedOrderIds.update((ids) =>
       ids.some((x) => x === orderId)
         ? ids.filter((x) => x !== orderId)
@@ -369,6 +413,7 @@ export class OrdersPage {
   }
 
   toggleAllCurrentOrders(checked: boolean): void {
+    if (this.isReadOnly()) return;
     this.selectedOrderIds.set(
       checked ? this.paginatedOrders().map((x) => x.id) : [],
     );
@@ -387,7 +432,13 @@ export class OrdersPage {
     successMessage: string,
     cancelReason: string,
   ): Promise<boolean> {
-    if (this.selectedStatus() !== 'PENDING' || !orderIds.length) return false;
+    if (
+      this.isReadOnly() ||
+      this.selectedStatus() !== 'PENDING' ||
+      !orderIds.length
+    ) {
+      return false;
+    }
 
     try {
       const { ConfirmationDialog } =
@@ -454,6 +505,7 @@ export class OrdersPage {
   }
 
   private async openPaymentDialog(order: Order): Promise<void> {
+    if (this.isReadOnly()) return;
     if (this.selectedStatus() !== 'PENDING' || order.status !== 'PENDING') {
       return;
     }
@@ -471,9 +523,15 @@ export class OrdersPage {
   }
 
   private syncStoreQuery(overrides: Partial<OrderQuery> = {}): void {
+    const dateFilterMode = this.todayOnly()
+      ? 'today'
+      : this.dateFilterMode();
+    const selectedDate = this.todayOnly()
+      ? getTodayString()
+      : this.selectedDate();
     const { dateFrom, dateTo } = computeOrderDateRange(
-      this.dateFilterMode(),
-      this.selectedDate(),
+      dateFilterMode,
+      selectedDate,
     );
     this.store.patchQuery({
       status: this.selectedStatus(),
@@ -487,6 +545,7 @@ export class OrdersPage {
   }
 
   private shiftDay(delta: number): void {
+    if (this.todayOnly()) return;
     this.clearSelection();
     this.pageIndex.set(0);
     let baseDate = this.selectedDate();

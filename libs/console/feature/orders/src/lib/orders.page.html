@@ -53,6 +53,7 @@
       }
 
       <button
+        *posAccessFor="'orders.write'"
         type="button"
         matButton="filled"
         [attr.aria-label]="i18n.t('console.orders.newOrder')"
@@ -90,6 +91,7 @@
     [selectedStatus]="selectedStatus()"
     [counts]="counts()"
     [dateFilterMode]="dateFilterMode()"
+    [todayOnly]="todayOnly()"
     [selectedDateAsDate]="selectedDateAsDate()"
     [displayDateLabel]="displayDateLabel()"
     [visibleCount]="store.total()"
@@ -125,6 +127,7 @@
           [pendingCount]="pendingSelectedOrders().length"
           [cancelableCount]="cancelableSelectedOrders().length"
           [printableCount]="printableSelectedOrders().length"
+          [readOnly]="isReadOnly()"
           [animKey]="tabAnimationIndex()"
           (toggleSelectAll)="toggleAllCurrentOrders($event)"
           (toggleOrderSelect)="toggleOrderSelection($event)"

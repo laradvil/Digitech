@@ -4,6 +4,8 @@ import type {
   Product,
 } from '@lib/shared-domain';
 
+export * from './lib/access-policy';
+
 export interface ProductDetailDialogData {
   readonly product?: Product;
   readonly dialogTitle?: string;
@@ -18,6 +20,7 @@ export type OrderDetailAction = 'pay' | 'cancel' | 'print';
 
 export interface OrderDetailDialogData {
   readonly order: Order;
+  readonly readOnly?: boolean;
 }
 
 export interface ImagePickerDialogResult {

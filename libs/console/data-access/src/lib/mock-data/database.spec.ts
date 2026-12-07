@@ -177,23 +177,80 @@ describe('MockDatabase query semantics', () => {
     ).toThrow('Validation failed');
   });
 
-  it('allows only cashiers to read and create orders', () => {
+  it('allows owners to read orders but only cashiers to create or update them', () => {
     const db = new MockDatabase(loadSeed());
     const cashier = db.users.find((user) => user.role === 'CASHIER')!;
     const owner = db.users.find((user) => user.role === 'OWNER')!;
+    const admin = db.users.find((user) => user.role === 'ADMIN')!;
+    const query = {
+      search: '',
+      pageIndex: 0,
+      pageSize: 10,
+      sort: 'time-desc' as const,
+    };
 
+    expect(() => db.getOrders(query, cashier)).not.toThrow();
+    expect(() => db.getOrders(query, owner)).not.toThrow();
+    expect(() => db.getOrderStats(query, owner)).not.toThrow();
+    expect(() => db.getOrders(query, admin)).toThrow('Cashiers and owners only');
+
+    const order = createPendingOrder(db, cashier.id);
+    const product = db.products[0];
     expect(() =>
-      db.getOrders(
-        { search: '', pageIndex: 0, pageSize: 10, sort: 'time-desc' },
-        cashier,
-      ),
-    ).not.toThrow();
-    expect(() =>
-      db.getOrders(
-        { search: '', pageIndex: 0, pageSize: 10, sort: 'time-desc' },
+      db.createPendingOrder(
+        {
+          items: [
+            {
+              productId: product.id,
+              name: product.name,
+              unitPrice: product.price,
+              quantity: 1,
+              subtotal: product.price,
+            },
+          ],
+        },
         owner,
       ),
-    ).toThrow();
+    ).toThrow('Cashiers only');
+    expect(() =>
+      db.updateOrdersStatus(
+        { orderIds: [order.id], status: 'CANCELED', cancelReason: 'test' },
+        owner,
+      ),
+    ).toThrow('Cashiers only');
+  });
+
+  it('forces cashier order reads and stats to the current local day', () => {
+    let clock = new Date(2026, 0, 2, 12);
+    const db = new MockDatabase(loadSeed(), { clock: () => clock });
+    const cashier = db.users.find((user) => user.role === 'CASHIER')!;
+
+    clock = new Date(2026, 0, 1, 12);
+    const yesterdayOrder = createPendingOrder(db, cashier.id);
+    clock = new Date(2026, 0, 2, 12);
+    const todayOrder = createPendingOrder(db, cashier.id);
+    const yesterdayStart = new Date(2026, 0, 1, 0, 0, 0, 0);
+    const yesterdayEnd = new Date(2026, 0, 1, 23, 59, 59, 999);
+    const query = {
+      search: '',
+      dateFrom: yesterdayStart.toISOString(),
+      dateTo: yesterdayEnd.toISOString(),
+      pageIndex: 0,
+      pageSize: 100,
+      sort: 'time-desc' as const,
+    };
+
+    const page = db.getOrders(query, cashier);
+    const stats = db.getOrderStats(query, cashier);
+    const visibleIds = page.items.map(({ id }) => id);
+    const owner = db.users.find((user) => user.role === 'OWNER')!;
+    const ownerPage = db.getOrders(query, owner);
+
+    expect(visibleIds).toContain(todayOrder.id);
+    expect(visibleIds).not.toContain(yesterdayOrder.id);
+    expect(ownerPage.items.map(({ id }) => id)).toContain(yesterdayOrder.id);
+    expect(ownerPage.items.map(({ id }) => id)).not.toContain(todayOrder.id);
+    expect(stats.active + stats.completed + stats.canceled).toBe(page.total);
   });
 
   it('allows admins and owners to manage products', () => {

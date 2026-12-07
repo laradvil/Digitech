@@ -5,6 +5,7 @@ import {
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, UrlTree } from '@angular/router';
+import type { CanActivateFn } from '@angular/router';
 import {
   AuthRepo,
   ImagePresetsStore,
@@ -15,6 +16,8 @@ import {
   provideConsoleData,
   roleGuard,
 } from '@lib/console-data-access';
+import type { ConsoleCapability } from '@lib/console-domain';
+import { ordersRoutes } from '@lib/console-feature-orders';
 import type { User } from '@lib/shared-domain';
 import { describe, expect, it } from 'vitest';
 
@@ -52,7 +55,14 @@ describe('terminal route providers', () => {
 describe('roleGuard', () => {
   function runGuard(
     role: User['role'] | null,
-    allowed: User['role'][],
+    capability: ConsoleCapability,
+  ): boolean | UrlTree {
+    return runConfiguredGuard(role, roleGuard(capability));
+  }
+
+  function runConfiguredGuard(
+    role: User['role'] | null,
+    guard: CanActivateFn,
   ): boolean | UrlTree {
     const user: User | null = role
       ? {
@@ -79,13 +89,16 @@ describe('roleGuard', () => {
       ],
     });
 
-    const guard = roleGuard(allowed);
-    return TestBed.runInInjectionContext(() =>
+    const result = TestBed.runInInjectionContext(() =>
       guard(
         {} as Parameters<typeof guard>[0],
         {} as Parameters<typeof guard>[1],
       ),
     );
+    if (typeof result === 'boolean' || result instanceof UrlTree) {
+      return result;
+    }
+    throw new Error('Expected a synchronous route guard result.');
   }
 
   function serializedUrl(result: boolean | UrlTree): string | boolean {
@@ -95,20 +108,43 @@ describe('roleGuard', () => {
   }
 
   it('allows cashiers into cashier-only routes', () => {
-    expect(runGuard('CASHIER', ['CASHIER'])).toBe(true);
+    expect(runGuard('CASHIER', 'orders.write')).toBe(true);
+  });
+
+  it('allows owners into the Orders route', () => {
+    const ordersRoute = terminalRoutes[0]?.children?.find(
+      (route) => route.path === 'orders',
+    );
+    const guard = ordersRoute?.canActivate?.[0];
+    if (typeof guard !== 'function') {
+      throw new Error('Orders route must declare an access guard.');
+    }
+
+    expect(runConfiguredGuard('OWNER', guard)).toBe(true);
+  });
+
+  it('keeps the New Order route cashier-only', () => {
+    const newOrderRoute = ordersRoutes.find((route) => route.path === 'new');
+    const guard = newOrderRoute?.canActivate?.[0];
+    if (typeof guard !== 'function') {
+      throw new Error('New Order route must declare an access guard.');
+    }
+
+    expect(runConfiguredGuard('CASHIER', guard)).toBe(true);
+    expect(runConfiguredGuard('OWNER', guard)).not.toBe(true);
   });
 
   it('blocks cashiers from management routes', () => {
-    expect(runGuard('CASHIER', ['ADMIN', 'OWNER'])).not.toBe(true);
+    expect(runGuard('CASHIER', 'catalog.manage')).not.toBe(true);
   });
 
   it('allows admins and owners into management routes', () => {
-    expect(runGuard('ADMIN', ['ADMIN', 'OWNER'])).toBe(true);
-    expect(runGuard('OWNER', ['ADMIN', 'OWNER'])).toBe(true);
+    expect(runGuard('ADMIN', 'catalog.manage')).toBe(true);
+    expect(runGuard('OWNER', 'catalog.manage')).toBe(true);
   });
 
   it('sends guest deep links to the public lock screen', () => {
-    expect(serializedUrl(runGuard(null, ['CASHIER']))).toBe('/lock');
+    expect(serializedUrl(runGuard(null, 'orders.read'))).toBe('/lock');
   });
 
   it('allows guests on the lock route and sends signed-in users to their workspace', () => {

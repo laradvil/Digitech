@@ -40,6 +40,7 @@ import { OrderRepo } from './repos/order.repo';
 import { PresetRepo } from './repos/preset.repo';
 import { ProductCategoryRepo } from './repos/product-category.repo';
 import { ProductRepo } from './repos/product.repo';
+import { RoleAccessService } from './role-access.service';
 
 export type ConsoleDataConfig = {
   mode: 'mock';
@@ -82,6 +83,7 @@ export function provideConsoleData(
         },
         MockAuthRepo,
         { provide: AuthRepo, useExisting: MockAuthRepo },
+        RoleAccessService,
         { provide: ProductCategoryRepo, useClass: MockProductCategoryRepo },
         { provide: PresetRepo, useClass: MockPresetRepo },
         { provide: ImagePresetRepo, useClass: MockImagePresetRepo },

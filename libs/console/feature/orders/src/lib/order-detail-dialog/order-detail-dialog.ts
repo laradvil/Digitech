@@ -47,6 +47,7 @@ export class OrderDetailDialog {
   private readonly data = inject<OrderDetailDialogData>(MAT_DIALOG_DATA);
 
   protected readonly order = this.data.order;
+  protected readonly readOnly = this.data.readOnly ?? false;
   protected readonly tone = computed(() => orderStatusTone(this.order.status));
   protected readonly statusIcon = computed(() =>
     orderStatusIcon(this.order.status),

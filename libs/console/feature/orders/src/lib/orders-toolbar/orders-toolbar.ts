@@ -35,6 +35,7 @@ export class OrdersToolbar {
   readonly selectedStatus = input.required<OrderStatus>();
   readonly counts = input.required<OrderTabCounts>();
   readonly dateFilterMode = input.required<DateFilterMode>();
+  readonly todayOnly = input(false);
   readonly selectedDateAsDate = input.required<Date>();
   readonly displayDateLabel = input.required<string>();
   readonly visibleCount = input.required<number>();

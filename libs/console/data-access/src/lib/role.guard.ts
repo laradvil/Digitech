@@ -6,11 +6,13 @@ import {
   RouterStateSnapshot,
   UrlTree,
 } from '@angular/router';
+import type { ConsoleCapability } from '@lib/console-domain';
+import { hasCapability } from '@lib/console-domain';
 import type { UserRole } from '@lib/shared-domain';
 
 import { AuthRepo } from './repos/auth.repo';
 
-export function roleGuard(allowedRoles: readonly UserRole[]): CanActivateFn {
+export function roleGuard(capability: ConsoleCapability): CanActivateFn {
   return (
     _route: ActivatedRouteSnapshot,
     _state: RouterStateSnapshot,
@@ -19,7 +21,7 @@ export function roleGuard(allowedRoles: readonly UserRole[]): CanActivateFn {
     const router = inject(Router);
     const user = auth.currentUser();
 
-    if (user && allowedRoles.includes(user.role)) {
+    if (user && hasCapability(user.role, capability)) {
       return true;
     }
 

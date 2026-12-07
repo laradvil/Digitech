@@ -1,4 +1,5 @@
 import { parseOrThrow, RepositoryError } from '@lib/shared-data-access';
+import { hasCapability } from '@lib/console-domain';
 import {
   calculateOrderTotals,
   CreateOrder,
@@ -27,8 +28,7 @@ export class MockOrdersCollection {
   ) {}
 
   list(query: OrderQuery, actor: User | null = null): PaginatedOrder {
-    this.ctx.requireCashier(actor);
-    const q = parseOrThrow(OrderQuerySchema, query);
+    const q = this.queryForViewer(query, actor);
 
     const filtered = this.filterBase(q).filter(
       (order) => !q.status || order.status === q.status,
@@ -42,8 +42,7 @@ export class MockOrdersCollection {
   }
 
   stats(query: OrderQuery, actor: User | null = null): OrderStats {
-    this.ctx.requireCashier(actor);
-    const q = parseOrThrow(OrderQuerySchema, query);
+    const q = this.queryForViewer(query, actor);
     const base = this.filterBase(q);
 
     let active = 0;
@@ -200,6 +199,37 @@ export class MockOrdersCollection {
       }
       return true;
     });
+  }
+
+  private queryForViewer(query: OrderQuery, actor: User | null): OrderQuery {
+    const user = this.ctx.requireOrderViewer(actor);
+    const validated = parseOrThrow(OrderQuerySchema, query);
+    if (hasCapability(user.role, 'orders.filter.any-date')) return validated;
+
+    const now = new Date(this.ctx.now());
+    const dateFrom = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate(),
+      0,
+      0,
+      0,
+      0,
+    );
+    const dateTo = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate(),
+      23,
+      59,
+      59,
+      999,
+    );
+    return {
+      ...validated,
+      dateFrom: dateFrom.toISOString(),
+      dateTo: dateTo.toISOString(),
+    };
   }
 
   private sortOrders(

@@ -8,15 +8,43 @@ import {
   NotificationService,
   RouteTransitionService,
 } from '@lib/console-core';
-import { AuthRepo, OrderStore } from '@lib/console-data-access';
-import type { Order } from '@lib/shared-domain';
+import {
+  AuthRepo,
+  OrderStore,
+  RoleAccessService,
+} from '@lib/console-data-access';
+import type { Order, User } from '@lib/shared-domain';
 import { ShellLoaderService } from '@lib/shared-ui';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
+import { computeOrderDateRange, getTodayString } from './orders-helpers';
 import { OrdersPage } from './orders.page';
 
-function setup() {
+function makePendingOrder(): Order {
+  return {
+    id: 'ord-pending',
+    cashierId: 'cashier-1',
+    items: [
+      {
+        productId: 'product-1',
+        name: 'Coffee',
+        unitPrice: 2500,
+        quantity: 1,
+        subtotal: 2500,
+      },
+    ],
+    subtotal: 2500,
+    discount: 0,
+    tax: 0,
+    total: 2500,
+    status: 'PENDING',
+    createdAt: '2026-01-01T00:00:00Z',
+    updatedAt: '2026-01-01T00:00:00Z',
+  };
+}
+
+function setup(role: User['role'] = 'CASHIER') {
   TestBed.resetTestingModule();
   let query: Record<string, unknown> = {};
   const store = {
@@ -58,11 +86,23 @@ function setup() {
     openTopLine: vi.fn(),
     closeTopLine: vi.fn(),
   };
+  const currentUser = signal<User | null>({
+    id: `u-${role.toLowerCase()}`,
+    handle: role.toLowerCase(),
+    role,
+    avatarUrl: null,
+    bio: null,
+    createdAt: '2026-01-01T00:00:00Z',
+  });
 
   TestBed.configureTestingModule({
     providers: [
       { provide: OrderStore, useValue: store },
-      { provide: AuthRepo, useValue: { currentUser: signal(null) } },
+      {
+        provide: AuthRepo,
+        useValue: { currentUser },
+      },
+      RoleAccessService,
       {
         provide: BreakpointService,
         useValue: { sm: signal(true), md: signal(true) },
@@ -95,6 +135,7 @@ function setup() {
     dialogOpen,
     navigate,
     shellLoader,
+    currentUser,
     currentQuery: () => query,
   };
 }
@@ -147,6 +188,65 @@ describe('OrdersPage refresh', () => {
     expect(currentQuery()).toEqual(activeQuery);
   });
 
+  it('limits cashiers to the Today date filter', () => {
+    const { component } = setup('CASHIER');
+    component.setDateRangeMode('yesterday');
+    component.onSpecificDatePicked(new Date(2026, 2, 4));
+    component.previousDay();
+    expect(component.dateFilterMode()).toBe('today');
+  });
+
+  it('keeps owner Orders access read-only while allowing date filters', async () => {
+    const owner = setup('OWNER');
+    expect(owner.component.isReadOnly()).toBe(true);
+    expect(owner.component.canCreateOrders()).toBe(false);
+    owner.component.setDateRangeMode('yesterday');
+    expect(owner.component.dateFilterMode()).toBe('yesterday');
+
+    await owner.component.openNewOrder();
+    await owner.component.bulkConfirmSelected();
+    await owner.component.bulkCancelSelected();
+    owner.component.bulkPrintSelected();
+    expect(owner.navigate).not.toHaveBeenCalled();
+    expect(owner.store.completeCashPayments).not.toHaveBeenCalled();
+    expect(owner.store.updateOrdersStatus).not.toHaveBeenCalled();
+  });
+
+  it('resets date scope when an owner session changes to cashier', async () => {
+    const owner = setup('OWNER');
+    owner.component.setDateRangeMode('yesterday');
+    const currentUser = owner.currentUser();
+    if (!currentUser) throw new Error('Owner test session must be signed in.');
+    owner.currentUser.set({
+      ...currentUser,
+      role: 'CASHIER',
+    });
+
+    await vi.waitFor(() => {
+      expect(owner.component.dateFilterMode()).toBe('today');
+      expect(owner.currentQuery()).toMatchObject(
+        computeOrderDateRange('today', getTodayString()),
+      );
+    });
+  });
+
+  it('opens owner order details without payment or cancellation actions', () => {
+    const { component, dialogOpen, store } = setup('OWNER');
+    const order = makePendingOrder();
+    dialogOpen.mockReturnValue({ afterClosed: () => of('pay') });
+
+    component.openOrderDetailDialog(order);
+
+    expect(dialogOpen).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        data: { order, readOnly: true },
+      }),
+    );
+    expect(dialogOpen).toHaveBeenCalledOnce();
+    expect(store.updateOrdersStatus).not.toHaveBeenCalled();
+  });
+
   it('blocks duplicate reloads while loading and allows retry after failure', () => {
     const { component, store } = setup();
     store.resource.isLoading.set(true);
@@ -172,26 +272,7 @@ describe('OrdersPage refresh', () => {
   });
 
   it('only opens payment from a pending order in the pending list', async () => {
-    const pendingOrder: Order = {
-      id: 'ord-pending',
-      cashierId: 'cashier-1',
-      items: [
-        {
-          productId: 'product-1',
-          name: 'Coffee',
-          unitPrice: 2500,
-          quantity: 1,
-          subtotal: 2500,
-        },
-      ],
-      subtotal: 2500,
-      discount: 0,
-      tax: 0,
-      total: 2500,
-      status: 'PENDING',
-      createdAt: '2026-01-01T00:00:00Z',
-      updatedAt: '2026-01-01T00:00:00Z',
-    };
+    const pendingOrder = makePendingOrder();
     const { component, dialogOpen } = setup();
     dialogOpen.mockReturnValue({
       afterClosed: () => of('pay'),
@@ -211,26 +292,7 @@ describe('OrdersPage refresh', () => {
   });
 
   it('only allows order cancellation from the pending order list', async () => {
-    const pendingOrder: Order = {
-      id: 'ord-pending',
-      cashierId: 'cashier-1',
-      items: [
-        {
-          productId: 'product-1',
-          name: 'Coffee',
-          unitPrice: 2500,
-          quantity: 1,
-          subtotal: 2500,
-        },
-      ],
-      subtotal: 2500,
-      discount: 0,
-      tax: 0,
-      total: 2500,
-      status: 'PENDING',
-      createdAt: '2026-01-01T00:00:00Z',
-      updatedAt: '2026-01-01T00:00:00Z',
-    };
+    const pendingOrder = makePendingOrder();
     const { component, dialogOpen, store } = setup();
     dialogOpen
       .mockReturnValueOnce({ afterClosed: () => of('cancel') })

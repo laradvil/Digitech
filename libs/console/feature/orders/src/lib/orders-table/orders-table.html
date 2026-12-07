@@ -3,7 +3,7 @@
   class="orders-table-card overflow-hidden p-0!"
   [attr.aria-label]="i18n.t('console.orders.table')"
 >
-  @if (selectedCurrentOrders().length > 0) {
+  @if (!readOnly() && selectedCurrentOrders().length > 0) {
     <pos-orders-bulk-bar
       [selectedCount]="selectedCurrentOrders().length"
       [pendingCount]="pendingCount()"
@@ -24,26 +24,28 @@
       class="orders-table w-full min-w-220 bg-transparent"
       [dataSource]="orders()"
     >
-      <ng-container matColumnDef="select">
-        <mat-header-cell *matHeaderCellDef class="table-select-cell">
-          <mat-checkbox
-            [attr.aria-label]="i18n.t('console.orders.selectAll')"
-            [checked]="allSelected()"
-            [indeterminate]="someSelected()"
-            (change)="toggleSelectAll.emit($event.checked)"
-          />
-        </mat-header-cell>
-        <mat-cell *matCellDef="let order" class="table-select-cell">
-          <mat-checkbox
-            [checked]="isSelected(order.id)"
-            [attr.aria-label]="
-              i18n.t('console.orders.selectOrder', { id: order.id })
-            "
-            (click)="$event.stopPropagation()"
-            (change)="toggleOrderSelect.emit(order.id)"
-          />
-        </mat-cell>
-      </ng-container>
+      @if (!readOnly()) {
+        <ng-container matColumnDef="select">
+          <mat-header-cell *matHeaderCellDef class="table-select-cell">
+            <mat-checkbox
+              [attr.aria-label]="i18n.t('console.orders.selectAll')"
+              [checked]="allSelected()"
+              [indeterminate]="someSelected()"
+              (change)="toggleSelectAll.emit($event.checked)"
+            />
+          </mat-header-cell>
+          <mat-cell *matCellDef="let order" class="table-select-cell">
+            <mat-checkbox
+              [checked]="isSelected(order.id)"
+              [attr.aria-label]="
+                i18n.t('console.orders.selectOrder', { id: order.id })
+              "
+              (click)="$event.stopPropagation()"
+              (change)="toggleOrderSelect.emit(order.id)"
+            />
+          </mat-cell>
+        </ng-container>
+      }
 
       <ng-container matColumnDef="orderId">
         <mat-header-cell *matHeaderCellDef class="flex-[0_0_120px]!">
@@ -129,11 +131,11 @@
 
       <mat-header-row
         class="orders-table-header min-w-220"
-        *matHeaderRowDef="displayedColumns"
+        *matHeaderRowDef="displayedColumns()"
       />
       <mat-row
         mat-ripple
-        *matRowDef="let row; columns: displayedColumns"
+        *matRowDef="let row; columns: displayedColumns()"
         class="orders-table-row min-h-16! min-w-220 cursor-pointer"
         [class.is-selected]="isSelected(row.id)"
         (click)="rowClick.emit(row)"

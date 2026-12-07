@@ -53,6 +53,14 @@
 - Keep validation messages and shape definitions centralized in shared domain modules.
 - Do not validate the same value repeatedly across one operation unless the boundary requires independent trust enforcement.
 
+## Access Control Contract
+
+- Keep the persisted `User.role` as the closed `UserRoleSchema` enum. The current role/capability policy is static application code; do not add database role-permission records or a resource table for it.
+- Define console capabilities and the role-to-capability map once in the console domain. Use capability identifiers such as `orders.read`, `orders.write`, and `orders.filter.any-date`, rather than repeating role arrays in components and routes.
+- `RoleAccessService` and `*posAccessFor` are UI conveniences backed by that policy. Route guards and repository/mock-adapter boundaries must enforce the same capabilities independently; hiding a control is never authorization.
+- `CASHIER` may read and write orders, but can filter only by Today. `OWNER` may read orders and use all filters but cannot write orders. `ADMIN` has no Orders capability. `ADMIN` and `OWNER` may manage the catalog and images; all three roles may access Settings.
+- Introduce persisted resource/action grants only if custom roles or tenant-configurable permissions become an approved product requirement.
+
 ## Design System
 
 - Use existing `--pos-*` and `--mat-sys-*` CSS tokens before introducing custom values.
@@ -65,13 +73,16 @@
 ### Routed New Order Flow
 
 - The cashier New Order workflow is a routed feature page at `/terminal/orders/new`, not the default Orders-page modal entry.
+- The Orders feature requires `orders.read`; `/terminal/orders/new` requires `orders.write`.
+- Owners have read-only access and may use all Orders filters; cashiers are restricted to the Today date filter.
+- Only users with `orders.write` may create, pay, or cancel orders. The New Order route must remain guarded even though owners can access the parent Orders route.
 - The Orders-page **New order** action must navigate to the routed page through Angular Router.
 - Keep existing dialogs for narrowly scoped confirmation, payment, and receipt workflows. They must not become the New Order page shell.
 - The routed page must own cart, customer, discount, validation, pending-order save, and draft-discard state. It must not initiate payment or order cancellation.
 - Creating an order always saves it as `PENDING` and returns the cashier to the pending/active Orders list, where the new order is discoverable.
 - Payment and order cancellation may only be initiated from the pending/active Orders list. Do not expose either action in the New Order flow or on paid/canceled order views.
 - If payment is canceled or fails, the order remains pending and the cashier returns to or stays on the pending/active list to retry.
-- The route remains inside the existing `CASHIER`-guarded Orders feature and must not introduce a separate role or repository boundary.
+- The route remains inside the existing Orders feature and must not introduce a separate role or repository boundary.
 - Navigation, browser refresh, route leave, and discard behavior must preserve or deliberately clear the draft according to the approved Phase 9B checklist.
 - Present eligible products as touch-friendly cards with an obvious add-to-cart action and Angular Material ripple feedback. Cards/actions must remain keyboard accessible.
 - Provide category filters as selectable capsules, following the active Products page's Material chip pattern, with a suitable small-screen layout. Selecting any specific category deselects **All categories**; selecting **All categories** clears specific filters.

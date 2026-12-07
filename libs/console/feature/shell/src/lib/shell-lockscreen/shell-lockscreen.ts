@@ -18,7 +18,11 @@ import {
   LockScreenService,
   ThemeService,
 } from '@lib/console-core';
-import { MockAuthRepo, OrderStore } from '@lib/console-data-access';
+import {
+  MockAuthRepo,
+  OrderStore,
+  RoleAccessService,
+} from '@lib/console-data-access';
 import { Lockscreen, LockscreenConfig } from '@lib/console-ui-lockscreen';
 import {
   CyberGlobe,
@@ -76,6 +80,7 @@ export class ShellLockscreen {
   protected readonly theme = inject(ThemeService);
   protected readonly lockscreenPrefs = inject(LockScreenService);
   protected readonly auth = inject(MockAuthRepo);
+  protected readonly access = inject(RoleAccessService);
   protected readonly orders = inject(OrderStore, { optional: true });
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -91,7 +96,7 @@ export class ShellLockscreen {
   readonly unlockedDone = output<void>();
 
   protected readonly activeOrders = computed(() =>
-    this.auth.currentUser()?.role === 'CASHIER' && this.orders
+    this.access.can('orders.read') && this.orders
       ? this.orders
           .items()
           .filter((order) => order.status === 'PENDING')
@@ -136,7 +141,7 @@ export class ShellLockscreen {
       showQueueWidget: this.lockscreenPrefs.showQueue(),
       showShiftSummaryWidget: this.lockscreenPrefs.showShiftSummary(),
       shiftSummary:
-        this.auth.currentUser() && this.orders
+        this.access.can('orders.read') && this.auth.currentUser() && this.orders
           ? {
               cashierName: this.auth.currentUser()?.handle ?? 'Cashier',
               sales: this.orders.stats().totalVolume,

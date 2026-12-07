@@ -1,4 +1,12 @@
-import { computed, inject, resource, Service, signal } from '@angular/core';
+import {
+  computed,
+  inject,
+  ResourceRef,
+  resource,
+  Service,
+  Signal,
+  signal,
+} from '@angular/core';
 import {
   CreateOrder,
   Id,
@@ -10,18 +18,31 @@ import {
   UpdateOrdersStatus,
 } from '@lib/shared-domain';
 
+import { AuthRepo } from '../repos/auth.repo';
 import { OrderRepo } from '../repos/order.repo';
 import { ItemsStore } from './items.store';
+
+const EMPTY_ORDER_STATS: OrderStats = {
+  active: 0,
+  completed: 0,
+  canceled: 0,
+  totalVolume: 0,
+};
 
 @Service({ autoProvided: false })
 export class OrderStore extends ItemsStore<Order, OrderQuery> {
   readonly #repo = inject(OrderRepo);
+  readonly statsResource: ResourceRef<OrderStats>;
+  readonly stats: Signal<OrderStats>;
 
   constructor() {
+    const auth = inject(AuthRepo);
+    const isAuthenticated = computed(() => auth.currentUser() !== null);
     super({
       debounceTime: 200,
       loader: ({ params, abortSignal }) =>
         this.#repo.list(params, { signal: abortSignal }),
+      enabled: isAuthenticated,
       query: signal<OrderQuery>({
         search: '',
         cashierId: '',
@@ -31,22 +52,22 @@ export class OrderStore extends ItemsStore<Order, OrderQuery> {
         sort: 'time-desc',
       }),
     });
+    this.statsResource = resource<OrderStats, OrderQuery | undefined>({
+      params: () =>
+        isAuthenticated() ? this._debouncedQuery.value() : undefined,
+      loader: ({ params, abortSignal }) =>
+        this.#repo.stats(params, { signal: abortSignal }),
+      defaultValue: EMPTY_ORDER_STATS,
+    });
+    this.stats = computed(() =>
+      !this.statsResource.error() && this.statsResource.hasValue()
+        ? this.statsResource.value()
+        : EMPTY_ORDER_STATS,
+    );
   }
 
   readonly query = this._query.asReadonly();
   readonly resource = this._resource.asReadonly();
-  readonly statsResource = resource<OrderStats, OrderQuery>({
-    params: () => this._debouncedQuery.value(),
-    loader: ({ params, abortSignal }) =>
-      this.#repo.stats(params, { signal: abortSignal }),
-    defaultValue: {
-      active: 0,
-      completed: 0,
-      canceled: 0,
-      totalVolume: 0,
-    },
-  });
-  readonly stats = computed(this.statsResource.value);
 
   readonly hasActiveQuery = computed(() => {
     const query = this.query();

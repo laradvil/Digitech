@@ -116,7 +116,7 @@
         {{ i18n.t('console.common.close') }}
       </button>
 
-      @if (order.status === 'PENDING') {
+      @if (!readOnly && order.status === 'PENDING') {
         <button
           type="button"
           matButton="filled"
@@ -137,7 +137,7 @@
           <mat-icon>payments</mat-icon>
           <span>{{ i18n.t('console.orders.takePayment') }}</span>
         </button>
-      } @else if (order.status === 'PAID') {
+      } @else if (!readOnly && order.status === 'PAID') {
         <button type="button" matButton="filled" (click)="close('print')">
           <mat-icon>print</mat-icon>
           <span>{{ i18n.t('console.orders.printReceipt') }}</span>

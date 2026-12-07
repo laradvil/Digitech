@@ -4,6 +4,7 @@ import {
   Resource,
   resource,
   ResourceLoader,
+  Signal,
   WritableResource,
   WritableSignal,
 } from '@angular/core';
@@ -14,6 +15,7 @@ export type StoreLoaderOptions<T, Q> = {
   loader: ResourceLoader<Paginated<T>, Q>;
   resourceId?: string;
   debounceTime?: number;
+  enabled?: Signal<boolean>;
 };
 
 export class ItemsStore<T extends { id: Id }, Q extends Query> {
@@ -30,10 +32,18 @@ export class ItemsStore<T extends { id: Id }, Q extends Query> {
     this._query = options.query;
     this._loader = options.loader;
     this._debouncedQuery = debounced(this._query, options.debounceTime ?? 500);
-    this._resource = resource<Paginated<T>, Q>({
+    this._resource = resource<Paginated<T>, Q | undefined>({
       id: options.resourceId,
-      params: () => this._debouncedQuery.value(),
-      loader: this._loader,
+      params: () =>
+        options.enabled && !options.enabled()
+          ? undefined
+          : this._debouncedQuery.value(),
+      loader: (request) => {
+        if (request.params === undefined) {
+          throw new Error('Store loader requires query parameters.');
+        }
+        return this._loader({ ...request, params: request.params });
+      },
     });
   }
 
