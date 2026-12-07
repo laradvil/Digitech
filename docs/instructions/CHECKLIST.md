@@ -24,10 +24,10 @@ The checklist is additive: completed items stay for auditability, and new work s
 
 ## Phase 5 — Mock Authentication and Role Restrictions
 
-This phase completes authorization inside the mock backend flow before image uploads or Firebase work begins.
+This phase records the shipped mock role baseline. Phase 10 replaces its static role-to-capability map with dynamic resource/action access management.
 
 - [x] Define a static, typed role-to-capability policy for `CASHIER`, `ADMIN`, and `OWNER`
-- [x] Keep persisted authorization to the `User.role` enum; do not add database resource-permission tables for the current static policy
+- [x] Keep persisted authorization to the `User.role` enum for this baseline; migrate to dynamic role assignments in Phase 10
 - [x] Add `RoleAccessService` and the `*posAccessFor` capability directive
 - [x] Use the shared capability policy in route guards, shell navigation, feature controls, and mock repository authorization
 - [x] Add route guards for terminal routes
@@ -52,6 +52,8 @@ This phase completes authorization inside the mock backend flow before image upl
 - [x] Add guard and mock-backend tests for guest, cashier, admin, and owner sessions
 
 **Role baseline:**
+
+This is the current mock baseline. Phase 10 will seed equivalent initial grants and decide which rules are workspace-configurable versus invariant.
 
 | Capability                    | CASHIER                   | ADMIN                       | OWNER                       |
 | ----------------------------- | ------------------------- | --------------------------- | --------------------------- |
@@ -212,13 +214,12 @@ transition back to public authentication.
 
 The current mock user picker and manual shell lock establish the baseline.
 Sign-up, idle-timeout locking, same-session resume behavior, and personalized
-lock-screen widgets remain future work.
+lock-screen widget settings are tracked in Phase 10.
 
 - [x] Model the public authentication and in-session lock as distinct states with explicit transitions and route behavior
 - [x] Add mock sign-in and sign-up flows to the public `/lock` route, including validation, errors, and navigation to the role-appropriate workspace
 - [x] Add manual and configurable inactivity-timeout locking without calling `AuthRepo.signOut()` or replacing the current user
 - [x] Resume the same user, role, and active terminal session after unlock; keep account switching and sign-out as deliberate separate actions
-- [ ] Define per-user lock-screen widget preferences and persist them through the mock user/settings flow
 - [x] Allow users to opt in to an active-orders widget, scoped to orders they are authorized to see
 - [ ] Allow users to opt in to a daily session-performance widget with clearly defined metrics and day boundaries
 - [x] Keep user-specific widgets hidden on the public unauthenticated screen and enforce authorization at the data boundary
@@ -347,21 +348,48 @@ cancellation are initiated only from the pending/active Orders list.
 
 **Exit criteria:** cashiers can navigate from Orders to `/terminal/orders/new`, build and save an order as pending through Material controls, and return to the pending/active list. Payment and order cancellation are initiated only from that list; failures and payment cancellation leave the order pending, and successful payment produces a printable receipt without duplicate orders or payments.
 
+## Phase 10 — Settings Categories and Dynamic Access Management
+
+Replace the fixed role-to-capability map with provider-neutral, data-backed role/resource/action authorization. Keep implementation mock-first; production repositories and Firebase enforcement remain in Phases 11 and 12.
+
+- [ ] Define category boundaries and access scope: General, UI/UX, Widgets, and Translation are personal; Access is workspace-wide and ADMIN/OWNER-only
+- [ ] Decide whether roles and assignments are global or workspace-scoped, which built-in roles are editable, and whether custom roles are supported
+- [ ] Define the supported resource/action catalog, grant precedence and deny-by-default behavior; decide which system rules cannot be overridden
+- [ ] Define safe access administration: who can grant/revoke roles and permissions, prevent self-escalation and loss of the last authorized administrator, and record access changes
+- [ ] Define widget eligibility as resource/action access; each user may select only eligible widgets, and widget preferences/data remain private to that user
+- [ ] Define behavior when a user loses widget access, including hiding the widget and preventing access to its data
+- [ ] Add validated shared-domain schemas and types for roles, resources, actions, grants, user-role assignments, and user-owned widget preferences
+- [ ] Define migration and seed behavior from the current `UserRole` enum, static capability map, mock users, and existing settings
+- [ ] Add provider-neutral repository contracts for access administration and per-user Settings/widget preferences
+- [ ] Implement mock repositories and persistence for role assignments, resource/action grants, and user-owned preferences
+- [ ] Replace static-only authorization checks with a shared evaluator consumed by `RoleAccessService`, `*posAccessFor`, route guards, navigation, stores, and repository boundaries
+- [ ] Enforce default-deny checks and actor revalidation in mock repositories; preserve cashier order assignment and image read/manage boundaries
+- [ ] Build the workspace Access category for authorized ADMIN/OWNER users to create/edit/archive supported roles, assign users, and configure grants over the resource/action catalog
+- [ ] Split Settings into General, UI/UX, Widgets, Access, and Translation categories with responsive, keyboard-accessible navigation
+- [ ] Persist General and UI/UX preferences per user and migrate existing appearance, density, accent, currency, and transition settings without cross-user leakage
+- [ ] Let users configure only their own eligible lock-screen widgets; enforce widget grants at both the UI and data-access boundary
+- [ ] Keep language/locale selection personal and available to every role; keep translation catalogs code-managed unless separately approved
+- [ ] Test role/grant evaluation, unauthorized and self-escalating changes, role migration, per-user preference isolation, widget grant/revocation, cashier ownership, image access, and category navigation
+
+**Dependencies:** settle policy and scope decisions before schemas; finish schemas and repository contracts before the mock evaluator; complete the evaluator before Access UI and widget eligibility; then migrate settings and run integration/regression checks.
+
+**Exit criteria:** the mock console evaluates persisted role/resource/action grants at trusted repository boundaries; authorized workspace admins can manage assignments and grants; every user can configure only their own permitted widgets and personal preferences; and current order-ownership and image-access rules remain enforced.
+
 ## Phase 11 — Production Repository Integration
 
 Complete all mock authentication, mock image, mock QRIS, and role-contract flows before replacing mock repositories.
 
 - [ ] Select the production repository architecture: Firebase first, HTTP adapter, or a hybrid
 - [ ] Add real authentication/session integration
-- [ ] Define a provider-neutral production authorization contract and enforce capabilities and cashier order ownership at the trusted server/API boundary; never rely on route guards or hidden controls
+- [ ] Define a provider-neutral production authorization contract and enforce dynamic role/resource/action grants and cashier order ownership at the trusted server/API boundary; never rely on route guards or hidden controls
 - [ ] Define invitation/admin-controlled account provisioning; production users must not self-select or self-assign privileged roles
-- [ ] Preserve the confirmed distinction between personal settings and workspace-wide configuration, and between image read access and image management
+- [ ] Preserve the confirmed distinction between personal Settings and workspace Access, per-user widget ownership, and image read versus management access
 - [ ] Implement real cancellation, retries, timeout, and typed failure mapping
 - [ ] Align server pagination, sorting, filtering, and total counts with shared contracts
 - [ ] Move persistence, fault injection, and seeded demo behavior behind mock-only configuration
 - [ ] Ensure production repositories satisfy mock and contract tests without component changes
 
-**Exit criteria:** mock and production repositories satisfy the same data contracts, and production APIs enforce the confirmed capability policy and cashier order-assignment boundary server-side.
+**Exit criteria:** mock and production repositories satisfy the same data contracts, and production APIs enforce dynamic grants and the cashier order-assignment boundary server-side.
 
 ## Phase 12 — Firebase Integration
 
@@ -373,9 +401,9 @@ Firebase is intentionally the final integration milestone after the entire mock 
 - [ ] Implement Firestore repositories for users, orders, products, categories, payments, transactions, and receipts
 - [ ] Implement Firebase Storage image upload using canonical `imagePath`
 - [ ] Upload cropped/resized variants and clean up orphaned or superseded files
-- [ ] Apply the confirmed owner/cashier/admin capability policy in both UI and Firebase security rules
+- [ ] Apply server-managed role assignments and resource/action grants in both UI and Firebase security rules
 - [ ] Restrict cashier Order reads and writes to orders assigned to the authenticated cashier, including list queries, stats, filters, details, and bulk mutations
-- [ ] Restrict management writes to authorized admin/owner identities
+- [ ] Restrict role/grant administration and workspace Settings to authorized ADMIN/OWNER identities
 - [ ] Separate Firebase Storage image reads from image management writes; enforce both with storage rules and file validation
 - [ ] Add image metadata and thumbnail/original variant records
 - [ ] Configure QRIS data/storage only where permitted by the selected payment provider
@@ -390,7 +418,6 @@ Firebase is intentionally the final integration milestone after the entire mock 
 - [x] Print a receipt after successful payment completion
 - [ ] Add reopen, refund/cancel, and reprint behavior where the product contract supports it
 - [ ] Keep receipts locale-aware and accessible from order-detail workflows
-- [ ] Split Settings into category tabs; keep personal preference tabs available to all roles and workspace-wide tabs limited to `ADMIN`/`OWNER`
 - [ ] Decide whether Dashboard should be activated
 - [ ] Decide whether Inventory should be activated
 - [x] Decide whether New Order should be activated

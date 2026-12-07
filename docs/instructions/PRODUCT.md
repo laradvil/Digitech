@@ -149,14 +149,23 @@ The product detail dialog coordinates product, category, preset, confirmation, a
 - lock-screen controls.
 
 Current Settings are personal preferences and remain available to every role.
-Future workspace-wide configuration will be limited to ADMIN and OWNER, with
-Settings organized into separate category tabs as those controls are added.
+Phase 10 will organize Settings into five categories:
+
+| Category    | Scope and access                                                                                        |
+| ----------- | ------------------------------------------------------------------------------------------------------- |
+| General     | Personal preferences, available to every user                                                           |
+| UI/UX       | Personal appearance and interaction preferences, available to every user                                |
+| Widgets     | Per-user widget selection and layout, limited to widgets the user is authorized to access               |
+| Access      | Workspace role assignments and resource/action grants, limited to authorized ADMIN/OWNER users          |
+| Translation | Personal language/locale preferences, available to every user; translation catalogs remain code-managed |
 
 ### Authorization
 
-The persisted `User.role` remains the closed `UserRoleSchema` enum. Authorization
-uses a static, typed capability map in `libs/console/domain`; it is not stored
-as per-user permissions or database resource records.
+The shipped mock implementation uses the closed `UserRoleSchema` enum and a
+static capability map. Phase 10 replaces this baseline with dynamic role,
+resource, action, grant, and user-assignment data. The matrix below is the
+initial grant baseline to migrate, not an immutable limitation on workspace
+configuration.
 
 | Capability               | CASHIER                   | ADMIN          | OWNER          |
 | ------------------------ | ------------------------- | -------------- | -------------- |
@@ -168,10 +177,12 @@ as per-user permissions or database resource records.
 | `images.manage`          | No                        | Yes            | Yes            |
 | `settings.access`        | Yes                       | Yes            | Yes            |
 
-`RoleAccessService` and the `*posAccessFor` structural directive expose this
-policy to Angular templates, for example `*posAccessFor="'orders.write'"`.
-Route guards and mock repository boundaries consult the same capability policy;
-UI visibility does not replace backend authorization.
+`RoleAccessService` and the `*posAccessFor` structural directive currently
+expose this policy to Angular templates, for example
+`*posAccessFor="'orders.write'"`. Phase 10 will make these UI helpers consume a
+shared dynamic evaluator. Route guards and repository boundaries must continue
+to enforce authorization independently; UI visibility does not replace
+backend authorization.
 ADMIN and OWNER can view and filter all orders, including reporting, but only
 CASHIER can create, pay, or cancel orders; cashier access is scoped to their
 assigned orders and Today.

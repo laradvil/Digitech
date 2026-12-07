@@ -55,12 +55,15 @@
 
 ## Access Control Contract
 
-- Keep the persisted `User.role` as the closed `UserRoleSchema` enum. The current role/capability policy is static application code; do not add database role-permission records or a resource table for it.
-- Define console capabilities and the role-to-capability map once in the console domain. Use capability identifiers such as `orders.read`, `orders.write`, and `orders.filter.any-date`, rather than repeating role arrays in components and routes.
-- `RoleAccessService` and `*posAccessFor` are UI conveniences backed by that policy. Route guards and repository/mock-adapter boundaries must enforce the same capabilities independently; hiding a control is never authorization.
-- `CASHIER` may read and write only orders assigned to the authenticated cashier, and may filter only by Today. Enforce the assignment boundary in repository/API operations, including queries, stats, details, and bulk mutations; client-supplied cashier filters must not widen access. `ADMIN` and `OWNER` may read all orders and use all filters but cannot write orders. All roles may read/resolve images needed by authorized features; only `ADMIN` and `OWNER` may manage images or the catalog. All three roles may access personal Settings. Any future workspace-wide Settings must be a separately authorized category for `ADMIN`/`OWNER`; the Settings UI will be organized into category tabs as that scope is introduced.
-- Keep order mutations and catalog/image management as bundled capabilities while their allowed roles share the same privileges. Split an action only when an approved role requires a different permission; image reading is already separate from image management.
-- Introduce persisted resource/action grants only if custom roles or tenant-configurable permissions become an approved product requirement.
+- The shipped mock baseline uses the closed `UserRoleSchema` enum and a static capability map. Phase 10 replaces that baseline with validated provider-neutral roles, resources, actions, grants, and user-role assignments; remove parallel static and dynamic authorization sources after migration.
+- Define the supported resource/action vocabulary and grant precedence explicitly. Default to deny, revalidate the actor and effective grants at trusted repository/provider boundaries, and do not treat route guards or hidden controls as authorization.
+- `RoleAccessService` and `*posAccessFor` remain UI conveniences, but must consume the shared authorization evaluator. Route guards, stores, and repository/provider boundaries must independently enforce the same effective policy.
+- Decide whether assignments and grants are global or workspace-scoped, whether built-in roles can be edited, how custom roles work, and which invariants cannot be overridden before finalizing schemas or persistence.
+- Access administration must be limited to authorized workspace administrators, prevent self-escalation and removal of the last authorized administrator, and record role/grant changes. Define the concrete approval and audit model in Phase 10.
+- Preserve cashier order ownership as an object-level data boundary even when roles and grants are configurable. Seed the current CASHIER/ADMIN/OWNER access matrix, including Today-only cashier Orders access and separate image reading/management, while explicitly identifying non-overridable invariants.
+- Widgets are resources with explicit eligibility grants. A user may select only widgets they can access; widget selections and associated user-specific state must belong to that user, and losing a grant must block both rendering and data access.
+- Personal Settings (General, UI/UX, Widgets, and Translation) remain available to every role. Workspace Access and workspace-wide configuration are restricted to authorized ADMIN/OWNER identities. Language/locale preferences are personal; translation catalogs remain code-managed unless separately approved.
+- Persist role/resource/action grants as required by the approved Phase 10 dynamic access model. Do not allow arbitrary client-defined resources or actions unless explicitly approved; define the supported catalog and grant model as part of the contract.
 
 ## Design System
 
