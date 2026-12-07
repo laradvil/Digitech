@@ -111,7 +111,7 @@ describe('roleGuard', () => {
     expect(runGuard('CASHIER', 'orders.write')).toBe(true);
   });
 
-  it('allows owners into the Orders route', () => {
+  it('allows admins and owners into the read-only Orders route', () => {
     const ordersRoute = terminalRoutes[0]?.children?.find(
       (route) => route.path === 'orders',
     );
@@ -120,6 +120,7 @@ describe('roleGuard', () => {
       throw new Error('Orders route must declare an access guard.');
     }
 
+    expect(runConfiguredGuard('ADMIN', guard)).toBe(true);
     expect(runConfiguredGuard('OWNER', guard)).toBe(true);
   });
 

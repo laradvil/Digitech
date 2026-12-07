@@ -31,32 +31,42 @@ This phase completes authorization inside the mock backend flow before image upl
 - [x] Add `RoleAccessService` and the `*posAccessFor` capability directive
 - [x] Use the shared capability policy in route guards, shell navigation, feature controls, and mock repository authorization
 - [x] Add route guards for terminal routes
-- [x] Allow `CASHIER` and `OWNER` users to access `/terminal/orders`, with owner access read-only
-- [x] Limit cashier date filtering to Today while preserving all filters for owners
+- [x] Allow `CASHIER`, `ADMIN`, and `OWNER` users to access `/terminal/orders`; only cashiers can write
+- [x] Limit cashier date filtering to Today while preserving all filters for admins and owners
+- [x] Restrict each cashier's Orders reads and mutations to orders assigned to that cashier; enforce ownership in list, stats, filters, single-item, and bulk operations
+- [x] Confirm the OWNER read-only restriction applies to Orders only; catalog and image management remain writable
+- [x] Grant `ADMIN` read-only Orders/reporting access with all filters; keep order mutations cashier-only
 - [x] Restrict `Products` and `Product Categories` to `ADMIN`/`OWNER`, or another approved management role
+- [x] Separate image asset read/resolution from image management: all roles may read feature-used assets, while only `ADMIN`/`OWNER` may manage the gallery or mutate assets
 - [x] Allow `CASHIER`, `ADMIN`, and `OWNER` users to access Settings
+- [x] Keep personal appearance/localization preferences available to every role; reserve future workspace-wide settings for `ADMIN`/`OWNER`
+- [x] Keep `orders.write`, `catalog.manage`, and `images.manage` bundled for now because no roles need different mutation privileges; revisit if the role policy diverges
 - [x] Hide inaccessible shell navigation items instead of displaying routes that immediately reject
 - [x] Add mock sign-in/sign-out UI or a lock-screen user switch integrated with `AuthRepo`
 - [x] Make mock sign-in resolve the current user through `MOCK_DB` and persist the same user contract used by repositories
 - [x] Re-read the actor and enforce capability checks inside mock collection/repository methods; do not trust the calling component
 - [x] Enforce order, catalog, and image capabilities inside mock mutations
 - [x] Pause protected Orders resources while signed out and expose safe stats during resource errors
-- [x] Add policy, directive, route, and repository tests for capabilities, owner read-only Orders access, and cashier Today-only date filtering
+- [x] Add policy, directive, route, and repository tests for capabilities, admin/owner read-only Orders access, and cashier Today-only date filtering
 - [x] Replace lock-screen placeholder unlock behavior with the mock authentication flow
 - [x] Add guard and mock-backend tests for guest, cashier, admin, and owner sessions
 
 **Role baseline:**
 
-| Capability                   | CASHIER                  | ADMIN | OWNER                        |
-| ---------------------------- | ------------------------ | ----- | ---------------------------- |
-| Access Orders                | Yes; Today date filter   | No    | Yes; read-only, all filters  |
-| Create, Pay, or Cancel Orders | Yes                      | No    | No                           |
-| Manage Products              | No                       | Yes   | Yes                          |
-| Manage Categories            | No                       | Yes   | Yes                          |
-| Access Settings              | Yes                      | Yes   | Yes                          |
-| Sign Out / Switch Mock User  | Yes                      | Yes   | Yes                          |
+| Capability                    | CASHIER                   | ADMIN                       | OWNER                       |
+| ----------------------------- | ------------------------- | --------------------------- | --------------------------- |
+| Access Orders                 | Yes; Today, assigned only | Yes; read-only, all filters | Yes; read-only, all filters |
+| Create, Pay, or Cancel Orders | Yes; assigned orders only | No                          | No                          |
+| Read feature-used images      | Yes                       | Yes                         | Yes                         |
+| Manage image gallery          | No                        | Yes                         | Yes                         |
+| Manage Products               | No                        | Yes                         | Yes                         |
+| Manage Categories             | No                        | Yes                         | Yes                         |
+| Access Settings               | Yes                       | Yes                         | Yes                         |
+| Sign Out / Switch Mock User   | Yes                       | Yes                         | Yes                         |
 
-**Exit criteria:** route and repository permissions reject unauthorized roles; cashiers can use Orders and Settings but are restricted to Today for date filtering; owners can access and filter Orders read-only; only cashiers can create, pay, or cancel orders; and mock authentication can be exercised without trusting UI state.
+Cashier ownership and image-read requirements above are enforced by the mock repositories and covered by focused tests.
+
+**Exit criteria:** route and repository permissions reject unauthorized roles; cashiers can read and mutate only their assigned Orders and are restricted to Today; owners and admins can access and filter Orders read-only; only cashiers can create, pay, or cancel their assigned orders; and mock authentication can be exercised without trusting UI state.
 
 ## Phase 6 — Image Upload and Image Model
 
@@ -95,7 +105,6 @@ Explore this as a reusable custom UI library after the current upload flow is st
 - [x] Support horizontal/vertical flip and mirror operations; define whether mirror is a preview-only mode or an export transform
 - [x] Provide reset and undo behavior for crop, resize, flip, and mirror adjustments
 - [x] Package the editor as a reusable UI library that accepts configuration and callbacks without depending on feature data-access implementations
-- [ ] Integrate the editor with product/category uploads and evaluate reuse in the QRIS gallery-image flow
 - [x] Verify accessibility, reduced-motion behavior, responsive layouts, and stable geometry while processing/upload states change
 
 ### Potential Follow-On — Shared Image Gallery
@@ -110,9 +119,8 @@ Product and category image fields now select from existing presets only. The pre
 - [x] Assign and remove tags on existing images; apply the selected tag to uploads and retain it on retry
 - [x] Persist tag metadata in the mock data layer, migrate legacy mock folders, and keep Firebase Storage paths independent of tags
 - [x] Test tag creation, authorization, duplicate handling, assignment/removal, migration, and gallery filtering
-- [ ] Let product, category, and other image consumers choose an existing image or upload a new one through the shared image flow
-- [ ] Keep clearing an image from a record separate from deleting the shared gallery asset; define how references are handled before deletion
-- [ ] Decide whether image creation and removal remain available in individual selection dialogs or move to the gallery page
+- [x] Let product, category, and other image consumers choose only from existing image. Uploads and resize only from Image Gallery menu.
+- [x] Keep clearing an image from a record separate from deleting the shared gallery asset; define how references are handled before deletion
 
 ## Phase 7 — QRIS Payment Scanning
 
@@ -222,6 +230,7 @@ lock-screen widgets remain future work.
 - [x] Preserve category form validation, save/delete behavior, focus handling, and accessible close/cancel behavior in the responsive dialog
 - [x] Verify category create/edit interactions at mobile, tablet, and desktop breakpoints
 - [ ] Add targeted route, store, repository, image, QRIS, theme, breakpoint, and role tests
+- [ ] Add access regression coverage for cashier-owned order reads and writes across list, stats, detail, filters, and bulk operations; cover the confirmed ADMIN/OWNER and image-read policy decisions
 - [x] Verify keyboard navigation, screen-reader labels, touch targets, focus restoration, and reduced motion
 - [ ] Add end-to-end coverage for order status changes, product editing, category editing, image upload/crop/resize, and settings persistence
 - [x] Verify unauthorized route access and unauthorized repository mutations
@@ -332,51 +341,56 @@ cancellation are initiated only from the pending/active Orders list.
 - [ ] Add integration coverage from product selection and pending save, returning to the pending list, then payment and receipt.
 - [x] Verify new-order creation never opens payment or cancellation and always returns to the pending list.
 - [x] Verify payment and order cancellation are unavailable outside the pending/active Orders list.
-- [ ] Verify refresh, keyboard-only operation, focus management, screen-reader announcements, and touch targets.
-- [ ] Manually verify the full workflow at mobile, tablet, and desktop breakpoints.
+- [x] Verify refresh, keyboard-only operation, focus management, screen-reader announcements, and touch targets.
+- [x] Manually verify the full workflow at mobile, tablet, and desktop breakpoints.
 - [x] Verify all new route controls are Angular Material controls and no raw native control substitutes remain.
 
 **Exit criteria:** cashiers can navigate from Orders to `/terminal/orders/new`, build and save an order as pending through Material controls, and return to the pending/active list. Payment and order cancellation are initiated only from that list; failures and payment cancellation leave the order pending, and successful payment produces a printable receipt without duplicate orders or payments.
 
-## Phase 10 — Production Repository Integration
+## Phase 11 — Production Repository Integration
 
 Complete all mock authentication, mock image, mock QRIS, and role-contract flows before replacing mock repositories.
 
 - [ ] Select the production repository architecture: Firebase first, HTTP adapter, or a hybrid
 - [ ] Add real authentication/session integration
+- [ ] Define a provider-neutral production authorization contract and enforce capabilities and cashier order ownership at the trusted server/API boundary; never rely on route guards or hidden controls
+- [ ] Define invitation/admin-controlled account provisioning; production users must not self-select or self-assign privileged roles
+- [ ] Preserve the confirmed distinction between personal settings and workspace-wide configuration, and between image read access and image management
 - [ ] Implement real cancellation, retries, timeout, and typed failure mapping
 - [ ] Align server pagination, sorting, filtering, and total counts with shared contracts
 - [ ] Move persistence, fault injection, and seeded demo behavior behind mock-only configuration
 - [ ] Ensure production repositories satisfy mock and contract tests without component changes
 
-**Exit criteria:** mock and production repositories satisfy the same authorization and data contracts.
+**Exit criteria:** mock and production repositories satisfy the same data contracts, and production APIs enforce the confirmed capability policy and cashier order-assignment boundary server-side.
 
-## Phase 11 — Firebase Integration
+## Phase 12 — Firebase Integration
 
 Firebase is intentionally the final integration milestone after the entire mock database, authentication, image, payment, and role flow is stable.
 
 - [ ] Configure Firebase Authentication, Firestore, and Firebase Storage
-- [ ] Map mock sign-in users and roles to Firebase auth claims/profile documents
+- [ ] Map mock users to server-controlled Firebase identity/profile roles; prevent users from changing their own role or cashier-order assignment
+- [ ] Replace open mock sign-up with approved invitation/admin provisioning for production accounts
 - [ ] Implement Firestore repositories for users, orders, products, categories, payments, transactions, and receipts
 - [ ] Implement Firebase Storage image upload using canonical `imagePath`
 - [ ] Upload cropped/resized variants and clean up orphaned or superseded files
-- [ ] Apply owner/cashier/admin authorization rules in both UI and Firebase security rules
-- [ ] Restrict Firestore cashier access to permitted Orders operations
+- [ ] Apply the confirmed owner/cashier/admin capability policy in both UI and Firebase security rules
+- [ ] Restrict cashier Order reads and writes to orders assigned to the authenticated cashier, including list queries, stats, filters, details, and bulk mutations
 - [ ] Restrict management writes to authorized admin/owner identities
-- [ ] Add storage access rules and image file validation
+- [ ] Separate Firebase Storage image reads from image management writes; enforce both with storage rules and file validation
 - [ ] Add image metadata and thumbnail/original variant records
 - [ ] Configure QRIS data/storage only where permitted by the selected payment provider
 - [ ] Add emulator and production-environment configuration
 - [ ] Verify real data persistence and image upload from the console
 
-**Exit criteria:** the active console can authenticate, authorize, read/write the real database, upload images, and complete approved mock-compatible workflows through Firebase.
+**Exit criteria:** the active console can authenticate, authorize, read/write the real database, enforce cashier access only to assigned orders through Firebase rules, upload images under separate read/manage rules, and complete approved mock-compatible workflows.
 
-## Phase 12 — Receipt and Optional Feature Completion
+## Phase 13 — Receipt and Optional Feature Completion
 
 - [ ] Integrate the console receipt UI with paid orders and transaction/receipt records
 - [x] Print a receipt after successful payment completion
 - [ ] Add reopen, refund/cancel, and reprint behavior where the product contract supports it
 - [ ] Keep receipts locale-aware and accessible from order-detail workflows
+- [ ] Split Settings into category tabs; keep personal preference tabs available to all roles and workspace-wide tabs limited to `ADMIN`/`OWNER`
 - [ ] Decide whether Dashboard should be activated
 - [ ] Decide whether Inventory should be activated
 - [x] Decide whether New Order should be activated

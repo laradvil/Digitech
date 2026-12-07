@@ -58,7 +58,8 @@
 - Keep the persisted `User.role` as the closed `UserRoleSchema` enum. The current role/capability policy is static application code; do not add database role-permission records or a resource table for it.
 - Define console capabilities and the role-to-capability map once in the console domain. Use capability identifiers such as `orders.read`, `orders.write`, and `orders.filter.any-date`, rather than repeating role arrays in components and routes.
 - `RoleAccessService` and `*posAccessFor` are UI conveniences backed by that policy. Route guards and repository/mock-adapter boundaries must enforce the same capabilities independently; hiding a control is never authorization.
-- `CASHIER` may read and write orders, but can filter only by Today. `OWNER` may read orders and use all filters but cannot write orders. `ADMIN` has no Orders capability. `ADMIN` and `OWNER` may manage the catalog and images; all three roles may access Settings.
+- `CASHIER` may read and write only orders assigned to the authenticated cashier, and may filter only by Today. Enforce the assignment boundary in repository/API operations, including queries, stats, details, and bulk mutations; client-supplied cashier filters must not widen access. `ADMIN` and `OWNER` may read all orders and use all filters but cannot write orders. All roles may read/resolve images needed by authorized features; only `ADMIN` and `OWNER` may manage images or the catalog. All three roles may access personal Settings. Any future workspace-wide Settings must be a separately authorized category for `ADMIN`/`OWNER`; the Settings UI will be organized into category tabs as that scope is introduced.
+- Keep order mutations and catalog/image management as bundled capabilities while their allowed roles share the same privileges. Split an action only when an approved role requires a different permission; image reading is already separate from image management.
 - Introduce persisted resource/action grants only if custom roles or tenant-configurable permissions become an approved product requirement.
 
 ## Design System
@@ -75,11 +76,11 @@
 - The cashier New Order workflow is a routed feature page at `/terminal/orders/new`, not the default Orders-page modal entry.
 - The Orders feature requires `orders.read`; `/terminal/orders/new` requires `orders.write`.
 - Owners have read-only access and may use all Orders filters; cashiers are restricted to the Today date filter.
-- Only users with `orders.write` may create, pay, or cancel orders. The New Order route must remain guarded even though owners can access the parent Orders route.
+- Only users with `orders.write` may create, pay, or cancel orders. Cashier writes must also be restricted to orders assigned to that cashier. The New Order route must remain guarded even though owners can access the parent Orders route.
 - The Orders-page **New order** action must navigate to the routed page through Angular Router.
 - Keep existing dialogs for narrowly scoped confirmation, payment, and receipt workflows. They must not become the New Order page shell.
 - The routed page must own cart, customer, discount, validation, pending-order save, and draft-discard state. It must not initiate payment or order cancellation.
-- Creating an order always saves it as `PENDING` and returns the cashier to the pending/active Orders list, where the new order is discoverable.
+- Creating an order always saves it as `PENDING`, assigns it to the authenticated cashier, and returns the cashier to the pending/active Orders list, where the new order is discoverable.
 - Payment and order cancellation may only be initiated from the pending/active Orders list. Do not expose either action in the New Order flow or on paid/canceled order views.
 - If payment is canceled or fails, the order remains pending and the cashier returns to or stays on the pending/active list to retry.
 - The route remains inside the existing Orders feature and must not introduce a separate role or repository boundary.

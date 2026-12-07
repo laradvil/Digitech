@@ -1,7 +1,7 @@
-import { RepositoryError } from '@lib/shared-data-access';
 import type { ConsoleCapability } from '@lib/console-domain';
 import { hasCapability } from '@lib/console-domain';
-import type { Id, User } from '@lib/shared-domain';
+import { RepositoryError } from '@lib/shared-data-access';
+import type { Id, Order, User } from '@lib/shared-domain';
 import { ObjectUtil, TimeUtil } from '@lib/shared-utils';
 
 export class MockStoreContext {
@@ -72,8 +72,17 @@ export class MockStoreContext {
     return this.requireCapability(
       actor,
       'orders.read',
-      'Cashiers and owners only',
+      'Orders access is not available to this user',
     );
+  }
+
+  requireOrderAssignment(cashier: User, order: Pick<Order, 'cashierId'>): void {
+    if (order.cashierId !== cashier.id) {
+      throw new RepositoryError(
+        'FORBIDDEN',
+        'Order is assigned to another cashier.',
+      );
+    }
   }
 
   private requireCapability(

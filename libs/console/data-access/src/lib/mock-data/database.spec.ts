@@ -177,7 +177,7 @@ describe('MockDatabase query semantics', () => {
     ).toThrow('Validation failed');
   });
 
-  it('allows owners to read orders but only cashiers to create or update them', () => {
+  it('allows owners and admins to read orders but only cashiers to mutate them', () => {
     const db = new MockDatabase(loadSeed());
     const cashier = db.users.find((user) => user.role === 'CASHIER')!;
     const owner = db.users.find((user) => user.role === 'OWNER')!;
@@ -192,7 +192,8 @@ describe('MockDatabase query semantics', () => {
     expect(() => db.getOrders(query, cashier)).not.toThrow();
     expect(() => db.getOrders(query, owner)).not.toThrow();
     expect(() => db.getOrderStats(query, owner)).not.toThrow();
-    expect(() => db.getOrders(query, admin)).toThrow('Cashiers and owners only');
+    expect(() => db.getOrders(query, admin)).not.toThrow();
+    expect(() => db.getOrderStats(query, admin)).not.toThrow();
 
     const order = createPendingOrder(db, cashier.id);
     const product = db.products[0];
@@ -218,6 +219,145 @@ describe('MockDatabase query semantics', () => {
         owner,
       ),
     ).toThrow('Cashiers only');
+    expect(() =>
+      db.createPendingOrder(
+        {
+          items: [
+            {
+              productId: product.id,
+              name: product.name,
+              unitPrice: product.price,
+              quantity: 1,
+              subtotal: product.price,
+            },
+          ],
+        },
+        admin,
+      ),
+    ).toThrow('Cashiers only');
+    expect(() =>
+      db.updateOrdersStatus(
+        { orderIds: [order.id], status: 'CANCELED', cancelReason: 'test' },
+        admin,
+      ),
+    ).toThrow('Cashiers only');
+  });
+
+  it('scopes cashier order reads and stats to the signed-in cashier', () => {
+    const clock = () => new Date(2026, 0, 2, 12);
+    const db = new MockDatabase(loadSeed(), { clock });
+    const cashier = db.users.find((user) => user.role === 'CASHIER')!;
+    const otherCashier = db.users.find(
+      (user) => user.role === 'CASHIER' && user.id !== cashier.id,
+    )!;
+    const owner = db.users.find((user) => user.role === 'OWNER')!;
+    const ownOrder = createPendingOrder(db, cashier.id);
+    const otherOrder = createPendingOrder(db, otherCashier.id);
+    const query = {
+      search: '',
+      cashierId: otherCashier.id,
+      pageIndex: 0,
+      pageSize: 100,
+      sort: 'time-desc' as const,
+    };
+
+    const cashierPage = db.getOrders(query, cashier);
+    const stats = db.getOrderStats(query, cashier);
+    const ownerPage = db.getOrders({ ...query, cashierId: '' }, owner);
+
+    expect(cashierPage.items.map(({ id }) => id)).toContain(ownOrder.id);
+    expect(cashierPage.items.map(({ id }) => id)).not.toContain(otherOrder.id);
+    expect(stats.active).toBe(
+      cashierPage.items.filter((order) => order.status === 'PENDING').length,
+    );
+    expect(ownerPage.items.map(({ id }) => id)).toContain(ownOrder.id);
+    expect(ownerPage.items.map(({ id }) => id)).toContain(otherOrder.id);
+  });
+
+  it('rejects cashier order creation and mutations outside their assignment', () => {
+    const clock = () => new Date(2026, 0, 2, 12);
+    const db = new MockDatabase(loadSeed(), { clock });
+    const cashier = db.users.find((user) => user.role === 'CASHIER')!;
+    const otherCashier = db.users.find(
+      (user) => user.role === 'CASHIER' && user.id !== cashier.id,
+    )!;
+    const product = db.products[0];
+    const ownOrder = createPendingOrder(db, cashier.id);
+    const otherOrder = createPendingOrder(db, otherCashier.id);
+    const paymentCount = db.payments.length;
+
+    expect(() =>
+      db.createPendingOrder(
+        {
+          cashierId: otherCashier.id,
+          items: [
+            {
+              productId: product.id,
+              name: product.name,
+              unitPrice: product.price,
+              quantity: 1,
+              subtotal: product.price,
+            },
+          ],
+        },
+        cashier,
+      ),
+    ).toThrow('Cashiers can only assign orders to themselves');
+
+    expect(() =>
+      db.updateOrdersStatus(
+        {
+          orderIds: [otherOrder.id],
+          status: 'CANCELED',
+          cancelReason: 'test',
+        },
+        cashier,
+      ),
+    ).toThrow('Order is assigned to another cashier');
+
+    expect(() =>
+      db.completePayment(
+        {
+          orderId: otherOrder.id,
+          requestId: '00000000-0000-4000-8000-000000000007',
+          method: 'CASH',
+          amountTendered: otherOrder.total,
+        },
+        cashier,
+      ),
+    ).toThrow('Order is assigned to another cashier');
+
+    expect(() =>
+      db.completeCashPayments([ownOrder.id, otherOrder.id], cashier),
+    ).toThrow('Order is assigned to another cashier');
+    expect(db.orders.find((order) => order.id === ownOrder.id)?.status).toBe(
+      'PENDING',
+    );
+    expect(db.orders.find((order) => order.id === otherOrder.id)?.status).toBe(
+      'PENDING',
+    );
+    expect(db.payments).toHaveLength(paymentCount);
+  });
+
+  it('does not allow another cashier to replay an existing payment', () => {
+    const db = new MockDatabase(loadSeed());
+    const cashier = db.users.find((user) => user.role === 'CASHIER')!;
+    const otherCashier = db.users.find(
+      (user) => user.role === 'CASHIER' && user.id !== cashier.id,
+    )!;
+    const order = createPendingOrder(db, otherCashier.id);
+    const request: PaymentRequest = {
+      orderId: order.id,
+      requestId: '00000000-0000-4000-8000-000000000008',
+      method: 'CASH',
+      amountTendered: order.total,
+    };
+
+    db.completePayment(request, otherCashier);
+
+    expect(() => db.completePayment(request, cashier)).toThrow(
+      'Order is assigned to another cashier',
+    );
   });
 
   it('forces cashier order reads and stats to the current local day', () => {

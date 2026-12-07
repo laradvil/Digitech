@@ -4,6 +4,7 @@ export const CONSOLE_CAPABILITIES = [
   'orders.read',
   'orders.write',
   'orders.filter.any-date',
+  'images.read',
   'catalog.manage',
   'images.manage',
   'settings.access',
@@ -14,15 +15,23 @@ export type ConsoleCapability = (typeof CONSOLE_CAPABILITIES)[number];
 const ROLE_CAPABILITIES: Readonly<
   Record<UserRole, readonly ConsoleCapability[]>
 > = {
-  CASHIER: ['orders.read', 'orders.write', 'settings.access'],
+  CASHIER: ['orders.read', 'orders.write', 'images.read', 'settings.access'],
   OWNER: [
     'orders.read',
     'orders.filter.any-date',
+    'images.read',
     'catalog.manage',
     'images.manage',
     'settings.access',
   ],
-  ADMIN: ['catalog.manage', 'images.manage', 'settings.access'],
+  ADMIN: [
+    'orders.read',
+    'orders.filter.any-date',
+    'images.read',
+    'catalog.manage',
+    'images.manage',
+    'settings.access',
+  ],
 };
 
 export function hasCapability(

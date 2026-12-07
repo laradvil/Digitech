@@ -5,7 +5,7 @@
 **Status:** Active product baseline  
 **Audience:** Console developers, maintainers, and reviewers  
 **Scope:** `@app/console` and its active console/shared dependencies  
-**Source of truth:** `docs/REFACTORING.md` for binding architecture and implementation contracts  
+**Source of truth:** `docs/REFACTORING.md` for binding architecture and implementation contracts
 
 This document describes what exists now. Future implementation work, deferred items, and expanding checklists are tracked in `docs/CHECKLIST.md`. It is not a landing-page, marketing, or workspace-wide implementation specification.
 
@@ -35,13 +35,13 @@ This document describes the current implementation and the active dependency sco
 
 The application exposes two top-level route groups:
 
-| Route | Purpose | Main implementation |
-| --- | --- | --- |
-| `/terminal` | Primary POS console | `apps/console/src/app/terminal.routes.ts` |
-| `/terminal/orders` | Order queue, filtering, pagination, status changes, and order details | `libs/console/feature/orders` |
-| `/terminal/products` | Product catalog, filtering, grid/table layouts, and product editing | `libs/console/feature/products` |
-| `/terminal/product-categories` | Category browsing and category create/edit/delete workflows | `libs/console/feature/product-categories` |
-| `/terminal/settings` | Theme, density, accents, language, currency, lock screen, and transitions | `libs/console/feature/settings` |
+| Route                          | Purpose                                                                   | Main implementation                       |
+| ------------------------------ | ------------------------------------------------------------------------- | ----------------------------------------- |
+| `/terminal`                    | Primary POS console                                                       | `apps/console/src/app/terminal.routes.ts` |
+| `/terminal/orders`             | Order queue, filtering, pagination, status changes, and order details     | `libs/console/feature/orders`             |
+| `/terminal/products`           | Product catalog, filtering, grid/table layouts, and product editing       | `libs/console/feature/products`           |
+| `/terminal/product-categories` | Category browsing and category create/edit/delete workflows               | `libs/console/feature/product-categories` |
+| `/terminal/settings`           | Theme, density, accents, language, currency, lock screen, and transitions | `libs/console/feature/settings`           |
 
 The terminal route redirects `/terminal` to `/terminal/orders`. An unknown route in `apps/console/src/app/app.routes.ts` redirects to `/terminal`.
 
@@ -104,8 +104,9 @@ The shell uses `BreakpointService` to align navigation behavior and layout with 
 - order-detail display and status actions.
 
 Cashiers and owners can access Orders; owners have read-only access while
-retaining all filters. Cashiers are limited to the Today date filter. Only
-cashiers can create, pay, or cancel orders.
+retaining all filters. Cashiers are limited to the Today date filter and may
+read or mutate only orders assigned to the signed-in cashier. Only cashiers can
+create, pay, or cancel their assigned orders.
 
 The page is composed of a toolbar, grid, table, and order-detail dialog. Query
 data is held in `OrderStore` and delegated to `OrderRepo`/the mock database.
@@ -147,25 +148,38 @@ The product detail dialog coordinates product, category, preset, confirmation, a
 - route-transition enablement;
 - lock-screen controls.
 
+Current Settings are personal preferences and remain available to every role.
+Future workspace-wide configuration will be limited to ADMIN and OWNER, with
+Settings organized into separate category tabs as those controls are added.
+
 ### Authorization
 
 The persisted `User.role` remains the closed `UserRoleSchema` enum. Authorization
 uses a static, typed capability map in `libs/console/domain`; it is not stored
 as per-user permissions or database resource records.
 
-| Capability | CASHIER | ADMIN | OWNER |
-| --- | --- | --- | --- |
-| `orders.read` | Yes | No | Yes |
-| `orders.write` | Yes | No | No |
-| `orders.filter.any-date` | No | No | Yes |
-| `catalog.manage` | No | Yes | Yes |
-| `images.manage` | No | Yes | Yes |
-| `settings.access` | Yes | Yes | Yes |
+| Capability               | CASHIER                   | ADMIN          | OWNER          |
+| ------------------------ | ------------------------- | -------------- | -------------- |
+| `orders.read`            | Yes; assigned orders only | Yes; read-only | Yes; read-only |
+| `orders.write`           | Yes                       | No             | No             |
+| `orders.filter.any-date` | No                        | Yes            | Yes            |
+| `images.read`            | Yes                       | Yes            | Yes            |
+| `catalog.manage`         | No                        | Yes            | Yes            |
+| `images.manage`          | No                        | Yes            | Yes            |
+| `settings.access`        | Yes                       | Yes            | Yes            |
 
 `RoleAccessService` and the `*posAccessFor` structural directive expose this
 policy to Angular templates, for example `*posAccessFor="'orders.write'"`.
 Route guards and mock repository boundaries consult the same capability policy;
 UI visibility does not replace backend authorization.
+ADMIN and OWNER can view and filter all orders, including reporting, but only
+CASHIER can create, pay, or cancel orders; cashier access is scoped to their
+assigned orders and Today.
+The `orders.read` and `orders.write` capabilities do not grant cashiers access
+to other cashiers' orders; each order operation must also enforce the
+`cashierId` assignment.
+All roles can read/resolve image assets used by authorized features, while
+only ADMIN and OWNER can manage the image gallery and upload or remove assets.
 
 ## Data and State Model
 

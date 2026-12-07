@@ -65,10 +65,13 @@ export class MockOrdersCollection {
 
   createPending(input: CreateOrder, actor: User | null = null): Order {
     const cashier = this.ctx.requireCashier(actor);
-    const validatedInput = parseOrThrow(CreateOrderSchema, {
-      ...input,
-      cashierId: input.cashierId || cashier.id,
-    });
+    const validatedInput = parseOrThrow(CreateOrderSchema, input);
+    if (validatedInput.cashierId && validatedInput.cashierId !== cashier.id) {
+      throw new RepositoryError(
+        'FORBIDDEN',
+        'Cashiers can only assign orders to themselves.',
+      );
+    }
 
     const productsById = new Map(
       this.getProducts().map((product) => [product.id, product] as const),
@@ -117,7 +120,7 @@ export class MockOrdersCollection {
     const created: Order = {
       id: this.ctx.nextId('ord'),
       customerName: validatedInput.customerName?.trim() || undefined,
-      cashierId: validatedInput.cashierId ?? cashier.id,
+      cashierId: cashier.id,
       items,
       subtotal: totals.subtotal,
       discount: totals.discount,
@@ -134,7 +137,7 @@ export class MockOrdersCollection {
   }
 
   updateStatus(input: UpdateOrdersStatus, actor: User | null = null): Order[] {
-    this.ctx.requireCashier(actor);
+    const cashier = this.ctx.requireCashier(actor);
     const validated = parseOrThrow(UpdateOrdersStatusSchema, input);
 
     const selectedIds = new Set(validated.orderIds);
@@ -146,6 +149,9 @@ export class MockOrdersCollection {
         'NOT_FOUND',
         'One or more orders could not be found.',
       );
+    }
+    for (const order of selectedOrders) {
+      this.ctx.requireOrderAssignment(cashier, order);
     }
 
     const normalizedCancelReason = validated.cancelReason?.trim();
@@ -204,7 +210,11 @@ export class MockOrdersCollection {
   private queryForViewer(query: OrderQuery, actor: User | null): OrderQuery {
     const user = this.ctx.requireOrderViewer(actor);
     const validated = parseOrThrow(OrderQuerySchema, query);
-    if (hasCapability(user.role, 'orders.filter.any-date')) return validated;
+    const scoped =
+      hasCapability(user.role, 'orders.write')
+        ? { ...validated, cashierId: user.id }
+        : validated;
+    if (hasCapability(user.role, 'orders.filter.any-date')) return scoped;
 
     const now = new Date(this.ctx.now());
     const dateFrom = new Date(
@@ -226,7 +236,7 @@ export class MockOrdersCollection {
       999,
     );
     return {
-      ...validated,
+      ...scoped,
       dateFrom: dateFrom.toISOString(),
       dateTo: dateTo.toISOString(),
     };

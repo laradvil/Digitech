@@ -15,9 +15,16 @@ describe('console access policy', () => {
     expect(hasCapability('OWNER', 'orders.write')).toBe(false);
   });
 
+  it('grants admins read-only order access with all-date filtering', () => {
+    expect(hasCapability('ADMIN', 'orders.read')).toBe(true);
+    expect(hasCapability('ADMIN', 'orders.filter.any-date')).toBe(true);
+    expect(hasCapability('ADMIN', 'orders.write')).toBe(false);
+  });
+
   it('keeps management capabilities unavailable to cashiers', () => {
     expect(hasCapability('CASHIER', 'catalog.manage')).toBe(false);
     expect(hasCapability('CASHIER', 'images.manage')).toBe(false);
+    expect(hasCapability('CASHIER', 'images.read')).toBe(true);
   });
 
   it('grants Settings to every role and management to admins and owners', () => {

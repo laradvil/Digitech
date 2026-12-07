@@ -48,6 +48,8 @@ export class MockProductRepo extends MockBase implements ProductRepo {
     return this.respondInPromise(
       () => this.db.listOrderableProducts(search, this.actor),
       opts?.signal,
+    ).then((products) =>
+      Promise.all(products.map((product) => this.withPreview(product))),
     );
   }
 

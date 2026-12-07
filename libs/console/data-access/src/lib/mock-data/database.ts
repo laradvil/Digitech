@@ -236,7 +236,9 @@ export class MockDatabase {
           'This payment request ID was already used for a different payment.',
         );
       }
-      return this.completionForExistingPayment(existing);
+      const completion = this.completionForExistingPayment(existing);
+      this.ctx.requireOrderAssignment(cashier, completion.order);
+      return completion;
     }
 
     return this.completePaymentsAtomically([request], cashier)[0];
@@ -477,6 +479,7 @@ export class MockDatabase {
       orderIds.add(request.orderId);
 
       const order = this.ctx.must(this.orders, request.orderId, 'Order');
+      this.ctx.requireOrderAssignment(cashier, order);
       if (order.status !== 'PENDING') {
         throw new RepositoryError(
           'CONFLICT',

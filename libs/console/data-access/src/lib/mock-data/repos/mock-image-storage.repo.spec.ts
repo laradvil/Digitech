@@ -6,6 +6,8 @@ import { provideConsoleData } from '../../data.config';
 import { ImageStorageRepo } from '../../repos/image-storage.repo';
 import { ImageTagRepo } from '../../repos/image-tag.repo';
 import { ImagePresetRepo } from '../../repos/image.repo';
+import { ProductRepo } from '../../repos/product.repo';
+import { MOCK_DB } from '../database';
 
 const imageInput: ImageUploadInput = {
   fileName: 'cropped.webp',
@@ -86,6 +88,55 @@ describe('MockImageStorageRepo', () => {
     await expect(repo.upload(imageInput)).rejects.toMatchObject({
       code: 'FORBIDDEN',
     });
+  });
+
+  it('allows cashiers to resolve images without granting image management', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideConsoleData({
+          mode: 'mock',
+          latencyMs: 0,
+          initialUserId: 'u-cashier-1',
+        }),
+      ],
+    });
+    const repo = TestBed.inject(ImageStorageRepo);
+    const imageId = '00000000-0000-4000-8000-000000000001';
+    const imagePath = `mock/images/${imageId}`;
+    localStorage.setItem(`posisu.mock-image.${imageId}`, imageInput.dataUrl);
+
+    await expect(repo.resolve(imagePath)).resolves.toBe(imageInput.dataUrl);
+    await expect(repo.remove(imagePath)).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+    });
+  });
+
+  it('resolves product images for cashiers in orderable-product reads', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideConsoleData({
+          mode: 'mock',
+          latencyMs: 0,
+          initialUserId: 'u-cashier-1',
+        }),
+      ],
+    });
+    const imageId = '00000000-0000-4000-8000-000000000002';
+    const imagePath = `mock/images/${imageId}`;
+    localStorage.setItem(`posisu.mock-image.${imageId}`, imageInput.dataUrl);
+
+    const product = TestBed.inject(MOCK_DB).products.find(
+      (item) => item.isActive,
+    )!;
+    product.imagePath = imagePath;
+    product.imageUrl = '';
+
+    const products =
+      await TestBed.inject(ProductRepo).listOrderableProducts('');
+
+    expect(products.find((item) => item.id === product.id)?.imageUrl).toBe(
+      imageInput.dataUrl,
+    );
   });
 
   it('rejects image data whose decoded size differs from its metadata', async () => {

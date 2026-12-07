@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { parseOrThrow, RepositoryError } from '@lib/shared-data-access';
 import { hasCapability } from '@lib/console-domain';
+import { parseOrThrow, RepositoryError } from '@lib/shared-data-access';
 import {
   ImageAsset,
   ImageUploadInput,
@@ -63,7 +63,7 @@ export class MockImageStorageRepo extends MockBase implements ImageStorageRepo {
   resolve(imagePath: string): Promise<string> {
     return this.respondInPromise(() => {
       if (!imagePath.startsWith('mock/images/')) return imagePath;
-      this.requireManager();
+      this.requireImageCapability('images.read', 'read');
       const id = this.pathId(imagePath);
       const dataUrl = this.storage().getItem(`${STORAGE_KEY_PREFIX}${id}`);
       if (!dataUrl) {
@@ -92,12 +92,33 @@ export class MockImageStorageRepo extends MockBase implements ImageStorageRepo {
   }
 
   private requireManager(): void {
-    const user = this.actor;
-    if (!user) {
-      throw new RepositoryError('UNAUTHENTICATED', 'Sign in to manage images.');
+    this.requireImageCapability('images.manage', 'manage');
+  }
+
+  private requireImageCapability(
+    capability: 'images.read' | 'images.manage',
+    action: 'read' | 'manage',
+  ): void {
+    const actor = this.actor;
+    if (!actor) {
+      throw new RepositoryError(
+        'UNAUTHENTICATED',
+        `Sign in to ${action} images.`,
+      );
     }
-    if (!hasCapability(user.role, 'images.manage')) {
-      throw new RepositoryError('FORBIDDEN', 'Admins and owners only.');
+
+    const user = this.db.users.find(({ id }) => id === actor.id);
+    if (!user) {
+      throw new RepositoryError(
+        'UNAUTHENTICATED',
+        `Sign in to ${action} images.`,
+      );
+    }
+    if (!hasCapability(user.role, capability)) {
+      throw new RepositoryError(
+        'FORBIDDEN',
+        `You do not have permission to ${action} images.`,
+      );
     }
   }
 
