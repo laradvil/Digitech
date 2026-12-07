@@ -1,0 +1,53 @@
+<pos-console-ui-dialog-shell
+  tone="sange"
+  iconName="badge"
+  headerTag="ROLE"
+  dialogTitle="Assign workspace role"
+  [dialogSubtitle]="data.user.displayName + ' (@' + data.user.handle + ')'"
+  (closeDialog)="close()"
+>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+    @if (errorMessage(); as error) {
+      <div
+        posCyberSurface="panel"
+        posTone="dagon"
+        role="alert"
+        class="flex items-center gap-2 p-3 text-sm"
+      >
+        <mat-icon>error</mat-icon>
+        <span>{{ error }}</span>
+      </div>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Assigned role</mat-label>
+      <mat-select formControlName="roleId">
+        @for (role of data.assignableRoles; track role.id) {
+          <mat-option [value]="role.id">
+            {{ role.name }}
+            @if (role.isLocked) {
+              (Built-in)
+            }
+          </mat-option>
+        }
+      </mat-select>
+      <mat-hint>
+        Built-in roles are locked; workspaces must retain at least 1 active OWNER.
+      </mat-hint>
+    </mat-form-field>
+
+    <div class="flex items-center justify-end gap-3 pt-2">
+      <button type="button" matButton [disabled]="saving()" (click)="close()">
+        Cancel
+      </button>
+      <button type="submit" matButton="filled" [disabled]="saving()">
+        @if (saving()) {
+          <mat-progress-spinner diameter="18" mode="indeterminate" />
+        } @else {
+          <mat-icon>check</mat-icon>
+        }
+        <span>Assign Role</span>
+      </button>
+    </div>
+  </form>
+</pos-console-ui-dialog-shell>

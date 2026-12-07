@@ -1,0 +1,282 @@
+<div class="users-page gap-section flex flex-col">
+  <pos-page-header
+    title="Users"
+    subtitle="Provision pending accounts, assign workspace roles, and manage PIN activation."
+    tag="ACCESS"
+    tagTone="kaya"
+    icon="group"
+  >
+    <div posPageActions class="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        matButton="outlined"
+        [disabled]="loading()"
+        (click)="loadDirectory()"
+      >
+        <mat-icon>refresh</mat-icon>
+        <span>Refresh</span>
+      </button>
+      <button
+        type="button"
+        matButton="filled"
+        [disabled]="loading() || assignableCreateRoles().length === 0"
+        (click)="openCreateUser()"
+      >
+        <mat-icon>person_add</mat-icon>
+        <span>Create User</span>
+      </button>
+    </div>
+  </pos-page-header>
+
+  @let stats = summary();
+  <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div posCyberSurface="card" class="flex flex-col gap-1 p-4">
+      <span class="type-label text-on-surface-variant">Workspace Users</span>
+      <span class="type-title font-mono">{{ stats.total }}</span>
+    </div>
+    <div posCyberSurface="card" class="flex flex-col gap-1 p-4">
+      <span class="type-label text-on-surface-variant">Active</span>
+      <span class="type-title font-mono" posTone="yasha">{{ stats.active }}</span>
+    </div>
+    <div posCyberSurface="card" class="flex flex-col gap-1 p-4">
+      <span class="type-label text-on-surface-variant">Pending Activation</span>
+      <span class="type-title font-mono" posTone="radiance">
+        {{ stats.pending }}
+      </span>
+    </div>
+    <div posCyberSurface="card" class="flex flex-col gap-1 p-4">
+      <span class="type-label text-on-surface-variant">Suspended</span>
+      <span class="type-title font-mono" posTone="dagon">
+        {{ stats.suspended }}
+      </span>
+    </div>
+  </section>
+
+  <section posCyberSurface="card" class="flex flex-col gap-4 p-4">
+    <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <pos-console-ui-simple-search
+        class="w-full lg:max-w-md"
+        [(searchQuery)]="searchQuery"
+        placeholder="Search by handle, name, or email..."
+      />
+
+      <mat-button-toggle-group
+        class="responsive-status-filter"
+        aria-label="Filter users by account status"
+        [value]="statusFilter()"
+        (change)="statusFilter.set($event.value)"
+      >
+        <mat-button-toggle value="ALL">All</mat-button-toggle>
+        <mat-button-toggle value="ACTIVE">Active</mat-button-toggle>
+        <mat-button-toggle value="PENDING_ACTIVATION">Pending</mat-button-toggle>
+        <mat-button-toggle value="SUSPENDED">Suspended</mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+
+    @if (loading()) {
+      <pos-loading-state variant="rows" [count]="4" label="Loading users..." />
+    } @else if (error(); as loadError) {
+      <pos-empty-state
+        title="Unable to load users"
+        [description]="loadError"
+        icon="error_outline"
+        tone="dagon"
+        tag="ERROR"
+      />
+    } @else if (filteredUsers().length === 0) {
+      <pos-empty-state
+        title="No matching users"
+        description="Adjust your search or status filter, or create a new pending account."
+        icon="group_off"
+        tone="kaya"
+        tag="EMPTY"
+      />
+    } @else {
+      <div class="grid grid-cols-1 gap-3 xl:grid-cols-2">
+        @for (user of filteredUsers(); track user.id) {
+          @let busy = busyUserId() === user.id;
+          @let self = isSelf(user);
+          @let manageable = canManageTarget(user);
+
+          <article
+            posCyberSurface="panel"
+            class="flex flex-col justify-between gap-3 p-4"
+            [attr.data-user-id]="user.id"
+          >
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="flex min-w-0 flex-col gap-0.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="type-title truncate">{{ user.displayName }}</h3>
+                  @if (self) {
+                    <pos-status-badge tone="kaya" label="YOU" size="sm" />
+                  }
+                </div>
+                <p class="text-on-surface-variant font-mono text-xs">
+                  &#64;{{ user.handle }} · {{ user.email }}
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <pos-status-badge
+                  [tone]="statusTone(user.status)"
+                  [label]="statusLabel(user.status)"
+                  size="sm"
+                />
+                <pos-status-badge
+                  [tone]="user.role === 'ADMIN' ? 'sange' : 'kaya'"
+                  [label]="roleLabelFor(user)"
+                  size="sm"
+                />
+              </div>
+            </div>
+
+            @if (user.bio) {
+              <p class="text-on-surface-variant text-sm">{{ user.bio }}</p>
+            }
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <span class="text-on-surface-variant font-mono text-xs">
+                Scope: {{ user.workspaceId ?? 'Global (Cross-Workspace)' }}
+              </span>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  matButton="tonal"
+                  [disabled]="busy || !manageable"
+                  (click)="openEditUser(user)"
+                >
+                  <mat-icon>edit</mat-icon>
+                  <span>Edit</span>
+                </button>
+
+                @if (user.status === 'PENDING_ACTIVATION') {
+                  <button
+                    type="button"
+                    matButton="tonal"
+                    [disabled]="busy || !manageable"
+                    (click)="reissueActivationCode(user)"
+                  >
+                    <mat-icon>key</mat-icon>
+                    <span>Reissue Code</span>
+                  </button>
+                }
+
+                <button
+                  type="button"
+                  matIconButton
+                  [matMenuTriggerFor]="userActionsMenu"
+                  [disabled]="busy || !manageable"
+                  [matTooltip]="
+                    manageable
+                      ? 'Account & security actions'
+                      : 'Global ADMIN accounts require ADMIN authority'
+                  "
+                  [attr.aria-label]="'More actions for ' + user.displayName"
+                >
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+
+                <mat-menu #userActionsMenu="matMenu">
+                  <button
+                    type="button"
+                    mat-menu-item
+                    [disabled]="self || !manageable"
+                    (click)="openAssignRole(user)"
+                  >
+                    <mat-icon>badge</mat-icon>
+                    <span>Assign role</span>
+                  </button>
+
+                  @if (user.status === 'PENDING_ACTIVATION') {
+                    <button
+                      type="button"
+                      mat-menu-item
+                      [disabled]="!manageable"
+                      (click)="revokeActivationCode(user)"
+                    >
+                      <mat-icon>link_off</mat-icon>
+                      <span>Revoke activation code</span>
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      mat-menu-item
+                      [disabled]="!manageable"
+                      (click)="initiatePinReset(user)"
+                    >
+                      <mat-icon>lock_reset</mat-icon>
+                      <span>Initiate PIN reset</span>
+                    </button>
+                  }
+
+                  <button
+                    type="button"
+                    mat-menu-item
+                    [disabled]="self || !manageable"
+                    (click)="toggleSuspend(user)"
+                  >
+                    <mat-icon>
+                      {{ user.status === 'SUSPENDED' ? 'play_arrow' : 'block' }}
+                    </mat-icon>
+                    <span>
+                      {{
+                        user.status === 'SUSPENDED'
+                          ? 'Reactivate account'
+                          : 'Suspend account'
+                      }}
+                    </span>
+                  </button>
+                </mat-menu>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <section posCyberSurface="card" class="flex flex-col gap-3 p-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="type-title">Access &amp; User Audit History</h2>
+        <p class="type-body text-on-surface-variant text-sm">
+          Recent workspace provisioning, activation, PIN reset, and role changes.
+        </p>
+      </div>
+      <pos-status-badge
+        tone="kaya"
+        [label]="auditEvents().length + ' events'"
+        size="sm"
+      />
+    </div>
+
+    @if (auditEvents().length === 0) {
+      <p class="text-on-surface-variant text-sm">
+        No audit events recorded in this workspace yet.
+      </p>
+    } @else {
+      <div class="flex flex-col gap-2">
+        @for (event of auditEvents().slice(0, 12); track event.id) {
+          <div
+            posCyberSurface="panel"
+            class="flex flex-col gap-1 p-3 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div class="flex flex-col gap-0.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <pos-status-badge tone="sange" [label]="event.action" size="sm" />
+                <span class="text-sm font-medium">{{ event.summary }}</span>
+              </div>
+              <span class="text-on-surface-variant font-mono text-xs">
+                Actor: {{ event.actorId }} · Target: {{ event.targetId }}
+              </span>
+            </div>
+            <span class="text-on-surface-variant font-mono text-xs whitespace-nowrap">
+              {{ i18n.formatDate(event.timestamp, 'medium') }}
+            </span>
+          </div>
+        }
+      </div>
+    }
+  </section>
+</div>

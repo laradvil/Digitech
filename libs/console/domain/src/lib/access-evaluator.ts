@@ -118,6 +118,71 @@ export function missingSubsetPermissions(
   );
 }
 
+export function canActorAssignRole(params: {
+  readonly actor: Pick<User, 'role' | 'status' | 'workspaceId'>;
+  readonly actorPermissions: ReadonlySet<AccessPermission>;
+  readonly role: AccessRole;
+  readonly rolePermissions: readonly AccessPermission[];
+  readonly targetWorkspaceId: WorkspaceId | null;
+}): { readonly allowed: boolean; readonly reason?: string } {
+  const { actor, actorPermissions, role, rolePermissions, targetWorkspaceId } =
+    params;
+
+  if (actor.status !== 'ACTIVE') {
+    return { allowed: false, reason: 'Actor account must be active.' };
+  }
+  if (role.archivedAt !== null) {
+    return { allowed: false, reason: 'Cannot assign an archived role.' };
+  }
+  if (role.builtInRole === 'ADMIN' || role.workspaceId === null) {
+    if (actor.role !== 'ADMIN') {
+      return {
+        allowed: false,
+        reason: 'Workspace owners cannot assign the global ADMIN role.',
+      };
+    }
+    if (targetWorkspaceId !== null) {
+      return {
+        allowed: false,
+        reason: 'Global ADMIN role cannot be scoped to a single workspace.',
+      };
+    }
+    return { allowed: true };
+  }
+
+  if (role.workspaceId !== targetWorkspaceId) {
+    return {
+      allowed: false,
+      reason: 'Role does not belong to the target user scope.',
+    };
+  }
+  if (actor.role !== 'ADMIN' && actor.workspaceId !== targetWorkspaceId) {
+    return {
+      allowed: false,
+      reason: 'Cannot assign roles outside your workspace.',
+    };
+  }
+
+  // Built-in workspace presets (CASHIER, OWNER) are assignable by authorized workspace admins
+  // even when operational permissions like orders:write are withheld from OWNER.
+  if (
+    role.isLocked &&
+    (role.builtInRole === 'CASHIER' || role.builtInRole === 'OWNER')
+  ) {
+    return { allowed: true };
+  }
+
+  const disallowed = missingSubsetPermissions(actorPermissions, rolePermissions);
+  if (disallowed.length > 0) {
+    return {
+      allowed: false,
+      reason: `Cannot grant permissions outside your authority: ${disallowed.join(', ')}`,
+    };
+  }
+
+  return { allowed: true };
+}
+
 export function countActiveWorkspaceOwners(params: {
   readonly workspaceId: WorkspaceId;
   readonly users: readonly User[];

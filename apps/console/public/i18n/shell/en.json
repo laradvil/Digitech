@@ -6,6 +6,7 @@
     "product-catalog": "Products",
     "product-categories": "Categories",
     "image-gallery": "Image Gallery",
+    "users": "Users",
     "toggle": "Toggle navigation"
   },
   "accountMenu": "Account menu for {{name}}",

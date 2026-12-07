@@ -139,6 +139,12 @@ export class Shell {
       capability: 'images:manage',
     },
     {
+      path: '/terminal/users',
+      labelKey: 'shell.nav.users',
+      icon: 'group',
+      capability: 'users:manage',
+    },
+    {
       path: '/terminal/settings',
       labelKey: 'shell.nav.settings',
       icon: 'settings',

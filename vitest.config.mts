@@ -53,6 +53,9 @@ export default defineConfig({
           import.meta.url,
         ),
       ),
+      '@lib/console-feature-users': fileURLToPath(
+        new URL('./libs/console/feature/users/src/index.ts', import.meta.url),
+      ),
       '@lib/console-feature-shell': fileURLToPath(
         new URL('./libs/console/feature/shell/src/index.ts', import.meta.url),
       ),

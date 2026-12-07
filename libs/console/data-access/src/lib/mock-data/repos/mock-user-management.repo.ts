@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
 import {
+  canActorAssignRole,
   countActiveWorkspaceOwners,
-  missingSubsetPermissions,
 } from '@lib/console-domain';
 import { RepoRequestOptions } from '@lib/shared-data-access';
 import { parseOrThrow, RepositoryError } from '@lib/shared-data-access';
 import {
   ACTIVATION_CODE_TTL_HOURS,
+  type AccessRole,
   ActivationProofMetadata,
   ActivationProofMetadataSchema,
   AssignUserRoleInput,
@@ -121,26 +122,7 @@ export class MockUserManagementRepo
       validated.roleId,
       'Role',
     );
-    if (role.archivedAt !== null) {
-      throw new RepositoryError(
-        'VALIDATION',
-        'Cannot assign an archived role.',
-      );
-    }
-    if (role.workspaceId !== targetWorkspaceId) {
-      throw new RepositoryError(
-        'FORBIDDEN',
-        'Role does not belong to the target user scope.',
-      );
-    }
-    if (role.builtInRole === 'ADMIN' && actor.role !== 'ADMIN') {
-      throw new RepositoryError(
-        'FORBIDDEN',
-        'Workspace owners cannot assign the global ADMIN role.',
-      );
-    }
-
-    this.assertPrivilegeSubset(actor, role.id);
+    this.assertRoleAssignable(actor, role, targetWorkspaceId);
 
     const duplicateHandle = this.db.users.some(
       (u) => u.handle.toLowerCase() === validated.handle.toLowerCase(),
@@ -342,29 +324,13 @@ export class MockUserManagementRepo
         validated.roleId,
         'Role',
       );
-      if (role.archivedAt !== null) {
-        throw new RepositoryError(
-          'VALIDATION',
-          'Cannot assign an archived role.',
-        );
-      }
-      if (
-        role.workspaceId !== target.workspaceId ||
-        role.workspaceId !== validated.workspaceId
-      ) {
+      if (validated.workspaceId !== target.workspaceId) {
         throw new RepositoryError(
           'FORBIDDEN',
           'Role assignment workspace must match the user scope.',
         );
       }
-      if (role.builtInRole === 'ADMIN' && actor.role !== 'ADMIN') {
-        throw new RepositoryError(
-          'FORBIDDEN',
-          'Workspace owners cannot assign the global ADMIN role.',
-        );
-      }
-
-      this.assertPrivilegeSubset(actor, role.id);
+      this.assertRoleAssignable(actor, role, target.workspaceId);
       if (role.builtInRole !== 'OWNER') {
         this.assertLastOwnerSafe(target, target.id);
       }
@@ -536,16 +502,26 @@ export class MockUserManagementRepo
     return target;
   }
 
-  private assertPrivilegeSubset(actor: User, roleId: Id): void {
+  private assertRoleAssignable(
+    actor: User,
+    role: AccessRole,
+    targetWorkspaceId: WorkspaceId | null,
+  ): void {
     const actorPermissions = this.db.evaluatePermissions(actor);
-    const requested = this.db.accessGrants
-      .filter((grant) => grant.roleId === roleId && grant.effect === 'ALLOW')
+    const rolePermissions = this.db.accessGrants
+      .filter((grant) => grant.roleId === role.id && grant.effect === 'ALLOW')
       .map((grant) => grant.permission);
-    const disallowed = missingSubsetPermissions(actorPermissions, requested);
-    if (disallowed.length > 0) {
+    const check = canActorAssignRole({
+      actor,
+      actorPermissions,
+      role,
+      rolePermissions,
+      targetWorkspaceId,
+    });
+    if (!check.allowed) {
       throw new RepositoryError(
-        'FORBIDDEN',
-        `Cannot grant permissions outside your authority: ${disallowed.join(', ')}`,
+        role.archivedAt !== null ? 'VALIDATION' : 'FORBIDDEN',
+        check.reason ?? 'Role cannot be assigned.',
       );
     }
   }

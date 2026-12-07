@@ -55,9 +55,17 @@ export const terminalRoutes: Routes = [
             .imageGalleryRoutes,
       },
       {
+        path: 'users',
+        title: (route) => `${route.title} / Users`,
+        data: { 'transition-order': 5 },
+        canActivate: [roleGuard('users:manage')],
+        loadChildren: async () =>
+          (await import('@lib/console-feature-users')).usersRoutes,
+      },
+      {
         path: 'settings',
         title: (route) => `${route.title} / Settings`,
-        data: { 'transition-order': 5 },
+        data: { 'transition-order': 6 },
         canActivate: [roleGuard('settings:access')],
         loadChildren: async () =>
           (await import('@lib/console-feature-settings'))

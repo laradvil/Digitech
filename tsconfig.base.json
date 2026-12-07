@@ -55,6 +55,9 @@
       "@lib/console-feature-image-gallery": [
         "./libs/console/feature/image-gallery/src/index.ts"
       ],
+      "@lib/console-feature-users": [
+        "./libs/console/feature/users/src/index.ts"
+      ],
       "@lib/landing-data-access": ["./libs/landing/data-access/src/index.ts"],
       "@lib/landing-ui": ["./libs/landing/ui/src/index.ts"],
       "@lib/landing-feature-home": ["./libs/landing/feature/home/src/index.ts"],

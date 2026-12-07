@@ -1,0 +1,496 @@
+import {
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+  ViewContainerRef,
+} from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatDialog } from '@angular/material/dialog';
+import { MatIcon } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatTooltip } from '@angular/material/tooltip';
+import { LocalizationService, NotificationService } from '@lib/console-core';
+import {
+  AccessAuditRepo,
+  AccessControlRepo,
+  AuthRepo,
+  RoleAccessService,
+  UserManagementRepo,
+} from '@lib/console-data-access';
+import { canActorAssignRole } from '@lib/console-domain';
+import {
+  ConfirmationDialog,
+  type ConfirmDialogData,
+} from '@lib/console-ui-confirmation-dialog';
+import { SimpleSearch } from '@lib/console-ui-simple-search';
+import {
+  type AccessAuditEvent,
+  type AccessPermission,
+  type AccessRole,
+  DEFAULT_WORKSPACE_ID,
+  type Id,
+  type User,
+  type UserStatus,
+} from '@lib/shared-domain';
+import {
+  EmptyState,
+  LoadingState,
+  PageHeader,
+  PosCyberSurfaceDirective,
+  PosTone,
+  PosToneDirective,
+  StatusBadge,
+} from '@lib/shared-ui';
+import { firstValueFrom } from 'rxjs';
+
+import {
+  ActivationCodeDialog,
+  type ActivationCodeDialogData,
+} from './activation-code-dialog/activation-code-dialog';
+import {
+  UserFormDialog,
+  type UserFormDialogData,
+  type UserFormDialogResult,
+} from './user-form-dialog/user-form-dialog';
+import {
+  UserRoleDialog,
+  type UserRoleDialogData,
+} from './user-role-dialog/user-role-dialog';
+
+type StatusFilter = 'ALL' | UserStatus;
+
+@Component({
+  selector: 'pos-console-feature-users',
+  templateUrl: './users.page.html',
+  styleUrl: './users.page.css',
+  imports: [
+    EmptyState,
+    LoadingState,
+    MatButtonModule,
+    MatButtonToggleModule,
+    MatIcon,
+    MatMenuModule,
+    MatTooltip,
+    PageHeader,
+    PosCyberSurfaceDirective,
+    PosToneDirective,
+    SimpleSearch,
+    StatusBadge,
+  ],
+})
+export class UsersPage implements OnInit {
+  private readonly auth = inject(AuthRepo);
+  private readonly access = inject(RoleAccessService);
+  private readonly usersRepo = inject(UserManagementRepo);
+  private readonly accessControlRepo = inject(AccessControlRepo);
+  private readonly auditRepo = inject(AccessAuditRepo);
+  private readonly dialog = inject(MatDialog);
+  private readonly viewContainerRef = inject(ViewContainerRef);
+  private readonly notify = inject(NotificationService);
+  protected readonly i18n = inject(LocalizationService);
+
+  protected readonly loading = signal(true);
+  protected readonly busyUserId = signal<Id | null>(null);
+  protected readonly error = signal<string | null>(null);
+
+  protected readonly users = signal<readonly User[]>([]);
+  protected readonly roles = signal<readonly AccessRole[]>([]);
+  protected readonly roleNameByUserId = signal<ReadonlyMap<Id, string>>(
+    new Map(),
+  );
+  protected readonly roleIdByUserId = signal<ReadonlyMap<Id, Id>>(new Map());
+  protected readonly permissionsByRoleId = signal<
+    ReadonlyMap<Id, readonly AccessPermission[]>
+  >(new Map());
+  protected readonly auditEvents = signal<readonly AccessAuditEvent[]>([]);
+
+  protected readonly searchQuery = signal('');
+  protected readonly statusFilter = signal<StatusFilter>('ALL');
+
+  protected readonly activeWorkspaceId = computed(
+    () => this.auth.activeWorkspaceId() ?? DEFAULT_WORKSPACE_ID,
+  );
+
+  protected readonly canCreateGlobalAdmin = computed(
+    () => this.auth.currentUser()?.role === 'ADMIN',
+  );
+
+  protected readonly summary = computed(() => {
+    const all = this.users();
+    return {
+      total: all.length,
+      active: all.filter((u) => u.status === 'ACTIVE').length,
+      pending: all.filter((u) => u.status === 'PENDING_ACTIVATION').length,
+      suspended: all.filter((u) => u.status === 'SUSPENDED').length,
+    };
+  });
+
+  protected readonly filteredUsers = computed(() => {
+    const query = this.searchQuery().trim().toLowerCase();
+    const status = this.statusFilter();
+    return this.users().filter((user) => {
+      if (status !== 'ALL' && user.status !== status) return false;
+      if (!query) return true;
+      return (
+        user.handle.toLowerCase().includes(query) ||
+        user.displayName.toLowerCase().includes(query) ||
+        user.email.toLowerCase().includes(query)
+      );
+    });
+  });
+
+  protected readonly assignableCreateRoles = computed(() => {
+    const actor = this.auth.currentUser();
+    if (!actor) return [];
+    const actorPermissions = this.access.permissions();
+    const permsByRole = this.permissionsByRoleId();
+    const workspaceId = this.activeWorkspaceId();
+    return this.roles().filter((role) =>
+      canActorAssignRole({
+        actor,
+        actorPermissions,
+        role,
+        rolePermissions: permsByRole.get(role.id) ?? [],
+        targetWorkspaceId:
+          role.builtInRole === 'ADMIN' ? null : workspaceId,
+      }).allowed,
+    );
+  });
+
+  ngOnInit(): void {
+    void this.loadDirectory();
+  }
+
+  async loadDirectory(): Promise<void> {
+    this.loading.set(true);
+    this.error.set(null);
+    const workspaceId = this.activeWorkspaceId();
+
+    try {
+      const [users, roles, audit] = await Promise.all([
+        this.usersRepo.list({ workspaceId }),
+        this.accessControlRepo.listRoles(workspaceId),
+        this.auditRepo.list({ workspaceId }),
+      ]);
+
+      const roleNameById = new Map(roles.map((r) => [r.id, r.name] as const));
+      const grantLists = await Promise.all(
+        roles.map(async (role) => {
+          const grants = await this.accessControlRepo.listGrantsForRole(role.id);
+          return [role.id, grants.map((g) => g.permission)] as const;
+        }),
+      );
+
+      const assignmentPairs = await Promise.all(
+        users.map(async (user) => {
+          const assignment = await this.accessControlRepo.getUserRoleAssignment(
+            user.id,
+            user.workspaceId,
+          );
+          return [user.id, assignment] as const;
+        }),
+      );
+
+      const roleNameMap = new Map<Id, string>();
+      const roleIdMap = new Map<Id, Id>();
+      for (const [userId, assignment] of assignmentPairs) {
+        if (!assignment) continue;
+        roleIdMap.set(userId, assignment.roleId);
+        const name = roleNameById.get(assignment.roleId);
+        if (name) roleNameMap.set(userId, name);
+      }
+
+      this.users.set(users);
+      this.roles.set(roles);
+      this.permissionsByRoleId.set(new Map(grantLists));
+      this.roleNameByUserId.set(roleNameMap);
+      this.roleIdByUserId.set(roleIdMap);
+      this.auditEvents.set(audit);
+    } catch (error) {
+      this.error.set(
+        error instanceof Error
+          ? error.message
+          : 'Unable to load workspace users.',
+      );
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  protected isSelf(user: User): boolean {
+    return user.id === this.auth.currentUser()?.id;
+  }
+
+  protected canManageTarget(user: User): boolean {
+    if (user.role === 'ADMIN' && !this.canCreateGlobalAdmin()) {
+      return false;
+    }
+    return true;
+  }
+
+  protected roleLabelFor(user: User): string {
+    return this.roleNameByUserId().get(user.id) ?? user.role;
+  }
+
+  protected statusTone(status: UserStatus): PosTone {
+    switch (status) {
+      case 'ACTIVE':
+        return 'yasha';
+      case 'PENDING_ACTIVATION':
+        return 'radiance';
+      case 'SUSPENDED':
+        return 'dagon';
+    }
+  }
+
+  protected statusLabel(status: UserStatus): string {
+    switch (status) {
+      case 'ACTIVE':
+        return 'Active';
+      case 'PENDING_ACTIVATION':
+        return 'Pending Activation';
+      case 'SUSPENDED':
+        return 'Suspended';
+    }
+  }
+
+  protected assignableRolesForUser(user: User): AccessRole[] {
+    const actor = this.auth.currentUser();
+    if (!actor) return [];
+    const actorPermissions = this.access.permissions();
+    const permsByRole = this.permissionsByRoleId();
+    return this.roles().filter((role) =>
+      canActorAssignRole({
+        actor,
+        actorPermissions,
+        role,
+        rolePermissions: permsByRole.get(role.id) ?? [],
+        targetWorkspaceId: user.workspaceId,
+      }).allowed,
+    );
+  }
+
+  async openCreateUser(): Promise<void> {
+    const dialogRef = this.dialog.open<
+      UserFormDialog,
+      UserFormDialogData,
+      UserFormDialogResult
+    >(UserFormDialog, {
+      width: 'min(92vw, 32rem)',
+      viewContainerRef: this.viewContainerRef,
+      data: {
+        mode: 'create',
+        assignableRoles: this.assignableCreateRoles(),
+        activeWorkspaceId: this.activeWorkspaceId(),
+      },
+    });
+
+    const result = await firstValueFrom(dialogRef.afterClosed());
+    if (result?.kind === 'created') {
+      this.notify.success(`Created pending user @${result.provisioned.user.handle}.`);
+      await this.loadDirectory();
+      this.openActivationCodeModal({
+        user: result.provisioned.user,
+        activationCode: result.provisioned.activationCode,
+        expiresAt: result.provisioned.activationProof.expiresAt,
+        reasonLabel: 'Account created — Activation code',
+      });
+    }
+  }
+
+  async openEditUser(user: User): Promise<void> {
+    if (!this.canManageTarget(user)) return;
+    const dialogRef = this.dialog.open<
+      UserFormDialog,
+      UserFormDialogData,
+      UserFormDialogResult
+    >(UserFormDialog, {
+      width: 'min(92vw, 32rem)',
+      viewContainerRef: this.viewContainerRef,
+      data: {
+        mode: 'edit',
+        user,
+        assignableRoles: [],
+        activeWorkspaceId: this.activeWorkspaceId(),
+      },
+    });
+
+    const result = await firstValueFrom(dialogRef.afterClosed());
+    if (result?.kind === 'updated') {
+      this.notify.success(`Updated profile for @${result.user.handle}.`);
+      await this.loadDirectory();
+    }
+  }
+
+  async openAssignRole(user: User): Promise<void> {
+    if (this.isSelf(user) || !this.canManageTarget(user)) return;
+    const dialogRef = this.dialog.open<UserRoleDialog, UserRoleDialogData>(
+      UserRoleDialog,
+      {
+        width: 'min(92vw, 28rem)',
+        viewContainerRef: this.viewContainerRef,
+        data: {
+          user,
+          currentRoleId: this.roleIdByUserId().get(user.id) ?? null,
+          assignableRoles: this.assignableRolesForUser(user),
+        },
+      },
+    );
+
+    const assignment = await firstValueFrom(dialogRef.afterClosed());
+    if (assignment) {
+      this.notify.success(`Updated role assignment for @${user.handle}.`);
+      await this.loadDirectory();
+    }
+  }
+
+  async reissueActivationCode(user: User): Promise<void> {
+    if (user.status !== 'PENDING_ACTIVATION' || !this.canManageTarget(user)) {
+      return;
+    }
+    this.busyUserId.set(user.id);
+    try {
+      const issued = await this.usersRepo.reissueActivationCode(user.id);
+      await this.loadDirectory();
+      this.openActivationCodeModal({
+        user,
+        activationCode: issued.activationCode,
+        expiresAt: issued.activationProof.expiresAt,
+        reasonLabel: 'Reissued activation code',
+      });
+    } catch (error) {
+      this.notify.error(
+        error instanceof Error
+          ? error.message
+          : 'Unable to reissue activation code.',
+      );
+    } finally {
+      this.busyUserId.set(null);
+    }
+  }
+
+  async revokeActivationCode(user: User): Promise<void> {
+    if (user.status !== 'PENDING_ACTIVATION' || !this.canManageTarget(user)) {
+      return;
+    }
+    const confirmed = await this.confirm({
+      title: 'Revoke activation code?',
+      subtitle: `@${user.handle}`,
+      message:
+        'All unused activation codes for this pending user will immediately become invalid until reissued.',
+      confirmText: 'Revoke Code',
+      tone: 'warning',
+      telemetryCode: 'AUTH.REVOKE',
+    });
+    if (!confirmed) return;
+
+    this.busyUserId.set(user.id);
+    try {
+      await this.usersRepo.revokeActivationCode(user.id);
+      this.notify.info(`Revoked pending activation codes for @${user.handle}.`);
+      await this.loadDirectory();
+    } catch (error) {
+      this.notify.error(
+        error instanceof Error
+          ? error.message
+          : 'Unable to revoke activation code.',
+      );
+    } finally {
+      this.busyUserId.set(null);
+    }
+  }
+
+  async initiatePinReset(user: User): Promise<void> {
+    if (!this.canManageTarget(user)) return;
+    const confirmed = await this.confirm({
+      title: 'Initiate PIN reset?',
+      subtitle: `@${user.handle}`,
+      message:
+        'This clears the user’s existing PIN, moves the account to PENDING_ACTIVATION, invalidates active sessions, and generates a new single-use 24-hour activation code.',
+      confirmText: 'Reset PIN & Issue Code',
+      tone: 'warning',
+      telemetryCode: 'AUTH.PIN_RESET',
+    });
+    if (!confirmed) return;
+
+    this.busyUserId.set(user.id);
+    try {
+      const issued = await this.usersRepo.initiatePinReset(user.id);
+      await this.loadDirectory();
+      this.openActivationCodeModal({
+        user: { ...user, status: 'PENDING_ACTIVATION' },
+        activationCode: issued.activationCode,
+        expiresAt: issued.activationProof.expiresAt,
+        reasonLabel: 'PIN reset — New activation code',
+      });
+    } catch (error) {
+      this.notify.error(
+        error instanceof Error ? error.message : 'Unable to initiate PIN reset.',
+      );
+    } finally {
+      this.busyUserId.set(null);
+    }
+  }
+
+  async toggleSuspend(user: User): Promise<void> {
+    if (this.isSelf(user) || !this.canManageTarget(user)) return;
+    const suspending = user.status !== 'SUSPENDED';
+    const confirmed = await this.confirm({
+      title: suspending ? 'Suspend user account?' : 'Reactivate user account?',
+      subtitle: `@${user.handle}`,
+      message: suspending
+        ? 'Suspending blocks sign-in and invalidates active sessions while preserving existing PIN metadata.'
+        : 'Reactivating restores the account to ACTIVE (if a PIN is enrolled) or PENDING_ACTIVATION.',
+      confirmText: suspending ? 'Suspend' : 'Reactivate',
+      tone: suspending ? 'danger' : 'info',
+      telemetryCode: suspending ? 'AUTH.SUSPEND' : 'AUTH.REACTIVATE',
+    });
+    if (!confirmed) return;
+
+    this.busyUserId.set(user.id);
+    try {
+      if (suspending) {
+        await this.usersRepo.suspend(user.id);
+        this.notify.warning(`Suspended @${user.handle}.`);
+      } else {
+        await this.usersRepo.reactivate(user.id);
+        this.notify.success(`Reactivated @${user.handle}.`);
+      }
+      await this.loadDirectory();
+    } catch (error) {
+      this.notify.error(
+        error instanceof Error ? error.message : 'Unable to update status.',
+      );
+    } finally {
+      this.busyUserId.set(null);
+    }
+  }
+
+  private openActivationCodeModal(data: ActivationCodeDialogData): void {
+    this.dialog.open<ActivationCodeDialog, ActivationCodeDialogData>(
+      ActivationCodeDialog,
+      {
+        width: 'min(92vw, 30rem)',
+        disableClose: true,
+        viewContainerRef: this.viewContainerRef,
+        data,
+      },
+    );
+  }
+
+  private async confirm(data: ConfirmDialogData): Promise<boolean> {
+    const dialogRef = this.dialog.open<
+      ConfirmationDialog,
+      ConfirmDialogData,
+      boolean
+    >(ConfirmationDialog, {
+      width: 'min(92vw, 28rem)',
+      viewContainerRef: this.viewContainerRef,
+      data,
+    });
+    return Boolean(await firstValueFrom(dialogRef.afterClosed()));
+  }
+}

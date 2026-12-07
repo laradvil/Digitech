@@ -416,11 +416,11 @@ Priority order: **P0** settles account, credential, and authorization policy; **
 
 ### Phase 10E — Users menu and account-creation workflow (P1; first delivered admin workflow)
 
-- [ ] Add a Users navigation item and `/terminal/users` route visible and accessible only via `users:manage` (ADMIN/OWNER in the active workspace); enforce the same restriction in route guards and user-management repositories
-- [ ] Let ADMIN/OWNER create workspace users as `PENDING_ACTIVATION` (with global `ADMIN` creation/mutation restricted to authorized `ADMIN` actors), assign one approved workspace role within their privilege boundary, and issue a single-use, 24-hour activation code via a one-time reveal/copy modal
-- [ ] Provide workspace-scoped user list/search, account-status visibility, and access/user audit history; support approved profile edits, suspend/reactivate, activation-code reissue/revocation, and PIN reset initiation flows
-- [ ] Allow ADMIN/OWNER to initiate PIN reset without viewing or choosing the user's PIN; follow the approved re-enrollment and active/locked session-revocation policy
-- [ ] Prevent account creation, workspace assignments, or edits from bypassing single-workspace ownership, privilege-subset, self-escalation, and `>= 1` active `OWNER` per-workspace safeguards
+- [x] Add a Users navigation item and `/terminal/users` route visible and accessible only via `users:manage` (ADMIN/OWNER in the active workspace); enforce the same restriction in route guards and user-management repositories
+- [x] Let ADMIN/OWNER create workspace users as `PENDING_ACTIVATION` (with global `ADMIN` creation/mutation restricted to authorized `ADMIN` actors), assign one approved workspace role within their privilege boundary, and issue a single-use, 24-hour activation code via a one-time reveal/copy modal
+- [x] Provide workspace-scoped user list/search, account-status visibility, and access/user audit history; support approved profile edits, suspend/reactivate, activation-code reissue/revocation, and PIN reset initiation flows
+- [x] Allow ADMIN/OWNER to initiate PIN reset without viewing or choosing the user's PIN; follow the approved re-enrollment and active/locked session-revocation policy
+- [x] Prevent account creation, workspace assignments, or edits from bypassing single-workspace ownership, privilege-subset, self-escalation, and `>= 1` active `OWNER` per-workspace safeguards
 
 **Depends on:** Phases 10A–10D.
 

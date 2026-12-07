@@ -172,6 +172,22 @@ describe('roleGuard', () => {
 
   it('blocks cashiers from management routes', () => {
     expect(runGuard('CASHIER', 'catalog.manage')).not.toBe(true);
+    expect(runGuard('CASHIER', 'users:manage')).not.toBe(true);
+  });
+
+  it('restricts the Users route to ADMIN and OWNER', () => {
+    const usersRoute = terminalRoutes[0]?.children?.find(
+      (route) => route.path === 'users',
+    );
+    const guard = usersRoute?.canActivate?.[0];
+    if (typeof guard !== 'function') {
+      throw new Error('Users route must declare an access guard.');
+    }
+
+    expect(runConfiguredGuard('ADMIN', guard)).toBe(true);
+    expect(runConfiguredGuard('OWNER', guard)).toBe(true);
+    expect(runConfiguredGuard('CASHIER', guard)).not.toBe(true);
+    expect(serializedUrl(runConfiguredGuard(null, guard))).toBe('/lock');
   });
 
   it('allows admins and owners into management routes', () => {
