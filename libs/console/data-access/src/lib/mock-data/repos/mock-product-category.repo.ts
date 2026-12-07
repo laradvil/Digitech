@@ -44,7 +44,7 @@ export class MockProductCategoryRepo
 
   byId(id: Id, opts?: RepoRequestOptions): Promise<ProductCategory> {
     return this.respondInPromise(
-      () => this.db.getProductCategory(id),
+      () => this.db.getProductCategory(id, this.actor),
       opts?.signal,
     ).then((category) => this.withPreview(category));
   }

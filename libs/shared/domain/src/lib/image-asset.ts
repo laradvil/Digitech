@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { ISODateSchema } from './date';
 import { IdSchema } from './id';
+import { WorkspaceIdSchema } from './workspace';
 
 export const MAX_IMAGE_UPLOAD_BYTES = 8 * 1024 * 1024;
 export const IMAGE_OUTPUT_MAX_DIMENSION = 1024;
@@ -136,6 +137,7 @@ export interface ImageUploadOptions {
 
 export const ImageAssetSchema = z.object({
   id: IdSchema,
+  workspaceId: WorkspaceIdSchema,
   imagePath: z.string().trim().min(1),
   fileName: z.string().trim().min(1).max(255),
   contentType: z.enum(['image/jpeg', 'image/png', 'image/webp']),

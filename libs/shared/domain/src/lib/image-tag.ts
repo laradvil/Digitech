@@ -12,7 +12,7 @@ export const ImageTagColorSchema = z
 
 export const ImageTagSchema = z.object({
   id: IdSchema,
-  workspaceId: WorkspaceIdSchema.optional(),
+  workspaceId: WorkspaceIdSchema,
   name: z.string().trim().min(1).max(64),
   color: ImageTagColorSchema.default(DEFAULT_IMAGE_TAG_COLOR),
   createdAt: ISODateSchema,

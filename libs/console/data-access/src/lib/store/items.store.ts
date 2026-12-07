@@ -66,8 +66,12 @@ export class ItemsStore<T extends { id: Id }, Q extends Query> {
     this._resource.reload();
   }
 
-  clearAndReload(): void {
+  clear(): void {
     this._resource.set(undefined);
+  }
+
+  clearAndReload(): void {
+    this.clear();
     this._resource.reload();
   }
 
@@ -79,8 +83,10 @@ export class ItemsStore<T extends { id: Id }, Q extends Query> {
     this._query.update(updateFn);
   }
 
-  resetQuery(): void {
+  resetQuery(): boolean {
+    if (this._query() === this.initialQuery) return false;
     this._query.set(this.initialQuery);
+    return true;
   }
 
   protected create(input: T): void {

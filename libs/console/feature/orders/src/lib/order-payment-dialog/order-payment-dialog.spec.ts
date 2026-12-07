@@ -16,6 +16,7 @@ import { OrderPaymentDialog } from './order-payment-dialog';
 
 const pendingOrder: Order = {
   id: 'ord-pending',
+  workspaceId: 'ws-default',
   cashierId: 'cashier-1',
   items: [
     {
@@ -39,6 +40,7 @@ const completion: PaymentCompletion = {
   order: { ...pendingOrder, status: 'PAID' },
   payment: {
     id: 'payment-1',
+    workspaceId: 'ws-default',
     requestId: 'request-1',
     orderId: pendingOrder.id,
     method: 'CASH',
@@ -50,6 +52,7 @@ const completion: PaymentCompletion = {
   },
   transaction: {
     id: 'transaction-1',
+    workspaceId: 'ws-default',
     orderId: pendingOrder.id,
     paymentId: 'payment-1',
     status: 'SUCCEEDED',

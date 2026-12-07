@@ -33,6 +33,7 @@ import { OrdersPage } from './orders.page';
 function makePendingOrder(): Order {
   return {
     id: 'ord-pending',
+    workspaceId: DEFAULT_WORKSPACE_ID,
     cashierId: 'cashier-1',
     items: [
       {

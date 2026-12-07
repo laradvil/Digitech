@@ -6,6 +6,7 @@ import { imagePresets } from './image-presets';
 export const products: SchemaInput<typeof ProductSchema>[] = [
   {
     id: 'p-001',
+    workspaceId: 'ws-default',
     sku: 'P-001',
     name: 'Nasi Goreng Spesial',
     categoryIds: ['cat-001', 'cat-004'],
@@ -22,6 +23,7 @@ export const products: SchemaInput<typeof ProductSchema>[] = [
   },
   {
     id: 'p-002',
+    workspaceId: 'ws-default',
     categoryIds: ['cat-001', 'cat-005'],
     name: 'Meat Ball Ramen',
     sku: 'P-002',
@@ -39,6 +41,7 @@ export const products: SchemaInput<typeof ProductSchema>[] = [
   },
   {
     id: 'p-003',
+    workspaceId: 'ws-default',
     categoryIds: ['cat-001'],
     name: 'Ayam Geprek',
     sku: 'P-003',
@@ -54,6 +57,7 @@ export const products: SchemaInput<typeof ProductSchema>[] = [
   },
   {
     id: 'p-004',
+    workspaceId: 'ws-default',
     sku: 'P-004',
     categoryIds: ['cat-003'],
     name: 'Es Teh Manis',
@@ -68,6 +72,7 @@ export const products: SchemaInput<typeof ProductSchema>[] = [
   },
   {
     id: 'p-005',
+    workspaceId: 'ws-default',
     categoryIds: ['cat-002', 'cat-003'],
     sku: 'P-005',
     name: 'Kopi Susu',
@@ -84,6 +89,7 @@ export const products: SchemaInput<typeof ProductSchema>[] = [
   },
   {
     id: 'p-006',
+    workspaceId: 'ws-default',
     sku: 'P-006',
     categoryIds: ['cat-003'],
     name: 'Air Mineral',
@@ -98,6 +104,7 @@ export const products: SchemaInput<typeof ProductSchema>[] = [
   },
   {
     id: 'p-007',
+    workspaceId: 'ws-default',
     sku: 'P-007',
     categoryIds: ['cat-004', 'cat-005'],
     name: 'Kerupuk',
@@ -112,6 +119,7 @@ export const products: SchemaInput<typeof ProductSchema>[] = [
   },
   {
     id: 'p-008',
+    workspaceId: 'ws-default',
     sku: 'P-008',
     categoryIds: ['cat-003'],
     name: 'Lemon Ice',
@@ -126,6 +134,7 @@ export const products: SchemaInput<typeof ProductSchema>[] = [
   },
   {
     id: 'p-009',
+    workspaceId: 'ws-default',
     sku: 'P-009',
     categoryIds: ['cat-003', 'cat-006'],
     name: 'Avocado Juice',

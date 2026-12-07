@@ -301,6 +301,8 @@ export class MockAccessControlRepo
       const actor = this.db.storeContext.requireUser(this.actor);
       if (actor.id !== userId) {
         this.requireAccessOrUsersViewer(workspaceId);
+      } else if (actor.role === 'ADMIN' && workspaceId !== null) {
+        this.db.storeContext.requireWorkspaceMatch(actor, workspaceId);
       }
       const found = this.db.userRoleAssignments.find(
         (assignment) =>

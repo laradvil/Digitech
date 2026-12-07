@@ -4,10 +4,12 @@ import { ISODateSchema } from './date';
 import { IdSchema } from './id';
 import { MoneySchema } from './money';
 import { PaymentMethodSchema } from './payment-method';
+import { WorkspaceIdSchema } from './workspace';
 
 export const PaymentSchema = z
   .object({
     id: IdSchema,
+    workspaceId: WorkspaceIdSchema,
     requestId: z.uuid().optional(),
     orderId: IdSchema,
     method: PaymentMethodSchema,

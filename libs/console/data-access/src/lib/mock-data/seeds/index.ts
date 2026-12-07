@@ -15,7 +15,6 @@ import type {
   Order,
   Payment,
   PinCredentialMetadata,
-  PosIcon,
   Product,
   ProductCategory,
   Receipt,
@@ -25,6 +24,7 @@ import type {
   UserRoleAssignment,
   Workspace,
   WorkspaceId,
+  WorkspacePosIcon,
 } from '@lib/shared-domain';
 import {
   ACCESS_PERMISSION_SPECS,
@@ -39,7 +39,7 @@ import {
   PinCredentialMetadataSchema,
   PaymentSchema,
   POS_ICON_PRESETS,
-  PosIconSchema,
+  WorkspacePosIconSchema,
   PRODUCT_CATEGORY_COLOR_PRESETS,
   ProductCategorySchema,
   ProductSchema,
@@ -144,13 +144,31 @@ const secondaryProduct = ProductSchema.parse({
   updatedAt: SEED_TIMESTAMP,
 });
 
+const secondaryImageTag = ImageTagSchema.parse({
+  id: 'tag-harbor',
+  workspaceId: SECONDARY_WORKSPACE_ID,
+  name: 'Harbor Assets',
+  color: '#00F0FF',
+  createdAt: SEED_TIMESTAMP,
+});
+
+const secondaryImage = ImagePresetSchema.parse({
+  id: 'img-harbor',
+  workspaceId: SECONDARY_WORKSPACE_ID,
+  label: 'Harbor Coffee',
+  imagePath: 'https://images.example.test/harbor-coffee.webp',
+  url: 'https://images.example.test/harbor-coffee.webp',
+  tagIds: [secondaryImageTag.id],
+  createdAt: SEED_TIMESTAMP,
+});
+
 const secondaryOrderTimestamp = TimeUtil.toUTCNoMs(new Date());
 const secondaryOrder = OrderSchema.parse({
   id: 'ord-harbor-001',
   workspaceId: SECONDARY_WORKSPACE_ID,
   customerName: 'Harbor Guest',
   cashierId: 'u-cashier-harbor',
-  status: 'PENDING',
+  status: 'PAID',
   items: [
     {
       productId: secondaryProduct.id,
@@ -166,6 +184,57 @@ const secondaryOrder = OrderSchema.parse({
   total: 18_000,
   createdAt: secondaryOrderTimestamp,
   updatedAt: secondaryOrderTimestamp,
+});
+
+const secondaryPayment = PaymentSchema.parse({
+  id: 'pay-harbor-001',
+  workspaceId: SECONDARY_WORKSPACE_ID,
+  orderId: secondaryOrder.id,
+  method: 'CASH',
+  amountDue: secondaryOrder.total,
+  amountPaid: secondaryOrder.total,
+  change: 0,
+  status: 'SUCCESS',
+  paidAt: secondaryOrder.updatedAt,
+});
+
+const secondaryTransaction = TransactionSchema.parse({
+  id: 'trx-harbor-001',
+  workspaceId: SECONDARY_WORKSPACE_ID,
+  orderId: secondaryOrder.id,
+  paymentId: secondaryPayment.id,
+  status: 'SUCCEEDED',
+  total: secondaryOrder.total,
+  receiptId: 'rcpt-harbor-001',
+  cashierId: secondaryOrder.cashierId,
+  completedAt: secondaryOrder.updatedAt,
+});
+
+const secondaryReceipt = ReceiptSchema.parse({
+  id: 'rcpt-harbor-001',
+  transactionId: secondaryTransaction.id,
+  receiptNumber: 'INV-20260120-HARBOR-0001',
+  orderId: secondaryOrder.id,
+  storeName: 'Harbor Cafe',
+  cashierName: 'Harbor Cashier',
+  customerName: secondaryOrder.customerName,
+  lines: secondaryOrder.items.map(({ name, quantity, unitPrice, subtotal }) => ({ name, quantity, unitPrice, subtotal })),
+  subtotal: secondaryOrder.subtotal,
+  discount: secondaryOrder.discount,
+  tax: secondaryOrder.tax,
+  total: secondaryOrder.total,
+  paymentMethod: 'CASH',
+  amountPaid: secondaryOrder.total,
+  change: 0,
+  issuedAt: secondaryOrder.updatedAt,
+});
+
+const secondaryHistory = TransactionHistorySchema.parse({
+  workspaceId: SECONDARY_WORKSPACE_ID,
+  transaction: secondaryTransaction,
+  order: secondaryOrder,
+  payment: secondaryPayment,
+  receipt: secondaryReceipt,
 });
 
 export interface Seed {
@@ -184,7 +253,7 @@ export interface Seed {
   transactions: Transaction[];
   receipts: Receipt[];
   transactionHistories: TransactionHistory[];
-  posIcons: PosIcon[];
+  posIcons: WorkspacePosIcon[];
   colors: ColorPreset[];
   images: ImagePreset[];
   imageTags: ImageTag[];
@@ -283,42 +352,51 @@ export function loadSeed(): Seed {
       },
     ]),
     activationProofs: activationProofs.map((entry) => ({ ...entry })),
-    accessAuditEvents: AccessAuditEventSchema.array().parse([]),
+    accessAuditEvents: AccessAuditEventSchema.array().parse([
+      {
+        id: 'audit-harbor-seed',
+        workspaceId: SECONDARY_WORKSPACE_ID,
+        actorId: 'u-admin',
+        action: 'ROLE_CREATED',
+        targetType: 'ROLE',
+        targetId: SECONDARY_CUSTOM_ROLE_ID,
+        summary: 'Seeded Harbor workspace access fixture.',
+        timestamp: SEED_TIMESTAMP,
+      },
+    ]),
     productCategories: [
-      ...bindRecordsToWorkspace(
-        ProductCategorySchema.array().parse(productCategories),
-        DEFAULT_WORKSPACE_ID,
-      ),
+      ...ProductCategorySchema.array().parse(bindRecordsToWorkspace(productCategories, DEFAULT_WORKSPACE_ID)),
       secondaryCategory,
     ],
     products: [
-      ...bindRecordsToWorkspace(
-        ProductSchema.array().parse(products),
-        DEFAULT_WORKSPACE_ID,
-      ),
+      ...ProductSchema.array().parse(bindRecordsToWorkspace(products, DEFAULT_WORKSPACE_ID)),
       secondaryProduct,
     ],
-    payments: PaymentSchema.array().parse(payments),
+    payments: [...PaymentSchema.array().parse(bindRecordsToWorkspace(payments, DEFAULT_WORKSPACE_ID)), secondaryPayment],
     orders: [
-      ...bindRecordsToWorkspace(
-        OrderSchema.array().parse(orders),
-        DEFAULT_WORKSPACE_ID,
-      ),
+      ...OrderSchema.array().parse(bindRecordsToWorkspace(orders, DEFAULT_WORKSPACE_ID)),
       secondaryOrder,
     ],
-    receipts: ReceiptSchema.array().parse(receipts),
-    transactions: TransactionSchema.array().parse(transactions),
-    transactionHistories:
-      TransactionHistorySchema.array().parse(transactionHistories),
-    posIcons: PosIconSchema.array().parse(POS_ICON_PRESETS),
-    colors: ColorPresetSchema.array().parse(PRODUCT_CATEGORY_COLOR_PRESETS),
-    images: bindRecordsToWorkspace(
-      ImagePresetSchema.array().parse(imagePresets),
-      DEFAULT_WORKSPACE_ID,
+    receipts: [...ReceiptSchema.array().parse(receipts), secondaryReceipt],
+    transactions: [...TransactionSchema.array().parse(bindRecordsToWorkspace(transactions, DEFAULT_WORKSPACE_ID)), secondaryTransaction],
+    transactionHistories: [...TransactionHistorySchema.array().parse(transactionHistories.map((history) => ({
+      ...history,
+      workspaceId: history.order.workspaceId ?? DEFAULT_WORKSPACE_ID,
+    }))), secondaryHistory],
+    posIcons: WorkspacePosIconSchema.array().parse(
+      [DEFAULT_WORKSPACE_ID, SECONDARY_WORKSPACE_ID].flatMap((workspaceId) =>
+        POS_ICON_PRESETS.map((icon) => ({
+          id: `${workspaceId}:icon:${icon}`,
+          workspaceId,
+          icon,
+        })),
+      ),
     ),
+    colors: ColorPresetSchema.array().parse(PRODUCT_CATEGORY_COLOR_PRESETS),
+    images: [...ImagePresetSchema.array().parse(bindRecordsToWorkspace(imagePresets, DEFAULT_WORKSPACE_ID)), secondaryImage],
     imageTags: bindRecordsToWorkspace(
       ImageTagSchema.array().parse([]),
       DEFAULT_WORKSPACE_ID,
-    ),
+    ).concat(secondaryImageTag),
   };
 }

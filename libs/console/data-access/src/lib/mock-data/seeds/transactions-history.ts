@@ -17,6 +17,7 @@ export const transactionHistories: TransactionHistory[] = transactions
     const payment = paymentId ? byId(payments).get(paymentId) : undefined;
     const receipt = receiptId ? byId(receipts).get(receiptId) : undefined;
     return {
+      workspaceId: transaction.workspaceId,
       transaction,
       order,
       payment,

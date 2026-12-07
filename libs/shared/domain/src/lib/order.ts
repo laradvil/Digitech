@@ -12,7 +12,7 @@ import { WorkspaceIdSchema } from './workspace';
 export const OrderSchema = z
   .object({
     id: IdSchema,
-    workspaceId: WorkspaceIdSchema.optional(),
+    workspaceId: WorkspaceIdSchema,
     customerName: z.string().optional(),
     cashierId: IdSchema,
     cashierName: z.string().optional(),

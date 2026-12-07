@@ -483,10 +483,10 @@ Priority order: **P0** settles account, credential, and authorization policy; **
 
 ### Phase 10K — Regression and exit validation (P2)
 
-- [ ] Verify cross-workspace denial for Users, Roles/Grants/Assignments, Products, Categories, Images/ImageTags, Transactions/TransactionHistories, Orders, POS Icons, catalogs, and translations; verify global `ADMIN` access only through the selected workspace and workspace-owned users restricted to their assigned workspace.
-- [ ] Verify built-in role immutability (`ADMIN`, `OWNER`, `CASHIER`) vs. custom role CRUD, single-role assignment, ADMIN/OWNER user-management authorization, privilege-subset boundaries, activation-code expiry/reuse/one-time reveal, pending/active/suspended transitions, session invalidation, last-OWNER and self-escalation safeguards, and audit logging.
-- [ ] Verify exact 6-digit PIN enrollment/recovery, 5-attempt/5-minute cooldown, generic `handle`/`email` authentication failures, capability-driven routing, same-user session unlock, abandoned-lock sign-out and draft handling, widget visibility/revocation, safe guest defaults, and per-user preference isolation including inactivity timeout.
-- [ ] Verify cashier order ownership and Today filtering, image access/management boundaries, category navigation, translation authorization/validation/reset, workspace-scoped catalogs, and smooth-scroll behavior.
+- [x] Verify cross-workspace denial for Users, Roles/Grants/Assignments, Products, Categories, Images/ImageTags, Transactions/TransactionHistories, Orders, POS Icons, catalogs, and translations; verify global `ADMIN` access only through the selected workspace and workspace-owned users restricted to their assigned workspace.
+- [x] Verify built-in role immutability (`ADMIN`, `OWNER`, `CASHIER`) vs. custom role CRUD, single-role assignment, ADMIN/OWNER user-management authorization, privilege-subset boundaries, activation-code expiry/reuse/one-time reveal, pending/active/suspended transitions, session invalidation, last-OWNER and self-escalation safeguards, and audit logging.
+- [x] Verify exact 6-digit PIN enrollment/recovery, 5-attempt/5-minute cooldown, generic `handle`/`email` authentication failures, capability-driven routing, same-user session unlock, abandoned-lock sign-out and draft handling, widget visibility/revocation, safe guest defaults, and per-user preference isolation including inactivity timeout.
+- [x] Verify cashier order ownership and Today filtering, image access/management boundaries, category navigation, translation authorization/validation/reset, workspace-scoped catalogs, and smooth-scroll behavior.
 
 **Depends on:** run focused tests with each subphase; complete this regression pass after Phases 10D–10J, Pre-Phase 10K, and Phase 11 workspace-isolation remediation.
 
@@ -498,10 +498,10 @@ Code review found that product and category records carry `workspaceId`, but
 several mock collection reads and mutations do not enforce it. Close this
 contract gap before adding more workspace-scoped reports or analytics.
 
-- [ ] Require and validate `workspaceId` on persisted tenant records: Products, Categories, workspace Users, Roles, Grants, UserRoleAssignments, Images, ImageTags, Transactions, TransactionHistories, Orders, and POS Icons. Keep global ADMIN identities global and bind legacy default-workspace data to `ws-default`.
-- [ ] Scope all collection list, lookup/by-ID, stats, orderable-product/category, duplicate-name, and relationship checks to the actor's active workspace. Scope every create/update/patch/delete target likewise; global ADMIN data operations must use the selected workspace.
-- [ ] Reject cross-workspace references, including Product → Category, Image → ImageTag, Order → Product, Transaction/TransactionHistory → Order/Payment, and User → Role/Grant assignment.
-- [ ] Add Harbor fixtures for every applicable entity family and verify both allowed same-workspace operations and denied cross-workspace reads/writes at repository boundaries.
+- [x] Require and validate `workspaceId` on persisted tenant records: Products, Categories, workspace Users, Roles, Grants, UserRoleAssignments, Images, ImageTags, Transactions, TransactionHistories, Orders, and POS Icons. Keep global ADMIN identities global and bind legacy default-workspace data to `ws-default`.
+- [x] Scope all collection list, lookup/by-ID, stats, orderable-product/category, duplicate-name, and relationship checks to the actor's active workspace. Scope every create/update/patch/delete target likewise; global ADMIN data operations must use the selected workspace.
+- [x] Reject cross-workspace references, including Product → Category, Image → ImageTag, Order → Product, Transaction/TransactionHistory → Order/Payment, and User → Role/Grant assignment.
+- [x] Add Harbor fixtures for every applicable entity family and verify both allowed same-workspace operations and denied cross-workspace reads/writes at repository boundaries.
 
 **Depends on:** Phase 10A–10D contracts and workspace fixtures. Complete this
 remediation before Phase 12 or Phase 13; Phase 10K remains the developer-owned

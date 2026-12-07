@@ -79,9 +79,18 @@ export class OrderStore extends ItemsStore<Order, OrderQuery> {
   }
 
   refreshWorkspaceData(): void {
-    this.clearAndReload();
+    const queryChanged = this.resetQuery();
+    this.clear();
     this.statsResource.value.set(EMPTY_ORDER_STATS);
-    this.statsResource.reload();
+    if (!queryChanged) {
+      this.reload();
+      this.statsResource.reload();
+    }
+  }
+
+  clearWorkspaceData(): void {
+    this.clear();
+    this.statsResource.value.set(EMPTY_ORDER_STATS);
   }
 
   reloadAll(): void {

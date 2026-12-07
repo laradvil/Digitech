@@ -22,17 +22,19 @@ export class MockCategoriesCollection {
   constructor(
     public items: ProductCategory[],
     private readonly ctx: MockStoreContext,
+    private readonly hasIcon: (icon: ProductCategory['icon'], workspaceId: string) => boolean = () => true,
   ) {}
 
   listOrderable(
     assignedCategoryIds: readonly Id[],
     actor: User | null = null,
   ): ProductCategory[] {
-    this.ctx.requireCashier(actor);
+    const cashier = this.ctx.requireCashier(actor);
+    const workspaceId = this.ctx.resolveActorWorkspaceId(cashier);
     const assigned = new Set(assignedCategoryIds);
     return ObjectUtil.copy(
       this.items
-        .filter((category) => category.active && assigned.has(category.id))
+        .filter((category) => category.workspaceId === workspaceId && category.active && assigned.has(category.id))
         .sort((a, b) => a.name.localeCompare(b.name)),
     );
   }
@@ -41,9 +43,11 @@ export class MockCategoriesCollection {
     query: ProductCategoryQuery,
     actor: User | null = null,
   ): Paginated<ProductCategory> {
-    this.ctx.requireManagement(actor);
+    const manager = this.ctx.requireManagement(actor);
+    const workspaceId = this.ctx.resolveActorWorkspaceId(manager);
     const q = parseOrThrow(ProductCategoryQuerySchema, query);
     const filtered = this.items.filter((item) => {
+      if (item.workspaceId !== workspaceId) return false;
       if (q.visibility === 'active' && !item.active) return false;
       const hasImage = Boolean(item.imagePath || item.imageUrl);
       if (q.visibility === 'with-image' && !hasImage) return false;
@@ -61,15 +65,22 @@ export class MockCategoriesCollection {
     return paginate(sorted, q.pageIndex, q.pageSize);
   }
 
-  byId(id: Id): ProductCategory {
-    return ObjectUtil.copy(this.ctx.must(this.items, id, 'ProductCategory'));
+  byId(id: Id, actor: User | null): ProductCategory {
+    const manager = this.ctx.requireManagement(actor);
+    const found = this.ctx.must(this.items, id, 'ProductCategory');
+    this.ctx.requireWorkspaceMatch(manager, found.workspaceId);
+    return ObjectUtil.copy(found);
   }
 
   create(raw: AddProductCategory, actor: User | null): ProductCategory {
     const manager = this.ctx.requireManagement(actor);
     const input = parseOrThrow(AddProductCategorySchema, raw);
+    const workspaceId = this.ctx.resolveActorWorkspaceId(manager);
+    if (!this.hasIcon(input.icon, workspaceId)) {
+      throw new RepositoryError('FORBIDDEN', 'Categories may only use icons available in the active workspace.');
+    }
     const exists = this.items.some(
-      (x) => x.name.toLowerCase() === input.name.toLowerCase(),
+      (x) => x.workspaceId === workspaceId && x.name.toLowerCase() === input.name.toLowerCase(),
     );
     if (exists) {
       throw new RepositoryError('CONFLICT', 'This name already exists!');
@@ -79,7 +90,7 @@ export class MockCategoriesCollection {
     const created: ProductCategory = {
       ...stored,
       id: this.ctx.nextId('cat'),
-      workspaceId: this.ctx.resolveActorWorkspaceId(manager),
+      workspaceId,
       createdAt: now,
       updatedAt: now,
     };
@@ -97,6 +108,20 @@ export class MockCategoriesCollection {
     const patch = parseOrThrow(PatchProductCategorySchema, raw);
     const found = this.ctx.must(this.items, id, 'ProductCategory');
     this.ctx.requireWorkspaceMatch(manager, found.workspaceId);
+    if (patch.icon && !this.hasIcon(patch.icon, found.workspaceId)) {
+      throw new RepositoryError('FORBIDDEN', 'Categories may only use icons available in the active workspace.');
+    }
+    if (
+      patch.name &&
+      this.items.some(
+        (category) =>
+          category.id !== id &&
+          category.workspaceId === found.workspaceId &&
+          category.name.toLowerCase() === patch.name?.toLowerCase(),
+      )
+    ) {
+      throw new RepositoryError('CONFLICT', 'This name already exists!');
+    }
     const stored = this.withoutMockPreview({ ...found, ...patch });
     const updated: ProductCategory = {
       ...stored,
@@ -110,17 +135,19 @@ export class MockCategoriesCollection {
   remove(
     id: Id,
     actor: User | null,
-    hasAssignedProducts: (categoryId: Id) => boolean,
+    hasAssignedProducts: (categoryId: Id, workspaceId: string) => boolean,
   ): ProductCategory {
-    this.ctx.requireManagement(actor);
-    if (hasAssignedProducts(id)) {
+    const manager = this.ctx.requireManagement(actor);
+    const workspaceId = this.ctx.resolveActorWorkspaceId(manager);
+    const found = this.ctx.must(this.items, id, 'ProductCategory');
+    this.ctx.requireWorkspaceMatch(manager, found.workspaceId);
+    if (hasAssignedProducts(id, workspaceId)) {
       throw new RepositoryError(
         'CONFLICT',
         'This category has products assigned to it',
         ['Remove or change all products assigned to this category and retry!'],
       );
     }
-    const found = this.ctx.must(this.items, id, 'ProductCategory');
     this.items = this.items.filter((x) => x.id !== id);
     this.ctx.persist();
     return ObjectUtil.copy(found);

@@ -8,7 +8,7 @@ import { MockBase } from '../mock-base';
 @Injectable()
 export class MockPresetRepo extends MockBase implements PresetRepo {
   getIconPresets(opts?: RepoRequestOptions): Promise<PosIcon[]> {
-    return this.respondInPromise(() => this.db.getIconPresets(), opts?.signal);
+    return this.respondInPromise(() => this.db.getIconPresets(this.actor), opts?.signal);
   }
 
   addIconPreset(input: PosIcon): Promise<PosIcon> {

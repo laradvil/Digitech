@@ -34,6 +34,7 @@ import type {
   PaymentRequest,
   PinCredentialMetadata,
   PosIcon,
+  WorkspacePosIcon,
   Product,
   ProductCategory,
   ProductCategoryQuery,
@@ -53,16 +54,24 @@ import type {
 } from '@lib/shared-domain';
 import {
   AccessAuditEventSchema,
+  AccessGrantSchema,
+  AccessRoleSchema,
   DEFAULT_WORKSPACE_ID,
   ImageTagSchema,
+  ImagePresetSchema,
   IdSchema,
   OrderSchema,
   PaymentCompletionSchema,
   PaymentRequestSchema,
   PaymentSchema,
   ReceiptSchema,
+  ProductSchema,
+  ProductCategorySchema,
   RecordAccessAuditInputSchema,
   TransactionSchema,
+  TransactionHistorySchema,
+  UserRoleAssignmentSchema,
+  WorkspacePosIconSchema,
   UserSchema,
   WorkspaceSchema,
   parseQrisPayload,
@@ -138,6 +147,15 @@ function mergeSeedRecordsBy<T>(
   return records;
 }
 
+function bindLegacyWorkspace<T extends { readonly workspaceId?: WorkspaceId }>(
+  records: readonly T[],
+): (T & { readonly workspaceId: WorkspaceId })[] {
+  return records.map((record) => ({
+    ...record,
+    workspaceId: record.workspaceId ?? DEFAULT_WORKSPACE_ID,
+  }));
+}
+
 export class MockDatabase {
   private readonly initialSeed: Seed;
   private readonly clock: () => Date;
@@ -205,7 +223,7 @@ export class MockDatabase {
     return this.presetsCol.colors;
   }
 
-  get posIcons(): PosIcon[] {
+  get posIcons(): WorkspacePosIcon[] {
     return this.presetsCol.posIcons;
   }
 
@@ -447,8 +465,8 @@ export class MockDatabase {
     return this.categoriesCol.list(query, actor);
   }
 
-  getProductCategory(id: Id): ProductCategory {
-    return this.categoriesCol.byId(id);
+  getProductCategory(id: Id, actor: User | null): ProductCategory {
+    return this.categoriesCol.byId(id, actor);
   }
 
   addProductCategory(
@@ -468,7 +486,7 @@ export class MockDatabase {
 
   removeProductCategory(id: Id, actor: User | null): ProductCategory {
     return this.categoriesCol.remove(id, actor, (categoryId) =>
-      this.productsCol.hasAssignedCategory(categoryId),
+      this.productsCol.hasAssignedCategory(categoryId, this.ctx.resolveActorWorkspaceId(this.ctx.requireManagement(actor))),
     );
   }
 
@@ -515,8 +533,8 @@ export class MockDatabase {
     return this.presetsCol.removeImage(id, actor);
   }
 
-  getIconPresets(): PosIcon[] {
-    return this.presetsCol.getIcons();
+  getIconPresets(actor: User | null): PosIcon[] {
+    return this.presetsCol.getIcons(actor);
   }
 
   addProductCategoryIcon(input: PosIcon, actor: User | null): PosIcon {
@@ -524,6 +542,11 @@ export class MockDatabase {
   }
 
   removeProductCategoryIcon(iconName: PosIcon, actor: User | null): PosIcon {
+    const manager = this.ctx.requireManagement(actor, 'images:manage');
+    const workspaceId = this.ctx.resolveActorWorkspaceId(manager);
+    if (this.productCategories.some((category) => category.workspaceId === workspaceId && category.icon === iconName)) {
+      throw new RepositoryError('CONFLICT', 'Remove this icon from workspace categories before deleting it.');
+    }
     return this.presetsCol.removeIcon(iconName, actor);
   }
 
@@ -549,18 +572,18 @@ export class MockDatabase {
       data.workspaces,
       fallbackSeed.workspaces,
     ).map((workspace) => WorkspaceSchema.parse(workspace));
-    this.accessRoles = mergeSeedRecords(
+    this.accessRoles = AccessRoleSchema.array().parse(mergeSeedRecords(
       data.accessRoles,
       fallbackSeed.accessRoles,
-    );
-    this.accessGrants = mergeSeedRecords(
+    ));
+    this.accessGrants = AccessGrantSchema.array().parse(mergeSeedRecords(
       data.accessGrants,
       fallbackSeed.accessGrants,
-    );
-    this.userRoleAssignments = mergeSeedRecords(
+    ));
+    this.userRoleAssignments = UserRoleAssignmentSchema.array().parse(mergeSeedRecords(
       data.userRoleAssignments,
       fallbackSeed.userRoleAssignments,
-    );
+    ));
     this.pinCredentials = mergeSeedRecordsBy(
       data.pinCredentials,
       fallbackSeed.pinCredentials,
@@ -570,15 +593,29 @@ export class MockDatabase {
       data.activationProofs,
       fallbackSeed.activationProofs,
     );
-    this.accessAuditEvents = mergeSeedRecords(
+    this.accessAuditEvents = AccessAuditEventSchema.array().parse(mergeSeedRecords(
       data.accessAuditEvents,
       fallbackSeed.accessAuditEvents,
-    );
+    ));
     this.userPreferences = data.userPreferences ?? [];
-    this.payments = data.payments;
-    this.transactions = data.transactions;
+    this.payments = PaymentSchema.array().parse(bindLegacyWorkspace(data.payments));
+    this.transactions = TransactionSchema.array().parse(bindLegacyWorkspace(data.transactions));
     this.receipts = data.receipts;
-    this.transactionHistories = data.transactionHistories;
+    this.transactionHistories = data.transactionHistories.map((history) => ({
+      ...history,
+      workspaceId: history.workspaceId ?? history.order.workspaceId ?? DEFAULT_WORKSPACE_ID,
+      order: {
+        ...history.order,
+        workspaceId: history.order.workspaceId ?? DEFAULT_WORKSPACE_ID,
+      },
+      transaction: {
+        ...history.transaction,
+        workspaceId: history.transaction.workspaceId ?? history.workspaceId ?? DEFAULT_WORKSPACE_ID,
+      },
+      ...(history.payment
+        ? { payment: { ...history.payment, workspaceId: history.payment.workspaceId ?? history.workspaceId ?? DEFAULT_WORKSPACE_ID } }
+        : {}),
+    }));
 
     const migratedUsers = this.migrateLegacyUsers(
       mergeSeedRecords(data.users, fallbackSeed.users),
@@ -595,33 +632,117 @@ export class MockDatabase {
       }),
     );
     this.ordersCol = new MockOrdersCollection(
-      mergeSeedRecords(data.orders, fallbackSeed.orders),
+      OrderSchema.array().parse(mergeSeedRecords(bindLegacyWorkspace(data.orders), fallbackSeed.orders)),
       this.ctx,
       () => this.productsCol.items,
     );
     this.productsCol = new MockProductsCollection(
-      mergeSeedRecords(data.products, fallbackSeed.products),
+      ProductSchema.array().parse(mergeSeedRecords(bindLegacyWorkspace(data.products), fallbackSeed.products)),
       this.ctx,
+      () => this.categoriesCol.items,
     );
     this.categoriesCol = new MockCategoriesCollection(
-      mergeSeedRecords(data.productCategories, fallbackSeed.productCategories),
+      ProductCategorySchema.array().parse(mergeSeedRecords(bindLegacyWorkspace(data.productCategories), fallbackSeed.productCategories)),
       this.ctx,
+      (icon, workspaceId) => this.presetsCol.hasIcon(icon, workspaceId),
     );
     const legacyFolders = data.imageFolders ?? [];
     const imageTags = ImageTagSchema.array().parse([
-      ...(data.imageTags ?? []),
-      ...legacyFolders.filter(
+      ...bindLegacyWorkspace(data.imageTags ?? []),
+      ...bindLegacyWorkspace(legacyFolders.filter(
         (legacyTag) =>
           !(data.imageTags ?? []).some((tag) => tag.id === legacyTag.id),
-      ),
+      )),
     ]);
     this.imageTagsCol = new MockImageTagsCollection(imageTags, this.ctx);
     this.presetsCol = new MockPresetsCollection(
-      this.migrateLegacyImageFolders(data.images, legacyFolders),
+      ImagePresetSchema.array().parse(this.migrateLegacyImageFolders(bindLegacyWorkspace(data.images), bindLegacyWorkspace(legacyFolders))),
       data.colors,
-      data.posIcons,
+      WorkspacePosIconSchema.array().parse(
+        mergeSeedRecords(
+          ((data.posIcons ?? fallbackSeed.posIcons) as unknown as readonly unknown[]).flatMap((entry) =>
+            typeof entry === 'string'
+              ? [{ id: `${DEFAULT_WORKSPACE_ID}:icon:${entry}`, workspaceId: DEFAULT_WORKSPACE_ID, icon: entry }]
+              : [entry],
+          ) as Seed['posIcons'],
+          fallbackSeed.posIcons,
+        ),
+      ),
       this.ctx,
     );
+    this.validateWorkspaceIntegrity();
+  }
+
+  private validateWorkspaceIntegrity(): void {
+    const workspaceIds = new Set(this.workspaces.map((workspace) => workspace.id));
+    const categoriesById = new Map(this.productCategories.map((record) => [record.id, record]));
+    const ordersById = new Map(this.orders.map((record) => [record.id, record]));
+    const paymentsById = new Map(this.payments.map((record) => [record.id, record]));
+    const rolesById = new Map(this.accessRoles.map((record) => [record.id, record]));
+    const usersById = new Map(this.users.map((record) => [record.id, record]));
+    const tagsById = new Map(this.imageTags.map((record) => [record.id, record]));
+    const tenantWorkspaceIds = [
+      ...this.users.flatMap(({ workspaceId }) => workspaceId ? [workspaceId] : []),
+      ...this.accessRoles.flatMap(({ workspaceId }) => workspaceId ? [workspaceId] : []),
+      ...this.accessGrants.flatMap(({ workspaceId }) => workspaceId ? [workspaceId] : []),
+      ...this.userRoleAssignments.flatMap(({ workspaceId }) => workspaceId ? [workspaceId] : []),
+      ...this.accessAuditEvents.flatMap(({ workspaceId }) => workspaceId ? [workspaceId] : []),
+      ...this.products.map(({ workspaceId }) => workspaceId),
+      ...this.productCategories.map(({ workspaceId }) => workspaceId),
+      ...this.images.map(({ workspaceId }) => workspaceId),
+      ...this.imageTags.map(({ workspaceId }) => workspaceId),
+      ...this.orders.map(({ workspaceId }) => workspaceId),
+      ...this.payments.map(({ workspaceId }) => workspaceId),
+      ...this.transactions.map(({ workspaceId }) => workspaceId),
+      ...this.transactionHistories.map(({ workspaceId }) => workspaceId),
+      ...this.posIcons.map(({ workspaceId }) => workspaceId),
+    ];
+    if (tenantWorkspaceIds.some((workspaceId) => !workspaceIds.has(workspaceId))) {
+      throw new RepositoryError('VALIDATION', 'A tenant record references an unknown workspace.');
+    }
+    for (const product of this.products) {
+      if (product.categoryIds.some((id) => categoriesById.get(id)?.workspaceId !== product.workspaceId)) {
+        throw new RepositoryError('VALIDATION', `Product ${product.id} references a category outside its workspace.`);
+      }
+    }
+    for (const order of this.orders) {
+      if (usersById.get(order.cashierId)?.workspaceId !== order.workspaceId || order.items.some((item) => {
+        const product = this.products.find((candidate) => candidate.id === item.productId);
+        return !product || product.workspaceId !== order.workspaceId;
+      })) {
+        throw new RepositoryError('VALIDATION', `Order ${order.id} contains a cross-workspace reference.`);
+      }
+    }
+    for (const image of this.images) {
+      if ((image.tagIds ?? []).some((id) => tagsById.get(id)?.workspaceId !== image.workspaceId)) {
+        throw new RepositoryError('VALIDATION', `Image ${image.id} references a tag outside its workspace.`);
+      }
+    }
+    for (const payment of this.payments) {
+      if (ordersById.get(payment.orderId)?.workspaceId !== payment.workspaceId) {
+        throw new RepositoryError('VALIDATION', `Payment ${payment.id} references an order outside its workspace.`);
+      }
+    }
+    for (const transaction of this.transactions) {
+      if (ordersById.get(transaction.orderId)?.workspaceId !== transaction.workspaceId || (transaction.paymentId && paymentsById.get(transaction.paymentId)?.workspaceId !== transaction.workspaceId)) {
+        throw new RepositoryError('VALIDATION', `Transaction ${transaction.id} contains a cross-workspace reference.`);
+      }
+    }
+    const assignedUserIds = new Set<string>();
+    for (const assignment of this.userRoleAssignments) {
+      const user = usersById.get(assignment.userId);
+      const role = rolesById.get(assignment.roleId);
+      if (assignedUserIds.has(assignment.userId) || !user || !role || user.workspaceId !== assignment.workspaceId || (role.workspaceId !== assignment.workspaceId && role.builtInRole !== 'ADMIN') || (role.builtInRole !== null && user.role !== role.builtInRole)) {
+        throw new RepositoryError('VALIDATION', `Role assignment ${assignment.id} contains a cross-workspace reference.`);
+      }
+      assignedUserIds.add(assignment.userId);
+    }
+    for (const grant of this.accessGrants) {
+      if (rolesById.get(grant.roleId)?.workspaceId !== grant.workspaceId) {
+        throw new RepositoryError('VALIDATION', `Grant ${grant.id} references a role outside its workspace.`);
+      }
+    }
+    this.transactionHistories = TransactionHistorySchema.array().parse(this.transactionHistories);
   }
 
   private completePaymentsAtomically(
@@ -690,6 +811,7 @@ export class MockDatabase {
       const change = Math.max(request.amountTendered - order.total, 0);
       const payment = PaymentSchema.parse({
         id: paymentId,
+        workspaceId: order.workspaceId,
         requestId: request.requestId,
         orderId: order.id,
         method: request.method,
@@ -706,6 +828,7 @@ export class MockDatabase {
       });
       const transaction = TransactionSchema.parse({
         id: transactionId,
+        workspaceId: order.workspaceId,
         orderId: order.id,
         paymentId,
         status: 'SUCCEEDED',
@@ -764,7 +887,8 @@ export class MockDatabase {
     this.receipts = [...this.receipts, ...completions.map((x) => x.receipt)];
     this.transactionHistories = [
       ...this.transactionHistories,
-      ...completions.map((completion) => ({
+      ...completions.map((completion) => TransactionHistorySchema.parse({
+        workspaceId: completion.order.workspaceId,
         transaction: completion.transaction,
         order: completion.order,
         payment: completion.payment,

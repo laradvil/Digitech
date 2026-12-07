@@ -27,6 +27,33 @@ function createPendingOrder(db: MockDatabase, cashierId: string) {
 }
 
 describe('MockDatabase query semantics', () => {
+  it('scopes catalog reads, stats, lookups, relationships, images, and orders to the active workspace', () => {
+    const db = new MockDatabase(loadSeed());
+    const owner = db.users.find((user) => user.id === 'u-owner-1')!;
+    const harborOwner = db.users.find((user) => user.id === 'u-owner-harbor')!;
+    const admin = db.users.find((user) => user.role === 'ADMIN')!;
+    const query = { search: '', pageIndex: 0, pageSize: 100, categoryIds: [], visibility: 'all' as const };
+
+    expect(db.getProducts(query, owner).items.map(({ id }) => id)).not.toContain('p-harbor-coffee');
+    expect(db.getProductCategories({ search: '', pageIndex: 0, pageSize: 100, visibility: 'all' }, owner).items.map(({ id }) => id)).not.toContain('cat-harbor');
+    expect(() => db.getProductCategory('cat-harbor', owner)).toThrow('Cross-workspace access');
+    expect(() => db.getProductCategory('cat-001', harborOwner)).toThrow('Cross-workspace access');
+    expect(() => db.addImagePreset({ label: 'Cross-scope', tagIds: ['tag-harbor'] }, owner)).toThrow('tags no longer exist');
+    const defaultCashier = db.users.find((user) => user.id === 'u-cashier-1')!;
+    const harborProduct = db.products.find((item) => item.id === 'p-harbor-coffee')!;
+    expect(() => db.createPendingOrder({ items: [{ productId: harborProduct.id, name: harborProduct.name, unitPrice: harborProduct.price, quantity: 1, subtotal: harborProduct.price }] }, defaultCashier)).toThrow('no longer available');
+
+    db.storeContext.setActiveWorkspace('ws-harbor');
+    expect(db.getProducts(query, admin).items.map(({ id }) => id)).toContain('p-harbor-coffee');
+    expect(db.getProducts(query, admin).items.map(({ id }) => id)).not.toContain('p-001');
+    expect(db.getProducts(query, harborOwner).items.map(({ id }) => id)).toContain('p-harbor-coffee');
+    expect(db.getImagePresets({ search: '', pageIndex: 0, pageSize: 100 }, harborOwner).items.every((image) => image.workspaceId === 'ws-harbor')).toBe(true);
+
+    db.storeContext.setActiveWorkspace('ws-default');
+    const product = db.products.find(({ id }) => id === 'p-001')!;
+    expect(() => db.createProduct({ ...product, categoryIds: ['cat-harbor'] }, owner)).toThrow('same workspace');
+  });
+
   it('lists only active orderable products for cashiers', () => {
     const db = new MockDatabase(loadSeed());
     const cashier = db.users.find((user) => user.role === 'CASHIER')!;

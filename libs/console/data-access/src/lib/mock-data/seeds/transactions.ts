@@ -4,6 +4,7 @@ import { TimeUtil } from '@lib/shared-utils';
 export const transactions: SchemaInput<typeof TransactionSchema>[] = [
   {
     id: 'trx-001',
+    workspaceId: 'ws-default',
     orderId: 'ord-001',
     paymentId: 'pay-001',
     status: 'SUCCEEDED',
@@ -14,6 +15,7 @@ export const transactions: SchemaInput<typeof TransactionSchema>[] = [
   },
   {
     id: 'trx-002',
+    workspaceId: 'ws-default',
     orderId: 'ord-002',
     paymentId: 'pay-002',
     status: 'SUCCEEDED',
@@ -24,6 +26,7 @@ export const transactions: SchemaInput<typeof TransactionSchema>[] = [
   },
   {
     id: 'trx-003',
+    workspaceId: 'ws-default',
     orderId: 'ord-003',
     status: 'CANCELED',
     total: 73260,
@@ -33,6 +36,7 @@ export const transactions: SchemaInput<typeof TransactionSchema>[] = [
   },
   {
     id: 'trx-004',
+    workspaceId: 'ws-default',
     orderId: 'ord-004',
     paymentId: 'pay-004',
     status: 'CANCELED',
@@ -43,6 +47,7 @@ export const transactions: SchemaInput<typeof TransactionSchema>[] = [
   },
   {
     id: 'trx-008',
+    workspaceId: 'ws-default',
     orderId: 'ord-008',
     paymentId: 'pay-008',
     status: 'SUCCEEDED',

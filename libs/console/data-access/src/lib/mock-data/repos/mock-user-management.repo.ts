@@ -59,6 +59,9 @@ export class MockUserManagementRepo
         actor.role === 'ADMIN'
           ? (validated.workspaceId ?? actorWorkspaceId)
           : actorWorkspaceId;
+      if (actor.role === 'ADMIN' && targetWorkspaceId !== null) {
+        this.db.storeContext.requireWorkspaceMatch(actor, targetWorkspaceId);
+      }
 
       const search = validated.search?.trim().toLowerCase() ?? '';
       return ObjectUtil.copy(
@@ -99,6 +102,9 @@ export class MockUserManagementRepo
       validated.workspaceId === null
         ? null
         : (validated.workspaceId ?? this.db.storeContext.resolveActorWorkspaceId(actor));
+    if (actor.role === 'ADMIN' && targetWorkspaceId !== null) {
+      this.db.storeContext.requireWorkspaceMatch(actor, targetWorkspaceId);
+    }
 
     if (targetWorkspaceId === null && actor.role !== 'ADMIN') {
       throw new RepositoryError(
@@ -498,6 +504,9 @@ export class MockUserManagementRepo
         'FORBIDDEN',
         'Cross-workspace user management is forbidden.',
       );
+    }
+    if (actor.role === 'ADMIN' && target.workspaceId !== null) {
+      this.db.storeContext.requireWorkspaceMatch(actor, target.workspaceId);
     }
     return target;
   }

@@ -10,6 +10,7 @@ import {
 const images: ImagePreset[] = [
   {
     id: 'seed-1',
+    workspaceId: 'ws-default',
     label: 'Coffee',
     imagePath: 'https://images.example.test/coffee.webp',
     url: 'https://images.example.test/coffee.webp',
@@ -17,6 +18,7 @@ const images: ImagePreset[] = [
   },
   {
     id: 'upload-1',
+    workspaceId: 'ws-default',
     label: 'New roast.webp',
     imagePath: 'mock/images/asset-1',
     url: 'data:image/webp;base64,abc',
@@ -24,6 +26,7 @@ const images: ImagePreset[] = [
   },
   {
     id: 'empty-1',
+    workspaceId: 'ws-default',
     label: 'No image',
     url: '',
     createdAt: '2026-01-03T00:00:00.000Z',
@@ -58,6 +61,7 @@ describe('image gallery helpers', () => {
   it('filters tagged and untagged images and searches tag names', () => {
     const tag: ImageTag = {
       id: 'tag-1',
+      workspaceId: 'ws-default',
       name: 'Breakfast',
       createdAt: '2026-01-04T00:00:00.000Z',
     };

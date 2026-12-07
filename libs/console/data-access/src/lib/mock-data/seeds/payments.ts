@@ -4,6 +4,7 @@ import { TimeUtil } from '@lib/shared-utils';
 export const payments: SchemaInput<typeof PaymentSchema>[] = [
   {
     id: 'pay-001',
+    workspaceId: 'ws-default',
     orderId: 'ord-001',
     method: 'CASH',
     amountDue: 66600,
@@ -14,6 +15,7 @@ export const payments: SchemaInput<typeof PaymentSchema>[] = [
   },
   {
     id: 'pay-002',
+    workspaceId: 'ws-default',
     orderId: 'ord-002',
     method: 'QRIS',
     amountDue: 57720,
@@ -24,6 +26,7 @@ export const payments: SchemaInput<typeof PaymentSchema>[] = [
   },
   {
     id: 'pay-004',
+    workspaceId: 'ws-default',
     orderId: 'ord-004',
     method: 'CARD',
     amountDue: 33300,
@@ -34,6 +37,7 @@ export const payments: SchemaInput<typeof PaymentSchema>[] = [
   },
   {
     id: 'pay-005',
+    workspaceId: 'ws-default',
     orderId: 'ord-005',
     method: 'E_WALLET',
     amountDue: 64380,
@@ -43,6 +47,7 @@ export const payments: SchemaInput<typeof PaymentSchema>[] = [
   },
   {
     id: 'pay-008',
+    workspaceId: 'ws-default',
     orderId: 'ord-008',
     method: 'QRIS',
     amountDue: 55500,

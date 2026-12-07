@@ -23,6 +23,7 @@ import { NewOrderPage } from './new-order-page';
 
 const coffee: Product = {
   id: 'product-coffee',
+  workspaceId: 'ws-default',
   categoryIds: ['category-drinks'],
   name: 'Coffee',
   sku: 'COFFEE',
@@ -37,6 +38,7 @@ const coffee: Product = {
 
 const drinks: ProductCategory = {
   id: 'category-drinks',
+  workspaceId: 'ws-default',
   name: 'Drinks',
   color: '#16A3FF',
   icon: 'restaurant',
@@ -65,6 +67,7 @@ const teaCategory: ProductCategory = {
 
 const pendingOrder: Order = {
   id: 'ord-new',
+  workspaceId: 'ws-default',
   cashierId: 'cashier-1',
   items: [
     {

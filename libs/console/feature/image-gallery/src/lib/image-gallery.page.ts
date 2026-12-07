@@ -22,6 +22,7 @@ import {
   NotificationService,
 } from '@lib/console-core';
 import {
+  AuthRepo,
   ImagePresetsStore,
   ImageStorageRepo,
   ImageTagRepo,
@@ -121,6 +122,7 @@ export class ImageGalleryPage {
   private readonly categoryRepo = inject(ProductCategoryRepo);
 
   readonly store = inject(ImagePresetsStore);
+  private readonly auth = inject(AuthRepo);
   private readonly fileInput =
     viewChild<ElementRef<HTMLInputElement>>('fileInput');
   private readonly inspectorSheetTemplate =
@@ -161,6 +163,7 @@ export class ImageGalleryPage {
   readonly dragDepth = signal(0);
   readonly imageErrors = signal<ReadonlySet<string>>(new Set());
   private readonly controllers = new Map<string, AbortController>();
+  private tagLoadRevision = 0;
 
   readonly images = computed(() =>
     filterGalleryImages(
@@ -248,7 +251,23 @@ export class ImageGalleryPage {
   );
 
   constructor() {
-    void this.loadTags();
+    let lastScopeKey: string | null | undefined;
+    effect(() => {
+      const userId = this.auth.currentUser()?.id ?? null;
+      const workspaceId = this.auth.activeWorkspaceId();
+      const scopeKey = userId && workspaceId ? `${userId}:${workspaceId}` : null;
+      if (scopeKey === lastScopeKey) return;
+      lastScopeKey = scopeKey;
+      const revision = ++this.tagLoadRevision;
+      this.tags.set([]);
+      this.tagFilter.set({ kind: 'all' });
+      this.search.set('');
+      this.selectedImageId.set(null);
+      this.tagToAdd.set('');
+      if (userId && workspaceId) {
+        void this.loadTags(userId, workspaceId, revision);
+      }
+    });
     effect(() => {
       if (this.breakpoint.md() && this.inspectorSheetOpen()) {
         this.closeInspectorSheet();
@@ -784,11 +803,28 @@ export class ImageGalleryPage {
     }
   }
 
-  private async loadTags(): Promise<void> {
+  private async loadTags(
+    userId: string,
+    workspaceId: string,
+    revision: number,
+  ): Promise<void> {
     try {
-      this.tags.set(await this.imageTagRepo.list());
+      const tags = await this.imageTagRepo.list();
+      if (
+        this.tagLoadRevision === revision &&
+        this.auth.currentUser()?.id === userId &&
+        this.auth.activeWorkspaceId() === workspaceId
+      ) {
+        this.tags.set(tags);
+      }
     } catch (error) {
-      this.notify.error(error);
+      if (
+        this.tagLoadRevision === revision &&
+        this.auth.currentUser()?.id === userId &&
+        this.auth.activeWorkspaceId() === workspaceId
+      ) {
+        this.notify.error(error);
+      }
     }
   }
 

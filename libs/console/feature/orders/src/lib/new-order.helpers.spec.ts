@@ -9,6 +9,7 @@ import {
 
 const coffee: Product = {
   id: 'product-coffee',
+  workspaceId: 'ws-default',
   categoryIds: [],
   name: 'Coffee',
   sku: 'COFFEE',

@@ -4,10 +4,12 @@ import { ISODateSchema } from './date';
 import { IdSchema } from './id';
 import { MoneySchema } from './money';
 import { TransactionStatusSchema } from './transaction-status';
+import { WorkspaceIdSchema } from './workspace';
 
 export const TransactionSchema = z
   .object({
     id: IdSchema,
+    workspaceId: WorkspaceIdSchema,
     orderId: IdSchema,
     paymentId: IdSchema.optional(),
     status: TransactionStatusSchema,

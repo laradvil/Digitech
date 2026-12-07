@@ -77,10 +77,11 @@ export class MockOrdersCollection {
     const productsById = new Map(
       this.getProducts().map((product) => [product.id, product] as const),
     );
+    const workspaceId = this.ctx.resolveActorWorkspaceId(cashier);
     const requestedQuantities = new Map<Id, number>();
     for (const item of validatedInput.items) {
       const product = productsById.get(item.productId);
-      if (!product?.isActive) {
+      if (!product || product.workspaceId !== workspaceId || !product.isActive) {
         throw new RepositoryError(
           'NOT_FOUND',
           `Product ${item.productId} is no longer available.`,
@@ -118,7 +119,6 @@ export class MockOrdersCollection {
     );
     const now = this.ctx.now();
 
-    const workspaceId = this.ctx.resolveActorWorkspaceId(cashier);
     const created: Order = {
       id: this.ctx.nextId('ord'),
       workspaceId,

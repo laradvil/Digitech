@@ -26,6 +26,9 @@ export class MockAccessAuditRepo extends MockBase implements AccessAuditRepo {
           'Audit events must attribute the authenticated actor.',
         );
       }
+      if (input.workspaceId !== null) {
+        this.db.storeContext.requireWorkspaceMatch(actor, input.workspaceId);
+      }
       return this.db.recordAuditEvent(input);
     });
   }
@@ -50,8 +53,11 @@ export class MockAccessAuditRepo extends MockBase implements AccessAuditRepo {
       const validated = parseOrThrow(AccessAuditQuerySchema, query);
       const scopedWorkspace =
         actor.role === 'ADMIN'
-          ? validated.workspaceId
+          ? (validated.workspaceId ?? workspaceId)
           : (actor.workspaceId ?? workspaceId);
+      if (scopedWorkspace !== workspaceId) {
+        this.db.storeContext.requireWorkspaceMatch(actor, scopedWorkspace);
+      }
 
       const filtered = this.db.accessAuditEvents.filter((event) => {
         if (

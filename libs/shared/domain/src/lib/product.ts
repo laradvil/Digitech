@@ -11,7 +11,7 @@ import { WorkspaceIdSchema } from './workspace';
 
 export const ProductSchema = z.object({
   id: IdSchema,
-  workspaceId: WorkspaceIdSchema.optional(),
+  workspaceId: WorkspaceIdSchema,
   categoryIds: z.array(z.string()),
   name: z.string().trim().min(1),
   sku: z.string().toUpperCase().min(1),

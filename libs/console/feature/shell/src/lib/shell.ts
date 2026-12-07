@@ -48,6 +48,7 @@ import { createShellLockState } from './shell-lock-state';
 import { ShellLockscreen } from './shell-lockscreen/shell-lockscreen';
 import { ShellTopBar } from './shell-top-bar/shell-top-bar';
 import { SmoothScroll } from './smooth-scroll';
+import { workspaceDataScopeTransition } from './workspace-data-scope';
 import { WorkspaceTranslationCatalogService } from './workspace-translation-catalog.service';
 
 interface NavItem {
@@ -180,16 +181,33 @@ export class Shell {
       }
     });
 
-    let lastWorkspaceId = this.auth.activeWorkspaceId();
+    let lastDataScope: {
+      userId: string | null;
+      workspaceId: string | null;
+    } | null = null;
     effect(() => {
-      const workspaceId = this.auth.activeWorkspaceId();
-      if (lastWorkspaceId && workspaceId && workspaceId !== lastWorkspaceId) {
+      const nextDataScope = {
+        userId: this.auth.currentUser()?.id ?? null,
+        workspaceId: this.auth.activeWorkspaceId(),
+      };
+      const transition = workspaceDataScopeTransition(
+        lastDataScope,
+        nextDataScope,
+      );
+      if (transition !== 'unchanged') {
+        lastDataScope = nextDataScope;
+        if (transition === 'clear') {
+          this.orders?.clearWorkspaceData();
+          this.products?.clearWorkspaceData();
+          this.categories?.clearWorkspaceData();
+          this.images?.clearWorkspaceData();
+          return;
+        }
         this.orders?.refreshWorkspaceData();
         this.products?.refreshWorkspaceData();
-        this.categories?.clearAndReload();
-        this.images?.clearAndReload();
+        this.categories?.refreshWorkspaceData();
+        this.images?.refreshWorkspaceData();
       }
-      lastWorkspaceId = workspaceId;
     });
 
     effect(() => {

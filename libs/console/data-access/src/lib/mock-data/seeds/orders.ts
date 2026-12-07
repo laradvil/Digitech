@@ -116,6 +116,7 @@ export const orders: SchemaInput<typeof OrderSchema>[] = Array.from(
 
     return {
       id: `ord-${String(index + 1).padStart(3, '0')}`,
+    workspaceId: 'ws-default',
       customerName: CUSTOMER_NAMES[index % CUSTOMER_NAMES.length],
       cashierId: CASHIER_IDS[index % CASHIER_IDS.length],
       status,

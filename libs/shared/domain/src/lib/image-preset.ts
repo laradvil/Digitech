@@ -13,7 +13,7 @@ const ImageTagIdsSchema = z
 
 export const ImagePresetSchema = z.object({
   id: IdSchema,
-  workspaceId: WorkspaceIdSchema.optional(),
+  workspaceId: WorkspaceIdSchema,
   label: z.string().optional(),
   imagePath: z.string().trim().min(1).optional(),
   tagIds: ImageTagIdsSchema.optional(),

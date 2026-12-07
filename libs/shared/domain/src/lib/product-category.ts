@@ -9,7 +9,7 @@ import { WorkspaceIdSchema } from './workspace';
 
 export const ProductCategorySchema = z.object({
   id: IdSchema,
-  workspaceId: WorkspaceIdSchema.optional(),
+  workspaceId: WorkspaceIdSchema,
   name: z.string().trim().min(1),
   color: z.string(),
   icon: PosIconSchema,

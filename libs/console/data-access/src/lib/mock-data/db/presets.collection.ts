@@ -10,6 +10,7 @@ import type {
   PosIcon,
   Query,
   User,
+  WorkspacePosIcon,
 } from '@lib/shared-domain';
 import {
   ColorPresetSchema,
@@ -29,15 +30,16 @@ export class MockPresetsCollection {
   constructor(
     public images: ImagePreset[],
     public colors: ColorPreset[],
-    public posIcons: PosIcon[],
+    public posIcons: WorkspacePosIcon[],
     private readonly ctx: MockStoreContext,
   ) {}
 
   listImages(query: Query, actor: User | null = null): PaginatedImagePresets {
-    this.ctx.requireManagement(actor, 'images:manage');
+    const manager = this.ctx.requireManagement(actor, 'images:manage');
+    const workspaceId = this.ctx.resolveActorWorkspaceId(manager);
     const q = parseOrThrow(QuerySchema, query);
     const filtered = this.images.filter((item) =>
-      q.search ? (item.label?.toLowerCase().includes(q.search) ?? false) : true,
+      item.workspaceId === workspaceId && (q.search ? (item.label?.toLowerCase().includes(q.search) ?? false) : true),
     );
     const sorted = [...filtered].sort((a, b) =>
       b.createdAt.localeCompare(a.createdAt),
@@ -50,14 +52,15 @@ export class MockPresetsCollection {
     actor: User | null,
     tags: readonly ImageTag[],
   ): ImagePreset {
-    this.ctx.requireManagement(actor, 'images:manage');
+    const manager = this.ctx.requireManagement(actor, 'images:manage');
+    const workspaceId = this.ctx.resolveActorWorkspaceId(manager);
     const validated = parseOrThrow(ImagePresetInputSchema, input);
-    this.requireKnownTags(validated.tagIds ?? [], tags);
+    this.requireKnownTags(validated.tagIds ?? [], tags, workspaceId);
     const normalizedUrl = validated.url?.trim() ?? '';
     const exists = this.images.some(
       (x) =>
-        (validated.imagePath && x.imagePath === validated.imagePath) ||
-        (!validated.imagePath && (x.url?.trim() ?? '') === normalizedUrl),
+        x.workspaceId === workspaceId && ((validated.imagePath && x.imagePath === validated.imagePath) ||
+        (!validated.imagePath && (x.url?.trim() ?? '') === normalizedUrl)),
     );
     if (exists) {
       throw new RepositoryError('CONFLICT', 'This image is already available');
@@ -66,6 +69,7 @@ export class MockPresetsCollection {
       ...validated,
       ...(validated.imagePath?.startsWith('mock/images/') ? { url: '' } : {}),
       id: this.ctx.nextId('img'),
+      workspaceId,
       createdAt: this.ctx.now(),
     };
     this.images = [created, ...this.images];
@@ -79,11 +83,13 @@ export class MockPresetsCollection {
     actor: User | null,
     tags: readonly ImageTag[],
   ): ImagePreset {
-    this.ctx.requireManagement(actor, 'images:manage');
+    const manager = this.ctx.requireManagement(actor, 'images:manage');
+    const workspaceId = this.ctx.resolveActorWorkspaceId(manager);
     const validatedId = parseOrThrow(IdSchema, id);
     const validatedInput = parseOrThrow(ImagePresetTagsInputSchema, input);
-    this.requireKnownTags(validatedInput.tagIds, tags);
+    this.requireKnownTags(validatedInput.tagIds, tags, workspaceId);
     const current = this.ctx.must(this.images, validatedId, 'ImagePreset');
+    this.ctx.requireWorkspaceMatch(manager, current.workspaceId);
     const updated = ImagePresetSchema.parse({
       ...current,
       tagIds: validatedInput.tagIds,
@@ -96,8 +102,9 @@ export class MockPresetsCollection {
   }
 
   removeImage(id: Id, actor: User | null): ImagePreset {
-    this.ctx.requireManagement(actor, 'images:manage');
+    const manager = this.ctx.requireManagement(actor, 'images:manage');
     const found = this.ctx.must(this.images, id, 'ImagePreset');
+    this.ctx.requireWorkspaceMatch(manager, found.workspaceId);
     this.images = this.images.filter((x) => x.id !== id);
     this.ctx.persist();
     return ObjectUtil.copy(found);
@@ -106,8 +113,9 @@ export class MockPresetsCollection {
   private requireKnownTags(
     tagIds: readonly Id[],
     tags: readonly ImageTag[],
+    workspaceId: string,
   ): void {
-    if (tagIds.some((tagId) => !tags.some((tag) => tag.id === tagId))) {
+    if (tagIds.some((tagId) => !tags.some((tag) => tag.id === tagId && tag.workspaceId === workspaceId))) {
       throw new RepositoryError(
         'NOT_FOUND',
         'One or more selected image tags no longer exist.',
@@ -115,37 +123,45 @@ export class MockPresetsCollection {
     }
   }
 
-  getIcons(): PosIcon[] {
-    return ObjectUtil.copy(this.posIcons);
+  getIcons(actor: User | null): PosIcon[] {
+    const manager = this.ctx.requireManagement(actor, 'images:manage');
+    const workspaceId = this.ctx.resolveActorWorkspaceId(manager);
+    return ObjectUtil.copy(this.posIcons.filter((entry) => entry.workspaceId === workspaceId).map((entry) => entry.icon));
+  }
+
+  hasIcon(icon: PosIcon, workspaceId: string): boolean {
+    return this.posIcons.some((entry) => entry.workspaceId === workspaceId && entry.icon === icon);
   }
 
   addIcon(input: PosIcon, actor: User | null): PosIcon {
-    this.ctx.requireManagement(actor, 'images:manage');
+    const manager = this.ctx.requireManagement(actor, 'images:manage');
+    const workspaceId = this.ctx.resolveActorWorkspaceId(manager);
     const validated = parseOrThrow(PosIconSchema, input);
     const trimmed = validated.trim();
-    const exists = this.posIcons.some((x) => x.trim() === trimmed);
+    const exists = this.posIcons.some((entry) => entry.workspaceId === workspaceId && entry.icon.trim() === trimmed);
     if (exists) {
       throw new RepositoryError('CONFLICT', 'This icon is already available');
     }
-    this.posIcons = [...this.posIcons, validated];
+    this.posIcons = [...this.posIcons, { id: this.ctx.nextId('icon'), workspaceId, icon: validated }];
     this.ctx.persist();
     return validated;
   }
 
   removeIcon(iconName: PosIcon, actor: User | null): PosIcon {
-    this.ctx.requireManagement(actor, 'images:manage');
+    const manager = this.ctx.requireManagement(actor, 'images:manage');
+    const workspaceId = this.ctx.resolveActorWorkspaceId(manager);
     const normalized = iconName.trim().toLowerCase();
     const found = this.posIcons.find(
-      (x) => x.trim().toLowerCase() === normalized,
+      (entry) => entry.workspaceId === workspaceId && entry.icon.trim().toLowerCase() === normalized,
     );
     if (!found) {
       throw new RepositoryError('NOT_FOUND', "This icon doesn't exist!");
     }
     this.posIcons = this.posIcons.filter(
-      (x) => x.trim().toLowerCase() !== normalized,
+      (entry) => !(entry.workspaceId === workspaceId && entry.icon.trim().toLowerCase() === normalized),
     );
     this.ctx.persist();
-    return found;
+    return found.icon;
   }
 
   getColors(): ColorPreset[] {

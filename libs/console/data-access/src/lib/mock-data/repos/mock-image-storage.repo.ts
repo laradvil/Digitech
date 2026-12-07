@@ -12,7 +12,9 @@ import {
 import { ImageStorageRepo } from '../../repos/image-storage.repo';
 import { MockBase, wait } from '../mock-base';
 
-const STORAGE_KEY_PREFIX = 'posisu.mock-image.';
+const LEGACY_STORAGE_KEY_PREFIX = 'posisu.mock-image.';
+const storageKey = (workspaceId: string, id: string): string =>
+  `posisu.mock-image.${workspaceId}.${id}`;
 
 @Injectable()
 export class MockImageStorageRepo extends MockBase implements ImageStorageRepo {
@@ -20,7 +22,7 @@ export class MockImageStorageRepo extends MockBase implements ImageStorageRepo {
     input: ImageUploadInput,
     options: ImageUploadOptions = {},
   ): Promise<ImageAsset> {
-    this.requireManager();
+    const { workspaceId } = this.requireImageActor('images:manage', 'manage');
     const validated = parseOrThrow(ImageUploadInputSchema, input);
     const signal = options.signal;
     const report = (progress: ImageUploadProgress): void => {
@@ -43,11 +45,12 @@ export class MockImageStorageRepo extends MockBase implements ImageStorageRepo {
 
     const id = crypto.randomUUID();
     const imagePath = `mock/images/${id}`;
-    this.storage().setItem(`${STORAGE_KEY_PREFIX}${id}`, validated.dataUrl);
+    this.storage().setItem(storageKey(workspaceId, id), validated.dataUrl);
     report({ stage: 'complete', progress: 100 });
 
     return {
       id,
+      workspaceId,
       imagePath,
       fileName: validated.fileName,
       contentType: validated.contentType,
@@ -62,9 +65,12 @@ export class MockImageStorageRepo extends MockBase implements ImageStorageRepo {
   resolve(imagePath: string): Promise<string> {
     return this.respondInPromise(() => {
       if (!imagePath.startsWith('mock/images/')) return imagePath;
-      this.requireImageCapability('images:read', 'read');
+      const { workspaceId } = this.requireImageActor('images:read', 'read');
       const id = this.pathId(imagePath);
-      const dataUrl = this.storage().getItem(`${STORAGE_KEY_PREFIX}${id}`);
+      const dataUrl = this.storage().getItem(storageKey(workspaceId, id)) ??
+        (workspaceId === 'ws-default'
+          ? this.storage().getItem(`${LEGACY_STORAGE_KEY_PREFIX}${id}`)
+          : null);
       if (!dataUrl) {
         throw new Error(`Mock image "${imagePath}" was not found.`);
       }
@@ -74,9 +80,12 @@ export class MockImageStorageRepo extends MockBase implements ImageStorageRepo {
 
   remove(imagePath: string): Promise<void> {
     return this.respondInPromise(() => {
-      this.requireManager();
+      const { workspaceId } = this.requireImageActor('images:manage', 'manage');
       const id = this.pathId(imagePath);
-      this.storage().removeItem(`${STORAGE_KEY_PREFIX}${id}`);
+      this.storage().removeItem(storageKey(workspaceId, id));
+      if (workspaceId === 'ws-default') {
+        this.storage().removeItem(`${LEGACY_STORAGE_KEY_PREFIX}${id}`);
+      }
     });
   }
 
@@ -90,14 +99,10 @@ export class MockImageStorageRepo extends MockBase implements ImageStorageRepo {
     return match[1];
   }
 
-  private requireManager(): void {
-    this.requireImageCapability('images:manage', 'manage');
-  }
-
-  private requireImageCapability(
+  private requireImageActor(
     permission: 'images:read' | 'images:manage',
     action: 'read' | 'manage',
-  ): void {
+  ): { workspaceId: string } {
     const actor = this.actor;
     if (!actor) {
       throw new RepositoryError(
@@ -113,12 +118,14 @@ export class MockImageStorageRepo extends MockBase implements ImageStorageRepo {
         `Sign in to ${action} images.`,
       );
     }
-    if (!this.db.hasPermission(user, permission)) {
+    const workspaceId = this.db.storeContext.resolveActorWorkspaceId(user);
+    if (!this.db.hasPermission(user, permission, workspaceId)) {
       throw new RepositoryError(
         'FORBIDDEN',
         `You do not have permission to ${action} images.`,
       );
     }
+    return { workspaceId };
   }
 
   private storage(): Storage {

@@ -59,9 +59,18 @@ export class ProductStore extends ItemsStore<Product, ProductQuery> {
   }
 
   refreshWorkspaceData(): void {
-    this.clearAndReload();
+    const queryChanged = this.resetQuery();
+    this.clear();
     this.statsResource.value.set({ total: 0, active: 0, hidden: 0 });
-    this.statsResource.reload();
+    if (!queryChanged) {
+      this.reload();
+      this.statsResource.reload();
+    }
+  }
+
+  clearWorkspaceData(): void {
+    this.clear();
+    this.statsResource.value.set({ total: 0, active: 0, hidden: 0 });
   }
 
   async addItem(item: AddProduct): Promise<Product> {

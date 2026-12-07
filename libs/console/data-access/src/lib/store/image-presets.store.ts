@@ -38,6 +38,16 @@ export class ImagePresetsStore extends ItemsStore<ImagePreset, Query> {
     return ObjectUtil.arrayToEntityMap(imagePresets, (x) => x.id);
   });
 
+  refreshWorkspaceData(): void {
+    const queryChanged = this.resetQuery();
+    this.clear();
+    if (!queryChanged) this.reload();
+  }
+
+  clearWorkspaceData(): void {
+    this.clear();
+  }
+
   async addItem(item: ImagePresetInput): Promise<ImagePreset> {
     const newItem = await this.#repo.create(item);
     this.reload();

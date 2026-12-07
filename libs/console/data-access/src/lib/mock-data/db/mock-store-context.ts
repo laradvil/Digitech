@@ -123,6 +123,11 @@ export class MockStoreContext {
   ): ReadonlySet<AccessPermission> {
     const fresh = this.actorFromStore(actor);
     if (!fresh) return new Set();
+    if (
+      fresh.role === 'ADMIN' &&
+      activeWorkspaceId !== undefined &&
+      activeWorkspaceId !== this.resolveActorWorkspaceId(fresh)
+    ) return new Set();
     return evaluateUserPermissions(
       fresh,
       this.snapshotForActor(fresh, activeWorkspaceId),
@@ -136,6 +141,11 @@ export class MockStoreContext {
   ): boolean {
     const fresh = this.actorFromStore(actor);
     if (!fresh) return false;
+    if (
+      fresh.role === 'ADMIN' &&
+      activeWorkspaceId !== undefined &&
+      activeWorkspaceId !== this.resolveActorWorkspaceId(fresh)
+    ) return false;
     return hasEvaluatedPermission(
       fresh,
       this.snapshotForActor(fresh, activeWorkspaceId),
@@ -156,7 +166,9 @@ export class MockStoreContext {
         : this.resolveActorWorkspaceId(user);
     if (
       targetWorkspaceId !== undefined &&
-      !isActorWorkspaceAuthorized(user, targetWorkspaceId)
+      (!isActorWorkspaceAuthorized(user, targetWorkspaceId) ||
+        (user.role === 'ADMIN' &&
+          targetWorkspaceId !== this.resolveActorWorkspaceId(user)))
     ) {
       throw new RepositoryError(
         'FORBIDDEN',

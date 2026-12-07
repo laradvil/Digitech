@@ -11,6 +11,7 @@ import { imagePresets } from './image-presets';
 export const productCategories: SchemaInput<typeof ProductCategorySchema>[] = [
   {
     id: 'cat-001',
+    workspaceId: 'ws-default',
     name: 'Foods',
     code: 'CAT-001',
     createdAt: TimeUtil.getRelativeIso(4, '08:00:00Z'),
@@ -23,6 +24,7 @@ export const productCategories: SchemaInput<typeof ProductCategorySchema>[] = [
   },
   {
     id: 'cat-002',
+    workspaceId: 'ws-default',
     name: 'Coffee',
     code: 'CAT-002',
     createdAt: TimeUtil.getRelativeIso(3, '08:00:00Z'),
@@ -34,6 +36,7 @@ export const productCategories: SchemaInput<typeof ProductCategorySchema>[] = [
   },
   {
     id: 'cat-003',
+    workspaceId: 'ws-default',
     name: 'Drinks',
     code: 'CAT-003',
     createdAt: TimeUtil.getRelativeIso(2, '08:00:00Z'),
@@ -46,6 +49,7 @@ export const productCategories: SchemaInput<typeof ProductCategorySchema>[] = [
   },
   {
     id: 'cat-004',
+    workspaceId: 'ws-default',
     name: 'Snacks',
     code: 'CAT-004',
     createdAt: TimeUtil.getRelativeIso(1, '08:00:00Z'),
@@ -57,6 +61,7 @@ export const productCategories: SchemaInput<typeof ProductCategorySchema>[] = [
   },
   {
     id: 'cat-005',
+    workspaceId: 'ws-default',
     name: 'Extra',
     code: 'CAT-005',
     createdAt: TimeUtil.getRelativeIso(1, '08:00:00Z'),
@@ -68,6 +73,7 @@ export const productCategories: SchemaInput<typeof ProductCategorySchema>[] = [
   },
   {
     id: 'cat-006',
+    workspaceId: 'ws-default',
     name: 'Candies',
     code: 'CAT-006',
     createdAt: TimeUtil.getRelativeIso(1, '08:00:00Z'),

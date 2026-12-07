@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+import { IdSchema } from './id';
+import { WorkspaceIdSchema } from './workspace';
+
 export const POS_ICON_PRESETS = [
   'add_box',
   'bakery_dining',
@@ -23,3 +26,10 @@ export const PosIconSchema = z.union([
   z.string().transform((val) => val as string & {}),
 ]);
 export type PosIcon = z.infer<typeof PosIconSchema>;
+
+export const WorkspacePosIconSchema = z.object({
+  id: IdSchema,
+  workspaceId: WorkspaceIdSchema,
+  icon: PosIconSchema,
+});
+export type WorkspacePosIcon = z.infer<typeof WorkspacePosIconSchema>;

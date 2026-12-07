@@ -70,6 +70,19 @@ export class ProductCategoriesStore extends ItemsStore<
     return this.items().filter((c) => c.active).length;
   });
 
+  refreshWorkspaceData(): void {
+    const queryChanged = this.resetQuery();
+    this.clear();
+    if (!queryChanged) this.reload();
+    this.iconsResource.value.set([]);
+    this.iconsResource.reload();
+  }
+
+  clearWorkspaceData(): void {
+    this.clear();
+    this.iconsResource.value.set([]);
+  }
+
   async addItem(item: AddProductCategory): Promise<ProductCategory> {
     const newItem = await this.#repo.create(item);
     this.reload();
