@@ -3,6 +3,10 @@
   min-width: 0;
 }
 
+.text-dagon {
+  --mat-icon-button-icon-color: var(--color-dagon);
+}
+
 .new-order-layout {
   align-items: start;
 }
@@ -29,9 +33,9 @@
 }
 
 .new-order-cart-panel {
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: var(--pos-radius-panel);
-  box-shadow: var(--pos-cyber-card-shadow);
+  --mat-expansion-container-background-color: transparent;
+  --mat-expansion-container-shape: 0;
+  box-shadow: unset !important;
 }
 
 .new-order-category-chips {

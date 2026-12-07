@@ -56,6 +56,7 @@ import {
   calculateNewOrderTotals,
   type NewOrderCartLine,
 } from '../new-order.helpers';
+import { MatDivider } from '@angular/material/divider';
 
 interface NewOrderFormModel {
   customerName: string;
@@ -71,6 +72,7 @@ interface NewOrderFormModel {
     MatButtonModule,
     MatCardModule,
     MatChipsModule,
+    MatDivider,
     MatExpansionModule,
     MatFormFieldModule,
     MatIcon,

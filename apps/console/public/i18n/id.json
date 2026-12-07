@@ -111,6 +111,7 @@
       "noProducts": "Tidak ada produk tersedia yang cocok dengan pencarian ini.",
       "addProduct": "Tambahkan {{name}} seharga {{price}} ke pesanan",
       "cart": "Keranjang pesanan",
+      "cartItems": "Item-item keranjang",
       "cartLines": {
         "one": "{{count}} baris",
         "other": "{{count}} baris"

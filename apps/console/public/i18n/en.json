@@ -111,6 +111,7 @@
       "noProducts": "No available products match this search.",
       "addProduct": "Add {{name}} for {{price}} to the order",
       "cart": "Order cart",
+      "cartItems": "Cart items",
       "cartLines": {
         "one": "{{count}} line",
         "other": "{{count}} lines"

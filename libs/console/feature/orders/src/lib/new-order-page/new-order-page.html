@@ -46,18 +46,57 @@
   >
     <section
       posCyberSurface="panel"
-      class="new-order-cart gap-panel flex min-w-0 flex-col lg:order-2"
+      class="new-order-cart flex min-w-0 flex-col p-0! lg:order-2"
       [attr.aria-label]="i18n.t('console.orders.cart')"
     >
+      <div class="bg-surface-container-high rounded-t-panel p-4">
+        <p class="font-display mb-4 font-bold">
+          {{ i18n.t('console.orders.cart') }}
+        </p>
+        <div class="gap-panel grid grid-cols-1 sm:grid-cols-2">
+          <mat-form-field
+            appearance="outline"
+            subscriptSizing="dynamic"
+            class="pos-form-field w-full"
+          >
+            <mat-label>{{ i18n.t('console.orders.customerName') }}</mat-label>
+            <input
+              matInput
+              type="text"
+              autocomplete="off"
+              [formField]="form.customerName"
+            />
+            @if (form.customerName().invalid()) {
+              <mat-error>{{
+                i18n.t('console.orders.customerNameTooLong')
+              }}</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field
+            appearance="outline"
+            subscriptSizing="dynamic"
+            class="pos-form-field w-full"
+          >
+            <mat-label>{{ i18n.t('console.orders.discount') }}</mat-label>
+            <input
+              matInput
+              type="number"
+              step="1"
+              [formField]="form.discountAmount"
+            />
+          </mat-form-field>
+        </div>
+      </div>
+      <mat-divider />
       <mat-expansion-panel
         class="new-order-cart-panel"
         [expanded]="cartExpanded()"
         (opened)="cartExpanded.set(true)"
         (closed)="cartExpanded.set(false)"
       >
-        <mat-expansion-panel-header>
+        <mat-expansion-panel-header class="select-none">
           <mat-panel-title class="font-display font-bold">
-            {{ i18n.t('console.orders.cart') }}
+            {{ i18n.t('console.orders.cartItems') }}
           </mat-panel-title>
           <mat-panel-description class="justify-end!">
             <span class="text-primary font-mono font-bold" aria-live="polite">
@@ -76,30 +115,22 @@
               {{ i18n.t('console.orders.emptyCart') }}
             </p>
           } @else {
-            <ul
-              class="divide-outline-variant m-0 flex list-none flex-col divide-y p-0"
-            >
+            <ul class="m-0 flex list-none flex-col p-0">
               @for (line of cart(); track line.product.id) {
-                <li class="gap-gap flex flex-col py-3">
-                  <div class="flex items-start justify-between gap-2">
-                    <span class="text-on-surface min-w-0 font-semibold">
-                      {{ line.product.name }}
-                    </span>
-                    <button
-                      type="button"
-                      matIconButton
-                      [attr.aria-label]="
-                        i18n.t('console.orders.removeProduct', {
-                          name: line.product.name,
-                        })
-                      "
-                      [disabled]="!!savedOrder()"
-                      (click)="removeProduct(line.product.id)"
+                <li class="gap-gap flex flex-col py-4">
+                  <div class="flex items-center justify-between">
+                    <p class="text-primary min-w-0 font-semibold">
+                      {{ $index + 1 }}. {{ line.product.name }}
+                      <span class="text-yasha font-mono text-xs">
+                        x{{ line.quantity }}
+                      </span>
+                    </p>
+                    <span
+                      class="text-on-surface col-span-2 text-right font-mono text-sm sm:col-span-1"
                     >
-                      <mat-icon>delete_outline</mat-icon>
-                    </button>
+                      {{ line.product.price * line.quantity | posCurrency }}
+                    </span>
                   </div>
-
                   <div
                     class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:grid-cols-[minmax(8rem,1fr)_auto_auto]"
                   >
@@ -153,14 +184,22 @@
                       >
                         <mat-icon>add</mat-icon>
                       </button>
+                      <button
+                        type="button"
+                        matIconButton
+                        class="text-dagon"
+                        [attr.aria-label]="
+                          i18n.t('console.orders.removeProduct', {
+                            name: line.product.name,
+                          })
+                        "
+                        [disabled]="!!savedOrder()"
+                        (click)="removeProduct(line.product.id)"
+                      >
+                        <mat-icon>delete_outline</mat-icon>
+                      </button>
                     </div>
-                    <span
-                      class="text-on-surface col-span-2 text-right font-mono text-sm sm:col-span-1"
-                    >
-                      {{ line.product.price * line.quantity | posCurrency }}
-                    </span>
                   </div>
-
                   <mat-form-field
                     appearance="outline"
                     subscriptSizing="dynamic"
@@ -184,46 +223,11 @@
               }
             </ul>
           }
-
           @if (cartInputError()) {
             <p class="text-error m-0 text-sm" role="alert">
               {{ cartInputError() }}
             </p>
           }
-
-          <div class="gap-panel grid grid-cols-1 sm:grid-cols-2">
-            <mat-form-field
-              appearance="outline"
-              subscriptSizing="dynamic"
-              class="pos-form-field w-full"
-            >
-              <mat-label>{{ i18n.t('console.orders.customerName') }}</mat-label>
-              <input
-                matInput
-                type="text"
-                autocomplete="off"
-                [formField]="form.customerName"
-              />
-              @if (form.customerName().invalid()) {
-                <mat-error>{{
-                  i18n.t('console.orders.customerNameTooLong')
-                }}</mat-error>
-              }
-            </mat-form-field>
-            <mat-form-field
-              appearance="outline"
-              subscriptSizing="dynamic"
-              class="pos-form-field w-full"
-            >
-              <mat-label>{{ i18n.t('console.orders.discount') }}</mat-label>
-              <input
-                matInput
-                type="number"
-                step="1"
-                [formField]="form.discountAmount"
-              />
-            </mat-form-field>
-          </div>
           @if (discountError()) {
             <p class="text-error m-0 text-sm" role="alert">
               {{ discountError() }}
@@ -233,45 +237,44 @@
       </mat-expansion-panel>
 
       <section
-        posCyberSurface="panel"
-        class="space-y-2"
+        class="bg-surface-container-high rounded-b-panel space-y-2 p-4"
         [attr.aria-label]="i18n.t('console.orders.orderTotals')"
         aria-live="polite"
       >
-        <h2 class="font-display text-on-surface m-0 text-sm font-bold">
+        <h2 class="font-display text-on-surface font-bold">
           {{ i18n.t('console.orders.orderTotals') }}
         </h2>
         <div class="flex justify-between gap-3 text-sm">
-          <span class="text-on-surface-variant">{{
-            i18n.t('console.orders.subtotal')
-          }}</span>
-          <span class="text-on-surface font-mono">{{
-            totals().subtotal | posCurrency
-          }}</span>
+          <span class="text-on-surface-variant">
+            {{ i18n.t('console.orders.subtotal') }}
+          </span>
+          <span class="text-on-surface font-mono">
+            {{ totals().subtotal | posCurrency }}
+          </span>
         </div>
         <div class="flex justify-between gap-3 text-sm">
-          <span class="text-on-surface-variant">{{
-            i18n.t('console.orders.discount')
-          }}</span>
-          <span class="text-on-surface font-mono">{{
-            totals().discount | posCurrency
-          }}</span>
+          <span class="text-on-surface-variant">
+            {{ i18n.t('console.orders.discount') }}
+          </span>
+          <span class="text-on-surface font-mono">
+            {{ totals().discount | posCurrency }}
+          </span>
         </div>
         <div class="flex justify-between gap-3 text-sm">
-          <span class="text-on-surface-variant">{{
-            i18n.t('console.orders.tax')
-          }}</span>
-          <span class="text-on-surface font-mono">{{
-            totals().tax | posCurrency
-          }}</span>
+          <span class="text-on-surface-variant">
+            {{ i18n.t('console.orders.tax') }}
+          </span>
+          <span class="text-on-surface font-mono">
+            {{ totals().tax | posCurrency }}
+          </span>
         </div>
         <div
-          class="border-outline-variant flex justify-between gap-3 border-t pt-2"
+          class="border-outline-variant flex justify-between gap-3 border-t pt-2 text-lg"
         >
-          <span class="text-on-surface font-bold">{{
-            i18n.t('console.orders.total')
-          }}</span>
-          <span class="text-primary font-mono text-lg font-extrabold">
+          <span class="text-on-surface font-bold">
+            {{ i18n.t('console.orders.total') }}
+          </span>
+          <span class="text-primary font-mono font-extrabold">
             {{ totals().total | posCurrency }}
           </span>
         </div>
