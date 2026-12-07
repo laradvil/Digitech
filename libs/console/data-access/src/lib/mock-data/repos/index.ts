@@ -1,3 +1,5 @@
+export * from './mock-access-audit.repo';
+export * from './mock-access-control.repo';
 export * from './mock-auth.repo';
 export * from './mock-image-preset.repo';
 export * from './mock-image-storage.repo';
@@ -6,3 +8,5 @@ export * from './mock-order.repo';
 export * from './mock-preset.repo';
 export * from './mock-product-category.repo';
 export * from './mock-product.repo';
+export * from './mock-user-management.repo';
+export * from './mock-user-preferences.repo';

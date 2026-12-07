@@ -67,13 +67,14 @@ export class MockProductsCollection {
   }
 
   create(input: AddProduct, actor: User | null = null): Product {
-    this.ctx.requireManagement(actor);
+    const manager = this.ctx.requireManagement(actor);
     const validated = parseOrThrow(AddProductSchema, input);
     const now = this.ctx.now();
     const stored = this.withoutMockPreview(validated);
     const created: Product = {
       ...stored,
       id: this.ctx.nextId('p'),
+      workspaceId: this.ctx.resolveActorWorkspaceId(manager),
       createdAt: now,
       updatedAt: now,
     };
@@ -83,9 +84,10 @@ export class MockProductsCollection {
   }
 
   update(input: Product, actor: User | null = null): Product {
-    this.ctx.requireManagement(actor);
+    const manager = this.ctx.requireManagement(actor);
     const validated = parseOrThrow(ProductSchema, input);
     const found = this.ctx.must(this.items, validated.id, 'Product');
+    this.ctx.requireWorkspaceMatch(manager, found.workspaceId);
     const stored = this.withoutMockPreview(validated);
     const updated: Product = {
       ...found,

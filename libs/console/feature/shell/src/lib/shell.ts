@@ -1,6 +1,7 @@
 import {
   Component,
   computed,
+  effect,
   HostListener,
   inject,
   viewChild,
@@ -10,14 +11,19 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { BreakpointService } from '@lib/console-core';
 import {
   AuthRepo,
   RoleAccessService,
 } from '@lib/console-data-access';
-import type { ConsoleCapability } from '@lib/console-domain';
+import type { AccessPermission } from '@lib/shared-domain';
 import { ShellLoader, ShellLoaderService } from '@lib/shared-ui';
 
 import { ScrollRuler } from './scroll-ruler/scroll-ruler';
@@ -31,7 +37,7 @@ interface NavItem {
   readonly labelKey?: string;
   readonly label?: string;
   readonly icon: string;
-  readonly capability: ConsoleCapability;
+  readonly capability: AccessPermission;
 }
 
 @Component({
@@ -62,6 +68,7 @@ export class Shell {
   readonly access = inject(RoleAccessService);
   readonly breakpoint = inject(BreakpointService);
   readonly loaders = inject(ShellLoaderService);
+  private readonly router = inject(Router);
 
   readonly lockState = createShellLockState(this.auth.currentUser);
   readonly sidenav = viewChild.required(MatSidenav);
@@ -82,6 +89,22 @@ export class Shell {
     globalThis.addEventListener?.('beforeunload', () => {
       globalThis.clearInterval(this.inactivityTimer);
     });
+
+    effect(() => {
+      this.auth.sessionRevision?.();
+      const user = this.auth.currentUser();
+      if (!user || user.status !== 'ACTIVE') {
+        void this.router.navigateByUrl('/lock');
+        return;
+      }
+      const currentUrl = this.router.url;
+      const matched = this.allNavItems.find((item) =>
+        currentUrl.startsWith(item.path),
+      );
+      if (matched && !this.access.can(matched.capability)) {
+        void this.router.navigateByUrl(this.access.landingRoute());
+      }
+    });
   }
 
   @HostListener('document:pointerdown')
@@ -89,41 +112,43 @@ export class Shell {
   protected recordActivity(): void {
     this.lastActivityAt = Date.now();
   }
-  protected readonly navItems = computed<readonly NavItem[]>(() => {
-    const items: readonly NavItem[] = [
-      {
-        path: '/terminal/orders',
-        labelKey: 'shell.nav.orders',
-        icon: 'point_of_sale',
-        capability: 'orders.read',
-      },
-      {
-        path: '/terminal/products',
-        labelKey: 'shell.nav.product-catalog',
-        icon: 'inventory_2',
-        capability: 'catalog.manage',
-      },
-      {
-        path: '/terminal/product-categories',
-        labelKey: 'shell.nav.product-categories',
-        icon: 'category',
-        capability: 'catalog.manage',
-      },
-      {
-        path: '/terminal/image-gallery',
-        labelKey: 'shell.nav.image-gallery',
-        icon: 'perm_media',
-        capability: 'images.manage',
-      },
-      {
-        path: '/terminal/settings',
-        labelKey: 'shell.nav.settings',
-        icon: 'settings',
-        capability: 'settings.access',
-      },
-    ];
-    return items.filter((item) => this.access.can(item.capability));
-  });
+
+  private readonly allNavItems: readonly NavItem[] = [
+    {
+      path: '/terminal/orders',
+      labelKey: 'shell.nav.orders',
+      icon: 'point_of_sale',
+      capability: 'orders:read',
+    },
+    {
+      path: '/terminal/products',
+      labelKey: 'shell.nav.product-catalog',
+      icon: 'inventory_2',
+      capability: 'catalog:manage',
+    },
+    {
+      path: '/terminal/product-categories',
+      labelKey: 'shell.nav.product-categories',
+      icon: 'category',
+      capability: 'catalog:manage',
+    },
+    {
+      path: '/terminal/image-gallery',
+      labelKey: 'shell.nav.image-gallery',
+      icon: 'perm_media',
+      capability: 'images:manage',
+    },
+    {
+      path: '/terminal/settings',
+      labelKey: 'shell.nav.settings',
+      icon: 'settings',
+      capability: 'settings:access',
+    },
+  ];
+
+  protected readonly navItems = computed<readonly NavItem[]>(() =>
+    this.allNavItems.filter((item) => this.access.can(item.capability)),
+  );
 
   protected onNavigate(): void {
     if (!this.breakpoint.lg()) {

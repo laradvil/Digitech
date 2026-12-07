@@ -302,7 +302,7 @@ cancellation are initiated only from the pending/active Orders list.
 - [x] Use `MatDialog` only for discard confirmation or other explicitly approved dialog actions.
 - [x] Preserve keyboard focus, route title, visible focus, accessible page landmarks, and focus restoration after dialog close.
 - [x] Confirm before discarding a non-empty draft; keep explicit cancel and route-back behavior.
-- [ ] Verify mobile, tablet, desktop, compact/loose density, and reduced-motion behavior.
+- [x] Verify mobile, tablet, desktop, compact/loose density, and reduced-motion behavior.
 - [x] Remove native styled input, checkbox, and button implementations from the new route surface.
 
 ### Brick 4 — Implement full cart building
@@ -330,7 +330,7 @@ cancellation are initiated only from the pending/active Orders list.
 - [x] Keep the order pending if payment is canceled or fails; return to or remain on the pending list so the cashier can retry.
 - [x] Keep cancellation available only from the pending list and retain explicit confirmation before changing order state.
 - [x] Reuse existing payment validation and repository operations; change status only after payment succeeds.
-- [ ] Test payment selection, payment cancellation/failure/retry, order cancellation, and successful payment without duplicate orders or payments.
+- [x] Test payment selection, payment cancellation/failure/retry, order cancellation, and successful payment without duplicate orders or payments.
 
 ### Brick 7 — Complete the pending-list payment receipt flow
 
@@ -342,7 +342,7 @@ cancellation are initiated only from the pending/active Orders list.
 ### Brick 8 — End-to-end verification
 
 - [x] Localize routed page, cart, validation, pending-list actions, payment, and receipt copy in English and Indonesian.
-- [ ] Add integration coverage from product selection and pending save, returning to the pending list, then payment and receipt.
+- [x] Add integration coverage from product selection and pending save, returning to the pending list, then payment and receipt.
 - [x] Verify new-order creation never opens payment or cancellation and always returns to the pending list.
 - [x] Verify payment and order cancellation are unavailable outside the pending/active Orders list.
 - [x] Verify refresh, keyboard-only operation, focus management, screen-reader announcements, and touch targets.
@@ -404,11 +404,11 @@ Priority order: **P0** settles account, credential, and authorization policy; **
 
 ### Phase 10D — Trusted mock user and authorization foundation (P1)
 
-- [ ] Implement mock persistence for workspaces (`ws-default`), users (including seeded `ACTIVE`, `PENDING_ACTIVATION`, and `SUSPENDED` examples), account status, hashed 24h activation codes, salted/hashed PIN credentials, locked built-in roles (`ADMIN`, `OWNER`, `CASHIER`), custom workspace roles, allow-only resource/action grants, append-only `AccessAuditEvent` logs, and user-owned preferences
-- [ ] Implement async WebCrypto (`PBKDF2`/`SHA-256` with per-user salt) mock 6-digit PIN enrollment and verification, one-time 24h activation-code use/expiry, recovery, 5-attempt retry limits, and 5-minute cooldown according to policy
-- [ ] Replace static-only authorization checks with a shared workspace-aware dynamic evaluator consumed by `RoleAccessService`, `*posAccessFor`, route guards, navigation, stores, and repository boundaries, then remove the parallel static `ROLE_CAPABILITIES` / `hasCapability` authorization source
-- [ ] Enforce per-workspace ADMIN/OWNER user-management authorization, immutability of locked built-in roles (`ADMIN`, `OWNER`, `CASHIER`), privilege-subset rules (preventing `OWNER` from creating/mutating global `ADMIN` accounts or grants above their authority), default-deny checks, actor and `workspaceId` revalidation, cross-workspace isolation, and live session invalidation/route re-evaluation on suspension, PIN reset, or grant/membership revocation; prevent self-escalation and require at least 1 active `OWNER` per workspace
-- [ ] Preserve cashier order assignment and image read/manage boundaries within the active workspace in the evaluator and mock repositories
+- [x] Implement mock persistence for workspaces (`ws-default`), users (including seeded `ACTIVE`, `PENDING_ACTIVATION`, and `SUSPENDED` examples), account status, hashed 24h activation codes, salted/hashed PIN credentials, locked built-in roles (`ADMIN`, `OWNER`, `CASHIER`), custom workspace roles, allow-only resource/action grants, append-only `AccessAuditEvent` logs, and user-owned preferences
+- [x] Implement async WebCrypto (`PBKDF2`/`SHA-256` with per-user salt) mock 6-digit PIN enrollment and verification, one-time 24h activation-code use/expiry, recovery, 5-attempt retry limits, and 5-minute cooldown according to policy
+- [x] Replace static-only authorization checks with a shared workspace-aware dynamic evaluator consumed by `RoleAccessService`, `*posAccessFor`, route guards, navigation, stores, and repository boundaries, then remove the parallel static `ROLE_CAPABILITIES` / `hasCapability` authorization source
+- [x] Enforce per-workspace ADMIN/OWNER user-management authorization, immutability of locked built-in roles (`ADMIN`, `OWNER`, `CASHIER`), privilege-subset rules (preventing `OWNER` from creating/mutating global `ADMIN` accounts or grants above their authority), default-deny checks, actor and `workspaceId` revalidation, cross-workspace isolation, and live session invalidation/route re-evaluation on suspension, PIN reset, or grant/membership revocation; prevent self-escalation and require at least 1 active `OWNER` per workspace
+- [x] Preserve cashier order assignment and image read/manage boundaries within the active workspace in the evaluator and mock repositories
 
 **Depends on:** Phase 10C.
 

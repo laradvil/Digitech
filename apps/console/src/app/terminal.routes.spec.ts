@@ -7,6 +7,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, UrlTree } from '@angular/router';
 import type { CanActivateFn } from '@angular/router';
 import {
+  AccessEvaluator,
   AuthRepo,
   ImagePresetsStore,
   OrderStore,
@@ -16,8 +17,15 @@ import {
   provideConsoleData,
   roleGuard,
 } from '@lib/console-data-access';
-import type { ConsoleCapability } from '@lib/console-domain';
-import type { User } from '@lib/shared-domain';
+import {
+  type ConsoleCapability,
+  createBuiltInRolesAndGrantsSeed,
+  createUserRoleAssignmentSeed,
+  evaluateUserPermissions,
+  hasEvaluatedPermission,
+  resolveLandingRoute,
+} from '@lib/console-domain';
+import { DEFAULT_WORKSPACE_ID, type User } from '@lib/shared-domain';
 import { describe, expect, it } from 'vitest';
 
 import { terminalRoutes } from './terminal.routes';
@@ -77,6 +85,18 @@ describe('roleGuard', () => {
           createdAt: '2026-01-01T00:00:00Z',
         }
       : null;
+    const seed = createBuiltInRolesAndGrantsSeed(
+      DEFAULT_WORKSPACE_ID,
+      '2026-01-01T00:00:00Z',
+    );
+    const snapshot = {
+      activeWorkspaceId: DEFAULT_WORKSPACE_ID,
+      roles: seed.roles,
+      grants: seed.grants,
+      assignments: user
+        ? [createUserRoleAssignmentSeed(user, 'u-admin', '2026-01-01T00:00:00Z')]
+        : [],
+    };
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
@@ -87,6 +107,17 @@ describe('roleGuard', () => {
             currentUser: signal(user),
             signIn: async () => undefined,
             signOut: async () => undefined,
+          },
+        },
+        {
+          provide: AccessEvaluator,
+          useValue: {
+            permissionsFor: (actor: User | null) =>
+              evaluateUserPermissions(actor, snapshot),
+            can: (actor: User | null, _ws: string | null, perm: ConsoleCapability) =>
+              hasEvaluatedPermission(actor, snapshot, perm),
+            landingRouteFor: (actor: User | null) =>
+              resolveLandingRoute(evaluateUserPermissions(actor, snapshot)),
           },
         },
       ],
@@ -153,6 +184,10 @@ describe('roleGuard', () => {
   });
 
   it('allows guests on the lock route and sends signed-in users to their workspace', () => {
+    const guestSeed = createBuiltInRolesAndGrantsSeed(
+      DEFAULT_WORKSPACE_ID,
+      '2026-01-01T00:00:00Z',
+    );
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
@@ -163,6 +198,14 @@ describe('roleGuard', () => {
             currentUser: signal(null),
             signIn: async () => undefined,
             signOut: async () => undefined,
+          },
+        },
+        {
+          provide: AccessEvaluator,
+          useValue: {
+            permissionsFor: () => new Set(),
+            can: () => false,
+            landingRouteFor: () => '/lock',
           },
         },
       ],
@@ -177,6 +220,31 @@ describe('roleGuard', () => {
       ),
     ).toBe(true);
 
+    const cashierUser: User = {
+      id: 'u-cashier-1',
+      handle: 'cashier',
+      displayName: 'Cashier',
+      email: 'cashier@posisu.local',
+      role: 'CASHIER',
+      status: 'ACTIVE',
+      workspaceId: 'ws-default',
+      avatarUrl: null,
+      bio: null,
+      createdAt: '2026-01-01T00:00:00Z',
+    };
+    const cashierSnapshot = {
+      activeWorkspaceId: DEFAULT_WORKSPACE_ID,
+      roles: guestSeed.roles,
+      grants: guestSeed.grants,
+      assignments: [
+        createUserRoleAssignmentSeed(
+          cashierUser,
+          'u-admin',
+          '2026-01-01T00:00:00Z',
+        ),
+      ],
+    };
+
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
@@ -184,20 +252,22 @@ describe('roleGuard', () => {
         {
           provide: AuthRepo,
           useValue: {
-            currentUser: signal({
-              id: 'u-cashier-1',
-              handle: 'cashier',
-              displayName: 'Cashier',
-              email: 'cashier@posisu.local',
-              role: 'CASHIER',
-              status: 'ACTIVE',
-              workspaceId: 'ws-default',
-              avatarUrl: null,
-              bio: null,
-              createdAt: '2026-01-01T00:00:00Z',
-            } satisfies User),
+            currentUser: signal(cashierUser),
             signIn: async () => undefined,
             signOut: async () => undefined,
+          },
+        },
+        {
+          provide: AccessEvaluator,
+          useValue: {
+            permissionsFor: (actor: User | null) =>
+              evaluateUserPermissions(actor, cashierSnapshot),
+            can: (actor: User | null, _ws: string | null, perm: ConsoleCapability) =>
+              hasEvaluatedPermission(actor, cashierSnapshot, perm),
+            landingRouteFor: (actor: User | null) =>
+              resolveLandingRoute(
+                evaluateUserPermissions(actor, cashierSnapshot),
+              ),
           },
         },
       ],

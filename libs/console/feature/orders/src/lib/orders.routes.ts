@@ -8,7 +8,7 @@ export const ordersRoutes: Routes = [
     path: 'new',
     title: 'New order',
     data: { 'transition-order': 2 },
-    canActivate: [roleGuard('orders.write')],
+    canActivate: [roleGuard('orders:write')],
     canDeactivate: [confirmNewOrderLeave],
     loadComponent: async () =>
       (await import('./new-order-page/new-order-page')).NewOrderPage,

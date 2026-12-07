@@ -1,7 +1,19 @@
-import type { ConsoleCapability } from '@lib/console-domain';
-import { hasCapability } from '@lib/console-domain';
+import {
+  AuthorizationSnapshot,
+  ConsolePermissionInput,
+  evaluateUserPermissions,
+  hasEvaluatedPermission,
+  isActorWorkspaceAuthorized,
+} from '@lib/console-domain';
 import { RepositoryError } from '@lib/shared-data-access';
-import type { Id, Order, User } from '@lib/shared-domain';
+import {
+  AccessPermission,
+  DEFAULT_WORKSPACE_ID,
+  Id,
+  Order,
+  User,
+  WorkspaceId,
+} from '@lib/shared-domain';
 import { ObjectUtil, TimeUtil } from '@lib/shared-utils';
 
 export class MockStoreContext {
@@ -12,6 +24,10 @@ export class MockStoreContext {
     private readonly clock: () => Date,
     initialSeq = 1000,
     private readonly onMutate?: () => void,
+    private readonly getAuthSnapshot?: () => Omit<
+      AuthorizationSnapshot,
+      'activeWorkspaceId'
+    >,
   ) {
     this.seq = initialSeq;
   }
@@ -26,6 +42,10 @@ export class MockStoreContext {
 
   now(): string {
     return TimeUtil.toUTCNoMs(this.clock());
+  }
+
+  nowDate(): Date {
+    return this.clock();
   }
 
   nextId(prefix: string): Id {
@@ -54,47 +74,154 @@ export class MockStoreContext {
     if (!user) {
       throw new RepositoryError('UNAUTHENTICATED', 'Sign in to do this');
     }
+    if (user.status !== 'ACTIVE') {
+      throw new RepositoryError(
+        'UNAUTHENTICATED',
+        'Active account required to do this',
+      );
+    }
     return user;
+  }
+
+  resolveActorWorkspaceId(
+    actor: Pick<User, 'role' | 'workspaceId'>,
+  ): WorkspaceId {
+    return actor.role === 'ADMIN'
+      ? DEFAULT_WORKSPACE_ID
+      : (actor.workspaceId ?? DEFAULT_WORKSPACE_ID);
+  }
+
+  snapshotForActor(
+    actor: User | null,
+    activeWorkspaceId?: WorkspaceId | null,
+  ): AuthorizationSnapshot {
+    const base = this.getAuthSnapshot?.() ?? {
+      roles: [],
+      grants: [],
+      assignments: [],
+    };
+    const resolvedWorkspaceId =
+      activeWorkspaceId !== undefined
+        ? activeWorkspaceId
+        : actor
+          ? this.resolveActorWorkspaceId(actor)
+          : null;
+    return {
+      ...base,
+      activeWorkspaceId: resolvedWorkspaceId,
+    };
+  }
+
+  evaluatePermissions(
+    actor: User | null,
+    activeWorkspaceId?: WorkspaceId | null,
+  ): ReadonlySet<AccessPermission> {
+    const fresh = this.actorFromStore(actor);
+    if (!fresh) return new Set();
+    return evaluateUserPermissions(
+      fresh,
+      this.snapshotForActor(fresh, activeWorkspaceId),
+    );
+  }
+
+  hasPermission(
+    actor: User | null,
+    permission: ConsolePermissionInput,
+    activeWorkspaceId?: WorkspaceId | null,
+  ): boolean {
+    const fresh = this.actorFromStore(actor);
+    if (!fresh) return false;
+    return hasEvaluatedPermission(
+      fresh,
+      this.snapshotForActor(fresh, activeWorkspaceId),
+      permission,
+    );
+  }
+
+  requirePermission(
+    actor: User | null,
+    permission: ConsolePermissionInput,
+    message = 'You do not have permission to perform this action.',
+    targetWorkspaceId?: WorkspaceId | null,
+  ): User {
+    const user = this.requireUser(actor);
+    const activeWorkspaceId =
+      targetWorkspaceId !== undefined
+        ? targetWorkspaceId
+        : this.resolveActorWorkspaceId(user);
+    if (
+      targetWorkspaceId !== undefined &&
+      !isActorWorkspaceAuthorized(user, targetWorkspaceId)
+    ) {
+      throw new RepositoryError(
+        'FORBIDDEN',
+        'Cross-workspace access is forbidden.',
+      );
+    }
+    if (
+      !hasEvaluatedPermission(
+        user,
+        this.snapshotForActor(user, activeWorkspaceId),
+        permission,
+      )
+    ) {
+      throw new RepositoryError('FORBIDDEN', message);
+    }
+    return user;
+  }
+
+  requireWorkspaceMatch(
+    actor: User,
+    recordWorkspaceId: WorkspaceId | undefined,
+  ): void {
+    const scoped = recordWorkspaceId ?? DEFAULT_WORKSPACE_ID;
+    if (!isActorWorkspaceAuthorized(actor, scoped)) {
+      throw new RepositoryError(
+        'FORBIDDEN',
+        'Cross-workspace access is forbidden.',
+      );
+    }
+    if (
+      actor.role === 'ADMIN' &&
+      scoped !== this.resolveActorWorkspaceId(actor)
+    ) {
+      throw new RepositoryError(
+        'FORBIDDEN',
+        'Record belongs to another workspace.',
+      );
+    }
   }
 
   requireManagement(
     actor: User | null,
-    capability: 'catalog.manage' | 'images.manage' = 'catalog.manage',
+    permission: 'catalog:manage' | 'images:manage' = 'catalog:manage',
   ): User {
-    return this.requireCapability(actor, capability, 'Admins and owners only');
+    return this.requirePermission(actor, permission, 'Admins and owners only');
   }
 
   requireCashier(actor: User | null): User {
-    return this.requireCapability(actor, 'orders.write', 'Cashiers only');
+    return this.requirePermission(actor, 'orders:write', 'Cashiers only');
   }
 
   requireOrderViewer(actor: User | null): User {
-    return this.requireCapability(
+    return this.requirePermission(
       actor,
-      'orders.read',
+      'orders:read',
       'Orders access is not available to this user',
     );
   }
 
-  requireOrderAssignment(cashier: User, order: Pick<Order, 'cashierId'>): void {
+  requireOrderAssignment(
+    cashier: User,
+    order: Pick<Order, 'cashierId' | 'workspaceId'>,
+  ): void {
+    this.requireWorkspaceMatch(cashier, order.workspaceId);
     if (order.cashierId !== cashier.id) {
       throw new RepositoryError(
         'FORBIDDEN',
         'Order is assigned to another cashier.',
       );
     }
-  }
-
-  private requireCapability(
-    actor: User | null,
-    capability: ConsoleCapability,
-    message: string,
-  ): User {
-    const user = this.requireUser(actor);
-    if (!hasCapability(user.role, capability)) {
-      throw new RepositoryError('FORBIDDEN', message);
-    }
-    return user;
   }
 
   getUser(id: Id): User {

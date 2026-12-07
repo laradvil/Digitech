@@ -1,8 +1,11 @@
 import { InjectionToken } from '@angular/core';
+import type { ConsolePermissionInput } from '@lib/console-domain';
+import { createUserRoleAssignmentSeed } from '@lib/console-domain';
 import { parseOrThrow, RepositoryError } from '@lib/shared-data-access';
 import type {
   AccessAuditEvent,
   AccessGrant,
+  AccessPermission,
   AccessRole,
   ActivationProofMetadata,
   AddProduct,
@@ -38,15 +41,18 @@ import type {
   ProductStats,
   Query,
   Receipt,
+  RecordAccessAuditInput,
   Transaction,
   TransactionHistory,
   UpdateOrdersStatus,
   User,
+  UserPreferences,
   UserRoleAssignment,
   Workspace,
   WorkspaceId,
 } from '@lib/shared-domain';
 import {
+  AccessAuditEventSchema,
   DEFAULT_WORKSPACE_ID,
   ImageTagSchema,
   IdSchema,
@@ -55,6 +61,7 @@ import {
   PaymentRequestSchema,
   PaymentSchema,
   ReceiptSchema,
+  RecordAccessAuditInputSchema,
   TransactionSchema,
   UserSchema,
   parseQrisPayload,
@@ -102,6 +109,7 @@ interface PersistedSnapshot {
     readonly pinCredentials?: PinCredentialMetadata[];
     readonly activationProofs?: ActivationProofMetadata[];
     readonly accessAuditEvents?: AccessAuditEvent[];
+    readonly userPreferences?: UserPreferences[];
   };
 }
 
@@ -125,6 +133,7 @@ export class MockDatabase {
   pinCredentials!: PinCredentialMetadata[];
   activationProofs!: ActivationProofMetadata[];
   accessAuditEvents!: AccessAuditEvent[];
+  userPreferences!: UserPreferences[];
   payments!: Payment[];
   transactions!: Transaction[];
   receipts!: Receipt[];
@@ -190,6 +199,37 @@ export class MockDatabase {
   // Users
   // ===========================================================================
 
+  get storeContext(): MockStoreContext {
+    return this.ctx;
+  }
+
+  hasPermission(
+    actor: User | null,
+    permission: ConsolePermissionInput,
+    activeWorkspaceId?: WorkspaceId | null,
+  ): boolean {
+    return this.ctx.hasPermission(actor, permission, activeWorkspaceId);
+  }
+
+  evaluatePermissions(
+    actor: User | null,
+    activeWorkspaceId?: WorkspaceId | null,
+  ): ReadonlySet<AccessPermission> {
+    return this.ctx.evaluatePermissions(actor, activeWorkspaceId);
+  }
+
+  recordAuditEvent(input: RecordAccessAuditInput): AccessAuditEvent {
+    const validated = parseOrThrow(RecordAccessAuditInputSchema, input);
+    const event = AccessAuditEventSchema.parse({
+      ...validated,
+      id: this.ctx.nextId('audit'),
+      timestamp: this.ctx.now(),
+    });
+    this.accessAuditEvents = [event, ...this.accessAuditEvents];
+    this.ctx.persist();
+    return ObjectUtil.copy(event);
+  }
+
   getUser(id: Id): User {
     return this.ctx.getUser(id);
   }
@@ -237,6 +277,9 @@ export class MockDatabase {
       createdAt: this.ctx.now(),
     });
     this.users.push(user);
+    this.userRoleAssignments.push(
+      createUserRoleAssignmentSeed(user, user.id, user.createdAt),
+    );
     this.ctx.persist();
     return ObjectUtil.copy(user);
   }
@@ -487,14 +530,23 @@ export class MockDatabase {
       data.activationProofs ?? fallbackSeed.activationProofs;
     this.accessAuditEvents =
       data.accessAuditEvents ?? fallbackSeed.accessAuditEvents;
+    this.userPreferences = data.userPreferences ?? [];
     this.payments = data.payments;
     this.transactions = data.transactions;
     this.receipts = data.receipts;
     this.transactionHistories = data.transactionHistories;
 
     const migratedUsers = this.migrateLegacyUsers(data.users);
-    this.ctx = new MockStoreContext(migratedUsers, this.clock, seq, () =>
-      this.writeSnapshot(),
+    this.ctx = new MockStoreContext(
+      migratedUsers,
+      this.clock,
+      seq,
+      () => this.writeSnapshot(),
+      () => ({
+        roles: this.accessRoles,
+        grants: this.accessGrants,
+        assignments: this.userRoleAssignments,
+      }),
     );
     this.ordersCol = new MockOrdersCollection(
       data.orders,
@@ -786,6 +838,7 @@ export class MockDatabase {
           pinCredentials: this.pinCredentials,
           activationProofs: this.activationProofs,
           accessAuditEvents: this.accessAuditEvents,
+          userPreferences: this.userPreferences,
           products: this.products,
           productCategories: this.productCategories,
           payments: this.payments,

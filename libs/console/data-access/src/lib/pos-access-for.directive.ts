@@ -6,13 +6,13 @@ import {
   TemplateRef,
   ViewContainerRef,
 } from '@angular/core';
-import type { ConsoleCapability } from '@lib/console-domain';
+import type { ConsolePermissionInput } from '@lib/console-domain';
 
 import { RoleAccessService } from './role-access.service';
 
 @Directive({ selector: '[posAccessFor]' })
 export class PosAccessForDirective {
-  readonly posAccessFor = input.required<ConsoleCapability>();
+  readonly posAccessFor = input.required<ConsolePermissionInput>();
 
   private readonly access = inject(RoleAccessService);
   private readonly template = inject<TemplateRef<unknown>>(TemplateRef);

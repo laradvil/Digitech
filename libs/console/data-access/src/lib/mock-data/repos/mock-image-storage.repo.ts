@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { hasCapability } from '@lib/console-domain';
 import { parseOrThrow, RepositoryError } from '@lib/shared-data-access';
 import {
   ImageAsset,
@@ -63,7 +62,7 @@ export class MockImageStorageRepo extends MockBase implements ImageStorageRepo {
   resolve(imagePath: string): Promise<string> {
     return this.respondInPromise(() => {
       if (!imagePath.startsWith('mock/images/')) return imagePath;
-      this.requireImageCapability('images.read', 'read');
+      this.requireImageCapability('images:read', 'read');
       const id = this.pathId(imagePath);
       const dataUrl = this.storage().getItem(`${STORAGE_KEY_PREFIX}${id}`);
       if (!dataUrl) {
@@ -92,11 +91,11 @@ export class MockImageStorageRepo extends MockBase implements ImageStorageRepo {
   }
 
   private requireManager(): void {
-    this.requireImageCapability('images.manage', 'manage');
+    this.requireImageCapability('images:manage', 'manage');
   }
 
   private requireImageCapability(
-    capability: 'images.read' | 'images.manage',
+    permission: 'images:read' | 'images:manage',
     action: 'read' | 'manage',
   ): void {
     const actor = this.actor;
@@ -108,13 +107,13 @@ export class MockImageStorageRepo extends MockBase implements ImageStorageRepo {
     }
 
     const user = this.db.users.find(({ id }) => id === actor.id);
-    if (!user) {
+    if (!user || user.status !== 'ACTIVE') {
       throw new RepositoryError(
         'UNAUTHENTICATED',
         `Sign in to ${action} images.`,
       );
     }
-    if (!hasCapability(user.role, capability)) {
+    if (!this.db.hasPermission(user, permission)) {
       throw new RepositoryError(
         'FORBIDDEN',
         `You do not have permission to ${action} images.`,

@@ -1,9 +1,9 @@
 import { parseOrThrow, RepositoryError } from '@lib/shared-data-access';
-import { hasCapability } from '@lib/console-domain';
 import {
   calculateOrderTotals,
   CreateOrder,
   CreateOrderSchema,
+  DEFAULT_WORKSPACE_ID,
   Id,
   Order,
   OrderQuery,
@@ -14,6 +14,7 @@ import {
   UpdateOrdersStatus,
   UpdateOrdersStatusSchema,
   User,
+  WorkspaceId,
 } from '@lib/shared-domain';
 import { ObjectUtil } from '@lib/shared-utils';
 
@@ -28,9 +29,9 @@ export class MockOrdersCollection {
   ) {}
 
   list(query: OrderQuery, actor: User | null = null): PaginatedOrder {
-    const q = this.queryForViewer(query, actor);
+    const { query: q, workspaceId } = this.queryForViewer(query, actor);
 
-    const filtered = this.filterBase(q).filter(
+    const filtered = this.filterBase(q, workspaceId).filter(
       (order) => !q.status || order.status === q.status,
     );
 
@@ -42,8 +43,8 @@ export class MockOrdersCollection {
   }
 
   stats(query: OrderQuery, actor: User | null = null): OrderStats {
-    const q = this.queryForViewer(query, actor);
-    const base = this.filterBase(q);
+    const { query: q, workspaceId } = this.queryForViewer(query, actor);
+    const base = this.filterBase(q, workspaceId);
 
     let active = 0;
     let completed = 0;
@@ -117,8 +118,10 @@ export class MockOrdersCollection {
     );
     const now = this.ctx.now();
 
+    const workspaceId = this.ctx.resolveActorWorkspaceId(cashier);
     const created: Order = {
       id: this.ctx.nextId('ord'),
+      workspaceId,
       customerName: validatedInput.customerName?.trim() || undefined,
       cashierId: cashier.id,
       items,
@@ -184,11 +187,14 @@ export class MockOrdersCollection {
     return ObjectUtil.copy(updates.map((order) => this.withCashierName(order)));
   }
 
-  private filterBase(q: OrderQuery): Order[] {
+  private filterBase(q: OrderQuery, workspaceId: WorkspaceId): Order[] {
     const fromMs = q.dateFrom ? Date.parse(q.dateFrom) : null;
     const toMs = q.dateTo ? Date.parse(q.dateTo) : null;
 
     return this.items.filter((item) => {
+      if ((item.workspaceId ?? DEFAULT_WORKSPACE_ID) !== workspaceId) {
+        return false;
+      }
       if (q.cashierId && item.cashierId !== q.cashierId) {
         return false;
       }
@@ -207,14 +213,19 @@ export class MockOrdersCollection {
     });
   }
 
-  private queryForViewer(query: OrderQuery, actor: User | null): OrderQuery {
+  private queryForViewer(
+    query: OrderQuery,
+    actor: User | null,
+  ): { query: OrderQuery; workspaceId: WorkspaceId } {
     const user = this.ctx.requireOrderViewer(actor);
+    const workspaceId = this.ctx.resolveActorWorkspaceId(user);
     const validated = parseOrThrow(OrderQuerySchema, query);
-    const scoped =
-      hasCapability(user.role, 'orders.write')
-        ? { ...validated, cashierId: user.id }
-        : validated;
-    if (hasCapability(user.role, 'orders.filter.any-date')) return scoped;
+    const scoped = this.ctx.hasPermission(user, 'orders:write', workspaceId)
+      ? { ...validated, cashierId: user.id }
+      : validated;
+    if (this.ctx.hasPermission(user, 'orders:filter-any-date', workspaceId)) {
+      return { query: scoped, workspaceId };
+    }
 
     const now = new Date(this.ctx.now());
     const dateFrom = new Date(
@@ -236,9 +247,12 @@ export class MockOrdersCollection {
       999,
     );
     return {
-      ...scoped,
-      dateFrom: dateFrom.toISOString(),
-      dateTo: dateTo.toISOString(),
+      query: {
+        ...scoped,
+        dateFrom: dateFrom.toISOString(),
+        dateTo: dateTo.toISOString(),
+      },
+      workspaceId,
     };
   }
 

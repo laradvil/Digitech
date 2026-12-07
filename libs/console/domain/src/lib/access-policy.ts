@@ -1,4 +1,4 @@
-import type { AccessPermission, UserRole } from '@lib/shared-domain';
+import type { AccessPermission } from '@lib/shared-domain';
 
 export const CONSOLE_CAPABILITIES = [
   'orders.read',
@@ -12,7 +12,7 @@ export const CONSOLE_CAPABILITIES = [
 
 export type ConsoleCapability = (typeof CONSOLE_CAPABILITIES)[number];
 
-/** Explicit Phase 10B migration map from legacy static capabilities to closed (resource, action) keys. */
+/** Explicit Phase 10 migration map from legacy static capabilities to closed (resource, action) keys. */
 export const CAPABILITY_TO_ACCESS_PERMISSION: Readonly<
   Record<ConsoleCapability, AccessPermission>
 > = {
@@ -34,33 +34,13 @@ export const PHASE_10_ADDED_PERMISSIONS: readonly AccessPermission[] = [
   'widgets:shift-summary:read',
 ];
 
-const ROLE_CAPABILITIES: Readonly<
-  Record<UserRole, readonly ConsoleCapability[]>
-> = {
-  CASHIER: ['orders.read', 'orders.write', 'images.read', 'settings.access'],
-  OWNER: [
-    'orders.read',
-    'orders.filter.any-date',
-    'images.read',
-    'catalog.manage',
-    'images.manage',
-    'settings.access',
-  ],
-  ADMIN: [
-    'orders.read',
-    'orders.filter.any-date',
-    'images.read',
-    'catalog.manage',
-    'images.manage',
-    'settings.access',
-  ],
-};
+export type ConsolePermissionInput = AccessPermission | ConsoleCapability;
 
-export function hasCapability(
-  role: UserRole | null | undefined,
-  capability: ConsoleCapability,
-): boolean {
-  return role !== null && role !== undefined
-    ? ROLE_CAPABILITIES[role].includes(capability)
-    : false;
+export function toAccessPermission(
+  permission: ConsolePermissionInput,
+): AccessPermission {
+  if (permission in CAPABILITY_TO_ACCESS_PERMISSION) {
+    return CAPABILITY_TO_ACCESS_PERMISSION[permission as ConsoleCapability];
+  }
+  return permission as AccessPermission;
 }

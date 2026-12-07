@@ -88,14 +88,14 @@ export class OrdersPage {
   readonly store = inject(OrderStore);
   readonly auth = inject(AuthRepo);
   readonly access = inject(RoleAccessService);
-  readonly canReadOrders = computed(() => this.access.can('orders.read'));
+  readonly canReadOrders = computed(() => this.access.can('orders:read'));
   readonly canFilterAnyDate = computed(() =>
-    this.access.can('orders.filter.any-date'),
+    this.access.can('orders:filter-any-date'),
   );
   readonly todayOnly = computed(
     () => this.canReadOrders() && !this.canFilterAnyDate(),
   );
-  readonly canModifyOrders = computed(() => this.access.can('orders.write'));
+  readonly canModifyOrders = computed(() => this.access.can('orders:write'));
   readonly isReadOnly = computed(() => !this.canModifyOrders());
   readonly canCreateOrders = this.canModifyOrders;
   readonly bp = inject(BreakpointService);

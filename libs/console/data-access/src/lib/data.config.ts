@@ -18,10 +18,14 @@ import {
   type EnvironmentProviders,
 } from '@angular/core';
 
+import { AccessEvaluator } from './access-evaluator.service';
 import {
   loadSeed,
   MOCK_DB,
   MOCK_OPTIONS,
+  MockAccessAuditRepo,
+  MockAccessControlRepo,
+  MockAccessEvaluator,
   MockAuthRepo,
   MockDatabase,
   MockImagePresetRepo,
@@ -31,7 +35,11 @@ import {
   MockPresetRepo,
   MockProductCategoryRepo,
   MockProductRepo,
+  MockUserManagementRepo,
+  MockUserPreferencesRepo,
 } from './mock-data';
+import { AccessAuditRepo } from './repos/access-audit.repo';
+import { AccessControlRepo } from './repos/access-control.repo';
 import { AuthRepo } from './repos/auth.repo';
 import { ImageStorageRepo } from './repos/image-storage.repo';
 import { ImageTagRepo } from './repos/image-tag.repo';
@@ -40,6 +48,8 @@ import { OrderRepo } from './repos/order.repo';
 import { PresetRepo } from './repos/preset.repo';
 import { ProductCategoryRepo } from './repos/product-category.repo';
 import { ProductRepo } from './repos/product.repo';
+import { UserManagementRepo } from './repos/user-management.repo';
+import { UserPreferencesRepo } from './repos/user-preferences.repo';
 import { RoleAccessService } from './role-access.service';
 
 export type ConsoleDataConfig = {
@@ -83,7 +93,12 @@ export function provideConsoleData(
         },
         MockAuthRepo,
         { provide: AuthRepo, useExisting: MockAuthRepo },
+        { provide: AccessEvaluator, useClass: MockAccessEvaluator },
         RoleAccessService,
+        { provide: UserManagementRepo, useClass: MockUserManagementRepo },
+        { provide: AccessControlRepo, useClass: MockAccessControlRepo },
+        { provide: AccessAuditRepo, useClass: MockAccessAuditRepo },
+        { provide: UserPreferencesRepo, useClass: MockUserPreferencesRepo },
         { provide: ProductCategoryRepo, useClass: MockProductCategoryRepo },
         { provide: PresetRepo, useClass: MockPresetRepo },
         { provide: ImagePresetRepo, useClass: MockImagePresetRepo },

@@ -9,11 +9,20 @@ import {
   RouteTransitionService,
 } from '@lib/console-core';
 import {
+  AccessEvaluator,
   AuthRepo,
   OrderStore,
   RoleAccessService,
 } from '@lib/console-data-access';
-import type { Order, User } from '@lib/shared-domain';
+import {
+  type ConsolePermissionInput,
+  createBuiltInRolesAndGrantsSeed,
+  createUserRoleAssignmentSeed,
+  evaluateUserPermissions,
+  hasEvaluatedPermission,
+  resolveLandingRoute,
+} from '@lib/console-domain';
+import { DEFAULT_WORKSPACE_ID, type Order, type User } from '@lib/shared-domain';
 import { ShellLoaderService } from '@lib/shared-ui';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
@@ -86,7 +95,7 @@ function setup(role: User['role'] = 'CASHIER') {
     openTopLine: vi.fn(),
     closeTopLine: vi.fn(),
   };
-  const currentUser = signal<User | null>({
+  const userObj: User = {
     id: `u-${role.toLowerCase()}`,
     handle: role.toLowerCase(),
     displayName: role,
@@ -97,7 +106,20 @@ function setup(role: User['role'] = 'CASHIER') {
     avatarUrl: null,
     bio: null,
     createdAt: '2026-01-01T00:00:00Z',
-  });
+  };
+  const currentUser = signal<User | null>(userObj);
+  const seed = createBuiltInRolesAndGrantsSeed(
+    DEFAULT_WORKSPACE_ID,
+    '2026-01-01T00:00:00Z',
+  );
+  const snapshot = {
+    activeWorkspaceId: DEFAULT_WORKSPACE_ID,
+    roles: seed.roles,
+    grants: seed.grants,
+    assignments: [
+      createUserRoleAssignmentSeed(userObj, 'u-admin', '2026-01-01T00:00:00Z'),
+    ],
+  };
 
   TestBed.configureTestingModule({
     providers: [
@@ -105,6 +127,20 @@ function setup(role: User['role'] = 'CASHIER') {
       {
         provide: AuthRepo,
         useValue: { currentUser },
+      },
+      {
+        provide: AccessEvaluator,
+        useValue: {
+          permissionsFor: (actor: User | null) =>
+            evaluateUserPermissions(actor, snapshot),
+          can: (
+            actor: User | null,
+            _ws: string | null,
+            perm: ConsolePermissionInput,
+          ) => hasEvaluatedPermission(actor, snapshot, perm),
+          landingRouteFor: (actor: User | null) =>
+            resolveLandingRoute(evaluateUserPermissions(actor, snapshot)),
+        },
       },
       RoleAccessService,
       {

@@ -34,7 +34,7 @@ export class MockPresetsCollection {
   ) {}
 
   listImages(query: Query, actor: User | null = null): PaginatedImagePresets {
-    this.ctx.requireManagement(actor, 'images.manage');
+    this.ctx.requireManagement(actor, 'images:manage');
     const q = parseOrThrow(QuerySchema, query);
     const filtered = this.images.filter((item) =>
       q.search ? (item.label?.toLowerCase().includes(q.search) ?? false) : true,
@@ -50,7 +50,7 @@ export class MockPresetsCollection {
     actor: User | null,
     tags: readonly ImageTag[],
   ): ImagePreset {
-    this.ctx.requireManagement(actor, 'images.manage');
+    this.ctx.requireManagement(actor, 'images:manage');
     const validated = parseOrThrow(ImagePresetInputSchema, input);
     this.requireKnownTags(validated.tagIds ?? [], tags);
     const normalizedUrl = validated.url?.trim() ?? '';
@@ -79,7 +79,7 @@ export class MockPresetsCollection {
     actor: User | null,
     tags: readonly ImageTag[],
   ): ImagePreset {
-    this.ctx.requireManagement(actor, 'images.manage');
+    this.ctx.requireManagement(actor, 'images:manage');
     const validatedId = parseOrThrow(IdSchema, id);
     const validatedInput = parseOrThrow(ImagePresetTagsInputSchema, input);
     this.requireKnownTags(validatedInput.tagIds, tags);
@@ -96,7 +96,7 @@ export class MockPresetsCollection {
   }
 
   removeImage(id: Id, actor: User | null): ImagePreset {
-    this.ctx.requireManagement(actor, 'images.manage');
+    this.ctx.requireManagement(actor, 'images:manage');
     const found = this.ctx.must(this.images, id, 'ImagePreset');
     this.images = this.images.filter((x) => x.id !== id);
     this.ctx.persist();
@@ -120,7 +120,7 @@ export class MockPresetsCollection {
   }
 
   addIcon(input: PosIcon, actor: User | null): PosIcon {
-    this.ctx.requireManagement(actor, 'images.manage');
+    this.ctx.requireManagement(actor, 'images:manage');
     const validated = parseOrThrow(PosIconSchema, input);
     const trimmed = validated.trim();
     const exists = this.posIcons.some((x) => x.trim() === trimmed);
@@ -133,7 +133,7 @@ export class MockPresetsCollection {
   }
 
   removeIcon(iconName: PosIcon, actor: User | null): PosIcon {
-    this.ctx.requireManagement(actor, 'images.manage');
+    this.ctx.requireManagement(actor, 'images:manage');
     const normalized = iconName.trim().toLowerCase();
     const found = this.posIcons.find(
       (x) => x.trim().toLowerCase() === normalized,
@@ -153,7 +153,7 @@ export class MockPresetsCollection {
   }
 
   addColor(input: ColorPreset, actor: User | null): ColorPreset {
-    this.ctx.requireManagement(actor, 'images.manage');
+    this.ctx.requireManagement(actor, 'images:manage');
     const validated = parseOrThrow(ColorPresetSchema, input);
     const exists = this.colors.some(
       (x) => x.hex.trim().toLowerCase() === validated.hex.trim().toLowerCase(),
@@ -167,7 +167,7 @@ export class MockPresetsCollection {
   }
 
   removeColor(hex: string, actor: User | null): ColorPreset {
-    this.ctx.requireManagement(actor, 'images.manage');
+    this.ctx.requireManagement(actor, 'images:manage');
     const normalized = hex.trim().toLowerCase();
     const found = this.colors.find(
       (x) => x.hex.trim().toLowerCase() === normalized,

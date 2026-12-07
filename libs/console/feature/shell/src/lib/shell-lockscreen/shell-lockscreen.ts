@@ -96,7 +96,7 @@ export class ShellLockscreen {
   readonly unlockedDone = output<void>();
 
   protected readonly activeOrders = computed(() =>
-    this.access.can('orders.read') && this.orders
+    this.access.can('orders:read') && this.orders
       ? this.orders
           .items()
           .filter((order) => order.status === 'PENDING')
@@ -141,7 +141,7 @@ export class ShellLockscreen {
       showQueueWidget: this.lockscreenPrefs.showQueue(),
       showShiftSummaryWidget: this.lockscreenPrefs.showShiftSummary(),
       shiftSummary:
-        this.access.can('orders.read') && this.auth.currentUser() && this.orders
+        this.access.can('orders:read') && this.auth.currentUser() && this.orders
           ? {
               cashierName: this.auth.currentUser()?.handle ?? 'Cashier',
               sales: this.orders.stats().totalVolume,
@@ -193,8 +193,7 @@ export class ShellLockscreen {
       this.unlockFading.set(true);
       await new Promise<void>((resolve) => setTimeout(resolve, 800));
 
-      const route =
-        role === 'CASHIER' ? '/terminal/orders' : '/terminal/products';
+      const route = this.access.landingRoute();
       await navigateToWorkspace(this.router, route);
 
       if (!this.destroyRef.destroyed) this.unlockedDone.emit();

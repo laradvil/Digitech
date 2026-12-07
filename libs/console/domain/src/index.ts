@@ -4,6 +4,7 @@ import type {
   Product,
 } from '@lib/shared-domain';
 
+export * from './lib/access-evaluator';
 export * from './lib/access-migration';
 export * from './lib/access-policy';
 

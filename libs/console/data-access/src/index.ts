@@ -1,3 +1,4 @@
+export * from './lib/access-evaluator.service';
 export * from './lib/data.config';
 
 export * from './lib/repos/access-audit.repo';

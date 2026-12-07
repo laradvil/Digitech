@@ -66,7 +66,7 @@ export class MockCategoriesCollection {
   }
 
   create(raw: AddProductCategory, actor: User | null): ProductCategory {
-    this.ctx.requireManagement(actor);
+    const manager = this.ctx.requireManagement(actor);
     const input = parseOrThrow(AddProductCategorySchema, raw);
     const exists = this.items.some(
       (x) => x.name.toLowerCase() === input.name.toLowerCase(),
@@ -79,6 +79,7 @@ export class MockCategoriesCollection {
     const created: ProductCategory = {
       ...stored,
       id: this.ctx.nextId('cat'),
+      workspaceId: this.ctx.resolveActorWorkspaceId(manager),
       createdAt: now,
       updatedAt: now,
     };
@@ -92,9 +93,10 @@ export class MockCategoriesCollection {
     raw: PatchProductCategory,
     actor: User | null,
   ): ProductCategory {
-    this.ctx.requireManagement(actor);
+    const manager = this.ctx.requireManagement(actor);
     const patch = parseOrThrow(PatchProductCategorySchema, raw);
     const found = this.ctx.must(this.items, id, 'ProductCategory');
+    this.ctx.requireWorkspaceMatch(manager, found.workspaceId);
     const stored = this.withoutMockPreview({ ...found, ...patch });
     const updated: ProductCategory = {
       ...stored,

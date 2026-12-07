@@ -123,8 +123,8 @@ export class SettingsPage {
     Number(localStorage.getItem('console.inactivityTimeoutMinutes')) || 15,
   );
   protected readonly activeCategory = signal<SettingsCategory>('general');
-  protected readonly canEditTranslations = computed(
-    () => this.access.role() === 'ADMIN',
+  protected readonly canEditTranslations = computed(() =>
+    this.access.can('translations:manage'),
   );
 
   protected readonly settingsCategories = computed<
@@ -148,7 +148,7 @@ export class SettingsPage {
       },
     ];
 
-    if (this.access.can('catalog.manage')) {
+    if (this.access.can('access:manage')) {
       categories.push({
         label: this.i18n.t('settings.categories.access'),
         icon: 'admin_panel_settings',
@@ -170,7 +170,7 @@ export class SettingsPage {
   protected readonly visibleCategory = computed(() => {
     const category = this.activeCategory();
     if (
-      (category === 'access' && !this.access.can('catalog.manage')) ||
+      (category === 'access' && !this.access.can('access:manage')) ||
       (category === 'translation' && !this.canEditTranslations())
     ) {
       return 'general';

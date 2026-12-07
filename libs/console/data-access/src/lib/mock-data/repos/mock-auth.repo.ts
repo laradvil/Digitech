@@ -1,13 +1,21 @@
 import { computed, inject, Injectable, Signal, signal } from '@angular/core';
-import { RepositoryError } from '@lib/shared-data-access';
+import { evaluateUserPermissions } from '@lib/console-domain';
+import { parseOrThrow, RepositoryError } from '@lib/shared-data-access';
 import {
   AccountIdentifier,
   ActivateAccountInput,
+  ActivateAccountInputSchema,
   DEFAULT_WORKSPACE_ID,
   Id,
+  PIN_COOLDOWN_MINUTES,
+  PIN_MAX_FAILED_ATTEMPTS,
+  PinCredentialMetadataSchema,
   PinInput,
+  PinInputSchema,
   PinSignInInput,
+  PinSignInInputSchema,
   UnlockSessionInput,
+  UnlockSessionInputSchema,
   User,
   WorkspaceId,
 } from '@lib/shared-domain';
@@ -19,10 +27,19 @@ import {
   PinCooldownState,
   SessionInvalidationReason,
 } from '../../repos/auth.repo';
+import {
+  generateSaltHex,
+  hashSecretPbkdf2,
+  verifySecretPbkdf2,
+} from '../crypto-hash';
 import { MOCK_DB } from '../database';
 import { MOCK_OPTIONS } from '../mock-options';
 
+const PBKDF2_ITERATIONS = 100_000;
 const STORAGE_KEY = 'console.mockUser';
+const GENERIC_AUTH_FAILURE = 'Invalid credentials or inactive account.';
+const GENERIC_ACTIVATION_FAILURE =
+  'Invalid activation code or account is not eligible for activation.';
 
 @Injectable()
 export class MockAuthRepo extends AuthRepo {
@@ -47,7 +64,8 @@ export class MockAuthRepo extends AuthRepo {
       stored !== null ? stored || null : this.options.initialUserId;
     if (startId) {
       try {
-        this.user.set(this.db.getUser(startId));
+        const candidate = this.db.getUser(startId);
+        this.user.set(candidate.status === 'ACTIVE' ? candidate : null);
       } catch {
         this.user.set(null); // the stored id no longer exists in the seed
       }
@@ -64,43 +82,230 @@ export class MockAuthRepo extends AuthRepo {
     this.signInAs(userId);
   }
 
-  async signInWithPin(_input: PinSignInInput): Promise<AuthSessionResult> {
-    throw new RepositoryError(
-      'UNKNOWN',
-      'PIN authentication is implemented in Phase 10D.',
+  async signInWithPin(input: PinSignInInput): Promise<AuthSessionResult> {
+    const validated = parseOrThrow(PinSignInInputSchema, input);
+    const user = this.findByIdentifier(validated.identifier);
+    if (!user || user.status !== 'ACTIVE') {
+      throw new RepositoryError('UNAUTHENTICATED', GENERIC_AUTH_FAILURE);
+    }
+
+    const cred = this.db.pinCredentials.find((c) => c.userId === user.id);
+    if (!cred) {
+      throw new RepositoryError('UNAUTHENTICATED', GENERIC_AUTH_FAILURE);
+    }
+
+    const nowDate = this.db.storeContext.nowDate();
+    if (this.isCooldownActive(cred.cooldownUntil, nowDate)) {
+      throw new RepositoryError(
+        'FORBIDDEN',
+        `Too many failed PIN attempts. Try again after ${PIN_COOLDOWN_MINUTES} minutes.`,
+      );
+    }
+
+    const valid = await verifySecretPbkdf2(
+      validated.pin,
+      cred.salt,
+      cred.hash,
+      cred.iterations,
     );
+    if (!valid) {
+      this.recordFailedPinAttempt(cred.userId, nowDate);
+      throw new RepositoryError('UNAUTHENTICATED', GENERIC_AUTH_FAILURE);
+    }
+
+    const workspaceId = this.db.storeContext.resolveActorWorkspaceId(user);
+    const permissions = evaluateUserPermissions(
+      user,
+      this.db.storeContext.snapshotForActor(user, workspaceId),
+    );
+    if (permissions.size === 0) {
+      throw new RepositoryError('UNAUTHENTICATED', GENERIC_AUTH_FAILURE);
+    }
+
+    this.resetPinAttempts(cred.userId);
+    this.signInAs(user.id);
+    return {
+      user: ObjectUtil.copy(user),
+      workspaceId,
+    };
   }
 
   async activateWithPin(
-    _input: ActivateAccountInput,
+    input: ActivateAccountInput,
   ): Promise<AuthSessionResult> {
-    throw new RepositoryError(
-      'UNKNOWN',
-      'Account activation is implemented in Phase 10D.',
+    const validated = parseOrThrow(ActivateAccountInputSchema, input);
+    const user = this.findByIdentifier(validated.identifier);
+    if (!user || user.status !== 'PENDING_ACTIVATION') {
+      throw new RepositoryError('UNAUTHENTICATED', GENERIC_ACTIVATION_FAILURE);
+    }
+
+    const nowDate = this.db.storeContext.nowDate();
+    const nowIso = this.db.storeContext.now();
+    const candidates = this.db.activationProofs.filter(
+      (proof) =>
+        proof.userId === user.id &&
+        proof.usedAt === null &&
+        proof.revokedAt === null &&
+        Date.parse(proof.expiresAt) > nowDate.getTime(),
     );
+
+    let matchedProofId: Id | null = null;
+    for (const proof of candidates) {
+      const ok = await verifySecretPbkdf2(
+        validated.activationCode,
+        proof.salt,
+        proof.codeHash,
+        PBKDF2_ITERATIONS,
+      );
+      if (ok) {
+        matchedProofId = proof.id;
+        break;
+      }
+    }
+
+    if (!matchedProofId) {
+      throw new RepositoryError('UNAUTHENTICATED', GENERIC_ACTIVATION_FAILURE);
+    }
+
+    const salt = generateSaltHex();
+    const hash = await hashSecretPbkdf2(
+      validated.pin,
+      salt,
+      PBKDF2_ITERATIONS,
+    );
+
+    this.db.activationProofs = this.db.activationProofs.map((proof) =>
+      proof.id === matchedProofId ? { ...proof, usedAt: nowIso } : proof,
+    );
+    this.upsertPinCredential(user.id, salt, hash, nowIso);
+    this.updateStoredUserStatus(user.id, 'ACTIVE');
+
+    const workspaceId = this.db.storeContext.resolveActorWorkspaceId(user);
+    this.db.recordAuditEvent({
+      workspaceId: user.role === 'ADMIN' ? null : workspaceId,
+      actorId: user.id,
+      action: 'USER_ACTIVATED',
+      targetType: 'USER',
+      targetId: user.id,
+      summary: `Activated account ${user.handle} via single-use activation code.`,
+    });
+    this.db.recordAuditEvent({
+      workspaceId: user.role === 'ADMIN' ? null : workspaceId,
+      actorId: user.id,
+      action: 'PIN_ENROLLED',
+      targetType: 'USER',
+      targetId: user.id,
+      summary: `Enrolled 6-digit PIN for ${user.handle}.`,
+    });
+
+    const activatedUser = this.db.getUser(user.id);
+    this.signInAs(activatedUser.id);
+    return {
+      user: activatedUser,
+      workspaceId,
+    };
   }
 
-  async reauthenticateWithPin(_input: UnlockSessionInput): Promise<void> {
-    throw new RepositoryError(
-      'UNKNOWN',
-      'Session PIN reauthentication is implemented in Phase 10D.',
+  async reauthenticateWithPin(input: UnlockSessionInput): Promise<void> {
+    const validated = parseOrThrow(UnlockSessionInputSchema, input);
+    const active = await this.revalidateSession();
+    if (!active) {
+      throw new RepositoryError(
+        'UNAUTHENTICATED',
+        'Session is no longer active. Sign in again.',
+      );
+    }
+
+    const cred = this.db.pinCredentials.find((c) => c.userId === active.id);
+    if (!cred) {
+      await this.invalidateSession('PIN_RESET');
+      throw new RepositoryError(
+        'UNAUTHENTICATED',
+        'PIN enrollment is required. Sign in again.',
+      );
+    }
+
+    const nowDate = this.db.storeContext.nowDate();
+    if (this.isCooldownActive(cred.cooldownUntil, nowDate)) {
+      throw new RepositoryError(
+        'FORBIDDEN',
+        `Too many failed PIN attempts. Try again after ${PIN_COOLDOWN_MINUTES} minutes.`,
+      );
+    }
+
+    const valid = await verifySecretPbkdf2(
+      validated.pin,
+      cred.salt,
+      cred.hash,
+      cred.iterations,
     );
+    if (!valid) {
+      this.recordFailedPinAttempt(active.id, nowDate);
+      throw new RepositoryError('UNAUTHENTICATED', 'Incorrect PIN.');
+    }
+
+    this.resetPinAttempts(active.id);
+    this.refresh();
   }
 
-  async enrollPin(_pin: PinInput): Promise<void> {
-    throw new RepositoryError(
-      'UNKNOWN',
-      'PIN enrollment is implemented in Phase 10D.',
+  async enrollPin(pin: PinInput): Promise<void> {
+    const validatedPin = parseOrThrow(PinInputSchema, pin);
+    const active = await this.revalidateSession();
+    if (!active) {
+      throw new RepositoryError(
+        'UNAUTHENTICATED',
+        'Sign in with an active account to update your PIN.',
+      );
+    }
+
+    const nowIso = this.db.storeContext.now();
+    const salt = generateSaltHex();
+    const hash = await hashSecretPbkdf2(
+      validatedPin,
+      salt,
+      PBKDF2_ITERATIONS,
     );
+    this.upsertPinCredential(active.id, salt, hash, nowIso);
+    this.db.recordAuditEvent({
+      workspaceId:
+        active.role === 'ADMIN'
+          ? null
+          : this.db.storeContext.resolveActorWorkspaceId(active),
+      actorId: active.id,
+      action: 'PIN_ENROLLED',
+      targetType: 'USER',
+      targetId: active.id,
+      summary: `Updated 6-digit PIN for ${active.handle}.`,
+    });
   }
 
   async getPinCooldownState(
     _identifier?: AccountIdentifier,
   ): Promise<PinCooldownState> {
+    const active = this.user();
+    if (!active) {
+      return {
+        failedAttempts: 0,
+        cooldownUntil: null,
+        isLockedOut: false,
+      };
+    }
+    const cred = this.db.pinCredentials.find((c) => c.userId === active.id);
+    if (!cred) {
+      return {
+        failedAttempts: 0,
+        cooldownUntil: null,
+        isLockedOut: false,
+      };
+    }
+    const isLockedOut = this.isCooldownActive(
+      cred.cooldownUntil,
+      this.db.storeContext.nowDate(),
+    );
     return {
-      failedAttempts: 0,
-      cooldownUntil: null,
-      isLockedOut: false,
+      failedAttempts: cred.failedAttempts,
+      cooldownUntil: isLockedOut ? cred.cooldownUntil : null,
+      isLockedOut,
     };
   }
 
@@ -121,6 +326,15 @@ export class MockAuthRepo extends AuthRepo {
         await this.invalidateSession(
           fresh.status === 'SUSPENDED' ? 'USER_SUSPENDED' : 'PIN_RESET',
         );
+        return null;
+      }
+      const workspaceId = this.db.storeContext.resolveActorWorkspaceId(fresh);
+      const permissions = evaluateUserPermissions(
+        fresh,
+        this.db.storeContext.snapshotForActor(fresh, workspaceId),
+      );
+      if (permissions.size === 0) {
+        await this.invalidateSession('MEMBERSHIP_REVOKED');
         return null;
       }
       this.user.set(fresh);
@@ -146,7 +360,7 @@ export class MockAuthRepo extends AuthRepo {
     this.persist(userId);
   }
 
-  /** Re-read the signed-in user after their profile changed. */
+  /** Re-read the signed-in user after their profile or access policy changed. */
   refresh(): void {
     const current = this.user();
     if (current) {
@@ -157,6 +371,88 @@ export class MockAuthRepo extends AuthRepo {
 
   mockUsers(): User[] {
     return ObjectUtil.copy(this.db.users);
+  }
+
+  private findByIdentifier(identifier: string): User | null {
+    const normalized = identifier.trim().toLowerCase();
+    return (
+      this.db.users.find(
+        (u) =>
+          u.handle.toLowerCase() === normalized ||
+          u.email.toLowerCase() === normalized,
+      ) ?? null
+    );
+  }
+
+  private isCooldownActive(cooldownUntil: string | null, now: Date): boolean {
+    return cooldownUntil !== null && Date.parse(cooldownUntil) > now.getTime();
+  }
+
+  private recordFailedPinAttempt(userId: Id, now: Date): void {
+    const nowIso = this.db.storeContext.now();
+    this.db.pinCredentials = this.db.pinCredentials.map((cred) => {
+      if (cred.userId !== userId) return cred;
+      const expiredCooldown =
+        cred.cooldownUntil !== null && Date.parse(cred.cooldownUntil) <= now.getTime();
+      const baseAttempts = expiredCooldown ? 0 : cred.failedAttempts;
+      const failedAttempts = baseAttempts + 1;
+      const cooldownUntil =
+        failedAttempts >= PIN_MAX_FAILED_ATTEMPTS
+          ? new Date(
+              now.getTime() + PIN_COOLDOWN_MINUTES * 60_000,
+            ).toISOString()
+          : null;
+      return {
+        ...cred,
+        failedAttempts,
+        cooldownUntil,
+        updatedAt: nowIso,
+      };
+    });
+    this.db.storeContext.persist();
+  }
+
+  private resetPinAttempts(userId: Id): void {
+    const nowIso = this.db.storeContext.now();
+    this.db.pinCredentials = this.db.pinCredentials.map((cred) =>
+      cred.userId === userId &&
+      (cred.failedAttempts !== 0 || cred.cooldownUntil !== null)
+        ? { ...cred, failedAttempts: 0, cooldownUntil: null, updatedAt: nowIso }
+        : cred,
+    );
+    this.db.storeContext.persist();
+  }
+
+  private upsertPinCredential(
+    userId: Id,
+    salt: string,
+    hash: string,
+    nowIso: string,
+  ): void {
+    const existing = this.db.pinCredentials.find((c) => c.userId === userId);
+    const next = PinCredentialMetadataSchema.parse({
+      userId,
+      algorithm: 'PBKDF2-SHA256',
+      iterations: PBKDF2_ITERATIONS,
+      salt,
+      hash,
+      failedAttempts: 0,
+      cooldownUntil: null,
+      enrolledAt: existing?.enrolledAt ?? nowIso,
+      updatedAt: nowIso,
+    });
+    this.db.pinCredentials = existing
+      ? this.db.pinCredentials.map((c) => (c.userId === userId ? next : c))
+      : [...this.db.pinCredentials, next];
+    this.db.storeContext.persist();
+  }
+
+  private updateStoredUserStatus(userId: Id, status: User['status']): void {
+    const index = this.db.users.findIndex((u) => u.id === userId);
+    if (index >= 0) {
+      this.db.users[index] = { ...this.db.users[index], status };
+      this.db.storeContext.persist();
+    }
   }
 
   private readStored(): string | null {
