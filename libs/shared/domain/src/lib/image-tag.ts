@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { ISODateSchema } from './date';
 import { IdSchema } from './id';
+import { WorkspaceIdSchema } from './workspace';
 
 export const DEFAULT_IMAGE_TAG_COLOR = '#00F0FF';
 
@@ -11,6 +12,7 @@ export const ImageTagColorSchema = z
 
 export const ImageTagSchema = z.object({
   id: IdSchema,
+  workspaceId: WorkspaceIdSchema.optional(),
   name: z.string().trim().min(1).max(64),
   color: ImageTagColorSchema.default(DEFAULT_IMAGE_TAG_COLOR),
   createdAt: ISODateSchema,

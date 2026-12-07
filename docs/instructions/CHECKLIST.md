@@ -351,105 +351,144 @@ cancellation are initiated only from the pending/active Orders list.
 
 **Exit criteria:** cashiers can navigate from Orders to `/terminal/orders/new`, build and save an order as pending through Material controls, and return to the pending/active list. Payment and order cancellation are initiated only from that list; failures and payment cancellation leave the order pending, and successful payment produces a printable receipt without duplicate orders or payments.
 
-## Phase 10 — Settings, User Management, and Dynamic Access
+## Phase 10 — User Onboarding, Settings, and Dynamic Access
 
-Replace the fixed role-to-capability map with provider-neutral, data-backed role/resource/action authorization. Keep implementation mock-first; production repositories and Firebase enforcement remain in Later phases in [CHECKLIST-PROD](./CHECKLIST-PROD.md)
+Replace the fixed role-to-capability map with provider-neutral, data-backed role/resource/action authorization. Deliver user creation and activation before expanding into the broader Access and Settings workflows. Keep implementation mock-first; production repositories and Firebase enforcement are in the later phases documented in [CHECKLIST-PROD](./CHECKLIST-PROD.md).
 
-Priority order: **P0** resolves policy and data-model blockers; **P1** establishes provider-neutral contracts and the mock authorization/authentication foundation; **P2** completes settings/admin/authentication UI and regression validation. Complete each subphase's dependency work before starting the next dependent subphase.
+Priority order: **P0** settles account, credential, and authorization policy; **P1** builds schemas, contracts, trusted mock foundations, and the first user-onboarding workflow; **P2** expands administration, personal Settings, and Translation. Complete dependencies before starting each dependent subphase.
 
-### Phase 10A — Authorization policy and security boundaries (P0)
+### Phase 10A — User onboarding, authorization, and security policy (P0)
 
-- [x] Define category boundaries and access scope: General, UI/UX, and Widgets are personal; Access is workspace-wide and ADMIN/OWNER-only; Translation edits app catalogs and is ADMIN-only
-- [ ] Decide whether roles and assignments are global or workspace-scoped, which built-in roles are editable, and whether custom roles are supported
-- [ ] Define the supported resource/action catalog, grant precedence and deny-by-default behavior; decide which system rules cannot be overridden
-- [ ] Define safe access administration: who can grant/revoke roles and permissions, prevent self-escalation and loss of the last authorized administrator, and record access changes
-- [ ] Define ADMIN/OWNER user-management authority, supported account lifecycle actions, protected fields, and user-change audit requirements
-- [ ] Define widget eligibility as resource/action access; each user may select only eligible widgets, and widget preferences/data remain private to that user
-- [ ] Define behavior when a user loses widget access, including hiding the widget and preventing access to its data
-- [ ] Define Translation catalog scope, supported locales, edit/publish behavior, and required change history; keep catalog management ADMIN-only
+- [x] Define Settings boundaries: General, UI/UX, and Widgets are personal; Access is workspace-wide and ADMIN/OWNER-only; Translation edits app catalogs and is ADMIN-only
+- [x] Scope roles and user-role assignments to a workspace (workspace-scoped)
+- [x] Support custom workspace roles while locking built-in `ADMIN`, `OWNER`, and `CASHIER` roles (non-editable); custom roles can be adjusted/archived later
+- [x] Use a single-role-per-user assignment model (custom roles cover hybrid permission sets)
+- [x] Define user-account ownership scope: non-`ADMIN` accounts (`OWNER`, `CASHIER`, custom roles) are owned by a single workspace, while `ADMIN` accounts are global (cross-workspace)
+- [x] Resolve active `workspaceId` automatically to the default seeded workspace (`ws-default`) for global `ADMIN` (deferring workspace switching to Phase 11) and single-workspace ownership for workspace users, isolating `orders`, `products`, `categories`, `images`, `AccessAuditEvent`, and `Translation` overrides by `workspaceId`
+- [x] Define the closed `(resource, action)` catalog (`orders:read`, `orders:write`, `orders:filter-any-date`, `catalog:manage`, `images:read`, `images:manage`, `settings:access`, `users:manage`, `access:manage`, `translations:manage`, `widgets:active-orders:read`, `widgets:shift-summary:read`), allow-only grants with deny-by-default precedence, capability-driven landing route order (`orders:read` → `/terminal/orders`, else `catalog:manage` → `/terminal/products`, else `settings:access` → `/terminal/settings`), and non-overridable invariants (`cashierId` ownership, Today-only cashier filter, `ADMIN`-only translations, `ADMIN`/`OWNER`-only user/access management)
+- [x] Define ADMIN/OWNER user-management authority per workspace (`OWNER` cannot create or mutate global `ADMIN` accounts or grant permissions they lack), supported lifecycle actions, protected fields, `AccessAuditEvent` audit schema fields, per-workspace last-admin safeguard (at least 1 active `OWNER` per workspace), indirect self-escalation protections, and UI ownership (`Users` route vs. `Settings -> Access`)
+- [x] Define explicit account states: a user without a PIN credential is `PENDING_ACTIVATION`; a successfully activated account is `ACTIVE`; suspension (`SUSPENDED`) is a separate state and must not erase the user's PIN credential
+- [x] Remove public `/lock` self-sign-up (`signUp` / `createCashier`) in favor of admin-provisioned activation, and switch public `/lock` sign-in from the user-list dropdown to identifier (`handle` or `email`) + PIN input to prevent account enumeration
+- [x] Require a single-use, 24-hour expiring activation code before a pending user can set a PIN; deliver once in a copy dialog to the issuing ADMIN/OWNER, store only salted hash + `expiresAt` + `usedAt`, and invalidate prior unused codes on reissue
 - [x] Confirm PIN sign-in for public authentication and same-user PIN reauthentication for in-session lock; keep sign-out separate
-- [ ] Define PIN enrollment, account identification, reset/recovery, retry/lockout, migration for existing mock users, and credential-storage requirements; never store raw PINs
+- [x] Keep existing seeded mock users (`u-admin`, `u-owner-1`, `u-cashier-1`, `u-cashier-2`) as `ACTIVE` with known dev PIN credentials, and seed example `PENDING_ACTIVATION` and `SUSPENDED`/inactive user fixtures to verify onboarding, activation, and suspension flows
+- [x] Require an exact 6-digit numeric PIN signed in via `handle` or `email`, hashed with async WebCrypto (`PBKDF2`/`SHA-256` + per-user salt), and invalidate active/locked sessions immediately on suspension, PIN reset, or membership revocation; never store raw PINs
+- [x] Define brute-force protections (5 failed PIN attempts trigger a 5-minute temporary cooldown without permanent auto-suspension) and generic anti-enumeration authentication failures
+- [x] Keep `inactivityTimeoutMinutes` as a personal per-user preference, and keep user-enabled lock-screen widgets (`activeOrders`, `shiftSummary`) visible during in-session locks (while hidden on the public unauthenticated `/lock` screen)
+- [x] Use fixed safe guest/device defaults on `/lock` when `currentUser()` is `null`
+- [x] Define widget eligibility as workspace-evaluated resource/action access (reconciling the deferred Phase 8 daily session-performance widget using local calendar `Today` paid-orders/sales/average-ticket stats scoped by `cashierId` or `orders:filter-any-date`); each user may select only eligible widgets for the active workspace, and widget preferences/data remain private to that user
+- [x] Define behavior when a user loses widget access, including immediately hiding the widget and blocking access to its underlying data
 
-**Exit:** role, user-lifecycle, PIN, grant, widget, administrative-safety, translation, and non-overridable rules are explicit enough to shape schemas and repository boundaries.
+**Exit:** workspace scoping, account ownership, single-role & locked built-in/custom-role rules, 24h activation code, exact 6-digit PIN, 5-attempt/5-minute cooldown, role/grant catalog, session-invalidation, guest defaults, widget eligibility, administrative-safety, and non-overridable rules are settled and documented in [CONTRACT.md](./CONTRACT.md).
 
-### Phase 10B — Domain schemas and migration design (P0)
+### Phase 10B — User, credential, and authorization schemas (P0)
 
-- [ ] Add validated shared-domain schemas and types for roles, resources, actions, grants, user-role assignments, and user-owned widget preferences
-- [ ] Define validated user account status/profile and PIN credential metadata without storing raw PINs
-- [ ] Add validated schemas and types for editable translation catalog entries and changes
-- [ ] Define migration and seed behavior from the current `UserRole` enum, static capability map, mock users, existing settings, and users without PIN credentials
+- [x] Align `MockDatabase.createUser` and user input/seed contracts with the updated `UserSchema` fields (`displayName`, `email`), lifecycle status, and single-workspace vs. global `ADMIN` ownership
+- [x] Add validated schemas and types for workspace identity (`Workspace`, `WorkspaceId`), account profile/status, 24h activation proof metadata, and protected 6-digit PIN credential metadata; never model a raw PIN as persisted user data
+- [x] Add validated shared-domain schemas and types for workspace-scoped roles (locked built-in flags vs. custom roles), closed `(resource, action)` pairs, allow-only grants, single-role user-role assignments (`workspaceId` + `userId` + `roleId`), `AccessAuditEvent` records (`workspaceId`-tagged), and user-owned Settings/lockscreen/inactivity/widget preferences
+- [x] Define migration and seed behavior from the current `UserRole` enum, static `ConsoleCapability` map (explicit mapping to `(resource, action)` pairs plus `users:manage`, `access:manage`, `translations:manage`, and widget resources), existing seeded `ACTIVE` users (with hashed dev PINs), new seeded `PENDING_ACTIVATION` (with valid 24h dev activation code) and `SUSPENDED` example users, existing seeded orders/products/categories/images (bound to `ws-default`), and existing global `localStorage` settings
 
 **Depends on:** Phase 10A.
 
-**Exit:** validated data shapes and a deterministic migration/seed plan are approved before repository contracts or mock persistence are added.
+**Exit:** validated workspace/user/auth/access/audit shapes and a deterministic migration plan are approved before contracts or mock persistence are added.
 
-### Phase 10C — Provider-neutral repository contracts (P1)
+### Phase 10C — Provider-neutral identity and access contracts (P1)
 
-- [ ] Add provider-neutral repository contracts for access administration and per-user Settings/widget preferences
-- [ ] Add a provider-neutral user-management contract for the approved account lifecycle and role-assignment operations
-- [ ] Extend `AuthRepo` with PIN enrollment, verification, reset/recovery, and same-user lock-screen reauthentication contracts
-- [ ] Add a provider-neutral repository contract for reading and updating translation catalogs with ADMIN-only authorization
+- [ ] Add a provider-neutral user-management contract for creating, reading, updating, suspending/reactivating, and assigning a workspace-scoped role to users (respecting single-workspace ownership vs. global `ADMIN`)
+- [ ] Extend `AuthRepo` with active `workspaceId` session resolution (`ws-default` for `ADMIN`), 24h activation-code consumption, exact 6-digit PIN enrollment/verification/reset, same-user lock-screen reauthentication, 5-attempt/5-minute cooldown tracking, and active-session invalidation/re-evaluation contracts
+- [ ] Add provider-neutral repository contracts for workspace-scoped custom roles and allow-only resource/action grants, `AccessAuditEvent` recording/querying, and per-user Settings/widget preferences
 
 **Depends on:** Phase 10B.
 
-**Exit:** contracts express the approved schemas, separate user-owned preferences from workspace authorization data, and distinguish public authentication from in-session reauthentication.
+**Exit:** contracts distinguish pending activation, active and suspended users; single-workspace users vs. global `ADMIN`; active workspace context; public authentication and in-session reauthentication; audit logging; and user-owned preferences and workspace authorization.
 
-### Phase 10D — Mock persistence and authorization enforcement (P1)
+### Phase 10D — Trusted mock user and authorization foundation (P1)
 
-- [ ] Implement mock repositories and persistence for role assignments, resource/action grants, and user-owned preferences
-- [ ] Implement mock translation catalog persistence with input validation and ADMIN actor revalidation
-- [ ] Replace static-only authorization checks with a shared evaluator consumed by `RoleAccessService`, `*posAccessFor`, route guards, navigation, stores, and repository boundaries
-- [ ] Enforce default-deny checks and actor revalidation in mock repositories; preserve cashier order assignment and image read/manage boundaries
+- [ ] Implement mock persistence for workspaces (`ws-default`), users (including seeded `ACTIVE`, `PENDING_ACTIVATION`, and `SUSPENDED` examples), account status, hashed 24h activation codes, salted/hashed PIN credentials, locked built-in roles (`ADMIN`, `OWNER`, `CASHIER`), custom workspace roles, allow-only resource/action grants, append-only `AccessAuditEvent` logs, and user-owned preferences
+- [ ] Implement async WebCrypto (`PBKDF2`/`SHA-256` with per-user salt) mock 6-digit PIN enrollment and verification, one-time 24h activation-code use/expiry, recovery, 5-attempt retry limits, and 5-minute cooldown according to policy
+- [ ] Replace static-only authorization checks with a shared workspace-aware dynamic evaluator consumed by `RoleAccessService`, `*posAccessFor`, route guards, navigation, stores, and repository boundaries, then remove the parallel static `ROLE_CAPABILITIES` / `hasCapability` authorization source
+- [ ] Enforce per-workspace ADMIN/OWNER user-management authorization, immutability of locked built-in roles (`ADMIN`, `OWNER`, `CASHIER`), privilege-subset rules (preventing `OWNER` from creating/mutating global `ADMIN` accounts or grants above their authority), default-deny checks, actor and `workspaceId` revalidation, cross-workspace isolation, and live session invalidation/route re-evaluation on suspension, PIN reset, or grant/membership revocation; prevent self-escalation and require at least 1 active `OWNER` per workspace
+- [ ] Preserve cashier order assignment and image read/manage boundaries within the active workspace in the evaluator and mock repositories
 
 **Depends on:** Phase 10C.
 
-**Exit:** the mock implementation evaluates persisted grants at trusted boundaries and preserves existing object-level authorization invariants.
+**Exit:** mock repositories enforce workspace isolation, built-in role immutability, account lifecycle, activation, hashed PIN verification, audit logging, and dynamic role/grant policy independently of UI state with no parallel static authorization source remaining.
 
-### Phase 10E — Mock user lifecycle and PIN authentication (P1)
+### Phase 10E — Users menu and account-creation workflow (P1; first delivered admin workflow)
 
-- [ ] Implement mock user create, update, suspend/reactivate, and other lifecycle operations approved in Phase 10A; authorize ADMIN/OWNER actors and prevent self-escalation or last-admin removal
-- [ ] Implement mock PIN enrollment, verification, reset/recovery, retry limits, and lockout according to the approved policy; persist only protected credential material
-- [ ] Keep public PIN sign-in distinct from in-session PIN reauthentication; successful unlock resumes the same user and active session without signing out or switching accounts
+- [ ] Add a Users navigation item and `/terminal/users` route visible and accessible only via `users:manage` (ADMIN/OWNER in the active workspace); enforce the same restriction in route guards and user-management repositories
+- [ ] Let ADMIN/OWNER create workspace users as `PENDING_ACTIVATION` (with global `ADMIN` creation/mutation restricted to authorized `ADMIN` actors), assign one approved workspace role within their privilege boundary, and issue a single-use, 24-hour activation code via a one-time reveal/copy modal
+- [ ] Provide workspace-scoped user list/search, account-status visibility, and access/user audit history; support approved profile edits, suspend/reactivate, activation-code reissue/revocation, and PIN reset initiation flows
+- [ ] Allow ADMIN/OWNER to initiate PIN reset without viewing or choosing the user's PIN; follow the approved re-enrollment and active/locked session-revocation policy
+- [ ] Prevent account creation, workspace assignments, or edits from bypassing single-workspace ownership, privilege-subset, self-escalation, and `>= 1` active `OWNER` per-workspace safeguards
 
-**Depends on:** Phases 10C–10D.
+**Depends on:** Phases 10A–10D.
 
-**Exit:** mock repositories enforce user-management authority and PIN authentication policy independently of UI state.
+**Exit:** authorized workspace administrators can provision pending users and deliver one-time 24h activation codes, and no new account can authenticate before completing activation.
 
-### Phase 10F — Personal Settings and widget controls (P1)
+### Phase 10F — PIN activation, sign-in, and lock-screen experience (P1)
+
+- [ ] Remove the unauthenticated public `signUp` (`createCashier`) form and the open mock-user dropdown from `/lock`, replacing public sign-in with `handle`/`email` + exact 6-digit numeric PIN authentication under the anti-enumeration policy
+- [ ] Let a `PENDING_ACTIVATION` user prove account ownership with the 24h activation code and enroll a 6-digit PIN; transition to `ACTIVE` only after successful enrollment
+- [ ] Add public PIN sign-in with active-workspace resolution (`ws-default` for `ADMIN`, owning workspace for workspace users, rejecting `PENDING_ACTIVATION` or `SUSPENDED` users), localized validation, generic failure states, 5-attempt/5-minute cooldown feedback, and capability-driven default workspace routing (`orders:read` → `/terminal/orders`, else `catalog:manage` → `/terminal/products`, else `settings:access` → `/terminal/settings`)
+- [ ] Require the active user's 6-digit PIN to unlock an in-session lock; preserve that user's active workspace, role, and session state without switching accounts, while providing an explicit **"Sign out `<user>`"** escape hatch on abandoned terminals (safely handling unsaved `/terminal/orders/new` drafts)
+- [ ] Integrate PIN reauthentication with manual and personal inactivity locks, stop `Shell`'s inactivity timer from locking while signed out, keep user-enabled `activeOrders` and `shiftSummary` widgets visible during in-session locks (while hidden when signed out), and apply fixed safe guest defaults on `/lock` when signed out
+
+**Depends on:** Phase 10D; activation and reset controls must use the authorized Users workflow from Phase 10E.
+
+**Exit:** pending and suspended users cannot sign in; active users can sign in to their authorized workspace or resume only their own locked session under the approved PIN policy without exposing account existence or abandoned-session data.
+
+### Phase 10G — Workspace Access administration UI (P2)
+
+- [ ] Gate `Settings -> Access` on `access:manage` (replacing the temporary `catalog.manage` check) for authorized ADMIN/OWNER users in the active workspace
+- [ ] Build the Access category to view locked built-in roles (`ADMIN`, `OWNER`, `CASHIER`) as read-only, create/edit/archive custom workspace roles, configure allow-only grants over the closed `(resource, action)` catalog within the actor's privilege boundary, and view workspace `AccessAuditEvent` history
+- [ ] Keep account creation, lifecycle operations, and workspace user-role assignment in the Users menu; role/grant management must use the shared workspace-aware authorization evaluator
+
+**Depends on:** Phase 10D. The UI must not substitute for repository-level authorization or administrative safeguards.
+
+### Phase 10H — Personal Settings and widget controls (P2)
 
 - [x] Split Settings into General, UI/UX, Widgets, Access, and Translation categories with responsive, keyboard-accessible navigation
 - [x] Keep language and currency selection personal, available to every role, and under General
-- [ ] Persist General and UI/UX preferences per user and migrate existing appearance, density, accent, currency, route-transition, and smooth-scroll settings without cross-user leakage
-- [ ] Let users configure only their own eligible lock-screen widgets; enforce widget grants at both the UI and data-access boundary
+- [ ] Persist General, UI/UX, and lockscreen preferences per user (appearance, density, accent, language, currency, route-transition, smooth-scroll, personal `inactivityTimeoutMinutes`, and `LockScreenService` toggles), hydrating on sign-in and reverting to fixed safe guest/device defaults on sign-out without cross-user leakage
+- [ ] Let users configure only their own eligible lock-screen widgets for the active workspace (including the deferred daily session-performance widget with local `Today` stats); enforce workspace-scoped widget grants and workspace-scoped widget data at both the UI and data-access boundary while keeping authorized widgets visible during in-session lock and immediately hiding/blocking data on grant revocation
 
 **Depends on:** Phase 10C for personal preference contracts; widget configuration also depends on Phase 10D's evaluator and grant enforcement.
 
-### Phase 10G — Workspace User and Access administration UI (P2)
+### Phase 10I — Translation catalog policy and contracts (P2)
 
-- [ ] Build the workspace Access category for authorized ADMIN/OWNER users to create/edit/archive supported roles, assign users, and configure grants over the resource/action catalog
-- [ ] Add ADMIN/OWNER user management for approved account lifecycle operations, role assignment, and permitted PIN setup/reset flows
+- [ ] Define workspace-scoped editable catalog scope, supported locales, runtime override/merge behavior over bundled `/i18n/*.json` files, interpolation placeholder (`{{...}}`) validation, edit/publish and reset-to-default behavior, and required change history; keep management ADMIN-only
+- [ ] Add validated schemas and types for workspace-scoped translation catalog overrides, metadata, and change history
+- [ ] Add a provider-neutral repository contract for reading/updating/resetting active-workspace catalogs and enforcing `translations:manage` (ADMIN-only) access
 
-**Depends on:** Phases 10D–10E. The UI must not substitute for repository-level authorization or administrative safeguards.
+**Depends on:** Phase 10A's authorization policy. Catalog work follows the initial user-onboarding workflow.
 
-### Phase 10H — PIN sign-in and lock-screen experience (P2)
+### Phase 10J — Mock Translation persistence and editor (P2)
 
-- [ ] Add PIN sign-in to the public authentication flow with localized validation, safe failure states, and retry/lockout feedback
-- [ ] Require the active user's PIN to unlock an in-session lock; preserve that user's role and active workspace, and keep sign-out as a separate action
-- [ ] Integrate PIN reauthentication with manual and inactivity locks without changing the existing session-preserving lock behavior
+- [ ] Implement mock workspace-scoped translation catalog override persistence with placeholder/schema validation, `TranslocoLoader` deep-merge over bundled JSON defaults, reset-to-default support, and ADMIN actor revalidation
+- [ ] Gate `Settings -> Translation` on `translations:manage` (replacing hardcoded `role === 'ADMIN'`) and build the ADMIN-only editor for the active workspace's catalogs while enforcing authorization at the trusted data boundary
 
-**Depends on:** Phase 10E for mock authentication contracts; coordinate with Phase 10G for approved enrollment and reset controls.
+**Depends on:** Phase 10I. Translation catalogs remain code-managed until this work is implemented.
 
-### Phase 10I — ADMIN-only Translation editor (P2)
+### Phase 10K — Regression and exit validation (P2)
 
-- [ ] Build an ADMIN-only Translation editor for the current app's catalogs and enforce authorization at the trusted data boundary
+- [ ] Test workspace isolation (cross-workspace role/grant/order/catalog/translation denial), single-workspace user ownership vs. global `ADMIN` (`ws-default`) access, built-in role immutability (`ADMIN`, `OWNER`, `CASHIER`) vs. custom role creation/editing/archiving, single-role assignment, ADMIN/OWNER user-management authorization, privilege-subset boundaries, 24h activation-code expiry/reuse/one-time reveal, pending/active/suspended transitions (including seeded `ACTIVE`, `PENDING_ACTIVATION`, and `SUSPENDED` fixtures), live session invalidation on suspension/reset/membership loss, self-escalation and `>= 1` active `OWNER` per-workspace protections, `AccessAuditEvent` logging, async 6-digit PIN enrollment/recovery/5-attempt/5-minute cooldown, `handle`/`email` + PIN anti-enumeration sign-in, capability-driven default routing, session-preserving unlock, abandoned-lock sign-out with draft handling, in-session lock widget visibility vs. fixed guest defaults when signed out, immediate widget hiding/data blocking on grant revocation, dynamic role/grant evaluation, static-source removal, migration, per-user preference isolation (including personal `inactivityTimeoutMinutes`), cashier ownership, image access, category navigation, ADMIN-only translation reads/updates/validation/reset, and smooth-scroll preference behavior
 
-**Depends on:** approved catalog scope, schema, repository contract, and mock persistence from Phases 10A–10D. Translation catalogs remain code-managed until this work is implemented.
+**Depends on:** run focused tests with each subphase; complete this regression pass after Phases 10D–10J.
 
-### Phase 10J — Regression and exit validation (P2)
+**Phase 10 exit criteria:** the mock console enforces workspace isolation, user lifecycle, activation, hashed PIN authentication, audit logging, and dynamic grants at trusted repository boundaries without parallel static policies; ADMIN/OWNER can create and manage workspace users through the Users menu; pending users activate only with valid proof and PIN enrollment; users can sign in and unlock only their own session; ADMIN/OWNER can manage workspace roles/grants; ADMIN can manage active-workspace translation overrides; every user can configure only their own permitted widgets and personal preferences; and current order-ownership and image-access rules remain enforced.
 
-- [ ] Test role/grant evaluation, ADMIN/OWNER user-management authorization, self-escalation and last-admin protections, migration, per-user preference isolation, widget grant/revocation, cashier ownership, image access, category navigation, ADMIN-only translation reads/updates, PIN enrollment/recovery/retry limits, public sign-in, session-preserving unlock, sign-out, and smooth-scroll preference behavior
+## Phase 11 — Post-Phase-10 Polish, Documentation, and Extended Hardening (Later)
 
-**Depends on:** run focused tests with each subphase; complete this regression pass after Phases 10D–10I.
+Optional UX, developer-ergonomics, audit, and documentation improvements to execute after Phase 10 exit criteria pass and before or alongside production integration.
 
-**Phase 10 exit criteria:** the mock console evaluates persisted role/resource/action grants at trusted repository boundaries; authorized ADMIN/OWNER users can manage workspace accounts, assignments, and grants; users can authenticate and unlock with PIN under the approved policy; ADMIN can manage current-app translation catalogs; every user can configure only their own permitted widgets and personal preferences; and current order-ownership and image-access rules remain enforced.
+- [ ] Sync [PRODUCT.md](./PRODUCT.md) with active routes (`/terminal/orders/new`, `/terminal/image-gallery`, `/terminal/users`), updated `docs/instructions/*` links, workspace-scoped dynamic authorization architecture, and the five Settings categories
+- [ ] Add multi-workspace switcher / workspace management UI if multiple workspaces are exposed in the console beyond the default seeded workspace
+- [ ] Add an explicitly dev/config-gated quick-switch or seeded-PIN helper on `/lock` for local QA ergonomics without weakening non-dev/production authentication
+- [ ] Add per-user draft preservation or explicit recovery prompts for `/terminal/orders/new` when an abandoned locked terminal is signed out by another cashier
+- [ ] Enhance `Settings -> Access` with audit log filtering, JSON/CSV audit export, role cloning, and a pre-save grant-diff preview for destructive permission changes
+- [ ] Enhance `Users` onboarding with bulk user provisioning/import and QR-code activation-link rendering for cashier handhelds/tablets
+- [ ] Enhance `Settings -> Translation` with side-by-side `en`/`id` diffing, missing-key coverage checks, and JSON override import/export
+- [ ] Consolidate and close any remaining unchecked verification items from Phases 7, 8, and 9B in the shared E2E console suite
 
+**Exit criteria:** documentation reflects the shipped Phase 10 architecture, dev-only helpers are strictly isolated from production paths, and extended workspace/audit/translation/E2E polish items are resolved.

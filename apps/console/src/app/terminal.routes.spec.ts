@@ -17,7 +17,6 @@ import {
   roleGuard,
 } from '@lib/console-data-access';
 import type { ConsoleCapability } from '@lib/console-domain';
-import { ordersRoutes } from '@lib/console-feature-orders';
 import type { User } from '@lib/shared-domain';
 import { describe, expect, it } from 'vitest';
 
@@ -68,7 +67,11 @@ describe('roleGuard', () => {
       ? {
           id: `u-${role.toLowerCase()}`,
           handle: role.toLowerCase(),
+          displayName: role,
+          email: `${role.toLowerCase()}@posisu.local`,
           role,
+          status: 'ACTIVE',
+          workspaceId: role === 'ADMIN' ? null : 'ws-default',
           avatarUrl: null,
           bio: null,
           createdAt: '2026-01-01T00:00:00Z',
@@ -124,7 +127,8 @@ describe('roleGuard', () => {
     expect(runConfiguredGuard('OWNER', guard)).toBe(true);
   });
 
-  it('keeps the New Order route cashier-only', () => {
+  it('keeps the New Order route cashier-only', async () => {
+    const { ordersRoutes } = await import('@lib/console-feature-orders');
     const newOrderRoute = ordersRoutes.find((route) => route.path === 'new');
     const guard = newOrderRoute?.canActivate?.[0];
     if (typeof guard !== 'function') {
@@ -183,7 +187,11 @@ describe('roleGuard', () => {
             currentUser: signal({
               id: 'u-cashier-1',
               handle: 'cashier',
+              displayName: 'Cashier',
+              email: 'cashier@posisu.local',
               role: 'CASHIER',
+              status: 'ACTIVE',
+              workspaceId: 'ws-default',
               avatarUrl: null,
               bio: null,
               createdAt: '2026-01-01T00:00:00Z',

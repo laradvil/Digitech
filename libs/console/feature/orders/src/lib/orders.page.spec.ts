@@ -89,7 +89,11 @@ function setup(role: User['role'] = 'CASHIER') {
   const currentUser = signal<User | null>({
     id: `u-${role.toLowerCase()}`,
     handle: role.toLowerCase(),
+    displayName: role,
+    email: `${role.toLowerCase()}@posisu.local`,
     role,
+    status: 'ACTIVE',
+    workspaceId: role === 'ADMIN' ? null : 'ws-default',
     avatarUrl: null,
     bio: null,
     createdAt: '2026-01-01T00:00:00Z',

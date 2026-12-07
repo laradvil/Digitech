@@ -1,3 +1,6 @@
+export * from './lib/access-audit';
+export * from './lib/access-control';
+export * from './lib/auth-credential';
 export * from './lib/create-pending-order-input';
 export * from './lib/date';
 export * from './lib/id';
@@ -31,6 +34,8 @@ export * from './lib/transaction-history';
 export * from './lib/transaction-history-filter';
 export * from './lib/transaction-status';
 export * from './lib/user';
+export * from './lib/user-preferences';
 export * from './lib/user-role';
+export * from './lib/workspace';
 
 export * from './lib/ui/view';

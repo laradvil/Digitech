@@ -7,10 +7,12 @@ import { OrderItemSchema } from './order-item';
 import { OrderStatusSchema } from './order-status';
 import { makePaginatedSchema } from './paging';
 import { QuerySchema } from './query';
+import { WorkspaceIdSchema } from './workspace';
 
 export const OrderSchema = z
   .object({
     id: IdSchema,
+    workspaceId: WorkspaceIdSchema.optional(),
     customerName: z.string().optional(),
     cashierId: IdSchema,
     cashierName: z.string().optional(),

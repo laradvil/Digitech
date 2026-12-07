@@ -22,7 +22,11 @@ describe('PosAccessForDirective', () => {
     const currentUser = signal<User | null>({
       id: 'u-owner',
       handle: 'owner',
+      displayName: 'Owner',
+      email: 'owner@posisu.local',
       role: 'OWNER',
+      status: 'ACTIVE',
+      workspaceId: 'ws-default',
       avatarUrl: null,
       bio: null,
       createdAt: '2026-01-01T00:00:00Z',

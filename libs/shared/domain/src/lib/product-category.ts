@@ -5,9 +5,11 @@ import { IdSchema } from './id';
 import { makePaginatedSchema } from './paging';
 import { PosIconSchema } from './pos-icon-preset';
 import { QuerySchema } from './query';
+import { WorkspaceIdSchema } from './workspace';
 
 export const ProductCategorySchema = z.object({
   id: IdSchema,
+  workspaceId: WorkspaceIdSchema.optional(),
   name: z.string().trim().min(1),
   color: z.string(),
   icon: PosIconSchema,

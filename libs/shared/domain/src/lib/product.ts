@@ -7,9 +7,11 @@ import { MoneySchema } from './money';
 import { makePaginatedSchema } from './paging';
 import { QuerySchema } from './query';
 import { VisibilityFilterSchema } from './ui/view';
+import { WorkspaceIdSchema } from './workspace';
 
 export const ProductSchema = z.object({
   id: IdSchema,
+  workspaceId: WorkspaceIdSchema.optional(),
   categoryIds: z.array(z.string()),
   name: z.string().trim().min(1),
   sku: z.string().toUpperCase().min(1),
@@ -58,6 +60,7 @@ export type ProductStats = z.infer<typeof ProductStatsSchema>;
 
 export const AddProductSchema = ProductSchema.omit({
   id: true,
+  workspaceId: true,
   createdAt: true,
   updatedAt: true,
 });

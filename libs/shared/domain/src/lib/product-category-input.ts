@@ -4,6 +4,7 @@ import { ProductCategorySchema } from './product-category';
 
 export const AddProductCategorySchema = ProductCategorySchema.omit({
   id: true,
+  workspaceId: true,
   createdAt: true,
   updatedAt: true,
 });

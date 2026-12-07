@@ -13,12 +13,13 @@ Complete all mock authentication, mock image, mock QRIS, and role-contract flows
 - [ ] Select the production repository architecture: Firebase first, HTTP adapter, or a hybrid
 - [ ] Add real authentication/session integration
 - [ ] Map the Phase 10 user lifecycle and PIN sign-in/reauthentication contracts to the selected production identity provider; keep credential verification at the trusted provider/server boundary
-- [ ] Define a provider-neutral production authorization contract and enforce dynamic role/resource/action grants and cashier order ownership at the trusted server/API boundary; never rely on route guards or hidden controls
+- [ ] Define a provider-neutral production authorization contract and enforce workspace-scoped dynamic role/resource/action grants, cross-workspace isolation, and cashier order ownership at the trusted server/API boundary; never rely on route guards or hidden controls
 - [ ] Define invitation/admin-controlled account provisioning; production users must not self-select or self-assign privileged roles
 - [ ] Preserve the confirmed distinction between personal Settings and workspace Access, per-user widget ownership, and image read versus management access
 - [ ] Implement real cancellation, retries, timeout, and typed failure mapping
+- [ ] Implement server-side `AccessAuditEvent` persistence/querying and workspace Translation catalog override persistence under the same contracts as mock mode
 - [ ] Align server pagination, sorting, filtering, and total counts with shared contracts
-- [ ] Move persistence, fault injection, and seeded demo behavior behind mock-only configuration
+- [ ] Move persistence, fault injection, dev quick-switch helpers, and seeded demo behavior behind mock-only configuration
 - [ ] Ensure production repositories satisfy mock and contract tests without component changes
 
 **Exit criteria:** mock and production repositories satisfy the same data contracts, and production APIs enforce dynamic grants and the cashier order-assignment boundary server-side.
@@ -34,9 +35,10 @@ Firebase is intentionally the final integration milestone after the entire mock 
 - [ ] Implement Firestore repositories for users, orders, products, categories, payments, transactions, and receipts
 - [ ] Implement Firebase Storage image upload using canonical `imagePath`
 - [ ] Upload cropped/resized variants and clean up orphaned or superseded files
-- [ ] Apply server-managed role assignments and resource/action grants in both UI and Firebase security rules
-- [ ] Restrict cashier Order reads and writes to orders assigned to the authenticated cashier, including list queries, stats, filters, details, and bulk mutations
-- [ ] Restrict role/grant administration and workspace Settings to authorized ADMIN/OWNER identities
+- [ ] Apply workspace-scoped, server-managed role assignments and resource/action grants in both UI and Firebase security rules, preventing cross-workspace reads/writes across users, orders, catalog, images, and settings
+- [ ] Restrict cashier Order reads and writes to orders assigned to the authenticated cashier within the active workspace, including list queries, stats, filters, details, and bulk mutations
+- [ ] Restrict role/grant administration and workspace Settings to authorized ADMIN/OWNER identities in that workspace
+- [ ] Enforce per-workspace append-only `AccessAuditEvent` rules (`ADMIN`/`OWNER` read-only, server/Cloud Function writes) and `ADMIN`-only Translation catalog override rules in Firestore
 - [ ] Separate Firebase Storage image reads from image management writes; enforce both with storage rules and file validation
 - [ ] Add image metadata and thumbnail/original variant records
 - [ ] Configure QRIS data/storage only where permitted by the selected payment provider

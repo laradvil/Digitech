@@ -1,6 +1,10 @@
 import { InjectionToken } from '@angular/core';
 import { parseOrThrow, RepositoryError } from '@lib/shared-data-access';
 import type {
+  AccessAuditEvent,
+  AccessGrant,
+  AccessRole,
+  ActivationProofMetadata,
   AddProduct,
   AddProductCategory,
   ColorPreset,
@@ -25,6 +29,7 @@ import type {
   PatchProductCategory,
   Payment,
   PaymentRequest,
+  PinCredentialMetadata,
   PosIcon,
   Product,
   ProductCategory,
@@ -37,8 +42,12 @@ import type {
   TransactionHistory,
   UpdateOrdersStatus,
   User,
+  UserRoleAssignment,
+  Workspace,
+  WorkspaceId,
 } from '@lib/shared-domain';
 import {
+  DEFAULT_WORKSPACE_ID,
   ImageTagSchema,
   IdSchema,
   OrderSchema,
@@ -73,9 +82,26 @@ export interface MockDatabaseOptions {
 
 interface PersistedSnapshot {
   readonly seq: number;
-  readonly data: Omit<Seed, 'imageTags'> & {
+  readonly data: Omit<
+    Seed,
+    | 'imageTags'
+    | 'workspaces'
+    | 'accessRoles'
+    | 'accessGrants'
+    | 'userRoleAssignments'
+    | 'pinCredentials'
+    | 'activationProofs'
+    | 'accessAuditEvents'
+  > & {
     readonly imageTags?: ImageTag[];
     readonly imageFolders?: ImageTag[];
+    readonly workspaces?: Workspace[];
+    readonly accessRoles?: AccessRole[];
+    readonly accessGrants?: AccessGrant[];
+    readonly userRoleAssignments?: UserRoleAssignment[];
+    readonly pinCredentials?: PinCredentialMetadata[];
+    readonly activationProofs?: ActivationProofMetadata[];
+    readonly accessAuditEvents?: AccessAuditEvent[];
   };
 }
 
@@ -92,6 +118,13 @@ export class MockDatabase {
   private imageTagsCol!: MockImageTagsCollection;
   private presetsCol!: MockPresetsCollection;
 
+  workspaces!: Workspace[];
+  accessRoles!: AccessRole[];
+  accessGrants!: AccessGrant[];
+  userRoleAssignments!: UserRoleAssignment[];
+  pinCredentials!: PinCredentialMetadata[];
+  activationProofs!: ActivationProofMetadata[];
+  accessAuditEvents!: AccessAuditEvent[];
   payments!: Payment[];
   transactions!: Transaction[];
   receipts!: Receipt[];
@@ -161,7 +194,16 @@ export class MockDatabase {
     return this.ctx.getUser(id);
   }
 
-  createUser(handle: string, role: User['role'] = 'CASHIER'): User {
+  createUser(
+    handle: string,
+    role: User['role'] = 'CASHIER',
+    details: {
+      displayName?: string;
+      email?: string;
+      status?: User['status'];
+      workspaceId?: WorkspaceId | null;
+    } = {},
+  ): User {
     const normalized = handle.trim();
     if (normalized.length < 2 || normalized.length > 32) {
       throw new RepositoryError(
@@ -180,10 +222,16 @@ export class MockDatabase {
         'A mock user with that handle already exists',
       );
     }
+    const workspaceId =
+      role === 'ADMIN' ? null : (details.workspaceId ?? DEFAULT_WORKSPACE_ID);
     const user = UserSchema.parse({
       id: this.ctx.nextId('u'),
       handle: normalized,
+      displayName: (details.displayName ?? normalized).trim(),
+      email: details.email ?? this.buildFallbackEmail(normalized),
       role,
+      status: details.status ?? 'ACTIVE',
+      workspaceId,
       avatarUrl: null,
       bio: null,
       createdAt: this.ctx.now(),
@@ -428,12 +476,24 @@ export class MockDatabase {
   // ===========================================================================
 
   private hydrate(data: PersistedSnapshot['data'], seq: number): void {
+    const fallbackSeed = ObjectUtil.copy(this.initialSeed);
+    this.workspaces = data.workspaces ?? fallbackSeed.workspaces;
+    this.accessRoles = data.accessRoles ?? fallbackSeed.accessRoles;
+    this.accessGrants = data.accessGrants ?? fallbackSeed.accessGrants;
+    this.userRoleAssignments =
+      data.userRoleAssignments ?? fallbackSeed.userRoleAssignments;
+    this.pinCredentials = data.pinCredentials ?? fallbackSeed.pinCredentials;
+    this.activationProofs =
+      data.activationProofs ?? fallbackSeed.activationProofs;
+    this.accessAuditEvents =
+      data.accessAuditEvents ?? fallbackSeed.accessAuditEvents;
     this.payments = data.payments;
     this.transactions = data.transactions;
     this.receipts = data.receipts;
     this.transactionHistories = data.transactionHistories;
 
-    this.ctx = new MockStoreContext(data.users, this.clock, seq, () =>
+    const migratedUsers = this.migrateLegacyUsers(data.users);
+    this.ctx = new MockStoreContext(migratedUsers, this.clock, seq, () =>
       this.writeSnapshot(),
     );
     this.ordersCol = new MockOrdersCollection(
@@ -680,13 +740,52 @@ export class MockDatabase {
     });
   }
 
+  private migrateLegacyUsers(users: readonly Partial<User>[]): User[] {
+    return users.map((entry) => {
+      const handle = (entry.handle ?? entry.id ?? 'user').trim();
+      const role = entry.role ?? 'CASHIER';
+      return UserSchema.parse({
+        ...entry,
+        handle,
+        displayName: entry.displayName ?? handle,
+        email: entry.email ?? this.buildFallbackEmail(handle),
+        role,
+        status: entry.status ?? 'ACTIVE',
+        workspaceId:
+          role === 'ADMIN'
+            ? null
+            : (entry.workspaceId ?? DEFAULT_WORKSPACE_ID),
+        avatarUrl: entry.avatarUrl ?? null,
+        bio: entry.bio ?? null,
+      });
+    });
+  }
+
+  private buildFallbackEmail(handle: string): string {
+    const slug =
+      handle
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '.')
+        .replace(/^\.+|\.+$/g, '') || 'user';
+    const local = slug.length >= 2 ? slug : `user.${slug}`;
+    const candidate = `${local}@posisu.local`;
+    return candidate.length >= 12 ? candidate : `${local}.pos@posisu.local`;
+  }
+
   private writeSnapshot(): void {
     if (!this.persistDb) return;
     try {
       const snapshot: PersistedSnapshot = {
         seq: this.ctx.currentSeq,
         data: {
+          workspaces: this.workspaces,
           users: this.users,
+          accessRoles: this.accessRoles,
+          accessGrants: this.accessGrants,
+          userRoleAssignments: this.userRoleAssignments,
+          pinCredentials: this.pinCredentials,
+          activationProofs: this.activationProofs,
+          accessAuditEvents: this.accessAuditEvents,
           products: this.products,
           productCategories: this.productCategories,
           payments: this.payments,

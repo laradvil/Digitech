@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { ISODateSchema } from './date';
 import { IdSchema } from './id';
 import { makePaginatedSchema } from './paging';
+import { WorkspaceIdSchema } from './workspace';
 
 const ImageTagIdsSchema = z
   .array(IdSchema)
@@ -12,6 +13,7 @@ const ImageTagIdsSchema = z
 
 export const ImagePresetSchema = z.object({
   id: IdSchema,
+  workspaceId: WorkspaceIdSchema.optional(),
   label: z.string().optional(),
   imagePath: z.string().trim().min(1).optional(),
   tagIds: ImageTagIdsSchema.optional(),
