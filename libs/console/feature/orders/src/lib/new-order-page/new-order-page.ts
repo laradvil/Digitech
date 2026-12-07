@@ -1,6 +1,8 @@
 import {
   Component,
   computed,
+  DestroyRef,
+  effect,
   HostListener,
   inject,
   resource,
@@ -48,6 +50,7 @@ import {
   PosCyberSurfaceDirective,
   PosInteractiveCardDirective,
   PosToneDirective,
+  ShellLoaderService,
 } from '@lib/shared-ui';
 import { firstValueFrom } from 'rxjs';
 
@@ -95,6 +98,8 @@ export class NewOrderPage {
   private readonly productRepo = inject(ProductRepo);
   private readonly productCategoryRepo = inject(ProductCategoryRepo);
   private readonly notify = inject(NotificationService);
+  private readonly shellLoader = inject(ShellLoaderService);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly i18n = inject(LocalizationService);
   protected readonly bp = inject(BreakpointService);
   protected readonly cartExpanded = signal(!this.bp.isMobile());
@@ -192,6 +197,20 @@ export class NewOrderPage {
       !this.confirmationPending() &&
       !this.savedOrder(),
   );
+
+  constructor() {
+    effect(() => {
+      if (this.orderStore.isLoading()) {
+        this.shellLoader.openTopLine(
+          this.i18n.t('console.orders.refreshing'),
+          this.i18n.t('console.orders.loading'),
+        );
+      } else {
+        this.shellLoader.closeTopLine();
+      }
+    });
+    this.destroyRef.onDestroy(() => this.shellLoader.closeTopLine());
+  }
 
   @HostListener('window:beforeunload', ['$event'])
   protectDraftOnReload(event: BeforeUnloadEvent): void {

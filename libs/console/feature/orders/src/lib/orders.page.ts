@@ -1,6 +1,8 @@
 import {
   Component,
   computed,
+  DestroyRef,
+  effect,
   inject,
   signal,
   ViewContainerRef,
@@ -41,6 +43,7 @@ import {
   LoadingState,
   PageHeader,
   PosCyberSurfaceDirective,
+  ShellLoaderService,
 } from '@lib/shared-ui';
 import { firstValueFrom } from 'rxjs';
 
@@ -84,6 +87,8 @@ export class OrdersPage {
   private readonly dialog = inject(MatDialog);
   private readonly notify = inject(NotificationService);
   private readonly router = inject(Router);
+  private readonly shellLoader = inject(ShellLoaderService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly viewLayout = signal<ViewLayout>('grid');
   readonly tabOptions: TabOptions = [
@@ -108,6 +113,7 @@ export class OrdersPage {
   readonly pageSize = signal(10);
   readonly pageIndex = signal(0);
   readonly tabAnimationIndex = signal(0);
+  readonly manualRefresh = signal(false);
 
   readonly selectedDateAsDate = computed(() => {
     const [year, month, day] = this.selectedDate().split('-').map(Number);
@@ -135,6 +141,11 @@ export class OrdersPage {
       !this.queueLoading() &&
       (Boolean(this.store.resource.error()) ||
         Boolean(this.store.statsResource.error())),
+  );
+  readonly ghostLoading = computed(
+    () =>
+      this.manualRefresh() ||
+      (this.store.resource.isLoading() && !this.store.resource.hasValue()),
   );
 
   readonly pageCount = computed(() =>
@@ -182,16 +193,29 @@ export class OrdersPage {
 
   constructor() {
     this.syncStoreQuery();
+    effect(() => {
+      if (this.queueLoading()) {
+        this.shellLoader.openTopLine(
+          this.i18n.t('console.orders.refreshing'),
+          this.i18n.t('console.orders.loading'),
+        );
+      } else {
+        this.shellLoader.closeTopLine();
+        this.manualRefresh.set(false);
+      }
+    });
+    this.destroyRef.onDestroy(() => this.shellLoader.closeTopLine());
   }
 
   toggleLayout(): void {
-    this.transitions.run(() => {
-      this.viewLayout.update((x) => (x === 'compact' ? 'grid' : 'compact'));
-    });
+    // this.transitions.run(() => {
+    this.viewLayout.update((x) => (x === 'compact' ? 'grid' : 'compact'));
+    // });
   }
 
   refreshOrders(): void {
     if (this.queueLoading()) return;
+    this.manualRefresh.set(true);
     this.store.reloadAll();
     this.tabAnimationIndex.update((i) => i + 1);
   }
@@ -215,12 +239,12 @@ export class OrdersPage {
 
   switchTab(tab: OrderStatus): void {
     if (this.selectedStatus() === tab) return;
-    this.transitions.run(() => {
-      this.clearSelection();
-      this.selectedStatus.set(tab);
-      this.pageIndex.set(0);
-      this.syncStoreQuery();
-    });
+    // this.transitions.run(() => {
+    this.clearSelection();
+    this.selectedStatus.set(tab);
+    this.pageIndex.set(0);
+    this.syncStoreQuery();
+    // });
   }
 
   onSpecificDatePicked(date: Date): void {

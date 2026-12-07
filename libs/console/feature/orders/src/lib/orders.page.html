@@ -67,15 +67,6 @@
     </div>
   </pos-page-header>
 
-  @if (queueLoading() && store.resource.hasValue()) {
-    <p
-      class="text-on-surface-variant m-0 text-sm"
-      role="status"
-      aria-live="polite"
-    >
-      {{ i18n.t('console.orders.refreshing') }}
-    </p>
-  }
   @if (queueFailed()) {
     <div
       class="rounded-panel p-panel border-outline-variant flex flex-col gap-2 border sm:flex-row sm:items-center sm:justify-between"
@@ -113,7 +104,7 @@
   />
 
   <section class="gap-gap flex flex-col" [attr.aria-busy]="queueLoading()">
-    @if (store.resource.isLoading() && !store.resource.hasValue()) {
+    @if (ghostLoading()) {
       <pos-loading-state
         [variant]="viewLayout() === 'grid' ? 'cards' : 'rows'"
         [count]="6"

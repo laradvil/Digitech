@@ -15,6 +15,7 @@ import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { BreakpointService } from '@lib/console-core';
 import { AuthRepo } from '@lib/console-data-access';
 import type { UserRole } from '@lib/shared-domain';
+import { ShellLoader, ShellLoaderService } from '@lib/shared-ui';
 
 import { ScrollRuler } from './scroll-ruler/scroll-ruler';
 import { createShellLockState } from './shell-lock-state';
@@ -50,14 +51,17 @@ interface NavItem {
     ShellLockscreen,
     ScrollRuler,
     SmoothScroll,
+    ShellLoader,
   ],
 })
 export class Shell {
   readonly auth = inject(AuthRepo);
-  protected breakpoint = inject(BreakpointService);
-  private readonly lockState = createShellLockState(this.auth.currentUser);
-  protected readonly isLocked = this.lockState.isLocked;
-  protected readonly sidenav = viewChild.required(MatSidenav);
+  readonly breakpoint = inject(BreakpointService);
+  readonly loaders = inject(ShellLoaderService);
+
+  readonly lockState = createShellLockState(this.auth.currentUser);
+  readonly sidenav = viewChild.required(MatSidenav);
+
   private lastActivityAt = Date.now();
   private readonly inactivityTimer = globalThis.setInterval(() => {
     const stored = Number(

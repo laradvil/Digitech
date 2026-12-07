@@ -1,0 +1,39 @@
+@if (visible()) {
+  @if (mode() === 'backdrop') {
+    <div class="pos-loader-backdrop" role="alert" aria-live="assertive">
+      <div class="pos-loader-panel">
+        <div class="pos-loader-orbit" aria-hidden="true">
+          <span class="orbit-ring orbit-ring-outer"></span>
+          <span class="orbit-ring orbit-ring-inner"></span>
+          <span class="orbit-core">
+            <mat-icon>point_of_sale</mat-icon>
+          </span>
+        </div>
+        <div class="pos-loader-copy">
+          <h2>{{ displayTitle() }}</h2>
+          <p>
+            {{ displayMessage() }}
+            <span class="pos-loader-ellipsis" aria-hidden="true">...</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div
+      class="pos-loader-top-line"
+      role="progressbar"
+      aria-label="{{ displayTitle() }}"
+      aria-valuetext="{{ displayMessage() }}"
+      aria-valuemin="0"
+      aria-valuemax="100"
+    >
+      <span class="top-line-track" aria-hidden="true"><span></span></span>
+      <span class="top-line-caption" aria-hidden="true">
+        {{ displayMessage() }}
+      </span>
+      <span class="visually-hidden">
+        {{ displayMessage() }}
+      </span>
+    </div>
+  }
+}

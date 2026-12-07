@@ -10,3 +10,6 @@ export * from './lib/empty-state/empty-state';
 export * from './lib/loading-state/loading-state';
 export * from './lib/page-header/page-header';
 export * from './lib/status-badge/status-badge';
+
+export * from './lib/shell-loader/shell-loader';
+export * from './lib/shell-loader/shell-loader.service';

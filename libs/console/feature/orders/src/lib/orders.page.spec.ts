@@ -10,6 +10,7 @@ import {
 } from '@lib/console-core';
 import { AuthRepo, OrderStore } from '@lib/console-data-access';
 import type { Order } from '@lib/shared-domain';
+import { ShellLoaderService } from '@lib/shared-ui';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -53,6 +54,10 @@ function setup() {
   };
   const dialogOpen = vi.fn();
   const navigate = vi.fn().mockResolvedValue(true);
+  const shellLoader = {
+    openTopLine: vi.fn(),
+    closeTopLine: vi.fn(),
+  };
 
   TestBed.configureTestingModule({
     providers: [
@@ -79,6 +84,7 @@ function setup() {
       { provide: MatDialog, useValue: { open: dialogOpen } },
       { provide: Router, useValue: { navigate } },
       { provide: ViewContainerRef, useValue: {} },
+      { provide: ShellLoaderService, useValue: shellLoader },
     ],
   });
 
@@ -88,11 +94,43 @@ function setup() {
     store,
     dialogOpen,
     navigate,
+    shellLoader,
     currentQuery: () => query,
   };
 }
 
 describe('OrdersPage refresh', () => {
+  it('shows and hides the shell top-line loader during list loading and manual refresh', async () => {
+    const { component, store, shellLoader } = setup();
+    store.resource.isLoading.set(true);
+
+    await vi.waitFor(() => {
+      expect(shellLoader.openTopLine).toHaveBeenCalledWith(
+        'console.orders.refreshing',
+        'console.orders.loading',
+      );
+    });
+
+    store.resource.isLoading.set(false);
+    await vi.waitFor(() => {
+      expect(shellLoader.closeTopLine).toHaveBeenCalled();
+    });
+
+    shellLoader.openTopLine.mockClear();
+    store.reloadAll.mockImplementation(() => {
+      store.resource.isLoading.set(true);
+    });
+    component.refreshOrders();
+
+    await vi.waitFor(() => {
+      expect(component.ghostLoading()).toBe(true);
+      expect(shellLoader.openTopLine).toHaveBeenCalledWith(
+        'console.orders.refreshing',
+        'console.orders.loading',
+      );
+    });
+  });
+
   it('reloads the active query without patching or resetting its filters', () => {
     const { component, store, currentQuery } = setup();
     component.switchTab('PAID');

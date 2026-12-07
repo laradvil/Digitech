@@ -14,6 +14,7 @@ import {
   ProductRepo,
 } from '@lib/console-data-access';
 import type { Order, Product, ProductCategory } from '@lib/shared-domain';
+import { ShellLoaderService } from '@lib/shared-ui';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -115,14 +116,23 @@ function setup(
   const categories = {
     listOrderable: vi.fn().mockResolvedValue(categoryList),
   };
+  const orderLoading = signal(false);
+  const shellLoader = {
+    openTopLine: vi.fn(),
+    closeTopLine: vi.fn(),
+  };
 
   TestBed.configureTestingModule({
     providers: [
       { provide: MatDialog, useValue: { open: dialogOpen } },
       { provide: Router, useValue: { navigate } },
-      { provide: OrderStore, useValue: { addItem } },
+      {
+        provide: OrderStore,
+        useValue: { addItem, isLoading: orderLoading.asReadonly() },
+      },
       { provide: ProductRepo, useValue: products },
       { provide: ProductCategoryRepo, useValue: categories },
+      { provide: ShellLoaderService, useValue: shellLoader },
       {
         provide: BreakpointService,
         useValue: { isMobile: signal(isMobile) },
@@ -155,6 +165,8 @@ function setup(
     products,
     categories,
     addItem,
+    orderLoading,
+    shellLoader,
   };
 }
 
@@ -170,6 +182,26 @@ async function loadResources(
 }
 
 describe('NewOrderPage', () => {
+  it('shows and hides only the shell top-line loader while orders are loading', async () => {
+    const { orderLoading, shellLoader } = setup();
+
+    shellLoader.closeTopLine.mockClear();
+    orderLoading.set(true);
+
+    await vi.waitFor(() => {
+      expect(shellLoader.openTopLine).toHaveBeenCalledWith(
+        'console.orders.refreshing',
+        'console.orders.loading',
+      );
+    });
+
+    orderLoading.set(false);
+
+    await vi.waitFor(() => {
+      expect(shellLoader.closeTopLine).toHaveBeenCalled();
+    });
+  });
+
   it('loads categories and filters orderable products by selected categories', async () => {
     const { component, products, categories } = setup(
       vi.fn().mockResolvedValue(pendingOrder),

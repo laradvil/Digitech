@@ -1,3 +1,19 @@
+<pos-shared-ui-shell-loader
+  mode="backdrop"
+  [visible]="loaders.backdropVisible()"
+  [title]="loaders.backdropTitle()"
+  [message]="loaders.backdropMessage()"
+/>
+
+<pos-shared-ui-shell-loader
+  mode="top-line"
+  [visible]="loaders.topLineVisible()"
+  [title]="loaders.topLineTitle()"
+  [message]="loaders.topLineMessage()"
+/>
+
+@let isLocked = lockState.isLocked;
+
 <pos-console-feature-shell-top-bar
   [attr.inert]="isLocked() ? '' : null"
   (drawerToggle)="sidenav().toggle()"
