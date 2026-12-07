@@ -1,4 +1,4 @@
-# Project Posisu Console Checklist
+# Project Posisu Console Checklist (DEV)
 
 ## Status and Scope
 
@@ -214,7 +214,10 @@ transition back to public authentication.
 
 The current mock user picker and manual shell lock establish the baseline.
 Sign-up, idle-timeout locking, same-session resume behavior, and personalized
-lock-screen widget settings are tracked in Phase 10.
+lock-screen widget settings are tracked in Phase 10. Phase 10 also covers
+ADMIN/OWNER user management and PIN sign-in with same-user lock-screen
+reauthentication; production identity-provider integration remains in Phases 11
+and 12.
 
 - [x] Model the public authentication and in-session lock as distinct states with explicit transitions and route behavior
 - [x] Add mock sign-in and sign-up flows to the public `/lock` route, including validation, errors, and navigation to the role-appropriate workspace
@@ -348,81 +351,105 @@ cancellation are initiated only from the pending/active Orders list.
 
 **Exit criteria:** cashiers can navigate from Orders to `/terminal/orders/new`, build and save an order as pending through Material controls, and return to the pending/active list. Payment and order cancellation are initiated only from that list; failures and payment cancellation leave the order pending, and successful payment produces a printable receipt without duplicate orders or payments.
 
-## Phase 10 — Settings Categories and Dynamic Access Management
+## Phase 10 — Settings, User Management, and Dynamic Access
 
-Replace the fixed role-to-capability map with provider-neutral, data-backed role/resource/action authorization. Keep implementation mock-first; production repositories and Firebase enforcement remain in Phases 11 and 12.
+Replace the fixed role-to-capability map with provider-neutral, data-backed role/resource/action authorization. Keep implementation mock-first; production repositories and Firebase enforcement remain in Later phases in [CHECKLIST-PROD](./CHECKLIST-PROD.md)
+
+Priority order: **P0** resolves policy and data-model blockers; **P1** establishes provider-neutral contracts and the mock authorization/authentication foundation; **P2** completes settings/admin/authentication UI and regression validation. Complete each subphase's dependency work before starting the next dependent subphase.
+
+### Phase 10A — Authorization policy and security boundaries (P0)
 
 - [x] Define category boundaries and access scope: General, UI/UX, and Widgets are personal; Access is workspace-wide and ADMIN/OWNER-only; Translation edits app catalogs and is ADMIN-only
 - [ ] Decide whether roles and assignments are global or workspace-scoped, which built-in roles are editable, and whether custom roles are supported
 - [ ] Define the supported resource/action catalog, grant precedence and deny-by-default behavior; decide which system rules cannot be overridden
 - [ ] Define safe access administration: who can grant/revoke roles and permissions, prevent self-escalation and loss of the last authorized administrator, and record access changes
+- [ ] Define ADMIN/OWNER user-management authority, supported account lifecycle actions, protected fields, and user-change audit requirements
 - [ ] Define widget eligibility as resource/action access; each user may select only eligible widgets, and widget preferences/data remain private to that user
 - [ ] Define behavior when a user loses widget access, including hiding the widget and preventing access to its data
+- [ ] Define Translation catalog scope, supported locales, edit/publish behavior, and required change history; keep catalog management ADMIN-only
+- [x] Confirm PIN sign-in for public authentication and same-user PIN reauthentication for in-session lock; keep sign-out separate
+- [ ] Define PIN enrollment, account identification, reset/recovery, retry/lockout, migration for existing mock users, and credential-storage requirements; never store raw PINs
+
+**Exit:** role, user-lifecycle, PIN, grant, widget, administrative-safety, translation, and non-overridable rules are explicit enough to shape schemas and repository boundaries.
+
+### Phase 10B — Domain schemas and migration design (P0)
+
 - [ ] Add validated shared-domain schemas and types for roles, resources, actions, grants, user-role assignments, and user-owned widget preferences
-- [ ] Define migration and seed behavior from the current `UserRole` enum, static capability map, mock users, and existing settings
+- [ ] Define validated user account status/profile and PIN credential metadata without storing raw PINs
+- [ ] Add validated schemas and types for editable translation catalog entries and changes
+- [ ] Define migration and seed behavior from the current `UserRole` enum, static capability map, mock users, existing settings, and users without PIN credentials
+
+**Depends on:** Phase 10A.
+
+**Exit:** validated data shapes and a deterministic migration/seed plan are approved before repository contracts or mock persistence are added.
+
+### Phase 10C — Provider-neutral repository contracts (P1)
+
 - [ ] Add provider-neutral repository contracts for access administration and per-user Settings/widget preferences
+- [ ] Add a provider-neutral user-management contract for the approved account lifecycle and role-assignment operations
+- [ ] Extend `AuthRepo` with PIN enrollment, verification, reset/recovery, and same-user lock-screen reauthentication contracts
+- [ ] Add a provider-neutral repository contract for reading and updating translation catalogs with ADMIN-only authorization
+
+**Depends on:** Phase 10B.
+
+**Exit:** contracts express the approved schemas, separate user-owned preferences from workspace authorization data, and distinguish public authentication from in-session reauthentication.
+
+### Phase 10D — Mock persistence and authorization enforcement (P1)
+
 - [ ] Implement mock repositories and persistence for role assignments, resource/action grants, and user-owned preferences
+- [ ] Implement mock translation catalog persistence with input validation and ADMIN actor revalidation
 - [ ] Replace static-only authorization checks with a shared evaluator consumed by `RoleAccessService`, `*posAccessFor`, route guards, navigation, stores, and repository boundaries
 - [ ] Enforce default-deny checks and actor revalidation in mock repositories; preserve cashier order assignment and image read/manage boundaries
-- [ ] Build the workspace Access category for authorized ADMIN/OWNER users to create/edit/archive supported roles, assign users, and configure grants over the resource/action catalog
+
+**Depends on:** Phase 10C.
+
+**Exit:** the mock implementation evaluates persisted grants at trusted boundaries and preserves existing object-level authorization invariants.
+
+### Phase 10E — Mock user lifecycle and PIN authentication (P1)
+
+- [ ] Implement mock user create, update, suspend/reactivate, and other lifecycle operations approved in Phase 10A; authorize ADMIN/OWNER actors and prevent self-escalation or last-admin removal
+- [ ] Implement mock PIN enrollment, verification, reset/recovery, retry limits, and lockout according to the approved policy; persist only protected credential material
+- [ ] Keep public PIN sign-in distinct from in-session PIN reauthentication; successful unlock resumes the same user and active session without signing out or switching accounts
+
+**Depends on:** Phases 10C–10D.
+
+**Exit:** mock repositories enforce user-management authority and PIN authentication policy independently of UI state.
+
+### Phase 10F — Personal Settings and widget controls (P1)
+
 - [x] Split Settings into General, UI/UX, Widgets, Access, and Translation categories with responsive, keyboard-accessible navigation
+- [x] Keep language and currency selection personal, available to every role, and under General
 - [ ] Persist General and UI/UX preferences per user and migrate existing appearance, density, accent, currency, route-transition, and smooth-scroll settings without cross-user leakage
 - [ ] Let users configure only their own eligible lock-screen widgets; enforce widget grants at both the UI and data-access boundary
-- [x] Keep language and currency selection personal, available to every role, and under General
+
+**Depends on:** Phase 10C for personal preference contracts; widget configuration also depends on Phase 10D's evaluator and grant enforcement.
+
+### Phase 10G — Workspace User and Access administration UI (P2)
+
+- [ ] Build the workspace Access category for authorized ADMIN/OWNER users to create/edit/archive supported roles, assign users, and configure grants over the resource/action catalog
+- [ ] Add ADMIN/OWNER user management for approved account lifecycle operations, role assignment, and permitted PIN setup/reset flows
+
+**Depends on:** Phases 10D–10E. The UI must not substitute for repository-level authorization or administrative safeguards.
+
+### Phase 10H — PIN sign-in and lock-screen experience (P2)
+
+- [ ] Add PIN sign-in to the public authentication flow with localized validation, safe failure states, and retry/lockout feedback
+- [ ] Require the active user's PIN to unlock an in-session lock; preserve that user's role and active workspace, and keep sign-out as a separate action
+- [ ] Integrate PIN reauthentication with manual and inactivity locks without changing the existing session-preserving lock behavior
+
+**Depends on:** Phase 10E for mock authentication contracts; coordinate with Phase 10G for approved enrollment and reset controls.
+
+### Phase 10I — ADMIN-only Translation editor (P2)
+
 - [ ] Build an ADMIN-only Translation editor for the current app's catalogs and enforce authorization at the trusted data boundary
-- [ ] Test role/grant evaluation, unauthorized and self-escalating changes, role migration, per-user preference isolation, widget grant/revocation, cashier ownership, image access, category navigation, and smooth-scroll preference behavior
 
-**Dependencies:** settle policy and scope decisions before schemas; finish schemas and repository contracts before the mock evaluator; complete the evaluator before Access UI and widget eligibility; then migrate settings and run integration/regression checks.
+**Depends on:** approved catalog scope, schema, repository contract, and mock persistence from Phases 10A–10D. Translation catalogs remain code-managed until this work is implemented.
 
-**Exit criteria:** the mock console evaluates persisted role/resource/action grants at trusted repository boundaries; authorized workspace admins can manage assignments and grants; every user can configure only their own permitted widgets and personal preferences; and current order-ownership and image-access rules remain enforced.
+### Phase 10J — Regression and exit validation (P2)
 
-## Phase 11 — Production Repository Integration
+- [ ] Test role/grant evaluation, ADMIN/OWNER user-management authorization, self-escalation and last-admin protections, migration, per-user preference isolation, widget grant/revocation, cashier ownership, image access, category navigation, ADMIN-only translation reads/updates, PIN enrollment/recovery/retry limits, public sign-in, session-preserving unlock, sign-out, and smooth-scroll preference behavior
 
-Complete all mock authentication, mock image, mock QRIS, and role-contract flows before replacing mock repositories.
+**Depends on:** run focused tests with each subphase; complete this regression pass after Phases 10D–10I.
 
-- [ ] Select the production repository architecture: Firebase first, HTTP adapter, or a hybrid
-- [ ] Add real authentication/session integration
-- [ ] Define a provider-neutral production authorization contract and enforce dynamic role/resource/action grants and cashier order ownership at the trusted server/API boundary; never rely on route guards or hidden controls
-- [ ] Define invitation/admin-controlled account provisioning; production users must not self-select or self-assign privileged roles
-- [ ] Preserve the confirmed distinction between personal Settings and workspace Access, per-user widget ownership, and image read versus management access
-- [ ] Implement real cancellation, retries, timeout, and typed failure mapping
-- [ ] Align server pagination, sorting, filtering, and total counts with shared contracts
-- [ ] Move persistence, fault injection, and seeded demo behavior behind mock-only configuration
-- [ ] Ensure production repositories satisfy mock and contract tests without component changes
+**Phase 10 exit criteria:** the mock console evaluates persisted role/resource/action grants at trusted repository boundaries; authorized ADMIN/OWNER users can manage workspace accounts, assignments, and grants; users can authenticate and unlock with PIN under the approved policy; ADMIN can manage current-app translation catalogs; every user can configure only their own permitted widgets and personal preferences; and current order-ownership and image-access rules remain enforced.
 
-**Exit criteria:** mock and production repositories satisfy the same data contracts, and production APIs enforce dynamic grants and the cashier order-assignment boundary server-side.
-
-## Phase 12 — Firebase Integration
-
-Firebase is intentionally the final integration milestone after the entire mock database, authentication, image, payment, and role flow is stable.
-
-- [ ] Configure Firebase Authentication, Firestore, and Firebase Storage
-- [ ] Map mock users to server-controlled Firebase identity/profile roles; prevent users from changing their own role or cashier-order assignment
-- [ ] Replace open mock sign-up with approved invitation/admin provisioning for production accounts
-- [ ] Implement Firestore repositories for users, orders, products, categories, payments, transactions, and receipts
-- [ ] Implement Firebase Storage image upload using canonical `imagePath`
-- [ ] Upload cropped/resized variants and clean up orphaned or superseded files
-- [ ] Apply server-managed role assignments and resource/action grants in both UI and Firebase security rules
-- [ ] Restrict cashier Order reads and writes to orders assigned to the authenticated cashier, including list queries, stats, filters, details, and bulk mutations
-- [ ] Restrict role/grant administration and workspace Settings to authorized ADMIN/OWNER identities
-- [ ] Separate Firebase Storage image reads from image management writes; enforce both with storage rules and file validation
-- [ ] Add image metadata and thumbnail/original variant records
-- [ ] Configure QRIS data/storage only where permitted by the selected payment provider
-- [ ] Add emulator and production-environment configuration
-- [ ] Verify real data persistence and image upload from the console
-
-**Exit criteria:** the active console can authenticate, authorize, read/write the real database, enforce cashier access only to assigned orders through Firebase rules, upload images under separate read/manage rules, and complete approved mock-compatible workflows.
-
-## Phase 13 — Receipt and Optional Feature Completion
-
-- [ ] Integrate the console receipt UI with paid orders and transaction/receipt records
-- [x] Print a receipt after successful payment completion
-- [ ] Add reopen, refund/cancel, and reprint behavior where the product contract supports it
-- [ ] Keep receipts locale-aware and accessible from order-detail workflows
-- [ ] Decide whether Dashboard should be activated
-- [ ] Decide whether Inventory should be activated
-- [x] Decide whether New Order should be activated
-- [ ] Decide whether User Profile should be activated
-- [ ] For each activated feature, add routes, domain contracts, repository support, UI coverage, and remove it from the out-of-scope list
-
-**Exit criteria:** receipt and explicitly approved optional features have complete routes and repository-backed workflows.
