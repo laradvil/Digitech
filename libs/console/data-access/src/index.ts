@@ -14,6 +14,7 @@ export * from './lib/repos/product-category.repo';
 export * from './lib/repos/product.repo';
 export * from './lib/repos/user-management.repo';
 export * from './lib/repos/user-preferences.repo';
+export * from './lib/repos/translation-catalog.repo';
 
 export * from './lib/mock-data';
 export * from './lib/store';

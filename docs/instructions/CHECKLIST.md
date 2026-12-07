@@ -465,6 +465,7 @@ Priority order: **P0** settles account, credential, and authorization policy; **
 
 ### Phase 10J — Mock Translation persistence and editor (P2)
 
+- [ ] Split bundled copy into `common`, `orders`, `products`, `categories`, `gallery`, `users`, `settings`, `access-admin`, and `shell` feature-area catalogs; migrate existing translation keys and localize the Users page's currently hard-coded copy
 - [ ] Implement mock workspace-scoped translation catalog override persistence with placeholder/schema validation, `TranslocoLoader` deep-merge over bundled JSON defaults, reset-to-default support, and ADMIN actor revalidation
 - [ ] Gate `Settings -> Translation` on `translations:manage` (replacing hardcoded `role === 'ADMIN'`) and build the ADMIN-only editor for the active workspace's catalogs while enforcing authorization at the trusted data boundary
 

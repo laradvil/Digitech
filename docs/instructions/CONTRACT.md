@@ -108,6 +108,7 @@
 - Personal Settings (`General`, `UI/UX`, `Widgets`, including `language`, `currency`, `inactivityTimeoutMinutes`, appearance, density, accents, route transitions, smooth scroll, and lockscreen toggles) are available to every role and isolated per `userId`.
 - When signed out (`currentUser() === null`), `/lock` uses fixed safe guest/device defaults and hides all user/workspace widgets.
 - Widgets (`activeOrders` and `shiftSummary`, using local calendar `Today` metrics scoped by `cashierId` or workspace-wide for `orders:filter-any-date` roles) are resource-gated, stay visible during an **in-session lock** when enabled and authorized, and immediately hide and block underlying data access if their grant is revoked.
+- Translation catalog overrides are identified by `(workspaceId, scope, locale)`. Only global `ADMIN` with `translations:manage` may manage drafts, publish, reset, or read change history. Runtime reads expose published overrides for the authenticated active workspace. Bundled catalogs remain the base; see [TRANSLATION-CATALOG](./TRANSLATION-CATALOG.md) for supported scopes/locales, validation, merge behavior, and history requirements.
 
 ## Design System
 
