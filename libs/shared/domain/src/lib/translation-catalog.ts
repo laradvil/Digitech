@@ -36,17 +36,25 @@ export type TranslationCatalogNode =
   | string
   | { readonly [key: string]: TranslationCatalogNode };
 
+const TranslationCatalogKeySchema = z
+  .string()
+  .min(1)
+  .refine(
+    (key) => key !== '__proto__' && key !== 'constructor' && key !== 'prototype',
+    { message: 'Unsafe translation key.' },
+  );
+
 /** Supports nested Transloco keys and plural/select branches whose leaves are strings. */
 export const TranslationCatalogNodeSchema: z.ZodType<TranslationCatalogNode> =
   z.lazy(() =>
     z.union([
       z.string(),
-      z.record(z.string(), TranslationCatalogNodeSchema),
+      z.record(TranslationCatalogKeySchema, TranslationCatalogNodeSchema),
     ]),
   );
 
 export const TranslationCatalogDataSchema = z.record(
-  z.string(),
+  TranslationCatalogKeySchema,
   TranslationCatalogNodeSchema,
 ).refine((catalog) => Object.keys(catalog).length > 0, {
   message: 'A translation catalog override must include at least one key.',
@@ -79,6 +87,13 @@ export const TranslationCatalogOverrideSchema = z
     publishedBy: IdSchema.nullable(),
   })
   .superRefine((catalog, context) => {
+    if (catalog.draft === null && catalog.published === null) {
+      context.addIssue({
+        code: 'custom',
+        message: 'A catalog override must have a draft or published value.',
+        path: ['draft'],
+      });
+    }
     if ((catalog.publishedAt === null) !== (catalog.publishedBy === null)) {
       context.addIssue({
         code: 'custom',
@@ -97,6 +112,20 @@ export const TranslationCatalogOverrideSchema = z
 export type TranslationCatalogOverride = z.infer<
   typeof TranslationCatalogOverrideSchema
 >;
+
+export type PublishedTranslationCatalogOverride = Pick<
+  TranslationCatalogOverride,
+  | 'id'
+  | 'workspaceId'
+  | 'scope'
+  | 'locale'
+  | 'published'
+  | 'revision'
+  | 'updatedAt'
+  | 'updatedBy'
+  | 'publishedAt'
+  | 'publishedBy'
+> & { readonly published: TranslationCatalogData };
 
 export const TranslationCatalogHistoryActionSchema = z.enum([
   'DRAFT_SAVED',

@@ -15,6 +15,8 @@ import { MatIcon } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
+import { provideTranslocoScope } from '@jsverse/transloco';
+import { LocalizationService } from '@lib/console-core';
 import {
   ProvisionedUserResult,
   UserManagementRepo,
@@ -37,6 +39,7 @@ export type UserFormDialogResult =
 @Component({
   selector: 'pos-console-feature-user-form-dialog',
   templateUrl: './user-form-dialog.html',
+  providers: [provideTranslocoScope('users')],
   imports: [
     DialogShell,
     MatButtonModule,
@@ -58,6 +61,7 @@ export class UserFormDialog {
     MatDialogRef<UserFormDialog, UserFormDialogResult>,
   );
   protected readonly data = inject<UserFormDialogData>(MAT_DIALOG_DATA);
+  protected readonly i18n = inject(LocalizationService);
 
   protected readonly saving = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
@@ -131,7 +135,7 @@ export class UserFormDialog {
       this.dialogRef.close({ kind: 'updated', user: updated });
     } catch (error) {
       this.errorMessage.set(
-        error instanceof Error ? error.message : 'Unable to save user.',
+        this.i18n.t('users.dialogs.saveFailed'),
       );
     } finally {
       this.saving.set(false);

@@ -1,8 +1,8 @@
 <pos-console-ui-dialog-shell
   tone="sange"
   iconName="badge"
-  headerTag="ROLE"
-  dialogTitle="Assign workspace role"
+  [headerTag]="i18n.t('users.dialogs.assignHeader')"
+  [dialogTitle]="i18n.t('users.dialogs.assignTitle')"
   [dialogSubtitle]="data.user.displayName + ' (@' + data.user.handle + ')'"
   (closeDialog)="close()"
 >
@@ -20,25 +20,25 @@
     }
 
     <mat-form-field appearance="outline">
-      <mat-label>Assigned role</mat-label>
+      <mat-label>{{ i18n.t('users.dialogs.assignedRole') }}</mat-label>
       <mat-select formControlName="roleId">
         @for (role of data.assignableRoles; track role.id) {
           <mat-option [value]="role.id">
             {{ role.name }}
             @if (role.isLocked) {
-              (Built-in)
+              ({{ i18n.t('users.dialogs.builtIn') }})
             }
           </mat-option>
         }
       </mat-select>
       <mat-hint>
-        Built-in roles are locked; workspaces must retain at least 1 active OWNER.
+        {{ i18n.t('users.dialogs.roleRule') }}
       </mat-hint>
     </mat-form-field>
 
     <div class="flex items-center justify-end gap-3 pt-2">
       <button type="button" matButton [disabled]="saving()" (click)="close()">
-        Cancel
+        {{ i18n.t('users.dialogs.cancel') }}
       </button>
       <button type="submit" matButton="filled" [disabled]="saving()">
         @if (saving()) {
@@ -46,7 +46,7 @@
         } @else {
           <mat-icon>check</mat-icon>
         }
-        <span>Assign Role</span>
+        <span>{{ i18n.t('users.dialogs.assign') }}</span>
       </button>
     </div>
   </form>

@@ -12,6 +12,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltip } from '@angular/material/tooltip';
+import { provideTranslocoScope } from '@jsverse/transloco';
 import { LocalizationService, NotificationService } from '@lib/console-core';
 import {
   AccessAuditRepo,
@@ -66,6 +67,7 @@ type StatusFilter = 'ALL' | UserStatus;
   selector: 'pos-console-feature-users',
   templateUrl: './users.page.html',
   styleUrl: './users.page.css',
+  providers: [provideTranslocoScope('users')],
   imports: [
     EmptyState,
     LoadingState,
@@ -213,7 +215,7 @@ export class UsersPage implements OnInit {
       this.error.set(
         error instanceof Error
           ? error.message
-          : 'Unable to load workspace users.',
+          : this.i18n.t('users.loadFailed'),
       );
     } finally {
       this.loading.set(false);
@@ -249,11 +251,11 @@ export class UsersPage implements OnInit {
   protected statusLabel(status: UserStatus): string {
     switch (status) {
       case 'ACTIVE':
-        return 'Active';
+        return this.i18n.t('users.status.active');
       case 'PENDING_ACTIVATION':
-        return 'Pending Activation';
+        return this.i18n.t('users.status.pending');
       case 'SUSPENDED':
-        return 'Suspended';
+        return this.i18n.t('users.status.suspended');
     }
   }
 
@@ -290,13 +292,17 @@ export class UsersPage implements OnInit {
 
     const result = await firstValueFrom(dialogRef.afterClosed());
     if (result?.kind === 'created') {
-      this.notify.success(`Created pending user @${result.provisioned.user.handle}.`);
+      this.notify.success(
+        this.i18n.t('users.messages.created', {
+          handle: result.provisioned.user.handle,
+        }),
+      );
       await this.loadDirectory();
       this.openActivationCodeModal({
         user: result.provisioned.user,
         activationCode: result.provisioned.activationCode,
         expiresAt: result.provisioned.activationProof.expiresAt,
-        reasonLabel: 'Account created — Activation code',
+        reasonLabel: this.i18n.t('users.reasons.created'),
       });
     }
   }
@@ -320,7 +326,11 @@ export class UsersPage implements OnInit {
 
     const result = await firstValueFrom(dialogRef.afterClosed());
     if (result?.kind === 'updated') {
-      this.notify.success(`Updated profile for @${result.user.handle}.`);
+      this.notify.success(
+        this.i18n.t('users.messages.profileUpdated', {
+          handle: result.user.handle,
+        }),
+      );
       await this.loadDirectory();
     }
   }
@@ -342,7 +352,9 @@ export class UsersPage implements OnInit {
 
     const assignment = await firstValueFrom(dialogRef.afterClosed());
     if (assignment) {
-      this.notify.success(`Updated role assignment for @${user.handle}.`);
+      this.notify.success(
+        this.i18n.t('users.messages.roleUpdated', { handle: user.handle }),
+      );
       await this.loadDirectory();
     }
   }
@@ -359,14 +371,10 @@ export class UsersPage implements OnInit {
         user,
         activationCode: issued.activationCode,
         expiresAt: issued.activationProof.expiresAt,
-        reasonLabel: 'Reissued activation code',
+        reasonLabel: this.i18n.t('users.reasons.reissued'),
       });
     } catch (error) {
-      this.notify.error(
-        error instanceof Error
-          ? error.message
-          : 'Unable to reissue activation code.',
-      );
+      this.notify.error(this.i18n.t('users.errors.reissueCode'));
     } finally {
       this.busyUserId.set(null);
     }
@@ -377,11 +385,10 @@ export class UsersPage implements OnInit {
       return;
     }
     const confirmed = await this.confirm({
-      title: 'Revoke activation code?',
+      title: this.i18n.t('users.confirmations.revokeTitle'),
       subtitle: `@${user.handle}`,
-      message:
-        'All unused activation codes for this pending user will immediately become invalid until reissued.',
-      confirmText: 'Revoke Code',
+      message: this.i18n.t('users.confirmations.revokeMessage'),
+      confirmText: this.i18n.t('users.confirmations.revokeConfirm'),
       tone: 'warning',
       telemetryCode: 'AUTH.REVOKE',
     });
@@ -390,14 +397,14 @@ export class UsersPage implements OnInit {
     this.busyUserId.set(user.id);
     try {
       await this.usersRepo.revokeActivationCode(user.id);
-      this.notify.info(`Revoked pending activation codes for @${user.handle}.`);
+      this.notify.info(
+        this.i18n.t('users.messages.activationCodeRevoked', {
+          handle: user.handle,
+        }),
+      );
       await this.loadDirectory();
     } catch (error) {
-      this.notify.error(
-        error instanceof Error
-          ? error.message
-          : 'Unable to revoke activation code.',
-      );
+      this.notify.error(this.i18n.t('users.errors.revokeCode'));
     } finally {
       this.busyUserId.set(null);
     }
@@ -406,11 +413,10 @@ export class UsersPage implements OnInit {
   async initiatePinReset(user: User): Promise<void> {
     if (!this.canManageTarget(user)) return;
     const confirmed = await this.confirm({
-      title: 'Initiate PIN reset?',
+      title: this.i18n.t('users.confirmations.pinResetTitle'),
       subtitle: `@${user.handle}`,
-      message:
-        'This clears the user’s existing PIN, moves the account to PENDING_ACTIVATION, invalidates active sessions, and generates a new single-use 24-hour activation code.',
-      confirmText: 'Reset PIN & Issue Code',
+      message: this.i18n.t('users.confirmations.pinResetMessage'),
+      confirmText: this.i18n.t('users.confirmations.pinResetConfirm'),
       tone: 'warning',
       telemetryCode: 'AUTH.PIN_RESET',
     });
@@ -424,12 +430,10 @@ export class UsersPage implements OnInit {
         user: { ...user, status: 'PENDING_ACTIVATION' },
         activationCode: issued.activationCode,
         expiresAt: issued.activationProof.expiresAt,
-        reasonLabel: 'PIN reset — New activation code',
+        reasonLabel: this.i18n.t('users.reasons.pinReset'),
       });
     } catch (error) {
-      this.notify.error(
-        error instanceof Error ? error.message : 'Unable to initiate PIN reset.',
-      );
+      this.notify.error(this.i18n.t('users.errors.pinReset'));
     } finally {
       this.busyUserId.set(null);
     }
@@ -439,12 +443,22 @@ export class UsersPage implements OnInit {
     if (this.isSelf(user) || !this.canManageTarget(user)) return;
     const suspending = user.status !== 'SUSPENDED';
     const confirmed = await this.confirm({
-      title: suspending ? 'Suspend user account?' : 'Reactivate user account?',
+      title: this.i18n.t(
+        suspending
+          ? 'users.confirmations.suspendTitle'
+          : 'users.confirmations.reactivateTitle',
+      ),
       subtitle: `@${user.handle}`,
-      message: suspending
-        ? 'Suspending blocks sign-in and invalidates active sessions while preserving existing PIN metadata.'
-        : 'Reactivating restores the account to ACTIVE (if a PIN is enrolled) or PENDING_ACTIVATION.',
-      confirmText: suspending ? 'Suspend' : 'Reactivate',
+      message: this.i18n.t(
+        suspending
+          ? 'users.confirmations.suspendMessage'
+          : 'users.confirmations.reactivateMessage',
+      ),
+      confirmText: this.i18n.t(
+        suspending
+          ? 'users.confirmations.suspendConfirm'
+          : 'users.confirmations.reactivateConfirm',
+      ),
       tone: suspending ? 'danger' : 'info',
       telemetryCode: suspending ? 'AUTH.SUSPEND' : 'AUTH.REACTIVATE',
     });
@@ -454,16 +468,18 @@ export class UsersPage implements OnInit {
     try {
       if (suspending) {
         await this.usersRepo.suspend(user.id);
-        this.notify.warning(`Suspended @${user.handle}.`);
+        this.notify.warning(
+          this.i18n.t('users.messages.suspended', { handle: user.handle }),
+        );
       } else {
         await this.usersRepo.reactivate(user.id);
-        this.notify.success(`Reactivated @${user.handle}.`);
+        this.notify.success(
+          this.i18n.t('users.messages.reactivated', { handle: user.handle }),
+        );
       }
       await this.loadDirectory();
     } catch (error) {
-      this.notify.error(
-        error instanceof Error ? error.message : 'Unable to update status.',
-      );
+      this.notify.error(this.i18n.t('users.errors.statusUpdate'));
     } finally {
       this.busyUserId.set(null);
     }

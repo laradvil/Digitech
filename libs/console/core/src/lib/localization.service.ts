@@ -44,6 +44,7 @@ export class LocalizationService {
   );
   readonly direction = computed(() => directionByLocale[this.locale()]);
   readonly currencyCode = signal<AppCurrencyCode>(getInitialCurrency());
+  readonly catalogRevision = signal(0);
 
   setLanguage(language: AppLanguage): void {
     this.transloco.setActiveLang(language);
@@ -52,6 +53,10 @@ export class LocalizationService {
 
   setCurrencyCode(currency: AppCurrencyCode): void {
     this.currencyCode.set(currency);
+  }
+
+  refreshCatalogs(): void {
+    this.catalogRevision.update((revision) => revision + 1);
   }
 
   formatCurrency(

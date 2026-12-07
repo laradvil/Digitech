@@ -1,8 +1,8 @@
 <div class="users-page gap-section flex flex-col">
   <pos-page-header
-    title="Users"
-    subtitle="Provision pending accounts, assign workspace roles, and manage PIN activation."
-    tag="ACCESS"
+    [title]="i18n.t('users.title')"
+    [subtitle]="i18n.t('users.subtitle')"
+    [tag]="i18n.t('users.tag')"
     tagTone="kaya"
     icon="group"
   >
@@ -14,7 +14,7 @@
         (click)="loadDirectory()"
       >
         <mat-icon>refresh</mat-icon>
-        <span>Refresh</span>
+        <span>{{ i18n.t('users.refresh') }}</span>
       </button>
       <button
         type="button"
@@ -23,7 +23,7 @@
         (click)="openCreateUser()"
       >
         <mat-icon>person_add</mat-icon>
-        <span>Create User</span>
+        <span>{{ i18n.t('users.createUser') }}</span>
       </button>
     </div>
   </pos-page-header>
@@ -31,21 +31,21 @@
   @let stats = summary();
   <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
     <div posCyberSurface="card" class="flex flex-col gap-1 p-4">
-      <span class="type-label text-on-surface-variant">Workspace Users</span>
+      <span class="type-label text-on-surface-variant">{{ i18n.t('users.workspaceUsers') }}</span>
       <span class="type-title font-mono">{{ stats.total }}</span>
     </div>
     <div posCyberSurface="card" class="flex flex-col gap-1 p-4">
-      <span class="type-label text-on-surface-variant">Active</span>
+      <span class="type-label text-on-surface-variant">{{ i18n.t('users.active') }}</span>
       <span class="type-title font-mono" posTone="yasha">{{ stats.active }}</span>
     </div>
     <div posCyberSurface="card" class="flex flex-col gap-1 p-4">
-      <span class="type-label text-on-surface-variant">Pending Activation</span>
+      <span class="type-label text-on-surface-variant">{{ i18n.t('users.pendingActivation') }}</span>
       <span class="type-title font-mono" posTone="radiance">
         {{ stats.pending }}
       </span>
     </div>
     <div posCyberSurface="card" class="flex flex-col gap-1 p-4">
-      <span class="type-label text-on-surface-variant">Suspended</span>
+      <span class="type-label text-on-surface-variant">{{ i18n.t('users.suspended') }}</span>
       <span class="type-title font-mono" posTone="dagon">
         {{ stats.suspended }}
       </span>
@@ -57,27 +57,27 @@
       <pos-console-ui-simple-search
         class="w-full lg:max-w-md"
         [(searchQuery)]="searchQuery"
-        placeholder="Search by handle, name, or email..."
+        [placeholder]="i18n.t('users.searchPlaceholder')"
       />
 
       <mat-button-toggle-group
         class="responsive-status-filter"
-        aria-label="Filter users by account status"
+        [attr.aria-label]="i18n.t('users.filterUsersLabel')"
         [value]="statusFilter()"
         (change)="statusFilter.set($event.value)"
       >
-        <mat-button-toggle value="ALL">All</mat-button-toggle>
-        <mat-button-toggle value="ACTIVE">Active</mat-button-toggle>
-        <mat-button-toggle value="PENDING_ACTIVATION">Pending</mat-button-toggle>
-        <mat-button-toggle value="SUSPENDED">Suspended</mat-button-toggle>
+        <mat-button-toggle value="ALL">{{ i18n.t('users.all') }}</mat-button-toggle>
+        <mat-button-toggle value="ACTIVE">{{ i18n.t('users.active') }}</mat-button-toggle>
+        <mat-button-toggle value="PENDING_ACTIVATION">{{ i18n.t('users.pending') }}</mat-button-toggle>
+        <mat-button-toggle value="SUSPENDED">{{ i18n.t('users.suspended') }}</mat-button-toggle>
       </mat-button-toggle-group>
     </div>
 
     @if (loading()) {
-      <pos-loading-state variant="rows" [count]="4" label="Loading users..." />
+      <pos-loading-state variant="rows" [count]="4" [label]="i18n.t('users.loading')" />
     } @else if (error(); as loadError) {
       <pos-empty-state
-        title="Unable to load users"
+        [title]="i18n.t('users.unableToLoad')"
         [description]="loadError"
         icon="error_outline"
         tone="dagon"
@@ -85,8 +85,8 @@
       />
     } @else if (filteredUsers().length === 0) {
       <pos-empty-state
-        title="No matching users"
-        description="Adjust your search or status filter, or create a new pending account."
+        [title]="i18n.t('users.noMatching')"
+        [description]="i18n.t('users.adjustSearch')"
         icon="group_off"
         tone="kaya"
         tag="EMPTY"
@@ -108,7 +108,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                   <h3 class="type-title truncate">{{ user.displayName }}</h3>
                   @if (self) {
-                    <pos-status-badge tone="kaya" label="YOU" size="sm" />
+                    <pos-status-badge tone="kaya" [label]="i18n.t('users.you')" size="sm" />
                   }
                 </div>
                 <p class="text-on-surface-variant font-mono text-xs">
@@ -136,7 +136,7 @@
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
               <span class="text-on-surface-variant font-mono text-xs">
-                Scope: {{ user.workspaceId ?? 'Global (Cross-Workspace)' }}
+                {{ i18n.t('users.scope', { workspace: user.workspaceId ?? i18n.t('users.globalScope') }) }}
               </span>
 
               <div class="flex flex-wrap items-center gap-1.5">
@@ -147,7 +147,7 @@
                   (click)="openEditUser(user)"
                 >
                   <mat-icon>edit</mat-icon>
-                  <span>Edit</span>
+                  <span>{{ i18n.t('users.edit') }}</span>
                 </button>
 
                 @if (user.status === 'PENDING_ACTIVATION') {
@@ -158,7 +158,7 @@
                     (click)="reissueActivationCode(user)"
                   >
                     <mat-icon>key</mat-icon>
-                    <span>Reissue Code</span>
+                    <span>{{ i18n.t('users.reissueCode') }}</span>
                   </button>
                 }
 
@@ -169,10 +169,10 @@
                   [disabled]="busy || !manageable"
                   [matTooltip]="
                     manageable
-                      ? 'Account & security actions'
-                      : 'Global ADMIN accounts require ADMIN authority'
+                      ? i18n.t('users.accountActions')
+                      : i18n.t('users.globalAdminTooltip')
                   "
-                  [attr.aria-label]="'More actions for ' + user.displayName"
+                  [attr.aria-label]="i18n.t('users.moreActions', { name: user.displayName })"
                 >
                   <mat-icon>more_vert</mat-icon>
                 </button>
@@ -185,7 +185,7 @@
                     (click)="openAssignRole(user)"
                   >
                     <mat-icon>badge</mat-icon>
-                    <span>Assign role</span>
+                    <span>{{ i18n.t('users.assignRole') }}</span>
                   </button>
 
                   @if (user.status === 'PENDING_ACTIVATION') {
@@ -196,7 +196,7 @@
                       (click)="revokeActivationCode(user)"
                     >
                       <mat-icon>link_off</mat-icon>
-                      <span>Revoke activation code</span>
+                      <span>{{ i18n.t('users.revokeActivationCode') }}</span>
                     </button>
                   } @else {
                     <button
@@ -206,7 +206,7 @@
                       (click)="initiatePinReset(user)"
                     >
                       <mat-icon>lock_reset</mat-icon>
-                      <span>Initiate PIN reset</span>
+                      <span>{{ i18n.t('users.initiatePinReset') }}</span>
                     </button>
                   }
 
@@ -222,8 +222,8 @@
                     <span>
                       {{
                         user.status === 'SUSPENDED'
-                          ? 'Reactivate account'
-                          : 'Suspend account'
+                          ? i18n.t('users.reactivateAccount')
+                          : i18n.t('users.suspendAccount')
                       }}
                     </span>
                   </button>
@@ -239,21 +239,21 @@
   <section posCyberSurface="card" class="flex flex-col gap-3 p-4">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
-        <h2 class="type-title">Access &amp; User Audit History</h2>
+        <h2 class="type-title">{{ i18n.t('users.auditTitle') }}</h2>
         <p class="type-body text-on-surface-variant text-sm">
-          Recent workspace provisioning, activation, PIN reset, and role changes.
+          {{ i18n.t('users.auditDescription') }}
         </p>
       </div>
       <pos-status-badge
         tone="kaya"
-        [label]="auditEvents().length + ' events'"
+        [label]="i18n.t('users.events', { count: auditEvents().length })"
         size="sm"
       />
     </div>
 
     @if (auditEvents().length === 0) {
       <p class="text-on-surface-variant text-sm">
-        No audit events recorded in this workspace yet.
+        {{ i18n.t('users.noAuditEvents') }}
       </p>
     } @else {
       <div class="flex flex-col gap-2">
@@ -268,7 +268,7 @@
                 <span class="text-sm font-medium">{{ event.summary }}</span>
               </div>
               <span class="text-on-surface-variant font-mono text-xs">
-                Actor: {{ event.actorId }} · Target: {{ event.targetId }}
+                {{ i18n.t('users.actorTarget', { actor: event.actorId, target: event.targetId }) }}
               </span>
             </div>
             <span class="text-on-surface-variant font-mono text-xs whitespace-nowrap">

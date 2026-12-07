@@ -399,16 +399,7 @@
       }
       @case ('translation') {
         @if (canEditTranslations()) {
-          <section posCyberSurface="card" class="gap-gap flex flex-col">
-            <div class="section-heading">
-              <h2 class="type-title">
-                {{ t('settings.categories.translation') }}
-              </h2>
-              <p class="type-body text-on-surface-variant">
-                {{ t('settings.translationEditorComingSoon') }}
-              </p>
-            </div>
-          </section>
+          <pos-console-settings-translation-catalog-editor />
         }
       }
       @case ('access') {

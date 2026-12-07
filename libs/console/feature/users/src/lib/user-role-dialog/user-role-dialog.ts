@@ -14,6 +14,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
+import { provideTranslocoScope } from '@jsverse/transloco';
+import { LocalizationService } from '@lib/console-core';
 import { UserManagementRepo } from '@lib/console-data-access';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
 import type {
@@ -33,6 +35,7 @@ export interface UserRoleDialogData {
 @Component({
   selector: 'pos-console-feature-user-role-dialog',
   templateUrl: './user-role-dialog.html',
+  providers: [provideTranslocoScope('users')],
   imports: [
     DialogShell,
     MatButtonModule,
@@ -53,6 +56,7 @@ export class UserRoleDialog {
     MatDialogRef<UserRoleDialog, UserRoleAssignment>,
   );
   protected readonly data = inject<UserRoleDialogData>(MAT_DIALOG_DATA);
+  protected readonly i18n = inject(LocalizationService);
 
   protected readonly saving = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
@@ -83,9 +87,7 @@ export class UserRoleDialog {
       });
       this.dialogRef.close(assignment);
     } catch (error) {
-      this.errorMessage.set(
-        error instanceof Error ? error.message : 'Unable to assign role.',
-      );
+      this.errorMessage.set(this.i18n.t('users.dialogs.assignFailed'));
     } finally {
       this.saving.set(false);
     }

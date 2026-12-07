@@ -1,12 +1,12 @@
 # Translation Catalog Policy
 
-**Status:** Phase 10I contract  
-**Audience:** Console developers and repository implementers  
+**Status:** Phase 10I contract and Phase 10J mock implementation
+**Audience:** Console developers and repository implementers
 **Scope:** Workspace translation overrides layered over bundled Transloco catalogs
 
-This policy defines the data boundary for translation catalog management. The
-editor and persisted mock implementation are Phase 10J work; until then,
-catalogs remain code-managed.
+This policy defines the data boundary for translation catalog management.
+Mock mode implements it with browser-local persistence; production persistence
+remains part of the production integration work.
 
 ## Catalog scope and locales
 
@@ -27,11 +27,11 @@ remain in `shell`. The closed scope set is:
 | `shell` | Navigation, authentication, and lockscreen |
 
 These are catalog-editor scopes, not necessarily Transloco runtime namespace
-names. Phase 10J will split the bundled root catalog into feature-area files,
-move existing keys into these scopes, and localize the currently hard-coded
-Users page copy. Until a scope has a bundled base catalog, it cannot be edited
-or published. Add future scopes to the shared schema only alongside their
-bundled defaults; arbitrary namespace creation is not supported.
+names. Bundled root copy is split into feature-area files, and the Users page
+uses its own English and Indonesian catalog. A scope must have a bundled base
+catalog before it can be edited or published. Add future scopes to the shared
+schema only alongside their bundled defaults; arbitrary namespace creation is
+not supported.
 
 Supported locales are `en` and `id`, matching the application's
 `availableLangs`. A locale addition requires a bundled catalog and an explicit
@@ -112,4 +112,6 @@ published runtime reads separately from ADMIN-only management reads and writes.
 - Provider-neutral repository API:
   `libs/console/data-access/src/lib/repos/translation-catalog.repo.ts`
 - Mock persistence, runtime merge integration, and editor:
-  Phase 10J
+  `libs/console/data-access/src/lib/mock-data/repos/mock-translation-catalog.repo.ts`,
+  `apps/console/src/app/console-transloco-loader.ts`, and
+  `libs/console/feature/settings/src/lib/translation-catalog-editor`

@@ -1,7 +1,7 @@
 <pos-console-ui-dialog-shell
   tone="radiance"
   iconName="key"
-  headerTag="ONE-TIME CODE"
+  [headerTag]="i18n.t('users.activation.header')"
   [dialogTitle]="data.reasonLabel"
   [dialogSubtitle]="data.user.displayName + ' (@' + data.user.handle + ')'"
   (closeDialog)="close()"
@@ -10,9 +10,13 @@
     <div posCyberSurface="panel" class="flex flex-col gap-2 p-4">
       <div class="flex items-center justify-between gap-2">
         <span class="type-label text-on-surface-variant">
-          Single-use 24-hour activation code
+          {{ i18n.t('users.activation.codeLabel') }}
         </span>
-        <pos-status-badge tone="radiance" label="SHOWN ONCE" size="sm" />
+        <pos-status-badge
+          tone="radiance"
+          [label]="i18n.t('users.activation.shownOnce')"
+          size="sm"
+        />
       </div>
 
       <div
@@ -30,24 +34,23 @@
           (click)="copyCode()"
         >
           <mat-icon>{{ copied() ? 'check' : 'content_copy' }}</mat-icon>
-          <span>{{ copied() ? 'Copied' : 'Copy' }}</span>
+          <span>{{ i18n.t(copied() ? 'users.activation.copied' : 'users.activation.copy') }}</span>
         </button>
       </div>
 
       <p class="type-body text-on-surface-variant text-xs">
-        Deliver this code directly to {{ data.user.email }}. Only a cryptographic
-        hash is stored, so this code cannot be displayed again after closing.
+        {{ i18n.t('users.activation.delivery', { email: data.user.email }) }}
       </p>
     </div>
 
     <div class="text-on-surface-variant flex flex-wrap items-center justify-between gap-2 text-xs">
-      <span>Account state: {{ data.user.status }}</span>
-      <span>Expires: {{ i18n.formatDate(data.expiresAt, 'medium') }}</span>
+      <span>{{ i18n.t('users.activation.accountState', { status: data.user.status }) }}</span>
+      <span>{{ i18n.t('users.activation.expires', { date: i18n.formatDate(data.expiresAt, 'medium') }) }}</span>
     </div>
 
     <div class="flex justify-end pt-2">
       <button type="button" matButton="filled" (click)="close()">
-        Done
+        {{ i18n.t('users.activation.done') }}
       </button>
     </div>
   </div>

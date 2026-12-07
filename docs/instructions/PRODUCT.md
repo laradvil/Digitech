@@ -158,7 +158,7 @@ Phase 10 will organize Settings into five categories:
 | UI/UX       | Personal appearance and interaction preferences, available to every user                              |
 | Widgets     | Per-user widget selection and layout, limited to widgets the user is authorized to access             |
 | Access      | Workspace role assignments and resource/action grants, limited to authorized ADMIN/OWNER users        |
-| Translation | Edit the current app's translation catalogs; ADMIN-only. The editor is planned and not yet available. |
+| Translation | Manage workspace-scoped app catalogs, including draft, publish, reset, and history; global ADMIN-only. Mock mode stores overrides in this browser. |
 
 ### Authorization
 

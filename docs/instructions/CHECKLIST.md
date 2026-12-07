@@ -457,19 +457,19 @@ Priority order: **P0** settles account, credential, and authorization policy; **
 
 ### Phase 10I — Translation catalog policy and contracts (P2)
 
-- [ ] Define workspace-scoped editable catalog scope, supported locales, runtime override/merge behavior over bundled `/i18n/*.json` files, interpolation placeholder (`{{...}}`) validation, edit/publish and reset-to-default behavior, and required change history; keep management ADMIN-only
-- [ ] Add validated schemas and types for workspace-scoped translation catalog overrides, metadata, and change history
-- [ ] Add a provider-neutral repository contract for reading/updating/resetting active-workspace catalogs and enforcing `translations:manage` (ADMIN-only) access
+- [x] Define workspace-scoped editable catalog scope, supported locales, runtime override/merge behavior over bundled `/i18n/*.json` files, interpolation placeholder (`{{...}}`) validation, edit/publish and reset-to-default behavior, and required change history; keep management ADMIN-only
+- [x] Add validated schemas and types for workspace-scoped translation catalog overrides, metadata, and change history
+- [x] Add a provider-neutral repository contract for reading/updating/resetting active-workspace catalogs and enforcing `translations:manage` (ADMIN-only) access
 
 **Depends on:** Phase 10A's authorization policy. Catalog work follows the initial user-onboarding workflow.
 
 ### Phase 10J — Mock Translation persistence and editor (P2)
 
-- [ ] Split bundled copy into `common`, `orders`, `products`, `categories`, `gallery`, `users`, `settings`, `access-admin`, and `shell` feature-area catalogs; migrate existing translation keys and localize the Users page's currently hard-coded copy
-- [ ] Implement mock workspace-scoped translation catalog override persistence with placeholder/schema validation, `TranslocoLoader` deep-merge over bundled JSON defaults, reset-to-default support, and ADMIN actor revalidation
-- [ ] Gate `Settings -> Translation` on `translations:manage` (replacing hardcoded `role === 'ADMIN'`) and build the ADMIN-only editor for the active workspace's catalogs while enforcing authorization at the trusted data boundary
+- [x] Split bundled copy into `common`, `orders`, `products`, `categories`, `gallery`, `users`, `settings`, `access-admin`, and `shell` feature-area catalogs; migrate existing translation keys and localize the Users page's currently hard-coded copy
+- [x] Implement mock workspace-scoped translation catalog override persistence with placeholder/schema validation, `TranslocoLoader` deep-merge over bundled JSON defaults, reset-to-default support, and ADMIN actor revalidation
+- [x] Gate `Settings -> Translation` on `translations:manage` (replacing hardcoded `role === 'ADMIN'`) and build the ADMIN-only editor for the active workspace's catalogs while enforcing authorization at the trusted data boundary
 
-**Depends on:** Phase 10I. Translation catalogs remain code-managed until this work is implemented.
+**Depends on:** Phase 10I. Mock-mode catalog management is implemented; production persistence remains deferred.
 
 ### Phase 10K — Regression and exit validation (P2)
 

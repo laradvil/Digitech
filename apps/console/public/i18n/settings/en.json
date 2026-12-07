@@ -87,5 +87,40 @@
     "cyber-slide": "Cyber Slide",
     "matrix-fade": "Matrix Fade",
     "holo-zoom": "Holo Zoom"
+  },
+  "translationCatalogEditor": {
+    "title": "Translation catalogs",
+    "description": "Edit, validate, publish, and restore translations for the active workspace.",
+    "editorTab": "Catalog editor",
+    "panelNavigationLabel": "Translation catalog panels",
+    "scope": "Catalog scope",
+    "locale": "Language",
+    "loading": "Loading catalog...",
+    "loadFailed": "Catalog data could not be loaded.",
+    "catalogJson": "Catalog JSON",
+    "validationHint": "Edit existing keys and preserve each bundled interpolation placeholder.",
+    "saveDraft": "Save draft",
+    "publish": "Publish",
+    "reset": "Reset to defaults",
+    "history": "Change history",
+    "noHistory": "No catalog changes recorded yet.",
+    "draftSaved": "Draft saved. It is not visible until published.",
+    "published": "Catalog published for this workspace.",
+    "resetConfirmTitle": "Reset this catalog?",
+    "resetConfirmMessage": "This removes its draft and published override and restores the bundled defaults for this workspace.",
+    "resetConfirm": "Reset catalog",
+    "cancel": "Cancel",
+    "invalidJson": "Enter a valid non-empty JSON object.",
+    "scopes": {
+      "common": "Common",
+      "orders": "Orders",
+      "products": "Products",
+      "categories": "Categories",
+      "gallery": "Image gallery",
+      "users": "Users",
+      "settings": "Settings",
+      "shell": "Shell",
+      "access-admin": "Access administration"
+    }
   }
 }

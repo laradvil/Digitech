@@ -17,7 +17,10 @@ import {
   RouterLinkActive,
   RouterOutlet,
 } from '@angular/router';
-import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import {
+  provideTranslocoScope,
+  TranslocoDirective,
+} from '@jsverse/transloco';
 import {
   BreakpointService,
   LocalizationService,
@@ -44,6 +47,7 @@ import { createShellLockState } from './shell-lock-state';
 import { ShellLockscreen } from './shell-lockscreen/shell-lockscreen';
 import { ShellTopBar } from './shell-top-bar/shell-top-bar';
 import { SmoothScroll } from './smooth-scroll';
+import { WorkspaceTranslationCatalogService } from './workspace-translation-catalog.service';
 
 interface NavItem {
   readonly path: string;
@@ -85,6 +89,9 @@ export class Shell {
   private readonly transitions = inject(RouteTransitionService);
   private readonly smoothScroll = inject(SmoothScrollPreferenceService);
   private readonly lockscreenPreferences = inject(LockScreenService);
+  private readonly workspaceCatalogs = inject(
+    WorkspaceTranslationCatalogService,
+  );
   readonly breakpoint = inject(BreakpointService);
   readonly loaders = inject(ShellLoaderService);
   private readonly router = inject(Router);
@@ -163,6 +170,14 @@ export class Shell {
       if (matched && !this.access.can(matched.capability)) {
         void this.router.navigateByUrl(this.access.landingRoute());
       }
+    });
+
+    effect(() => {
+      const userId = this.auth.currentUser()?.id ?? null;
+      const workspaceId = this.auth.activeWorkspaceId();
+      const language = this.i18n.language();
+      this.i18n.catalogRevision();
+      void this.workspaceCatalogs.refresh(userId, workspaceId, language);
     });
   }
 

@@ -33,6 +33,7 @@ import {
 } from '@lib/shared-ui';
 
 import { navigateToWorkspace } from './navigate-to-workspace';
+import { WorkspaceTranslationCatalogService } from '../workspace-translation-catalog.service';
 
 export const LOCKSCREEN_LOCATIONS = [
   { name: 'Kendari', latitude: -3.9985, longitude: 122.5129, color: '#00e5ff' },
@@ -82,6 +83,9 @@ export class ShellLockscreen {
   protected readonly auth = inject(AuthRepo);
   protected readonly access = inject(RoleAccessService);
   private readonly widgetRepo = inject(LockScreenWidgetRepo);
+  private readonly workspaceCatalogs = inject(
+    WorkspaceTranslationCatalogService,
+  );
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly identifier = signal('');
@@ -205,6 +209,14 @@ export class ShellLockscreen {
   private readonly cyberGlobe = viewChild(CyberGlobe);
 
   constructor() {
+    effect(() => {
+      const userId = this.auth.currentUser()?.id ?? null;
+      const workspaceId = this.auth.activeWorkspaceId();
+      const language = this.i18n.language();
+      this.i18n.catalogRevision();
+      void this.workspaceCatalogs.refresh(userId, workspaceId, language);
+    });
+
     effect(() => {
       const userId = this.auth.currentUser()?.id;
       const permissions = this.access.permissions();

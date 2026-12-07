@@ -87,5 +87,40 @@
     "cyber-slide": "Geser Cyber",
     "matrix-fade": "Pudar Matriks",
     "holo-zoom": "Zoom Hologram"
+  },
+  "translationCatalogEditor": {
+    "title": "Katalog terjemahan",
+    "description": "Edit, validasi, terbitkan, dan pulihkan terjemahan untuk workspace aktif.",
+    "editorTab": "Editor katalog",
+    "panelNavigationLabel": "Panel katalog terjemahan",
+    "scope": "Cakupan katalog",
+    "locale": "Bahasa",
+    "loading": "Memuat katalog...",
+    "loadFailed": "Data katalog tidak dapat dimuat.",
+    "catalogJson": "JSON katalog",
+    "validationHint": "Edit kunci yang sudah ada dan pertahankan placeholder interpolasi dari katalog dasar.",
+    "saveDraft": "Simpan draf",
+    "publish": "Terbitkan",
+    "reset": "Atur ulang ke default",
+    "history": "Riwayat perubahan",
+    "noHistory": "Belum ada perubahan katalog.",
+    "draftSaved": "Draf disimpan. Draf belum terlihat sampai diterbitkan.",
+    "published": "Katalog diterbitkan untuk workspace ini.",
+    "resetConfirmTitle": "Atur ulang katalog ini?",
+    "resetConfirmMessage": "Tindakan ini menghapus draf dan override terbitan lalu memulihkan default bawaan untuk workspace ini.",
+    "resetConfirm": "Atur ulang katalog",
+    "cancel": "Batal",
+    "invalidJson": "Masukkan objek JSON yang valid dan tidak kosong.",
+    "scopes": {
+      "common": "Umum",
+      "orders": "Pesanan",
+      "products": "Produk",
+      "categories": "Kategori",
+      "gallery": "Galeri gambar",
+      "users": "Pengguna",
+      "settings": "Pengaturan",
+      "shell": "Shell",
+      "access-admin": "Administrasi akses"
+    }
   }
 }

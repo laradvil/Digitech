@@ -1,18 +1,11 @@
 import { Routes } from '@angular/router';
-import { guestOnlyGuard, provideConsoleData } from '@lib/console-data-access';
+import { guestOnlyGuard } from '@lib/console-data-access';
 
 const fallbackRoute = 'terminal';
 
 export const routes: Routes = [
   {
     path: '',
-    providers: [
-      provideConsoleData({
-        mode: 'mock',
-        latencyMs: 250,
-        initialUserId: null,
-      }),
-    ],
     children: [
       {
         path: 'lock',

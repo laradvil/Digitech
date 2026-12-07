@@ -6,6 +6,7 @@ import {
   MatDialogRef,
 } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
+import { provideTranslocoScope } from '@jsverse/transloco';
 import { LocalizationService, NotificationService } from '@lib/console-core';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
 import type { ISODate, User } from '@lib/shared-domain';
@@ -21,6 +22,7 @@ export interface ActivationCodeDialogData {
 @Component({
   selector: 'pos-console-feature-activation-code-dialog',
   templateUrl: './activation-code-dialog.html',
+  providers: [provideTranslocoScope('users')],
   imports: [
     DialogShell,
     MatButtonModule,
@@ -43,9 +45,9 @@ export class ActivationCodeDialog {
         this.data.activationCode,
       );
       this.copied.set(true);
-      this.notify.success('Activation code copied to clipboard.');
+      this.notify.success(this.i18n.t('users.activation.copySuccess'));
     } catch {
-      this.notify.warning('Copy failed. Record the code manually before closing.');
+      this.notify.warning(this.i18n.t('users.activation.copyFailed'));
     }
   }
 

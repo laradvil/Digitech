@@ -37,6 +37,7 @@ import {
 } from '@lib/shared-ui';
 
 import { AccessAdministration } from './access-administration/access-administration';
+import { TranslationCatalogEditor } from './translation-catalog-editor/translation-catalog-editor';
 
 interface AccentRoleOption {
   readonly role: ThemeSeedRole;
@@ -115,6 +116,7 @@ const ACCENT_ROLE_OPTIONS: readonly AccentRoleOption[] = [
     SimpleTabs,
     StatusBadge,
     AccessAdministration,
+    TranslationCatalogEditor,
     TranslocoDirective,
   ],
 })

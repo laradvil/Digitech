@@ -1,11 +1,11 @@
 <pos-console-ui-dialog-shell
   tone="kaya"
   [iconName]="isCreate() ? 'person_add' : 'edit'"
-  [headerTag]="isCreate() ? 'PROVISION' : 'PROFILE'"
-  [dialogTitle]="isCreate() ? 'Create pending user' : 'Edit user profile'"
+  [headerTag]="i18n.t(isCreate() ? 'users.dialogs.provision' : 'users.dialogs.profile')"
+  [dialogTitle]="i18n.t(isCreate() ? 'users.dialogs.createTitle' : 'users.dialogs.editTitle')"
   [dialogSubtitle]="
     isCreate()
-      ? 'Creates a PENDING_ACTIVATION account and issues a 24h activation code.'
+      ? i18n.t('users.dialogs.createSubtitle')
       : '@' + (data.user?.handle ?? '')
   "
   (closeDialog)="close()"
@@ -25,82 +25,82 @@
 
     @if (isCreate()) {
       <mat-form-field appearance="outline">
-        <mat-label>Handle</mat-label>
+        <mat-label>{{ i18n.t('users.dialogs.handle') }}</mat-label>
         <input
           matInput
           formControlName="handle"
           autocomplete="off"
-          placeholder="e.g. shift-lead"
+          [placeholder]="i18n.t('users.dialogs.handlePlaceholder')"
         />
-        <mat-hint>2–32 lowercase characters</mat-hint>
+        <mat-hint>{{ i18n.t('users.dialogs.handleHint') }}</mat-hint>
         @if (form.controls.handle.hasError('required')) {
-          <mat-error>Handle is required.</mat-error>
+          <mat-error>{{ i18n.t('users.dialogs.handleRequired') }}</mat-error>
         } @else if (form.controls.handle.hasError('minlength')) {
-          <mat-error>Handle must be at least 2 characters.</mat-error>
+          <mat-error>{{ i18n.t('users.dialogs.handleLength') }}</mat-error>
         }
       </mat-form-field>
     }
 
     <mat-form-field appearance="outline">
-      <mat-label>Display name</mat-label>
+      <mat-label>{{ i18n.t('users.dialogs.displayName') }}</mat-label>
       <input
         matInput
         formControlName="displayName"
         autocomplete="off"
-        placeholder="e.g. Alex Mercer"
+        [placeholder]="i18n.t('users.dialogs.displayNamePlaceholder')"
       />
       @if (form.controls.displayName.hasError('required')) {
-        <mat-error>Display name is required.</mat-error>
+        <mat-error>{{ i18n.t('users.dialogs.displayNameRequired') }}</mat-error>
       } @else if (form.controls.displayName.hasError('minlength')) {
-        <mat-error>Display name must be at least 2 characters.</mat-error>
+        <mat-error>{{ i18n.t('users.dialogs.displayNameLength') }}</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline">
-      <mat-label>Email</mat-label>
+      <mat-label>{{ i18n.t('users.dialogs.email') }}</mat-label>
       <input
         matInput
         type="email"
         formControlName="email"
         autocomplete="off"
-        placeholder="name@workspace.local"
+        [placeholder]="i18n.t('users.dialogs.emailPlaceholder')"
       />
       @if (form.controls.email.hasError('required')) {
-        <mat-error>Email is required.</mat-error>
+        <mat-error>{{ i18n.t('users.dialogs.emailRequired') }}</mat-error>
       } @else if (form.controls.email.hasError('email')) {
-        <mat-error>Enter a valid email address.</mat-error>
+        <mat-error>{{ i18n.t('users.dialogs.emailInvalid') }}</mat-error>
       } @else if (form.controls.email.hasError('minlength')) {
-        <mat-error>Email must be at least 12 characters.</mat-error>
+        <mat-error>{{ i18n.t('users.dialogs.emailLength') }}</mat-error>
       }
     </mat-form-field>
 
     @if (isCreate()) {
       <mat-form-field appearance="outline">
-        <mat-label>Role</mat-label>
+        <mat-label>{{ i18n.t('users.dialogs.role') }}</mat-label>
         <mat-select formControlName="roleId">
           @for (role of data.assignableRoles; track role.id) {
             <mat-option [value]="role.id">
               {{ role.name }}
               @if (role.workspaceId === null) {
-                (Global)
+                ({{ i18n.t('users.dialogs.global') }})
               }
             </mat-option>
           }
         </mat-select>
-        <mat-hint>Only roles within your authority can be assigned.</mat-hint>
+        <mat-hint>{{ i18n.t('users.dialogs.roleHint') }}</mat-hint>
         @if (form.controls.roleId.hasError('required')) {
-          <mat-error>Role is required.</mat-error>
+          <mat-error>{{ i18n.t('users.dialogs.roleRequired') }}</mat-error>
         }
       </mat-form-field>
     }
 
     <mat-form-field appearance="outline">
-      <mat-label>Bio / Notes</mat-label>
+      <mat-label>{{ i18n.t('users.dialogs.bio') }}</mat-label>
       <textarea
         matInput
         rows="2"
         formControlName="bio"
-        placeholder="Optional shift or role notes"
+        [placeholder]="i18n.t('users.dialogs.bioPlaceholder')"
       ></textarea>
     </mat-form-field>
 
@@ -111,7 +111,7 @@
         [disabled]="saving()"
         (click)="close()"
       >
-        Cancel
+        {{ i18n.t('users.dialogs.cancel') }}
       </button>
       <button
         type="submit"
@@ -123,7 +123,7 @@
         } @else {
           <mat-icon>{{ isCreate() ? 'person_add' : 'save' }}</mat-icon>
         }
-        <span>{{ isCreate() ? 'Create & Issue Code' : 'Save Changes' }}</span>
+        <span>{{ i18n.t(isCreate() ? 'users.dialogs.createAndIssue' : 'users.dialogs.saveChanges') }}</span>
       </button>
     </div>
   </form>

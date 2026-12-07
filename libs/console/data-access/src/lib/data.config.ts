@@ -38,6 +38,7 @@ import {
   MockProductRepo,
   MockUserManagementRepo,
   MockUserPreferencesRepo,
+  MockTranslationCatalogRepo,
 } from './mock-data';
 import { AccessAuditRepo } from './repos/access-audit.repo';
 import { AccessControlRepo } from './repos/access-control.repo';
@@ -52,6 +53,7 @@ import { ProductCategoryRepo } from './repos/product-category.repo';
 import { ProductRepo } from './repos/product.repo';
 import { UserManagementRepo } from './repos/user-management.repo';
 import { UserPreferencesRepo } from './repos/user-preferences.repo';
+import { TranslationCatalogRepo } from './repos/translation-catalog.repo';
 import { RoleAccessService } from './role-access.service';
 
 export type ConsoleDataConfig = {
@@ -101,6 +103,7 @@ export function provideConsoleData(
         { provide: AccessControlRepo, useClass: MockAccessControlRepo },
         { provide: AccessAuditRepo, useClass: MockAccessAuditRepo },
         { provide: UserPreferencesRepo, useClass: MockUserPreferencesRepo },
+        { provide: TranslationCatalogRepo, useClass: MockTranslationCatalogRepo },
         { provide: ProductCategoryRepo, useClass: MockProductCategoryRepo },
         { provide: PresetRepo, useClass: MockPresetRepo },
         { provide: ImagePresetRepo, useClass: MockImagePresetRepo },

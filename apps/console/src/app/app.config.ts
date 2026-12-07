@@ -13,17 +13,18 @@ import {
   withViewTransitions,
 } from '@angular/router';
 import { provideTransloco } from '@jsverse/transloco';
+import { provideConsoleData } from '@lib/console-data-access';
 import {
-  getInitialLanguage,
-  TranslocoHttpLoader,
   RouteTransitionService,
+  getInitialLanguage,
 } from '@lib/console-core';
 
 import { routes } from './app.routes';
+import { ConsoleTranslocoLoader } from './console-transloco-loader';
 
 const provideTranslation = () =>
   provideTransloco({
-    loader: TranslocoHttpLoader,
+    loader: ConsoleTranslocoLoader,
     config: {
       availableLangs: ['en', 'id'],
       defaultLang: getInitialLanguage(),
@@ -46,6 +47,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(),
+    provideConsoleData({ mode: 'mock', latencyMs: 250, initialUserId: null }),
     provideMaterialIcons(),
     provideRouter(
       routes,

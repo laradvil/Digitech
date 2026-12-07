@@ -1,0 +1,91 @@
+<ng-container *transloco="let t">
+  <section posCyberSurface="card" class="gap-gap flex flex-col">
+    <div class="section-heading">
+      <h2 class="type-title">{{ t('settings.translationCatalogEditor.title') }}</h2>
+      <p class="type-body text-on-surface-variant">
+        {{ t('settings.translationCatalogEditor.description') }}
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <mat-form-field>
+        <mat-label>{{ t('settings.translationCatalogEditor.scope') }}</mat-label>
+        <mat-select [value]="scope()" (selectionChange)="scope.set($event.value)">
+          @for (option of scopeOptions(); track option.value) {
+            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t('settings.translationCatalogEditor.locale') }}</mat-label>
+        <mat-select [value]="locale()" (selectionChange)="locale.set($event.value)">
+          @for (language of localeOptions; track language) {
+            <mat-option [value]="language">{{ language.toUpperCase() }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="overflow-x-auto">
+      <pos-console-ui-simple-tabs
+        [options]="panelOptions()"
+        [active]="activePanel()"
+        (activeChange)="activePanel.set($event)"
+        [ariaLabel]="t('settings.translationCatalogEditor.panelNavigationLabel')"
+      />
+    </div>
+
+    @if (activePanel() === 'editor') {
+      @if (loading()) {
+        <div class="flex items-center gap-3" role="status">
+          <mat-spinner diameter="24" />
+          <span>{{ t('settings.translationCatalogEditor.loading') }}</span>
+        </div>
+      } @else {
+        @if (error()) {
+          <p class="text-error" role="alert">{{ error() }}</p>
+        }
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ t('settings.translationCatalogEditor.catalogJson') }}</mat-label>
+          <textarea
+            matInput
+            rows="18"
+            spellcheck="false"
+            [value]="draftJson()"
+            (input)="onDraftInput($any($event.target).value)"
+          ></textarea>
+          <mat-hint>{{ t('settings.translationCatalogEditor.validationHint') }}</mat-hint>
+        </mat-form-field>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" matButton="filled" [disabled]="saving()" (click)="saveDraft()">
+            <mat-icon>save</mat-icon>
+            {{ t('settings.translationCatalogEditor.saveDraft') }}
+          </button>
+          <button type="button" matButton="tonal" [disabled]="saving() || !hasDraft()" (click)="publish()">
+            <mat-icon>publish</mat-icon>
+            {{ t('settings.translationCatalogEditor.publish') }}
+          </button>
+          <button type="button" matButton="outlined" [disabled]="saving()" (click)="resetToDefault()">
+            <mat-icon>restart_alt</mat-icon>
+            {{ t('settings.translationCatalogEditor.reset') }}
+          </button>
+        </div>
+      }
+    } @else {
+      @if (history().length === 0) {
+        <p class="text-on-surface-variant">{{ t('settings.translationCatalogEditor.noHistory') }}</p>
+      } @else {
+        <ul class="flex flex-col gap-2">
+          @for (event of history(); track event.id) {
+            <li class="flex flex-wrap items-center justify-between gap-2">
+              <span>{{ event.summary }}</span>
+              <span class="text-on-surface-variant text-sm">
+                {{ event.actorId }} · {{ i18n.formatDate(event.timestamp, 'medium') }}
+              </span>
+            </li>
+          }
+        </ul>
+      }
+    }
+  </section>
+</ng-container>
