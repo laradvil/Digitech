@@ -15,12 +15,14 @@ import {
 import { provideTransloco } from '@jsverse/transloco';
 import { provideConsoleData } from '@lib/console-data-access';
 import {
+  DEV_LOCKSCREEN_QA_CONFIG,
   RouteTransitionService,
   getInitialLanguage,
 } from '@lib/console-core';
 
 import { routes } from './app.routes';
 import { ConsoleTranslocoLoader } from './console-transloco-loader';
+import { devLockscreenQaConfig } from './dev-lockscreen-qa.config';
 
 const provideTranslation = () =>
   provideTransloco({
@@ -45,6 +47,7 @@ const provideMaterialIcons = () => ({
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    { provide: DEV_LOCKSCREEN_QA_CONFIG, useValue: devLockscreenQaConfig },
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(),
     provideConsoleData({ mode: 'mock', latencyMs: 250, initialUserId: null }),

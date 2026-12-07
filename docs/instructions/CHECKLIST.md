@@ -4,7 +4,7 @@
 
 **Status:** Active baseline with an ordered future roadmap  
 **Scope:** `@app/console`, active `libs/console/*`, and active `libs/shared/*` dependencies  
-**Out of scope:** Landing app, landing libraries, and the Dashboard, Inventory, New Order, and User Profile placeholders unless explicitly activated
+**Out of scope:** Landing app, landing libraries, and Inventory, New Order, and User Profile placeholders. Dashboard analysis is activated for Phase 13 but is not yet a shipped route.
 
 The checklist is additive: completed items stay for auditability, and new work should be inserted into the earliest phase it affects rather than appended blindly.
 
@@ -364,7 +364,7 @@ Priority order: **P0** settles account, credential, and authorization policy; **
 - [x] Support custom workspace roles while locking built-in `ADMIN`, `OWNER`, and `CASHIER` roles (non-editable); custom roles can be adjusted/archived later
 - [x] Use a single-role-per-user assignment model (custom roles cover hybrid permission sets)
 - [x] Define user-account ownership scope: non-`ADMIN` accounts (`OWNER`, `CASHIER`, custom roles) are owned by a single workspace, while `ADMIN` accounts are global (cross-workspace)
-- [x] Resolve active `workspaceId` automatically to the default seeded workspace (`ws-default`) for global `ADMIN` (deferring workspace switching to Phase 11) and single-workspace ownership for workspace users, isolating `orders`, `products`, `categories`, `images`, `AccessAuditEvent`, and `Translation` overrides by `workspaceId`
+- [x] Resolve active `workspaceId` to the default seeded workspace (`ws-default`) for global `ADMIN`, support ADMIN workspace selection, and resolve single-workspace ownership for workspace users; define tenant isolation for workspace-owned records
 - [x] Define the closed `(resource, action)` catalog (`orders:read`, `orders:write`, `orders:filter-any-date`, `catalog:manage`, `images:read`, `images:manage`, `settings:access`, `users:manage`, `access:manage`, `translations:manage`, `widgets:active-orders:read`, `widgets:shift-summary:read`), allow-only grants with deny-by-default precedence, capability-driven landing route order (`orders:read` → `/terminal/orders`, else `catalog:manage` → `/terminal/products`, else `settings:access` → `/terminal/settings`), and non-overridable invariants (`cashierId` ownership, Today-only cashier filter, `ADMIN`-only translations, `ADMIN`/`OWNER`-only user/access management)
 - [x] Define ADMIN/OWNER user-management authority per workspace (`OWNER` cannot create or mutate global `ADMIN` accounts or grant permissions they lack), supported lifecycle actions, protected fields, `AccessAuditEvent` audit schema fields, per-workspace last-admin safeguard (at least 1 active `OWNER` per workspace), indirect self-escalation protections, and UI ownership (`Users` route vs. `Settings -> Access`)
 - [x] Define explicit account states: a user without a PIN credential is `PENDING_ACTIVATION`; a successfully activated account is `ACTIVE`; suspension (`SUSPENDED`) is a separate state and must not erase the user's PIN credential
@@ -473,33 +473,95 @@ Priority order: **P0** settles account, credential, and authorization policy; **
 
 ### Pre-Phase 10K — Workspace Menu and management (P2)
 
-- [ ] Add a **Workspaces** menu and management page available to global `ADMIN` accounts, with a workspace directory and create/update operations
-- [ ] Create a new workspace together with its initial `PENDING_ACTIVATION` `OWNER` invitation; persist both as one setup operation and keep the workspace in setup-pending state until the OWNER activates
-- [ ] Reveal a single-use, 24-hour activation code for the initial OWNER and let an ADMIN reissue it if it expires; mark the workspace ready after OWNER activation while preserving the active-OWNER invariant for ready workspaces
-- [ ] Let global `ADMIN` select the active workspace; re-evaluate permissions and refresh workspace-scoped data when the selection changes, without leaking state across workspaces
-- [ ] Provide a second workspace and representative workspace-owned users, roles, grants, orders, and translation overrides so isolation can be exercised in local verification
+- [x] Add a **Workspaces** menu and management page available to global `ADMIN` accounts, with a workspace directory and create/update operations
+- [x] Create a new workspace together with its initial `PENDING_ACTIVATION` `OWNER` invitation; persist both as one setup operation and keep the workspace in setup-pending state until the OWNER activates
+- [x] Reveal a single-use, 24-hour activation code for the initial OWNER and let an ADMIN reissue it if it expires; mark the workspace ready after OWNER activation while preserving the active-OWNER invariant for ready workspaces
+- [x] Let global `ADMIN` select the active workspace; re-evaluate permissions and refresh workspace-scoped data when the selection changes, without leaking state across workspaces
+- [x] Provide a second workspace and representative workspace-owned users, roles, grants, orders, and translation overrides so isolation can be exercised in local verification
 
 **Purpose:** Establish multi-workspace admin operation and test fixtures before Phase 10K's cross-workspace regression checks. Workspace owners remain limited to their own workspace.
 
 ### Phase 10K — Regression and exit validation (P2)
 
-- [ ] Test workspace isolation (cross-workspace role/grant/order/catalog/translation denial), global `ADMIN` access through the selected active workspace, and workspace-owned users restricted to their assigned workspace; test built-in role immutability (`ADMIN`, `OWNER`, `CASHIER`) vs. custom role creation/editing/archiving, single-role assignment, ADMIN/OWNER user-management authorization, privilege-subset boundaries, 24h activation-code expiry/reuse/one-time reveal, pending/active/suspended transitions (including seeded `ACTIVE`, `PENDING_ACTIVATION`, and `SUSPENDED` fixtures), live session invalidation on suspension/reset/membership loss, self-escalation and `>= 1` active `OWNER` per-workspace protections, `AccessAuditEvent` logging, async 6-digit PIN enrollment/recovery/5-attempt/5-minute cooldown, `handle`/`email` + PIN anti-enumeration sign-in, capability-driven default routing, session-preserving unlock, abandoned-lock sign-out with draft handling, in-session lock widget visibility vs. fixed guest defaults when signed out, immediate widget hiding/data blocking on grant revocation, dynamic role/grant evaluation, static-source removal, migration, per-user preference isolation (including personal `inactivityTimeoutMinutes`), cashier ownership, image access, category navigation, ADMIN-only translation reads/updates/validation/reset, and smooth-scroll preference behavior
+- [ ] Verify cross-workspace denial for Users, Roles/Grants/Assignments, Products, Categories, Images/ImageTags, Transactions/TransactionHistories, Orders, POS Icons, catalogs, and translations; verify global `ADMIN` access only through the selected workspace and workspace-owned users restricted to their assigned workspace.
+- [ ] Verify built-in role immutability (`ADMIN`, `OWNER`, `CASHIER`) vs. custom role CRUD, single-role assignment, ADMIN/OWNER user-management authorization, privilege-subset boundaries, activation-code expiry/reuse/one-time reveal, pending/active/suspended transitions, session invalidation, last-OWNER and self-escalation safeguards, and audit logging.
+- [ ] Verify exact 6-digit PIN enrollment/recovery, 5-attempt/5-minute cooldown, generic `handle`/`email` authentication failures, capability-driven routing, same-user session unlock, abandoned-lock sign-out and draft handling, widget visibility/revocation, safe guest defaults, and per-user preference isolation including inactivity timeout.
+- [ ] Verify cashier order ownership and Today filtering, image access/management boundaries, category navigation, translation authorization/validation/reset, workspace-scoped catalogs, and smooth-scroll behavior.
 
-**Depends on:** run focused tests with each subphase; complete this regression pass after Phases 10D–10J and the Pre-Phase 10K Workspace Menu work.
+**Depends on:** run focused tests with each subphase; complete this regression pass after Phases 10D–10J, Pre-Phase 10K, and Phase 11 workspace-isolation remediation.
 
 **Phase 10 exit criteria:** the mock console enforces workspace isolation, user lifecycle, activation, hashed PIN authentication, audit logging, and dynamic grants at trusted repository boundaries without parallel static policies; ADMIN/OWNER can create and manage workspace users through the Users menu; pending users activate only with valid proof and PIN enrollment; users can sign in and unlock only their own session; ADMIN/OWNER can manage workspace roles/grants; ADMIN can manage active-workspace translation overrides; every user can configure only their own permitted widgets and personal preferences; and current order-ownership and image-access rules remain enforced.
 
-## Phase 11 — Post-Phase-10 Polish, Documentation, and Extended Hardening (Later)
+## Phase 11 — Workspace-Owned Data Isolation Remediation (P0)
 
-Optional UX, developer-ergonomics, audit, and documentation improvements to execute after Phase 10 exit criteria pass and before or alongside production integration.
+Code review found that product and category records carry `workspaceId`, but
+several mock collection reads and mutations do not enforce it. Close this
+contract gap before adding more workspace-scoped reports or analytics.
 
-- [ ] Sync [PRODUCT.md](./PRODUCT.md) with active routes (`/terminal/orders/new`, `/terminal/image-gallery`, `/terminal/users`), updated `docs/instructions/*` links, workspace-scoped dynamic authorization architecture, and the five Settings categories
-- [ ] Add multi-workspace switcher / workspace management UI if multiple workspaces are exposed in the console beyond the default seeded workspace
-- [ ] Add an explicitly dev/config-gated quick-switch or seeded-PIN helper on `/lock` for local QA ergonomics without weakening non-dev/production authentication
-- [ ] Add per-user draft preservation or explicit recovery prompts for `/terminal/orders/new` when an abandoned locked terminal is signed out by another cashier
+- [ ] Require and validate `workspaceId` on persisted tenant records: Products, Categories, workspace Users, Roles, Grants, UserRoleAssignments, Images, ImageTags, Transactions, TransactionHistories, Orders, and POS Icons. Keep global ADMIN identities global and bind legacy default-workspace data to `ws-default`.
+- [ ] Scope all collection list, lookup/by-ID, stats, orderable-product/category, duplicate-name, and relationship checks to the actor's active workspace. Scope every create/update/patch/delete target likewise; global ADMIN data operations must use the selected workspace.
+- [ ] Reject cross-workspace references, including Product → Category, Image → ImageTag, Order → Product, Transaction/TransactionHistory → Order/Payment, and User → Role/Grant assignment.
+- [ ] Add Harbor fixtures for every applicable entity family and verify both allowed same-workspace operations and denied cross-workspace reads/writes at repository boundaries.
+
+**Depends on:** Phase 10A–10D contracts and workspace fixtures. Complete this
+remediation before Phase 12 or Phase 13; Phase 10K remains the developer-owned
+cross-workspace regression and exit pass.
+
+**Exit criteria:** every listed tenant entity and reference is isolated by
+`workspaceId` at schema, seed/migration, query, and mutation boundaries; global
+ADMIN access follows only the selected active workspace.
+
+## Phase 12 — Transaction History and Reports (P1)
+
+Add a workspace-scoped reporting page with a paginated transaction history.
+Make its access rules and aggregation boundaries provider-neutral and enforce
+them in the trusted data layer as well as the UI.
+
+- [ ] Define the report/history row contract over Orders, Payments, Transactions, and TransactionHistories so paid records are not double-counted and canceled orders remain identifiable; define report totals and clearly separate paid revenue from canceled amounts.
+- [ ] Add a closed `reports:read` permission (or an explicitly approved equivalent) and seed the built-in grant policy: CASHIER sees only their own cashier-assigned records; OWNER sees the full active workspace, including all cashiers; global ADMIN sees only the selected active workspace. Revalidate actor, workspace, and cashier scope at repository boundaries.
+- [ ] Add a dedicated `/terminal/reports` route/navigation destination for transaction history and report summaries; keep payment and cancellation mutation flows on the Orders page.
+- [ ] Provide date filters for a selected date, Today, This week, This month, and Last 12 months, using consistent local-calendar boundaries and time zone. OWNER and global ADMIN can use all ranges; CASHIER remains limited to Today and their own records under the existing policy.
+- [ ] Filter history by `CANCELED` and `PAID` (display the paid/completed state as **Completed / Paid**); exclude pending orders from the completed/canceled history unless an explicit later requirement adds them.
+- [ ] Add pagination with a default page size of 10 and exactly 10, 25, 50, and 100 as choices; preserve correct totals and reset/clamp the page when filters change.
+- [ ] Show loading, empty, error, and populated states with responsive, accessible, localized console patterns.
+- [ ] Verify date boundaries, status filtering, totals, pagination, workspace isolation, Owner/Cashier/Admin visibility, and denied cross-cashier access at repository and route boundaries.
+
+**Depends on:** Phase 11 workspace isolation and the existing Phase 10 authorization foundation.
+
+**Exit criteria:** authorized users see correct paginated, date-filtered completed and canceled history and trustworthy report totals for only their permitted workspace/cashier scope.
+
+## Phase 13 — Role-Aware Dashboard Analysis (P2)
+
+Activate `libs/console/feature/dashboard` as an analytics destination. Use the
+same workspace-scoped report definitions as Phase 12 so the dashboard and
+transaction reports agree.
+
+- [ ] Define the dashboard metrics, date-window behavior, local-calendar boundaries, and currency treatment before building charts or summary cards.
+- [ ] Add a `/terminal/dashboard` route and capability-filtered navigation, revalidating dashboard access and data scope in the repository/provider boundary.
+- [ ] CASHIER analytics must be limited to the signed-in cashier's own orders and performance. OWNER analytics must cover the entire active workspace and include comparable per-cashier performance. Global ADMIN analytics must follow the selected active workspace. Custom roles follow explicit grants and cannot bypass these data scopes.
+- [ ] Reuse Phase 12 report aggregations and date windows; show workspace totals and cashier comparisons only to authorized workspace-wide viewers.
+- [ ] Build a responsive, accessible, localized dashboard using shared console components, design tokens, and the required Steam Big Picture/cyberpunk visual system.
+- [ ] Verify cashier isolation, Owner workspace-wide and per-cashier analytics, ADMIN active-workspace switching, custom-role denial, date-window consistency, and empty/loading/error states.
+
+**Depends on:** Phase 11 workspace isolation and Phase 12 report definitions and aggregation contracts.
+
+**Exit criteria:** Cashiers see only their own analytics; Owners see whole-workspace performance including each cashier; global ADMIN sees the selected workspace; all totals match the corresponding Phase 12 reports.
+
+## Phase 14 — Optional UX, Documentation, and Extended Hardening (P3)
+
+Lower-priority development ergonomics and polish for the shipped Phase 10 and
+new reporting/dashboard workflows. These tasks follow the P0 isolation repair,
+P1 reports, and P2 dashboard work unless explicitly reprioritized.
+
+- [ ] Sync [PRODUCT.md](./PRODUCT.md) with active routes (`/terminal/orders/new`, `/terminal/image-gallery`, `/terminal/users`, `/terminal/workspaces`), instruction and guide links, workspace-scoped dynamic authorization architecture, and the five Settings categories (updated; awaiting local verification)
+- [x] Add multi-workspace selection and workspace management UI — delivered on `/terminal/workspaces` under Pre-Phase 10K
+- [ ] Add an explicitly dev/config-gated quick-switch or seeded-PIN helper on `/lock` for local QA ergonomics without weakening non-dev/production authentication (implemented with a production config replacement; awaiting local build, lint, and test results)
+- [ ] Verify the existing New Order **Keep draft / Discard draft** confirmation covers sign-out from an abandoned lock screen; it is already reached through the route leave guard, while durable per-user recovery remains an option if the prompt is insufficient (Phase 10K local verification remains open)
 - [ ] Enhance `Settings -> Access` with audit log filtering, JSON/CSV audit export, role cloning, and a pre-save grant-diff preview for destructive permission changes
 - [ ] Enhance `Users` onboarding with bulk user provisioning/import and QR-code activation-link rendering for cashier handhelds/tablets
 - [ ] Enhance `Settings -> Translation` with side-by-side `en`/`id` diffing, missing-key coverage checks, and JSON override import/export
 - [ ] Consolidate and close any remaining unchecked verification items from Phases 7, 8, and 9B in the shared E2E console suite
 
-**Exit criteria:** documentation reflects the shipped Phase 10 architecture, dev-only helpers are strictly isolated from production paths, and extended workspace/audit/translation/E2E polish items are resolved.
+**Exit criteria:** documentation reflects shipped behavior, dev-only helpers
+are isolated from production paths, and selected workspace/audit/translation/E2E
+polish items are resolved.

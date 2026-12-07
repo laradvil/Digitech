@@ -1,0 +1,178 @@
+<div class="workspace-page gap-section flex flex-col">
+  <pos-page-header
+    title="Workspaces"
+    subtitle="Provision client workspaces and control the active operating scope."
+    tag="MULTI-WORKSPACE CONTROL"
+    tagTone="kaya"
+    icon="domain"
+  >
+    <div posPageActions class="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        matButton="outlined"
+        [disabled]="loading()"
+        (click)="reload()"
+      >
+        <mat-icon>refresh</mat-icon>
+        Refresh directory
+      </button>
+      <button type="button" matButton="filled" (click)="createWorkspace()">
+        <mat-icon>add</mat-icon>
+        Create workspace
+      </button>
+    </div>
+    <div posPageStats class="flex flex-wrap items-center gap-2">
+      <pos-status-badge
+        tone="kaya"
+        [label]="workspaces().length + ' WORKSPACES'"
+      />
+      <pos-status-badge tone="yasha" [label]="readyCount() + ' READY'" />
+      <pos-status-badge tone="radiance" [label]="setupCount() + ' IN SETUP'" />
+    </div>
+  </pos-page-header>
+
+  <section class="workspace-metrics" aria-label="Workspace summary">
+    <article posCyberSurface="card" class="metric-card">
+      <span class="metric-label">Directory size</span>
+      <span class="metric-value font-mono">{{ workspaces().length }}</span>
+      <span class="metric-footnote">registered workspace nodes</span>
+    </article>
+    <article posCyberSurface="card" class="metric-card" posTone="yasha">
+      <span class="metric-label">Operational</span>
+      <span class="metric-value font-mono">{{ readyCount() }}</span>
+      <span class="metric-footnote">ready for owner access</span>
+    </article>
+    <article posCyberSurface="card" class="metric-card" posTone="radiance">
+      <span class="metric-label">Onboarding</span>
+      <span class="metric-value font-mono">{{ setupCount() }}</span>
+      <span class="metric-footnote">waiting for owner activation</span>
+    </article>
+  </section>
+
+  @if (feedback()) {
+    <div
+      class="feedback-strip"
+      posCyberSurface="panel"
+      posTone="kaya"
+      role="status"
+    >
+      <mat-icon>task_alt</mat-icon>
+      <span>{{ feedback() }}</span>
+    </div>
+  }
+
+  @if (error(); as loadError) {
+    <pos-empty-state
+      title="Workspace operation needs attention"
+      [description]="loadError"
+      icon="warning_amber"
+      tone="dagon"
+      tag="CONTROL PLANE"
+    />
+  }
+
+  <section posCyberSurface="card" class="directory-panel flex flex-col gap-4">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div class="section-heading">
+        <span class="directory-kicker">CLIENT REGISTRY / 01</span>
+        <h2 class="type-title">Workspace directory</h2>
+        <p class="type-body text-on-surface-variant">
+          Select the scope used by workspace-aware console features.
+        </p>
+      </div>
+      <pos-status-badge tone="sange" label="ADMIN CONTROL" icon="security" />
+    </div>
+
+    @if (loading()) {
+      <pos-loading-state
+        variant="cards"
+        [count]="3"
+        label="Loading workspace directory"
+      />
+    } @else if (workspaces().length === 0) {
+      <pos-empty-state
+        title="No workspaces registered"
+        description="Initialize a workspace and invite its first owner to get started."
+        icon="domain_disabled"
+        tone="kaya"
+        tag="EMPTY DIRECTORY"
+      />
+    } @else {
+      <div class="workspace-grid">
+        @for (workspace of workspaces(); track workspace.id) {
+          @let selected = auth.activeWorkspaceId() === workspace.id;
+          @let ready = workspace.status === 'READY';
+          <article
+            posCyberSurface="panel"
+            posTone="kaya"
+            [posBrackets]="selected"
+            [class.workspace-card--active]="selected"
+            class="workspace-card flex flex-col gap-4"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex min-w-0 items-center gap-3">
+                <span
+                  class="workspace-mark"
+                  posTone="kaya"
+                  posToneVariant="soft"
+                >
+                  <mat-icon>domain</mat-icon>
+                </span>
+                <div class="min-w-0">
+                  <h3 class="type-title truncate">{{ workspace.name }}</h3>
+                  <p class="workspace-id font-mono">{{ workspace.id }}</p>
+                </div>
+              </div>
+              <button
+                matIconButton
+                type="button"
+                [attr.aria-label]="'Edit ' + workspace.name"
+                matTooltip="Edit workspace"
+                (click)="editWorkspace(workspace)"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+            </div>
+
+            <div class="workspace-meta flex flex-wrap items-center gap-2">
+              <pos-status-badge
+                [tone]="ready ? 'yasha' : 'radiance'"
+                [label]="ready ? 'READY' : 'OWNER SETUP PENDING'"
+                [icon]="ready ? 'verified' : 'hourglass_top'"
+              />
+              <span class="workspace-slug font-mono"
+                >/{{ workspace.slug }}</span
+              >
+            </div>
+
+            <div
+              class="workspace-card__actions flex flex-wrap items-center gap-2"
+            >
+              <button
+                matButton="filled"
+                type="button"
+                [disabled]="selected"
+                (click)="select(workspace)"
+              >
+                <mat-icon>{{
+                  selected ? 'check_circle' : 'swap_horiz'
+                }}</mat-icon>
+                {{ selected ? 'Active workspace' : 'Switch workspace' }}
+              </button>
+              @if (!ready) {
+                <button
+                  matButton="outlined"
+                  type="button"
+                  (click)="reissue(workspace)"
+                >
+                  <mat-icon>key</mat-icon>
+                  Reissue OWNER code
+                </button>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</div>

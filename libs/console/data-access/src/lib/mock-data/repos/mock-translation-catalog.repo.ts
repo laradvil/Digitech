@@ -1,9 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import {
-  parseOrThrow,
-  RepositoryError,
-} from '@lib/shared-data-access';
+import { parseOrThrow, RepositoryError } from '@lib/shared-data-access';
 import {
   TranslationCatalogData,
   TranslationCatalogDataSchema,
@@ -31,6 +28,19 @@ import { TranslationCatalogRepo } from '../../repos/translation-catalog.repo';
 import { MockBase } from '../mock-base';
 
 const STORAGE_KEY = 'console.translationCatalogs.v1';
+const SECONDARY_WORKSPACE_TRANSLATION = TranslationCatalogOverrideSchema.parse({
+  id: 'trans-harbor-shell-en',
+  workspaceId: 'ws-harbor',
+  scope: 'shell',
+  locale: 'en',
+  draft: null,
+  published: { nav: { orders: 'Harbor Orders' } },
+  revision: 1,
+  updatedAt: '2026-01-20T00:00:00Z',
+  updatedBy: 'u-admin',
+  publishedAt: '2026-01-20T00:00:00Z',
+  publishedBy: 'u-admin',
+});
 
 interface TranslationCatalogState {
   readonly overrides: TranslationCatalogOverride[];
@@ -44,7 +54,9 @@ export class MockTranslationCatalogRepo
 {
   private readonly http = inject(HttpClient);
 
-  getPublishedOverrides(): Promise<readonly PublishedTranslationCatalogOverride[]> {
+  getPublishedOverrides(): Promise<
+    readonly PublishedTranslationCatalogOverride[]
+  > {
     const actorId = this.actor?.id ?? null;
     return this.respondInPromise(() => {
       const actor = this.requireCapturedActor(actorId);
@@ -87,7 +99,10 @@ export class MockTranslationCatalogRepo
   ): Promise<TranslationCatalogOverride | null> {
     const actorId = this.actor?.id ?? null;
     const validatedScope = parseOrThrow(TranslationCatalogScopeSchema, scope);
-    const validatedLocale = parseOrThrow(TranslationCatalogLocaleSchema, locale);
+    const validatedLocale = parseOrThrow(
+      TranslationCatalogLocaleSchema,
+      locale,
+    );
     return this.respondInPromise(() => {
       const { workspaceId } = this.requireCatalogAdmin(actorId);
       const entry = this.readState().overrides.find(
@@ -165,7 +180,10 @@ export class MockTranslationCatalogRepo
   ): Promise<TranslationCatalogOverride> {
     const actorId = this.actor?.id ?? null;
     const validatedScope = parseOrThrow(TranslationCatalogScopeSchema, scope);
-    const validatedLocale = parseOrThrow(TranslationCatalogLocaleSchema, locale);
+    const validatedLocale = parseOrThrow(
+      TranslationCatalogLocaleSchema,
+      locale,
+    );
     const bundled = await this.loadBundledCatalog(
       validatedScope,
       validatedLocale,
@@ -228,7 +246,10 @@ export class MockTranslationCatalogRepo
   ): Promise<void> {
     const actorId = this.actor?.id ?? null;
     const validatedScope = parseOrThrow(TranslationCatalogScopeSchema, scope);
-    const validatedLocale = parseOrThrow(TranslationCatalogLocaleSchema, locale);
+    const validatedLocale = parseOrThrow(
+      TranslationCatalogLocaleSchema,
+      locale,
+    );
     return this.respondInPromise(() => {
       const { actor, workspaceId } = this.requireCatalogAdmin(actorId);
       const state = this.readState();
@@ -284,7 +305,8 @@ export class MockTranslationCatalogRepo
           (event) =>
             event.workspaceId === workspaceId &&
             (!validatedQuery.scope || event.scope === validatedQuery.scope) &&
-            (!validatedQuery.locale || event.locale === validatedQuery.locale) &&
+            (!validatedQuery.locale ||
+              event.locale === validatedQuery.locale) &&
             (!validatedQuery.action || event.action === validatedQuery.action),
         ),
       );
@@ -323,10 +345,15 @@ export class MockTranslationCatalogRepo
     scope: TranslationCatalogScope,
     locale: TranslationCatalogLocale,
   ): Promise<TranslationCatalogData> {
-    const path =
-      ['common', 'orders', 'products', 'categories', 'gallery'].includes(scope)
-        ? `catalogs/${scope}`
-        : scope;
+    const path = [
+      'common',
+      'orders',
+      'products',
+      'categories',
+      'gallery',
+    ].includes(scope)
+      ? `catalogs/${scope}`
+      : scope;
     const response = await firstValueFrom(
       this.http.get<unknown>(`i18n/${path}/${locale}.json`),
     );
@@ -388,7 +415,9 @@ export class MockTranslationCatalogRepo
     const oldValues = flatten(before);
     const newValues = flatten(after);
     const paths = new Set([...oldValues.keys(), ...newValues.keys()]);
-    return [...paths].filter((path) => oldValues.get(path) !== newValues.get(path));
+    return [...paths].filter(
+      (path) => oldValues.get(path) !== newValues.get(path),
+    );
   }
 
   private nextRevision(
@@ -441,20 +470,39 @@ export class MockTranslationCatalogRepo
   private readState(): TranslationCatalogState {
     try {
       const raw = globalThis.localStorage?.getItem(STORAGE_KEY);
-      if (!raw) return { overrides: [], history: [] };
+      if (!raw) {
+        return { overrides: [SECONDARY_WORKSPACE_TRANSLATION], history: [] };
+      }
       const parsed: unknown = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object') {
         return { overrides: [], history: [] };
       }
       const value = parsed as Record<string, unknown>;
-      return {
-        overrides: TranslationCatalogOverrideSchema.array().parse(
-          value['overrides'] ?? [],
-        ),
-        history: TranslationCatalogHistoryEventSchema.array().parse(
-          value['history'] ?? [],
-        ),
-      };
+      const overrides = TranslationCatalogOverrideSchema.array().parse(
+        value['overrides'] ?? [],
+      );
+      const history = TranslationCatalogHistoryEventSchema.array().parse(
+        value['history'] ?? [],
+      );
+      const hasHarborReset = history.some(
+        (event) =>
+          event.workspaceId === SECONDARY_WORKSPACE_TRANSLATION.workspaceId &&
+          event.scope === SECONDARY_WORKSPACE_TRANSLATION.scope &&
+          event.locale === SECONDARY_WORKSPACE_TRANSLATION.locale &&
+          event.action === 'RESET_TO_DEFAULT',
+      );
+      if (
+        !hasHarborReset &&
+        !overrides.some(
+          (entry) =>
+            entry.workspaceId === SECONDARY_WORKSPACE_TRANSLATION.workspaceId &&
+            entry.scope === SECONDARY_WORKSPACE_TRANSLATION.scope &&
+            entry.locale === SECONDARY_WORKSPACE_TRANSLATION.locale,
+        )
+      ) {
+        overrides.push(SECONDARY_WORKSPACE_TRANSLATION);
+      }
+      return { overrides, history };
     } catch {
       return { overrides: [], history: [] };
     }

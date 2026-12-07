@@ -23,16 +23,24 @@ The console's mock database is configured without persistence by default. Users 
 
 Use these seeded accounts for local verification. Enter either the handle or email with the listed PIN on the lock screen.
 
-| State | Role | Handle | Email | Dev PIN |
-| --- | --- | --- | --- | --- |
-| Active | ADMIN | `archivistprime` | `archivistprime.6767@gmail.com` | `000000` |
-| Active | OWNER | `watchmankeeper` | `watchmankeeper.6767@gmail.com` | `111111` |
-| Active | CASHIER | `pulse-judge` | `pulsejudge.6767@gmail.com` | `123456` |
-| Active | CASHIER | `half-crab` | `halfcrab.6767@gmail.com` | `222222` |
-| Pending activation | CASHIER | `neon-rookie` | `neonrookie.6767@gmail.com` | No PIN yet; use activation code `ACTIVATE24` |
-| Suspended | CASHIER | `paused-shift` | `pausedshift.6767@gmail.com` | `333333` (sign-in is blocked while suspended) |
+| Workspace | State | Role | Handle | Email | Dev PIN |
+| --- | --- | --- | --- | --- | --- |
+| Default | Active | ADMIN | `archivistprime` | `archivistprime.6767@gmail.com` | `000000` |
+| Default | Active | OWNER | `watchmankeeper` | `watchmankeeper.6767@gmail.com` | `111111` |
+| Default | Active | CASHIER | `pulse-judge` | `pulsejudge.6767@gmail.com` | `123456` |
+| Default | Active | CASHIER | `half-crab` | `halfcrab.6767@gmail.com` | `222222` |
+| Default | Pending activation | CASHIER | `neon-rookie` | `neonrookie.6767@gmail.com` | No PIN yet; use activation code `ACTIVATE24` |
+| Default | Suspended | CASHIER | `paused-shift` | `pausedshift.6767@gmail.com` | `333333` (sign-in is blocked while suspended) |
+| Harbor Cafe | Active | OWNER | `harbor-owner` | — | `444444` |
+| Harbor Cafe | Active | CASHIER | `harbor-cashier` | — | `555555` |
+| Harbor Cafe | Active | Custom role | `harbor-manager` | — | `666666` |
 
 The pending fixture's activation code expires at the end of 2027-12-31 UTC. It can be consumed once. To repeat activation testing after consuming it, provision a new pending user from the Users page or restore the mock seed.
+
+The development `/lock` page also provides a **Development QA accounts** menu
+for the active fixtures above. Selecting one fills the normal sign-in fields;
+PIN verification and cooldown rules still apply. The buttons and seeded PINs
+are excluded from production builds.
 
 ## How to sign in
 

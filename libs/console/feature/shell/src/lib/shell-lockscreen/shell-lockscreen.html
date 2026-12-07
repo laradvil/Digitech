@@ -86,6 +86,33 @@
         >
           {{ t('shell.auth.activateAccount') }}
         </button>
+        @if (devQaAccounts().length) {
+          <button
+            type="button"
+            matButton="outlined"
+            [matMenuTriggerFor]="devQaMenu"
+            [disabled]="unlocking()"
+          >
+            {{ t('shell.auth.devQaAccounts') }}
+          </button>
+          <mat-menu #devQaMenu="matMenu">
+            <button mat-menu-item disabled>
+              {{ t('shell.auth.devQaAccountsDescription') }}
+            </button>
+            @for (account of devQaAccounts(); track account.identifier) {
+              <button
+                mat-menu-item
+                (click)="useDevQaAccount(account.identifier, account.pin)"
+              >
+                {{
+                  t('shell.auth.useDevQaAccount', {
+                    identifier: account.identifier,
+                  })
+                }}
+              </button>
+            }
+          </mat-menu>
+        }
       } @else {
         <mat-form-field
           appearance="outline"

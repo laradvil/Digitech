@@ -1,5 +1,13 @@
 # Project Posisu Development Contract
 
+## Mandatory Agent Gate (Fresh Sessions & Pre-Edit)
+
+- **Read first:** Before creating or modifying any files, read this entire contract.
+- **Pre-edit declaration:** Before writing implementation code, output a brief **Contract Compliance** note confirming:
+  1. All page and feature components use Tailwind CSS v4 utility classes as their primary styling mechanism.
+  2. Zero custom CSS class names are introduced for pages or features—custom class names are restricted strictly to reusable shared UI components/primitives (`libs/shared/ui` / `libs/console/ui`).
+  3. Any non-utility CSS is strictly scoped to genuine selectors, pseudo-elements, keyframe animations, or third-party/CDK/Material integration hooks that Tailwind utilities cannot express.
+
 ## Verification Ownership
 
 - Feature implementation does not include build, lint, or test execution.
@@ -16,28 +24,14 @@
 - Keep components focused, lazy where established by the feature architecture, and provider-neutral at repository boundaries.
 - Reuse existing feature, UI, domain, and data-access abstractions before introducing new ones.
 - Preserve mobile-first responsive behavior, keyboard navigation, visible focus, accessibility announcements, and reduced-motion support.
-- Angular Material is the binding default for interactive and focusable UI. Use Material for buttons, icon buttons, inputs, text areas, selects, checkboxes, toggles, radio controls, date pickers, menus, paginators, tabs, expansion panels, progress indicators, snackbars, and dialogs.
-- Native HTML controls may only be used for a specific browser primitive that Material cannot express cleanly, or as an implementation detail inside an existing Material control. Do not implement an equivalent standalone native control or substitute native controls for Material form-field infrastructure.
-- Use `matFormField`/`matInput` for text, number, search, and quantity fields; `mat-checkbox` for binary attestations and verification; `mat-select` or `mat-radio-button` for Material selection controls; and `matButton`/`matIconButton` for actions.
-- Keep Tailwind CSS for layout, spacing, typography, sizing, responsive behavior, and density utilities. Do not reproduce Material control styling with raw borders, shadows, focus rings, or custom native control states.
-- Dialog and overlay behavior must use Angular Material `MatDialog`; route pages must use Angular routing and must not be replaced with an ad-hoc overlay.
-
-### Angular Material Component Baseline
-
-- Every new or replaced interactive screen must declare and use the specific Material modules it needs in its standalone imports.
-- Material form fields must use stable labels and Angular signal forms or reactive forms for validation state.
-- Material checkboxes and radio controls must expose visible labels and remain keyboard operable.
-- Material date pickers, menus, paginator, tabs, and expansion panels must preserve their Material keyboard and screen-reader behavior.
-- Loading states must use `mat-progress-spinner`, `mat-progress-bar`, or established shared loading primitives instead of custom interactive controls.
-- Custom CSS may adjust geometry or overlay integration, but must not override control semantics or replace Material focus, hover, ripple, disabled, or validation behavior.
-- New Material controls must remain compatible with compact/loose density, visible focus, reduced motion, and the existing `--pos-*` and `--mat-sys-*` token system.
-
-### Tailwind CSS
-
-- Prefer Tailwind CSS v4 utilities for layout, spacing, sizing, typography, responsive behavior, and interaction states.
-- Use Tailwind-first styling, but keep component CSS only for selectors, pseudo-elements, animation, or integrations that utilities cannot express cleanly.
-- Do not construct class names through string interpolation.
-- Maintain loose (Steam Big Picture mode) and compact density compatibility.
+- Use Angular Material for interactive controls, form fields, menus, dialogs, overlays, navigation, and loading states. Every standalone screen must import the Material modules it uses. Keep Material labels, validation, keyboard behavior, screen-reader behavior, focus, hover, ripple, and disabled behavior intact.
+- Use `matFormField`/`matInput` for text, number, search, and quantity fields; `mat-checkbox` for binary attestations; `mat-select` or `mat-radio-button` for selection; and `matButton`/`matIconButton` for actions. Use `MatDialog` for dialogs and overlays; use Angular routes for pages.
+- Use signal forms or reactive forms for validation state. Loading states use Material progress indicators or established shared loading primitives.
+- Native controls are allowed only for browser primitives Material cannot express cleanly, or inside an existing Material control. Do not build standalone native equivalents.
+- **Tailwind-first styling rule:** Enforce Tailwind CSS v4 utility classes as the main styling mechanism across **all pages and features**. **Do not create custom class names for pages or features.** Custom class names are permitted **only** inside reusable shared UI components/primitives.
+- Keep component stylesheets minimal and restricted to genuine selectors, pseudo-elements, animations, or Material/CDK/library integration hooks that Tailwind utilities cannot express cleanly. Do not construct class names through string interpolation.
+- Never recreate Material control styling with raw borders, shadows, focus rings, or custom native states. Custom CSS may adjust geometry or overlay integration but must preserve Material semantics and behavior.
+- Maintain loose (Steam Big Picture mode) and compact density compatibility, visible focus, reduced motion, and the `--pos-*`/`--mat-sys-*` token system.
 
 ### TypeScript
 
@@ -60,10 +54,12 @@
 
 ### Workspace Scoping and Account Ownership
 
-- Roles, resource/action grants, and single-role user assignments are **workspace-scoped**.
+- Every tenant-owned record must carry a `workspaceId` and remain isolated to that workspace. This applies to products, categories, workspace users, roles, grants, user-role assignments, images, image tags, transactions, transaction histories, orders, and POS icons.
 - Non-`ADMIN` accounts (`OWNER`, `CASHIER`, and custom workspace roles) are owned by a single `workspaceId`. `ADMIN` accounts are **global** (cross-workspace) identities.
-- When a global `ADMIN` signs in, the console auto-selects the seeded default workspace (`ws-default`); multi-workspace switching is deferred to Phase 11. Single-workspace users resolve directly to their owning `workspaceId`.
-- `orders`, `products`, `categories`, `images`, `AccessAuditEvent`, and workspace `Translation` catalog overrides must isolate strictly by `workspaceId`.
+- When a global `ADMIN` signs in, the console auto-selects the seeded default workspace (`ws-default`); the ADMIN may select another workspace from the Workspaces page. Single-workspace users resolve directly to their owning `workspaceId`.
+- Repository/provider boundaries must scope every list, lookup, stats, orderable-item query, relationship check, and mutation by the actor's active `workspaceId`; persisting a `workspaceId` on a record alone does not provide isolation. Global `ADMIN` access to tenant data is limited to the selected active workspace.
+- Cross-record references must remain within one workspace (for example, product-to-category, image-to-tag, order-to-product, transaction-to-order/payment, and user-to-role assignment). Migrate legacy default-workspace records to `ws-default` before requiring `workspaceId`.
+- `AccessAuditEvent` and workspace `Translation` catalog overrides also isolate strictly by `workspaceId`.
 
 ### Role Model and Non-Overridable Invariants
 
@@ -112,12 +108,15 @@
 
 ## Design System
 
-- Use existing `--pos-*` and `--mat-sys-*` CSS tokens before introducing custom values.
-- Reuse semantic accent colors: `kaya`, `sange`, `yasha`, `radiance`, and `dagon`.
-- Reuse shared UI components and existing console UI primitives before creating new equivalents.
-- Reuse shared directives such as `PosToneDirective`, `PosCyberSurfaceDirective`, `PosInteractiveCardDirective`, and `PosCascadeItemDirective` for recurring design behavior.
-- Preserve the existing Steam Big Picture/cyberpunk terminal visual direction and do not scatter raw brand or status colors.
-- Keep custom CSS scoped and limited to genuinely specialized behavior.
+### Required before building or changing a screen
+
+- Inspect the closest existing console page and the relevant `libs/shared/ui` and `libs/console/ui` components. Follow their established composition and interaction patterns; extend or reuse them before creating another component.
+- Reuse shared primitives and directives for recurring treatments, including `PageHeader`, `EmptyState`, `LoadingState`, `StatusBadge`, `PosToneDirective`, `PosCyberSurfaceDirective`, `PosInteractiveCardDirective`, and `PosCascadeItemDirective` where they fit.
+- Build a deliberate visual hierarchy with Tailwind v4 utilities, existing spacing/surface/typography tokens, and established interaction patterns. A generic heading plus stock form fields/table/buttons is not a finished console screen.
+- Use existing `--pos-*` and `--mat-sys-*` tokens and semantic accent roles (`kaya`, `sange`, `yasha`, `radiance`, `dagon`) via Tailwind/tokens before adding values. Do not scatter raw brand/status colors or duplicate token values, and do not introduce custom class names on pages or features.
+- Preserve the Steam Big Picture and cyberpunk terminal direction: generous touch-friendly loose density, a compact workstation density, restrained token-based glow, and responsive layouts. Do not replace the established visual language with default browser styling or a generic admin template.
+- Before calling UI work complete, compare the screen with existing console pages at mobile/desktop widths and loose/compact density; revise it if it looks generic or disconnected from the console.
+- Keep custom CSS scoped strictly to reusable shared UI components or genuine selectors, pseudo-elements, animations, or integrations that utilities cannot express.
 
 ### Routed New Order Flow
 
@@ -139,99 +138,4 @@
 - On mobile, place the cart panel before product search and results so the cart is immediately available at the top of the page.
 - Keep order totals visible outside the expandable cart contents, and keep the Cancel and Save as Pending actions available near the top of the page.
 - Pair each quantity input with accessible Material decrement/increment buttons positioned side by side next to the field. Respect minimum quantity and current product stock when enabling or applying those controls.
-- Preserve the Steam Big Picture feel through generous touch targets and density-aware spacing, and the cyberpunk feel through shared semantic accents and restrained token-based glow. Do not introduce raw brand colors or unbounded glow effects.
-
-## Image Upload Contract
-
-### Configurable Image Editor
-
-Consumers may pass an `ImageEditorConfig` to the reusable image editor:
-
-- `acceptedFormats`: supported browser MIME types.
-- `maxSourceBytes`: maximum selected source size.
-- `maxUploadBytes`: maximum processed upload size.
-- `aspectPresets`: typed preset identifiers, labels, and width/height ratios.
-- `resizePresets`: optional exact export dimensions; selecting one updates the preview ratio and exported canvas size.
-- `output`: maximum output dimension, MIME format, and encoding quality.
-
-Use `DEFAULT_IMAGE_EDITOR_CONFIG` for the product/category baseline. Validate
-consumer configuration with `ImageEditorConfigSchema` before processing or
-uploading. The editor must keep crop preview and exported dimensions aligned.
-
-The crop preview is an accessible pointer and keyboard positioning surface:
-
-- Mouse and touch use pointer capture and direct drag-to-position behavior.
-- Arrow keys adjust horizontal and vertical position.
-- Shift + Arrow Key uses a larger keyboard step.
-- Home resets crop position; Reset Crop restores the baseline aspect and position.
-- Pointer and keyboard controls remain disabled while processing or uploading.
-
-Flip and mirror transforms are export transforms and are mirrored in the
-preview. Horizontal and vertical flips compose before encoding, and `Reset Crop`
-clears both transforms.
-
-The provider-neutral image upload flow uses `@lib/shared-domain` types.
-
-### ImageUploadProgress
-
-```ts
-export type ImageUploadProgress = {
-  stage: 'processing' | 'uploading' | 'complete';
-  progress: number;
-};
-```
-
-- `progress` is an integer between `0` and `100`.
-- `processing` represents client-side crop and resize work.
-- `uploading` represents repository upload work.
-- `complete` represents a successful upload at `100`.
-- `ImageUploadProgressSchema` validates progress events at the shared domain boundary.
-
-### ImageUploadOptions
-
-```ts
-export interface ImageUploadOptions {
-  signal?: AbortSignal;
-  onProgress?: (progress: ImageUploadProgress) => void;
-}
-```
-
-- `signal` cancels an in-progress upload when supported by the repository adapter.
-- `onProgress` receives staged, provider-neutral progress events.
-- Upload controls must allow cancel, retry after failure, and accessible processing/upload status.
-- Repository implementations must remain provider-neutral and must not expose browser-only behavior through the repository contract.
-
-### Image tags
-
-`ImageTag` is provider-neutral metadata with a stable ID, display name, and
-validated six-digit hex color. `ImageTagRepo` lists and creates tags and updates
-their colors; `ImagePresetRepo.updateTags()` assigns a set of existing tag IDs
-to an image. Implementations must enforce the same image-management
-authorization as image uploads and reject unknown tag IDs. Older persisted tags
-without a color receive the default tag color when restored. Tag IDs and colors
-belong to image metadata and must not affect `imagePath` or the Storage object
-key. A Firebase adapter can store tag metadata alongside image records in
-Firestore while keeping uploaded objects in Storage. Untagged legacy images
-remain valid, and existing mock folder records are migrated to tags when
-restoring the persisted mock database without changing their existing object
-paths.
-
-```ts
-abstract list(): Promise<ImageTag[]>;
-abstract create(input: ImageTagInput): Promise<ImageTag>;
-abstract updateColor(id: Id, input: ImageTagColorInput): Promise<ImageTag>;
-abstract updateTags(id: Id, input: ImagePresetTagsInput): Promise<ImagePreset>;
-```
-
-### ImageStorageRepo
-
-```ts
-abstract upload(
-  input: ImageUploadInput,
-  options?: ImageUploadOptions,
-): Promise<ImageAsset>;
-```
-
-- `upload()` validates `ImageUploadInput` at the provider boundary.
-- Adapters must support staged progress and abort behavior where applicable.
-- Existing `resolve()` and `remove()` contracts remain provider-neutral.
+- Apply the Design System rules above; keep touch targets generous and density-aware, with restrained token-based glow.

@@ -66,6 +66,11 @@ export class ItemsStore<T extends { id: Id }, Q extends Query> {
     this._resource.reload();
   }
 
+  clearAndReload(): void {
+    this._resource.set(undefined);
+    this._resource.reload();
+  }
+
   patchQuery(patchUpdate: Partial<Q> | ((v: Q) => Q)): void {
     const updateFn =
       typeof patchUpdate === 'function'

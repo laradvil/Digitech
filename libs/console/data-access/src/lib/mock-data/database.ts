@@ -64,6 +64,7 @@ import {
   RecordAccessAuditInputSchema,
   TransactionSchema,
   UserSchema,
+  WorkspaceSchema,
   parseQrisPayload,
 } from '@lib/shared-domain';
 import { ObjectUtil } from '@lib/shared-utils';
@@ -111,6 +112,30 @@ interface PersistedSnapshot {
     readonly accessAuditEvents?: AccessAuditEvent[];
     readonly userPreferences?: UserPreferences[];
   };
+}
+
+function mergeSeedRecords<T extends { readonly id: string }>(
+  persisted: readonly T[] | undefined,
+  seeds: readonly T[],
+): T[] {
+  return mergeSeedRecordsBy(persisted, seeds, (record) => record.id);
+}
+
+function mergeSeedRecordsBy<T>(
+  persisted: readonly T[] | undefined,
+  seeds: readonly T[],
+  getKey: (record: T) => string,
+): T[] {
+  const records = [...(persisted ?? [])];
+  const knownKeys = new Set(records.map(getKey));
+  for (const seed of seeds) {
+    const key = getKey(seed);
+    if (!knownKeys.has(key)) {
+      records.push(seed);
+      knownKeys.add(key);
+    }
+  }
+  return records;
 }
 
 export class MockDatabase {
@@ -520,23 +545,44 @@ export class MockDatabase {
 
   private hydrate(data: PersistedSnapshot['data'], seq: number): void {
     const fallbackSeed = ObjectUtil.copy(this.initialSeed);
-    this.workspaces = data.workspaces ?? fallbackSeed.workspaces;
-    this.accessRoles = data.accessRoles ?? fallbackSeed.accessRoles;
-    this.accessGrants = data.accessGrants ?? fallbackSeed.accessGrants;
-    this.userRoleAssignments =
-      data.userRoleAssignments ?? fallbackSeed.userRoleAssignments;
-    this.pinCredentials = data.pinCredentials ?? fallbackSeed.pinCredentials;
-    this.activationProofs =
-      data.activationProofs ?? fallbackSeed.activationProofs;
-    this.accessAuditEvents =
-      data.accessAuditEvents ?? fallbackSeed.accessAuditEvents;
+    this.workspaces = mergeSeedRecords(
+      data.workspaces,
+      fallbackSeed.workspaces,
+    ).map((workspace) => WorkspaceSchema.parse(workspace));
+    this.accessRoles = mergeSeedRecords(
+      data.accessRoles,
+      fallbackSeed.accessRoles,
+    );
+    this.accessGrants = mergeSeedRecords(
+      data.accessGrants,
+      fallbackSeed.accessGrants,
+    );
+    this.userRoleAssignments = mergeSeedRecords(
+      data.userRoleAssignments,
+      fallbackSeed.userRoleAssignments,
+    );
+    this.pinCredentials = mergeSeedRecordsBy(
+      data.pinCredentials,
+      fallbackSeed.pinCredentials,
+      (credential) => credential.userId,
+    );
+    this.activationProofs = mergeSeedRecords(
+      data.activationProofs,
+      fallbackSeed.activationProofs,
+    );
+    this.accessAuditEvents = mergeSeedRecords(
+      data.accessAuditEvents,
+      fallbackSeed.accessAuditEvents,
+    );
     this.userPreferences = data.userPreferences ?? [];
     this.payments = data.payments;
     this.transactions = data.transactions;
     this.receipts = data.receipts;
     this.transactionHistories = data.transactionHistories;
 
-    const migratedUsers = this.migrateLegacyUsers(data.users);
+    const migratedUsers = this.migrateLegacyUsers(
+      mergeSeedRecords(data.users, fallbackSeed.users),
+    );
     this.ctx = new MockStoreContext(
       migratedUsers,
       this.clock,
@@ -549,13 +595,16 @@ export class MockDatabase {
       }),
     );
     this.ordersCol = new MockOrdersCollection(
-      data.orders,
+      mergeSeedRecords(data.orders, fallbackSeed.orders),
       this.ctx,
       () => this.productsCol.items,
     );
-    this.productsCol = new MockProductsCollection(data.products, this.ctx);
+    this.productsCol = new MockProductsCollection(
+      mergeSeedRecords(data.products, fallbackSeed.products),
+      this.ctx,
+    );
     this.categoriesCol = new MockCategoriesCollection(
-      data.productCategories,
+      mergeSeedRecords(data.productCategories, fallbackSeed.productCategories),
       this.ctx,
     );
     const legacyFolders = data.imageFolders ?? [];
@@ -804,9 +853,7 @@ export class MockDatabase {
         role,
         status: entry.status ?? 'ACTIVE',
         workspaceId:
-          role === 'ADMIN'
-            ? null
-            : (entry.workspaceId ?? DEFAULT_WORKSPACE_ID),
+          role === 'ADMIN' ? null : (entry.workspaceId ?? DEFAULT_WORKSPACE_ID),
         avatarUrl: entry.avatarUrl ?? null,
         bio: entry.bio ?? null,
       });

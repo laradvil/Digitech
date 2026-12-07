@@ -11,11 +11,13 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
 import { Router } from '@angular/router';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import {
-  LocalizationService,
+  DEV_LOCKSCREEN_QA_CONFIG,
   LockScreenService,
+  LocalizationService,
   ThemeService,
 } from '@lib/console-core';
 import {
@@ -32,8 +34,8 @@ import {
   CyberGridBgConfig,
 } from '@lib/shared-ui';
 
-import { navigateToWorkspace } from './navigate-to-workspace';
 import { WorkspaceTranslationCatalogService } from '../workspace-translation-catalog.service';
+import { navigateToWorkspace } from './navigate-to-workspace';
 
 export const LOCKSCREEN_LOCATIONS = [
   { name: 'Kendari', latitude: -3.9985, longitude: 122.5129, color: '#00e5ff' },
@@ -73,6 +75,7 @@ export const LOCKSCREEN_LOCATIONS = [
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
+    MatMenuModule,
     TranslocoDirective,
   ],
 })
@@ -81,6 +84,7 @@ export class ShellLockscreen {
   protected readonly theme = inject(ThemeService);
   protected readonly lockscreenPrefs = inject(LockScreenService);
   protected readonly auth = inject(AuthRepo);
+  private readonly devLockscreenQa = inject(DEV_LOCKSCREEN_QA_CONFIG);
   protected readonly access = inject(RoleAccessService);
   private readonly widgetRepo = inject(LockScreenWidgetRepo);
   private readonly workspaceCatalogs = inject(
@@ -102,6 +106,13 @@ export class ShellLockscreen {
     activeOrders: [],
     todayShiftSummary: null,
   });
+  protected readonly devQaAccounts = computed(() =>
+    !this.auth.currentUser() &&
+    this.authMode() === 'sign-in' &&
+    this.devLockscreenQa.enabled
+      ? this.devLockscreenQa.accounts
+      : [],
+  );
   private widgetLoadVersion = 0;
   readonly unlockedDone = output<void>();
 
@@ -296,9 +307,11 @@ export class ShellLockscreen {
         throw new Error('Authentication did not provide an active user.');
       }
 
-      await this.cyberGlobe()?.playUnlockAnimation();
-      this.unlockFading.set(true);
-      await new Promise<void>((resolve) => setTimeout(resolve, 800));
+      const animated = await this.playUnlockAnimation();
+      if (animated) {
+        this.unlockFading.set(true);
+        await new Promise<void>((resolve) => setTimeout(resolve, 800));
+      }
 
       const route = resumingSession ? resumeRoute : this.access.landingRoute();
       await navigateToWorkspace(this.router, route);
@@ -335,10 +348,37 @@ export class ShellLockscreen {
     this.unlockWidgetsFading.set(true);
   }
 
+  private async playUnlockAnimation(): Promise<boolean> {
+    if (!this.lockscreenPrefs.showGlobe()) return false;
+
+    const animation = this.cyberGlobe()?.playUnlockAnimation();
+    if (!animation) return false;
+
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await Promise.race([
+        animation,
+        new Promise<void>((resolve) => {
+          timeout = setTimeout(resolve, 4_500);
+        }),
+      ]);
+      return true;
+    } finally {
+      if (timeout !== undefined) clearTimeout(timeout);
+    }
+  }
+
   protected changeAuthMode(mode: 'sign-in' | 'activate'): void {
     this.authMode.set(mode);
     this.unlockError.set(null);
     this.cooldownMessage.set(null);
+  }
+
+  protected useDevQaAccount(identifier: string, pin: string): void {
+    this.authMode.set('sign-in');
+    this.identifier.set(identifier);
+    this.pin.set(pin);
+    this.clearError();
   }
 
   protected clearError(): void {

@@ -1,0 +1,155 @@
+<pos-console-ui-dialog-shell
+  tone="kaya"
+  [iconName]="isCreate() ? 'add_business' : 'edit_location_alt'"
+  [headerTag]="isCreate() ? 'WORKSPACE / INITIALIZE' : 'WORKSPACE / PROFILE'"
+  [dialogTitle]="
+    isCreate() ? 'Initialize a client workspace' : 'Update workspace profile'
+  "
+  [dialogSubtitle]="dialogSubtitle()"
+  (closeDialog)="close()"
+>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="workspace-form">
+    @if (errorMessage(); as error) {
+      <div
+        posCyberSurface="panel"
+        posTone="dagon"
+        role="alert"
+        class="flex items-start gap-2 p-3 text-sm"
+      >
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <span>{{ error }}</span>
+      </div>
+    }
+
+    <section class="workspace-fields">
+      <mat-form-field appearance="outline">
+        <mat-label>Workspace name</mat-label>
+        <input
+          matInput
+          formControlName="name"
+          autocomplete="organization"
+          maxlength="64"
+          placeholder="Harbor Cafe"
+        />
+        <mat-hint>Shown throughout the client workspace.</mat-hint>
+        @if (form.controls.name.hasError('required')) {
+          <mat-error>Enter a workspace name.</mat-error>
+        } @else if (form.controls.name.hasError('minlength')) {
+          <mat-error>Use at least 2 characters.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Workspace slug</mat-label>
+        <input
+          matInput
+          formControlName="slug"
+          autocomplete="off"
+          autocapitalize="off"
+          maxlength="64"
+          placeholder="harbor-cafe"
+        />
+        <mat-hint>Unique short identifier for this workspace.</mat-hint>
+        @if (form.controls.slug.hasError('required')) {
+          <mat-error>Enter a workspace slug.</mat-error>
+        } @else if (form.controls.slug.hasError('pattern')) {
+          <mat-error>Use letters, numbers, and hyphens only.</mat-error>
+        } @else if (form.controls.slug.hasError('minlength')) {
+          <mat-error>Use at least 2 characters.</mat-error>
+        }
+      </mat-form-field>
+    </section>
+
+    @if (isCreate()) {
+      <div class="owner-invite" posCyberSurface="panel">
+        <span class="owner-invite__icon" posTone="yasha" posToneVariant="soft">
+          <mat-icon aria-hidden="true">verified_user</mat-icon>
+        </span>
+        <div>
+          <h3 class="type-title">Invite the initial OWNER</h3>
+          <p class="text-on-surface-variant text-sm">
+            Their account is created with this workspace. You’ll receive a
+            single-use activation code after setup.
+          </p>
+        </div>
+      </div>
+
+      <section class="workspace-fields">
+        <mat-form-field appearance="outline">
+          <mat-label>Owner handle</mat-label>
+          <input
+            matInput
+            formControlName="handle"
+            autocomplete="off"
+            autocapitalize="off"
+            maxlength="32"
+            placeholder="harbor-owner"
+          />
+          @if (form.controls.handle.hasError('required')) {
+            <mat-error>Enter the OWNER’s handle.</mat-error>
+          } @else if (form.controls.handle.hasError('minlength')) {
+            <mat-error>Use at least 2 characters.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Owner display name</mat-label>
+          <input
+            matInput
+            formControlName="displayName"
+            autocomplete="name"
+            maxlength="32"
+            placeholder="Harbor Owner"
+          />
+          @if (form.controls.displayName.hasError('required')) {
+            <mat-error>Enter the OWNER’s display name.</mat-error>
+          } @else if (form.controls.displayName.hasError('minlength')) {
+            <mat-error>Use at least 2 characters.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="owner-email-field">
+          <mat-label>Owner email</mat-label>
+          <input
+            matInput
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            placeholder="owner@example.com"
+          />
+          @if (form.controls.email.hasError('required')) {
+            <mat-error>Enter the OWNER’s email.</mat-error>
+          } @else if (form.controls.email.hasError('email')) {
+            <mat-error>Enter a valid email address.</mat-error>
+          }
+        </mat-form-field>
+      </section>
+    }
+
+    <div class="workspace-form__actions">
+      <button matButton type="button" [disabled]="saving()" (click)="close()">
+        Cancel
+      </button>
+      <button matButton="filled" type="submit" [disabled]="saving()">
+        @if (saving()) {
+          <mat-progress-spinner
+            mode="indeterminate"
+            diameter="18"
+            aria-label="Saving workspace"
+          />
+        } @else {
+          <mat-icon aria-hidden="true">
+            {{ isCreate() ? 'rocket_launch' : 'save' }}
+          </mat-icon>
+        }
+        {{
+          saving()
+            ? 'Saving…'
+            : isCreate()
+              ? 'Initialize workspace'
+              : 'Save profile'
+        }}
+      </button>
+    </div>
+  </form>
+</pos-console-ui-dialog-shell>

@@ -30,6 +30,12 @@
       },
       "configurations": {
         "production": {
+          "fileReplacements": [
+            {
+              "replace": "apps/console/src/app/dev-lockscreen-qa.config.ts",
+              "with": "apps/console/src/app/dev-lockscreen-qa.config.prod.ts"
+            }
+          ],
           "budgets": [
             {
               "type": "initial",

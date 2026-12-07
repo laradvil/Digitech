@@ -15,7 +15,9 @@ const PBKDF2_ITERATIONS = 100_000;
  * Raw PINs are intentionally excluded from persisted credential records:
  * dev PINs for local verification are documented in mock seed fixtures only
  * (`u-admin`: 000000, `u-owner-1`: 111111, `u-cashier-1`: 123456,
- * `u-cashier-2`: 222222, `u-cashier-suspended`: 333333).
+ * `u-cashier-2`: 222222, `u-cashier-suspended`: 333333; Harbor fixtures:
+ * `u-owner-harbor`: 444444, `u-cashier-harbor`: 555555,
+ * `u-manager-harbor`: 666666).
  */
 export const pinCredentials: PinCredentialMetadata[] =
   PinCredentialMetadataSchema.array().parse([

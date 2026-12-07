@@ -9,11 +9,18 @@
 
 This document describes what exists now. Future implementation work, deferred items, and expanding checklists are tracked in [CHECKLIST.md](./CHECKLIST.md). It is not a landing-page, marketing, or workspace-wide implementation specification.
 
+For the instruction map and contributor workflows, see
+[docs/instructions/README.md](./README.md) and the
+[development guides](./guides/README.md). Workspace setup and translation
+catalog procedures are documented in the
+[Workspace Onboarding Guide](./guides/WORKSPACE-ONBOARDING.md) and
+[Translation Catalog Guide](./guides/TRANSLATION-CATALOGS.md).
+
 ### Planning Rules
 
 - Out-of-scope projects remain excluded unless a future task explicitly expands the console surface.
 - Future console work must preserve mobile-first behavior, loose/compact density, semantic accents, localization, mock-backend parity, and the active console route structure.
-- English remains the default implementation language. New copy must be localization-ready, while existing translation JSON files remain untouched until a dedicated localization migration is approved.
+- English remains the default implementation language. Add new localized UI copy to the matching English and Indonesian feature catalogs.
 - Full workspace builds and workspace-wide lint/typecheck runs remain local-developer verification work. Planning entries must record targeted console validation rather than assume automated agent verification.
 
 ## Product Summary
@@ -23,6 +30,9 @@ Project Posisu is an Angular POS and retail-operations console presented as a cy
 - an order queue and order-status workflow;
 - a product catalog with grid and compact table views;
 - product-category management;
+- routed new-order creation, image gallery, and workspace user administration;
+- global ADMIN workspace management and selection;
+- workspace-scoped roles, grants, audit history, and translation catalogs;
 - application appearance, locale, currency, density, accent, and route-transition settings;
 - an authentication-aware application shell and lock screen;
 - mock data and in-browser persistence for local development.
@@ -33,19 +43,28 @@ This document describes the current implementation and the active dependency sco
 
 ## Active Product Surface
 
-The application exposes two top-level route groups:
+The application exposes a public lock/sign-in route and the authenticated
+terminal route group:
 
-| Route                          | Purpose                                                                   | Main implementation                       |
-| ------------------------------ | ------------------------------------------------------------------------- | ----------------------------------------- |
-| `/terminal`                    | Primary POS console                                                       | `apps/console/src/app/terminal.routes.ts` |
-| `/terminal/orders`             | Order queue, filtering, pagination, status changes, and order details     | `libs/console/feature/orders`             |
-| `/terminal/products`           | Product catalog, filtering, grid/table layouts, and product editing       | `libs/console/feature/products`           |
-| `/terminal/product-categories` | Category browsing and category create/edit/delete workflows               | `libs/console/feature/product-categories` |
-| `/terminal/settings`           | Theme, density, accents, language, currency, lock screen, and transitions | `libs/console/feature/settings`           |
+| Route                          | Purpose                                                                                  | Main implementation                       |
+| ------------------------------ | ---------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `/lock`                        | PIN sign-in, activation, and in-session unlock                                            | `libs/console/feature/shell`              |
+| `/terminal`                    | Authenticated POS console shell                                                          | `apps/console/src/app/terminal.routes.ts` |
+| `/terminal/orders`             | Workspace-scoped order queue, filters, status changes, and details                        | `libs/console/feature/orders`             |
+| `/terminal/orders/new`         | Routed cashier workflow for creating a pending order                                      | `libs/console/feature/orders`             |
+| `/terminal/products`           | Workspace-scoped product catalog and editing                                             | `libs/console/feature/products`           |
+| `/terminal/product-categories` | Workspace-scoped category browsing and create/edit/delete                                | `libs/console/feature/product-categories` |
+| `/terminal/image-gallery`      | Image gallery management                                                                 | `libs/console/feature/image-gallery`      |
+| `/terminal/users`              | Workspace user lifecycle and role assignment                                             | `libs/console/feature/users`              |
+| `/terminal/workspaces`         | Global ADMIN workspace directory, setup, editing, and active-workspace selection         | `libs/console/feature/shell`              |
+| `/terminal/settings`           | Personal preferences, widgets, access administration, and translation catalogs            | `libs/console/feature/settings`           |
 
 The terminal route redirects `/terminal` to `/terminal/orders`. An unknown route in `apps/console/src/app/app.routes.ts` redirects to `/terminal`.
 
-The shell navigation contains Orders, Products, Product Categories, and Settings. Its Home entry is currently a navigation key for `/terminal/home`; that route is not defined in the current terminal children, so only the four implemented terminal destinations are active destinations.
+The shell navigation is capability-filtered. It exposes Orders, Products,
+Product Categories, Image Gallery, Users, Settings, and (for global ADMIN)
+Workspaces as authorized. Workspace selection lives on the Workspaces page;
+changing it re-evaluates access and refreshes workspace-scoped data.
 
 ## Application Composition
 
@@ -73,7 +92,10 @@ The terminal shell owns console providers and state. It provides the mock data l
 - `ProductCategoriesStore`;
 - `ProductStore`.
 
-Mock data is configured with 250 ms latency and the owner seed user `u-owner-1`.
+Mock data is configured with 250 ms latency and starts signed out
+(`initialUserId: null`); local users authenticate through `/lock`.
+The development build exposes seeded QA sign-in shortcuts on `/lock`; the
+production build replaces that configuration with a disabled, empty list.
 
 ## Feature Architecture
 
@@ -87,7 +109,9 @@ Mock data is configured with 250 ms latency and the owner seed user `u-owner-1`.
 - route outlet;
 - smooth scrolling;
 - authentication awareness;
-- lock-screen presentation.
+- PIN lock-screen presentation and same-user reauthentication;
+- active-workspace change handling, including scoped data refresh and catalog
+  reloads.
 
 The shell uses `BreakpointService` to align navigation behavior and layout with Tailwind breakpoints.
 
@@ -111,6 +135,10 @@ create, pay, or cancel their assigned orders.
 The page is composed of a toolbar, grid, table, and order-detail dialog. Query
 data is held in `OrderStore` and delegated to `OrderRepo`/the mock database.
 
+Order creation is a separate routed page at `/terminal/orders/new`. It saves a
+pending order and returns to the active Orders list; payment and cancellation
+remain on that list. Route-leave and abandoned-lock flows guard unsaved drafts.
+
 ### Products
 
 `libs/console/feature/products` manages the product catalog:
@@ -133,13 +161,15 @@ The product detail dialog coordinates product, category, preset, confirmation, a
 - icon, color, and image selection;
 - delete confirmation and notification feedback.
 
-**Responsive editor requirement:** On mobile and tablet widths below `lg` (1024px), category create/edit should open in a dialog so the category list remains the primary view. At desktop widths (`lg` and above), retain the persistent inspector side panel. The dialog must support create and edit states, preserve existing form validation and save behavior, and handle close/cancel accessibly.
+On mobile and tablet widths below `lg` (1024px), category create/edit opens in a
+dialog so the category list remains the primary view. At desktop widths (`lg`
+and above), the editor uses the persistent inspector side panel.
 
 ### Settings
 
 `libs/console/feature/settings` is the appearance and localization control center. It exposes:
 
-- settings access for CASHIER, ADMIN, and OWNER users;
+- permission-guarded settings access, with personal categories available to all authorized users;
 - light, dark, and system theme modes;
 - loose and compact layout density;
 - four accent presets plus role-specific custom colors;
@@ -150,48 +180,46 @@ The product detail dialog coordinates product, category, preset, confirmation, a
 - lock-screen controls.
 
 Current personal preferences remain available to every role. Language and currency selection belongs to General.
-Phase 10 will organize Settings into five categories:
+Settings is organized into five categories:
 
 | Category    | Scope and access                                                                                      |
 | ----------- | ----------------------------------------------------------------------------------------------------- |
 | General     | Personal preferences, including language and currency, available to every user                        |
 | UI/UX       | Personal appearance and interaction preferences, available to every user                              |
 | Widgets     | Per-user widget selection and layout, limited to widgets the user is authorized to access             |
-| Access      | Workspace role assignments and resource/action grants, limited to authorized ADMIN/OWNER users        |
+| Access      | Workspace custom roles, resource/action grants, and access audit history for authorized administrators |
 | Translation | Manage workspace-scoped app catalogs, including draft, publish, reset, and history; global ADMIN-only. Mock mode stores overrides in this browser. |
 
-### Authorization
+General, UI/UX, and Widgets preferences are stored per user. The active
+workspace scopes role/access data, widget eligibility, and translation
+overrides. When signed out, `/lock` uses fixed guest/device defaults and hides
+user/workspace widgets.
 
-The shipped mock implementation uses the closed `UserRoleSchema` enum and a
-static capability map. Phase 10 replaces this baseline with dynamic role,
-resource, action, grant, and user-assignment data. The matrix below is the
-initial grant baseline to migrate, not an immutable limitation on workspace
-configuration.
+### Identity, Workspaces, and Authorization
 
-| Capability               | CASHIER                   | ADMIN          | OWNER          |
-| ------------------------ | ------------------------- | -------------- | -------------- |
-| `orders.read`            | Yes; assigned orders only | Yes; read-only | Yes; read-only |
-| `orders.write`           | Yes                       | No             | No             |
-| `orders.filter.any-date` | No                        | Yes            | Yes            |
-| `images.read`            | Yes                       | Yes            | Yes            |
-| `catalog.manage`         | No                        | Yes            | Yes            |
-| `images.manage`          | No                        | Yes            | Yes            |
-| `settings.access`        | Yes                       | Yes            | Yes            |
+The mock console uses workspace-scoped roles, allow-only grants over the
+validated resource/action catalog, and one workspace role assignment per
+workspace user. Built-in ADMIN, OWNER, and CASHIER roles are locked; custom
+workspace roles can be managed within the actor's privilege boundary.
+`RoleAccessService`, `*posAccessFor`, navigation, and route guards consume the
+shared workspace-aware evaluator. Mock repositories independently revalidate
+the actor, active workspace, and grants at their trusted data boundary.
 
-`RoleAccessService` and the `*posAccessFor` structural directive currently
-expose this policy to Angular templates, for example
-`*posAccessFor="'orders.write'"`. Phase 10 will make these UI helpers consume a
-shared dynamic evaluator. Route guards and repository boundaries must continue
-to enforce authorization independently; UI visibility does not replace
-backend authorization.
-ADMIN and OWNER can view and filter all orders, including reporting, but only
-CASHIER can create, pay, or cancel orders; cashier access is scoped to their
-assigned orders and Today.
-The `orders.read` and `orders.write` capabilities do not grant cashiers access
-to other cashiers' orders; each order operation must also enforce the
-`cashierId` assignment.
-All roles can read/resolve image assets used by authorized features, while
-only ADMIN and OWNER can manage the image gallery and upload or remove assets.
+ADMIN accounts are global and default to `ws-default`; workspace users belong
+to one workspace. Global ADMINs select the active workspace at
+`/terminal/workspaces`. Changing workspaces refreshes scoped feature data.
+Orders, products, categories, images, access audit events, widgets, and
+translation overrides are scoped by `workspaceId`. See
+[CONTRACT.md](./CONTRACT.md) for the closed permission catalog, invariants, and
+administrative safeguards.
+
+Users are pending activation, active, or suspended. ADMIN/OWNER provision users
+through `/terminal/users`; activation codes are single-use and expire after 24
+hours. Authentication uses an exact six-digit PIN stored only as a salted,
+asynchronously generated hash. Five consecutive failures trigger a five-minute
+cooldown. In-session lock requires the same user's PIN and preserves that
+session's workspace. Suspending a user, resetting a PIN, or revoking membership
+invalidates active sessions.
 
 ## Data and State Model
 
@@ -207,12 +235,17 @@ The active data architecture has four layers:
 `libs/console/data-access` provides contracts for:
 
 - authentication;
+- user management and activation;
+- workspace management and active-workspace session resolution;
+- access roles, grants, and audit events;
+- user-owned preferences and lock-screen widgets;
 - orders;
 - products;
 - product categories;
 - image presets;
 - color/icon presets;
-- image handling.
+- image handling;
+- workspace-scoped translation catalogs.
 
 The mock configuration is selected through `provideConsoleData({ mode: 'mock', ... })`. This provider swaps abstract repository contracts for mock implementations and is intended to remain the only application-level switch needed if another backend is added later.
 
@@ -226,7 +259,11 @@ Mock configuration currently supports:
 
 ### Mock Database
 
-The mock database is seed-driven and split into collection modules for orders, products, categories, and presets. The mock runtime also has separate repository adapters, pagination helpers, clock/ID context, and seed fixtures.
+The mock database is seed-driven and split into collection modules for
+workspaces, users and access, orders, products, categories, presets, and
+translation catalogs. The mock runtime also has separate repository adapters,
+pagination helpers, clock/ID context, and seed fixtures. It includes a default
+and a secondary workspace for local isolation checks.
 
 List operations filter, sort, then paginate. Orders additionally support status, date, cashier, search, and sort query parameters, and calculate active, completed, canceled, and total-volume statistics. The shared `Paginated<T>` contract includes the matching total record count.
 
@@ -251,7 +288,8 @@ Stores expose reactive data and resource state:
 
 `libs/shared/domain` is the canonical model and Zod schema source for:
 
-- users and roles;
+- workspace identity, users, account status, roles, grants, and assignments;
+- activation proofs, PIN credential metadata, access audit events, and personal preferences;
 - products and categories;
 - orders, order items, totals, status, and creation inputs;
 - payments and transactions;
@@ -261,6 +299,8 @@ Stores expose reactive data and resource state:
 - IDs and dates.
 
 Console-only dialog and view-model contracts live in `libs/console/domain`.
+Workspace user-role assignment is managed from `/terminal/users`; custom role
+and grant administration is managed from Settings → Access.
 
 `libs/shared/utils` supplies common object copying, string/hex formatting, time, and type utilities. `libs/shared/data-access` supplies shared repository options and typed repository errors.
 
@@ -356,9 +396,18 @@ Supported language values are English (`en`, `en-US`) and Indonesian (`id`, `id-
 
 Existing JSON resources remain in `apps/console/public/i18n`:
 
-- root and shell/Settings scopes for English and Indonesian.
+- feature-area catalogs for common, shell, orders, products, categories,
+  gallery, users, settings, and access administration in English and Indonesian.
 
-New UI copy should remain localization-ready; the refactoring contract defers creation of additional JSON translation files while preserving the existing Transloco machinery.
+Workspace translation overrides merge over bundled defaults at runtime.
+Authorized global ADMIN users manage drafts, publishing, reset, and history in
+Settings; the policy and validation rules are in
+[TRANSLATION-CATALOG.md](./TRANSLATION-CATALOG.md) and the
+[Translation Catalog Guide](./guides/TRANSLATION-CATALOGS.md).
+
+Keep English and Indonesian feature catalogs in sync when adding localized
+copy. Workspace overrides remain layered over these bundled catalogs and follow
+the ADMIN-only policy described above.
 
 ## Active Libraries
 
@@ -370,8 +419,10 @@ The active console dependency graph is:
 - `libs/console/domain`;
 - `libs/console/feature/shell`;
 - `libs/console/feature/orders`;
+- `libs/console/feature/image-gallery`;
 - `libs/console/feature/products`;
 - `libs/console/feature/product-categories`;
+- `libs/console/feature/users`;
 - `libs/console/feature/settings`;
 - active `libs/console/ui` libraries reached by those features;
 - `libs/shared/domain`;
@@ -382,13 +433,18 @@ The active console dependency graph is:
 
 ## Explicit Out-of-Scope Modules
 
-The following modules do not affect the current console execution path and must not be included in console planning or verification:
+The following modules do not affect the current console execution path and must
+not be included in active implementation or verification until an explicit
+checklist phase activates them:
 
 - `apps/landing` and all `libs/landing/*`;
-- `libs/console/feature/dashboard`;
 - `libs/console/feature/inventory`;
 - `libs/console/feature/new-order`;
 - `libs/console/feature/user-profile`;
 - unused/empty console UI libraries and the receipt library unless explicitly added to an active route or feature.
+
+`libs/console/feature/dashboard` is still only a placeholder. Phase 13 of the
+[checklist](./CHECKLIST.md) explicitly plans its activation as a role-aware
+analytics page.
 
 The baseline phases are recorded in [CHECKLIST.md](./CHECKLIST.md). Future phases and the expandable implementation checklist are maintained there; this document should remain product/context documentation rather than a task tracker.

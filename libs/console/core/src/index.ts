@@ -1,4 +1,5 @@
 export * from './lib/breakpoint.service';
+export * from './lib/dev-lockscreen-qa-config';
 export * from './lib/formatters';
 export * from './lib/localization.service';
 export * from './lib/lockscreen.service';

@@ -58,6 +58,12 @@ export class ProductStore extends ItemsStore<Product, ProductQuery> {
     this.statsResource.reload();
   }
 
+  refreshWorkspaceData(): void {
+    this.clearAndReload();
+    this.statsResource.value.set({ total: 0, active: 0, hidden: 0 });
+    this.statsResource.reload();
+  }
+
   async addItem(item: AddProduct): Promise<Product> {
     const newItem = await this.#repo.create(item);
     this.reload();

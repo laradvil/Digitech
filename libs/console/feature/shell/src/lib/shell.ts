@@ -17,10 +17,7 @@ import {
   RouterLinkActive,
   RouterOutlet,
 } from '@angular/router';
-import {
-  provideTranslocoScope,
-  TranslocoDirective,
-} from '@jsverse/transloco';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import {
   BreakpointService,
   LocalizationService,
@@ -32,6 +29,10 @@ import {
 } from '@lib/console-core';
 import {
   AuthRepo,
+  ImagePresetsStore,
+  OrderStore,
+  ProductCategoriesStore,
+  ProductStore,
   RoleAccessService,
   UserPreferencesRepo,
 } from '@lib/console-data-access';
@@ -85,6 +86,12 @@ export class Shell {
   readonly auth = inject(AuthRepo);
   readonly access = inject(RoleAccessService);
   private readonly preferences = inject(UserPreferencesRepo);
+  private readonly orders = inject(OrderStore, { optional: true });
+  private readonly products = inject(ProductStore, { optional: true });
+  private readonly categories = inject(ProductCategoriesStore, {
+    optional: true,
+  });
+  private readonly images = inject(ImagePresetsStore, { optional: true });
   private readonly theme = inject(ThemeService);
   private readonly i18n = inject(LocalizationService);
   private readonly transitions = inject(RouteTransitionService);
@@ -171,6 +178,18 @@ export class Shell {
       if (matched && !this.access.can(matched.capability)) {
         void this.router.navigateByUrl(this.access.landingRoute());
       }
+    });
+
+    let lastWorkspaceId = this.auth.activeWorkspaceId();
+    effect(() => {
+      const workspaceId = this.auth.activeWorkspaceId();
+      if (lastWorkspaceId && workspaceId && workspaceId !== lastWorkspaceId) {
+        this.orders?.refreshWorkspaceData();
+        this.products?.refreshWorkspaceData();
+        this.categories?.clearAndReload();
+        this.images?.clearAndReload();
+      }
+      lastWorkspaceId = workspaceId;
     });
 
     effect(() => {
