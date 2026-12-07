@@ -55,5 +55,6 @@ export abstract class AuthRepo {
   ): Promise<PinCooldownState>;
   abstract invalidateSession(reason?: SessionInvalidationReason): Promise<void>;
   abstract revalidateSession(): Promise<User | null>;
+  abstract selectWorkspace(workspaceId: WorkspaceId): Promise<void>;
   abstract signOut(): Promise<void>;
 }

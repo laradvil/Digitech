@@ -18,6 +18,7 @@ import { ObjectUtil, TimeUtil } from '@lib/shared-utils';
 
 export class MockStoreContext {
   private seq: number;
+  private selectedAdminWorkspaceId: WorkspaceId | null = null;
 
   constructor(
     readonly users: User[],
@@ -87,8 +88,12 @@ export class MockStoreContext {
     actor: Pick<User, 'role' | 'workspaceId'>,
   ): WorkspaceId {
     return actor.role === 'ADMIN'
-      ? DEFAULT_WORKSPACE_ID
+      ? (this.selectedAdminWorkspaceId ?? DEFAULT_WORKSPACE_ID)
       : (actor.workspaceId ?? DEFAULT_WORKSPACE_ID);
+  }
+
+  setActiveWorkspace(workspaceId: WorkspaceId): void {
+    this.selectedAdminWorkspaceId = workspaceId;
   }
 
   snapshotForActor(

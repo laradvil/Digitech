@@ -55,6 +55,7 @@ interface NavItem {
   readonly label?: string;
   readonly icon: string;
   readonly capability: AccessPermission;
+  readonly adminOnly?: boolean;
 }
 
 @Component({
@@ -239,6 +240,13 @@ export class Shell {
       capability: 'users:manage',
     },
     {
+      path: '/terminal/workspaces',
+      label: 'Workspaces',
+      icon: 'domain',
+      capability: 'settings:access',
+      adminOnly: true,
+    },
+    {
       path: '/terminal/settings',
       labelKey: 'shell.nav.settings',
       icon: 'settings',
@@ -247,7 +255,11 @@ export class Shell {
   ];
 
   protected readonly navItems = computed<readonly NavItem[]>(() =>
-    this.allNavItems.filter((item) => this.access.can(item.capability)),
+    this.allNavItems.filter(
+      (item) =>
+        this.access.can(item.capability) &&
+        (!item.adminOnly || this.auth.currentUser()?.role === 'ADMIN'),
+    ),
   );
 
   protected onNavigate(): void {

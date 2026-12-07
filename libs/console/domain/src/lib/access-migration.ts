@@ -61,6 +61,7 @@ export function createDefaultWorkspaceSeed(now: ISODate): Workspace {
     id: DEFAULT_WORKSPACE_ID,
     name: 'Default Workspace',
     slug: 'default',
+    status: 'READY',
     createdAt: now,
     updatedAt: now,
   });

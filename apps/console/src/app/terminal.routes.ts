@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { anyAccessGuard, roleGuard } from '@lib/console-data-access';
+import { anyAccessGuard, globalAdminGuard, roleGuard } from '@lib/console-data-access';
 import {
   ImagePresetsStore,
   OrderStore,
@@ -68,6 +68,13 @@ export const terminalRoutes: Routes = [
         canActivate: [roleGuard('users:manage')],
         loadChildren: async () =>
           (await import('@lib/console-feature-users')).usersRoutes,
+      },
+      {
+        path: 'workspaces',
+        title: (route) => `${route.title} / Workspaces`,
+        canActivate: [globalAdminGuard],
+        loadComponent: async () =>
+          (await import('@lib/console-feature-shell')).WorkspaceManagementPage,
       },
       {
         path: 'settings',

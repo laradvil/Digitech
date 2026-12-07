@@ -1,10 +1,8 @@
 # Workspace Onboarding Guide — Development Mode
 
-This workflow is planned for the Pre-Phase 10K Workspace Menu and is not
-available in the current console yet. It describes how a platform `ADMIN` will
-set up a new client and its first workspace `OWNER`. Production invitation
-delivery will be documented separately; the steps below describe the mock
-development flow.
+This workflow describes how a platform `ADMIN` sets up a new client and its
+first workspace `OWNER` in mock development mode. Production invitation
+delivery will be documented separately.
 
 ### How a platform ADMIN creates a client workspace and invites its first OWNER
 

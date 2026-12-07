@@ -48,6 +48,7 @@ export class MockAuthRepo extends AuthRepo {
   private readonly user = signal<User | null>(null);
   private readonly reauthenticationRequired = signal(false);
   private readonly revision = signal(0);
+  private readonly selectedWorkspace = signal<WorkspaceId | null>(null);
 
   readonly currentUser: Signal<User | null> = this.user.asReadonly();
   readonly requiresReauthentication: Signal<boolean> =
@@ -55,7 +56,9 @@ export class MockAuthRepo extends AuthRepo {
   readonly activeWorkspaceId: Signal<WorkspaceId | null> = computed(() => {
     const active = this.user();
     if (!active) return null;
-    return active.workspaceId ?? DEFAULT_WORKSPACE_ID;
+    return active.role === 'ADMIN'
+      ? (this.selectedWorkspace() ?? DEFAULT_WORKSPACE_ID)
+      : active.workspaceId;
   });
   readonly sessionRevision: Signal<number> = this.revision.asReadonly();
 
@@ -95,6 +98,19 @@ export class MockAuthRepo extends AuthRepo {
     this.reauthenticationRequired.set(false);
     this.revision.update((value) => value + 1);
     this.persist('');
+  }
+
+  async selectWorkspace(workspaceId: WorkspaceId): Promise<void> {
+    const active = await this.revalidateSession();
+    if (!active || active.role !== 'ADMIN') {
+      throw new RepositoryError('FORBIDDEN', 'Only global ADMIN can select a workspace.');
+    }
+    if (!this.db.workspaces.some((workspace) => workspace.id === workspaceId)) {
+      throw new RepositoryError('NOT_FOUND', 'Workspace not found.');
+    }
+    this.selectedWorkspace.set(workspaceId);
+    this.db.storeContext.setActiveWorkspace(workspaceId);
+    this.revision.update((value) => value + 1);
   }
 
   async signIn(_userId: Id): Promise<void> {
@@ -201,6 +217,12 @@ export class MockAuthRepo extends AuthRepo {
     );
     this.upsertPinCredential(user.id, salt, hash, nowIso);
     this.updateStoredUserStatus(user.id, 'ACTIVE');
+    const workspace = this.db.workspaces.find((item) => item.id === user.workspaceId);
+    if (workspace?.status === 'SETUP_PENDING') {
+      const updatedWorkspace = { ...workspace, status: 'READY' as const, updatedAt: nowIso };
+      this.db.workspaces = this.db.workspaces.map((item) => item.id === workspace.id ? updatedWorkspace : item);
+      this.db.storeContext.persist();
+    }
 
     const workspaceId = this.db.storeContext.resolveActorWorkspaceId(user);
     this.db.recordAuditEvent({
@@ -386,7 +408,12 @@ export class MockAuthRepo extends AuthRepo {
   // Mock only (not part of the AuthRepository contract) ----------------------
 
   private setActiveUser(userId: Id): void {
-    this.user.set(this.db.getUser(userId));
+    const user = this.db.getUser(userId);
+    this.user.set(user);
+    if (user.role === 'ADMIN' && !this.selectedWorkspace()) {
+      this.selectedWorkspace.set(DEFAULT_WORKSPACE_ID);
+      this.db.storeContext.setActiveWorkspace(DEFAULT_WORKSPACE_ID);
+    }
     this.reauthenticationRequired.set(false);
     this.revision.update((value) => value + 1);
     this.persist(userId);

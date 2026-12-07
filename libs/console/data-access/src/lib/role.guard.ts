@@ -65,3 +65,10 @@ export const guestOnlyGuard: CanActivateFn = (): boolean | UrlTree => {
     auth.activeWorkspaceId?.() ?? user.workspaceId ?? DEFAULT_WORKSPACE_ID;
   return router.parseUrl(evaluator.landingRouteFor(user, workspaceId));
 };
+
+export const globalAdminGuard: CanActivateFn = (): boolean | UrlTree => {
+  const auth = inject(AuthRepo);
+  const router = inject(Router);
+  if (auth.currentUser()?.role === 'ADMIN') return true;
+  return router.parseUrl(auth.currentUser() ? '/terminal/orders' : '/lock');
+};
