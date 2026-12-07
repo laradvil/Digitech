@@ -71,3 +71,11 @@ export const UpdateUserInputSchema = z
   });
 
 export type UpdateUserInput = z.infer<typeof UpdateUserInputSchema>;
+
+export const UserListQuerySchema = z.object({
+  workspaceId: WorkspaceIdSchema.nullable().optional(),
+  status: UserStatusSchema.optional(),
+  search: z.string().trim().max(120).optional(),
+});
+
+export type UserListQuery = z.input<typeof UserListQuerySchema>;

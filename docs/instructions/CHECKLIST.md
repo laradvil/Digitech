@@ -394,9 +394,9 @@ Priority order: **P0** settles account, credential, and authorization policy; **
 
 ### Phase 10C — Provider-neutral identity and access contracts (P1)
 
-- [ ] Add a provider-neutral user-management contract for creating, reading, updating, suspending/reactivating, and assigning a workspace-scoped role to users (respecting single-workspace ownership vs. global `ADMIN`)
-- [ ] Extend `AuthRepo` with active `workspaceId` session resolution (`ws-default` for `ADMIN`), 24h activation-code consumption, exact 6-digit PIN enrollment/verification/reset, same-user lock-screen reauthentication, 5-attempt/5-minute cooldown tracking, and active-session invalidation/re-evaluation contracts
-- [ ] Add provider-neutral repository contracts for workspace-scoped custom roles and allow-only resource/action grants, `AccessAuditEvent` recording/querying, and per-user Settings/widget preferences
+- [x] Add a provider-neutral user-management contract for creating, reading, updating, suspending/reactivating, and assigning a workspace-scoped role to users (respecting single-workspace ownership vs. global `ADMIN`)
+- [x] Extend `AuthRepo` with active `workspaceId` session resolution (`ws-default` for `ADMIN`), 24h activation-code consumption, exact 6-digit PIN enrollment/verification/reset, same-user lock-screen reauthentication, 5-attempt/5-minute cooldown tracking, and active-session invalidation/re-evaluation contracts
+- [x] Add provider-neutral repository contracts for workspace-scoped custom roles and allow-only resource/action grants, `AccessAuditEvent` recording/querying, and per-user Settings/widget preferences
 
 **Depends on:** Phase 10B.
 

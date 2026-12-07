@@ -46,3 +46,21 @@ export const AccessAuditEventSchema = z.object({
 });
 
 export type AccessAuditEvent = z.infer<typeof AccessAuditEventSchema>;
+
+export const RecordAccessAuditInputSchema = AccessAuditEventSchema.omit({
+  id: true,
+  timestamp: true,
+});
+
+export type RecordAccessAuditInput = z.input<
+  typeof RecordAccessAuditInputSchema
+>;
+
+export const AccessAuditQuerySchema = z.object({
+  workspaceId: WorkspaceIdSchema.nullable().optional(),
+  action: AccessAuditActionSchema.optional(),
+  targetType: AccessAuditTargetTypeSchema.optional(),
+  targetId: IdSchema.optional(),
+});
+
+export type AccessAuditQuery = z.input<typeof AccessAuditQuerySchema>;

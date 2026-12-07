@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 export type RepositoryErrorCode =
+  | 'UNKNOWN'
   | 'NOT_FOUND'
   | 'FORBIDDEN'
   | 'UNAUTHENTICATED'

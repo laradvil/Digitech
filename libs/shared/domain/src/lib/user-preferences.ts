@@ -95,6 +95,24 @@ export const UserPreferencesSchema = z.object({
 
 export type UserPreferences = z.infer<typeof UserPreferencesSchema>;
 
+export const UserPreferencesPatchSchema = z
+  .object({
+    general: GeneralPreferencesSchema.partial().optional(),
+    uiUx: UiUxPreferencesSchema.partial().optional(),
+    widgets: WidgetPreferencesSchema.partial().optional(),
+  })
+  .refine(
+    (patch) =>
+      patch.general !== undefined ||
+      patch.uiUx !== undefined ||
+      patch.widgets !== undefined,
+    {
+      message: 'At least one preference category patch must be provided.',
+    },
+  );
+
+export type UserPreferencesPatch = z.input<typeof UserPreferencesPatchSchema>;
+
 /** Fixed safe defaults used on /lock when signed out (never leaks user data). */
 export const GUEST_LOCKSCREEN_DEFAULTS = {
   general: {
