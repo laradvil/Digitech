@@ -1,25 +1,24 @@
-import { effect, Service, signal } from '@angular/core';
+import { Service, signal } from '@angular/core';
+
+interface LockScreenWidgetPreferences {
+  readonly enabledWidgets: readonly ('active-orders' | 'shift-summary')[];
+  readonly showGrid: boolean;
+  readonly showGlobe: boolean;
+}
 
 @Service()
 export class LockScreenService {
-  readonly showQueue = signal(this.read('showQueue', true));
-  readonly showShiftSummary = signal(this.read('showShiftSummary', true));
-  readonly showGrid = signal(this.read('showGrid', true));
-  readonly showGlobe = signal(this.read('showGlobe', true));
+  readonly showQueue = signal(true);
+  readonly showShiftSummary = signal(true);
+  readonly showGrid = signal(true);
+  readonly showGlobe = signal(true);
 
-  constructor() {
-    effect(() => this.persist('showQueue', this.showQueue()));
-    effect(() => this.persist('showShiftSummary', this.showShiftSummary()));
-    effect(() => this.persist('showGrid', this.showGrid()));
-    effect(() => this.persist('showGlobe', this.showGlobe()));
-  }
-
-  private read(key: string, fallback: boolean): boolean {
-    const value = localStorage.getItem(`console.lockscreen.${key}`);
-    return value === null ? fallback : value === 'true';
-  }
-
-  private persist(key: string, value: boolean): void {
-    localStorage.setItem(`console.lockscreen.${key}`, String(value));
+  applyPreferences(preferences: LockScreenWidgetPreferences): void {
+    this.showQueue.set(preferences.enabledWidgets.includes('active-orders'));
+    this.showShiftSummary.set(
+      preferences.enabledWidgets.includes('shift-summary'),
+    );
+    this.showGrid.set(preferences.showGrid);
+    this.showGlobe.set(preferences.showGlobe);
   }
 }

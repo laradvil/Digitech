@@ -69,21 +69,7 @@ const ALL_SEED_ROLES: readonly ThemeSeedRole[] = [
   'dagon',
 ];
 
-const MODE_STORAGE_KEY = 'theme-mode';
-const DENSITY_STORAGE_KEY = 'posisu.density';
-const ACCENT_PRESET_STORAGE_KEY = 'posisu.accent-preset';
-const CUSTOM_ACCENTS_STORAGE_KEY = 'posisu.custom-accents';
-
 const HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
-
-function isAccentPresetId(value: unknown): value is AccentPresetId {
-  return (
-    value === 'default' ||
-    value === 'netrunner' ||
-    value === 'samurai' ||
-    value === 'emerald'
-  );
-}
 
 function isValidHex(value: unknown): value is string {
   return typeof value === 'string' && HEX_COLOR_RE.test(value.trim());
@@ -103,12 +89,10 @@ export class ThemeService {
   private readonly doc = inject(DOCUMENT);
   private readonly systemDark = signal(false);
 
-  readonly mode = signal<ThemeMode>(this.readStoredMode());
-  readonly density = signal<LayoutDensity>(this.readStoredDensity());
-  readonly accentPreset = signal<AccentPresetId>(this.readStoredAccentPreset());
-  readonly customAccents = signal<CustomAccentsMap>(
-    this.readStoredCustomAccents(),
-  );
+  readonly mode = signal<ThemeMode>('system');
+  readonly density = signal<LayoutDensity>('loose');
+  readonly accentPreset = signal<AccentPresetId>('default');
+  readonly customAccents = signal<CustomAccentsMap>({});
 
   readonly resolved = computed<'light' | 'dark'>(() => {
     const mode = this.mode();
@@ -226,100 +210,5 @@ export class ThemeService {
       }
     });
 
-    effect(() => {
-      this.writeStorage(MODE_STORAGE_KEY, this.mode());
-    });
-
-    effect(() => {
-      this.writeStorage(DENSITY_STORAGE_KEY, this.density());
-    });
-
-    effect(() => {
-      this.writeStorage(ACCENT_PRESET_STORAGE_KEY, this.accentPreset());
-    });
-
-    effect(() => {
-      const custom = this.customAccents();
-      if (Object.keys(custom).length === 0) {
-        this.removeStorage(CUSTOM_ACCENTS_STORAGE_KEY);
-      } else {
-        this.writeStorage(CUSTOM_ACCENTS_STORAGE_KEY, JSON.stringify(custom));
-      }
-    });
-  }
-
-  private readStoredMode(): ThemeMode {
-    const stored = this.readStorage(MODE_STORAGE_KEY);
-    if (stored === 'light' || stored === 'dark' || stored === 'system') {
-      return stored;
-    }
-    return 'system';
-  }
-
-  private readStoredDensity(): LayoutDensity {
-    const stored = this.readStorage(DENSITY_STORAGE_KEY);
-    return stored === 'compact' || stored === 'loose' ? stored : 'loose';
-  }
-
-  private readStoredAccentPreset(): AccentPresetId {
-    const stored = this.readStorage(ACCENT_PRESET_STORAGE_KEY);
-    return isAccentPresetId(stored) ? stored : 'default';
-  }
-
-  private readStoredCustomAccents(): CustomAccentsMap {
-    const raw = this.readStorage(CUSTOM_ACCENTS_STORAGE_KEY);
-    if (!raw) {
-      return {};
-    }
-    try {
-      const parsed = JSON.parse(raw) as Record<string, unknown>;
-      if (!parsed || typeof parsed !== 'object') {
-        return {};
-      }
-      const result: CustomAccentsMap = {};
-      for (const role of ALL_SEED_ROLES) {
-        const entry = parsed[role];
-        if (
-          entry &&
-          typeof entry === 'object' &&
-          'light' in entry &&
-          'dark' in entry &&
-          isValidHex((entry as AccentSeedPair).light) &&
-          isValidHex((entry as AccentSeedPair).dark)
-        ) {
-          result[role] = {
-            light: (entry as AccentSeedPair).light.trim(),
-            dark: (entry as AccentSeedPair).dark.trim(),
-          };
-        }
-      }
-      return result;
-    } catch {
-      return {};
-    }
-  }
-
-  private readStorage(key: string): string | null {
-    try {
-      return this.doc.defaultView?.localStorage.getItem(key) ?? null;
-    } catch {
-      return null;
-    }
-  }
-
-  private writeStorage(key: string, value: string): void {
-    try {
-      this.doc.defaultView?.localStorage.setItem(key, value);
-    } catch {
-      // Storage can be unavailable (private mode); runtime theme still works.
-    }
-  }
-
-  private removeStorage(key: string): void {
-    try {
-      this.doc.defaultView?.localStorage.removeItem(key);
-    } catch {
-      // Storage can be unavailable (private mode); runtime theme still works.
-    }
   }
 }

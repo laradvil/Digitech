@@ -16,7 +16,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router } from '@angular/router';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { LocalizationService, ThemeService } from '@lib/console-core';
-import { AuthRepo } from '@lib/console-data-access';
+import { AuthRepo, UserPreferencesRepo } from '@lib/console-data-access';
 import type { User } from '@lib/shared-domain';
 
 import { UserProfileDialog } from './user-profile-dialog';
@@ -45,6 +45,7 @@ export class ShellTopBar {
   protected readonly theme = inject(ThemeService);
   protected readonly i18n = inject(LocalizationService);
   protected readonly auth = inject(AuthRepo);
+  private readonly preferences = inject(UserPreferencesRepo);
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
   private readonly viewContainerRef = inject(ViewContainerRef);
@@ -70,6 +71,13 @@ export class ShellTopBar {
 
   protected onAvatarError(url: string): void {
     this.failedAvatarUrl.set(url);
+  }
+
+  protected toggleTheme(): void {
+    this.theme.toggle();
+    void this.preferences
+      .saveForCurrentUser({ uiUx: { themeMode: this.theme.mode() } })
+      .catch(() => undefined);
   }
 
   protected showProfile(user: User): void {

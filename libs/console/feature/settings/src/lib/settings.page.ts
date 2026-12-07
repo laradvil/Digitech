@@ -26,6 +26,7 @@ import {
   RoleAccessService,
   UserPreferencesRepo,
 } from '@lib/console-data-access';
+import type { UserPreferencesPatch, UserWidgetId } from '@lib/shared-domain';
 import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
 import {
   PageHeader,
@@ -128,6 +129,7 @@ export class SettingsPage {
   protected readonly i18n = inject(LocalizationService);
   protected readonly transitions = inject(RouteTransitionService);
   protected readonly smoothScroll = inject(SmoothScrollPreferenceService);
+  private customAccentSaveTimer: ReturnType<typeof setTimeout> | undefined;
   protected readonly inactivityTimeout = signal(
     15,
   );
@@ -214,10 +216,12 @@ export class SettingsPage {
 
   protected onChange(mode: ThemeMode): void {
     this.theme.setMode(mode);
+    this.persistPreferences({ uiUx: { themeMode: mode } });
   }
 
   protected onDensityChange(density: LayoutDensity): void {
     this.theme.setDensity(density);
+    this.persistPreferences({ uiUx: { density } });
     this.notify.info(
       this.i18n.t(
         density === 'loose'
@@ -229,6 +233,7 @@ export class SettingsPage {
 
   protected onPresetChange(preset: AccentPresetId): void {
     this.theme.setAccentPreset(preset);
+    this.persistPreferences({ uiUx: { accentPreset: preset } });
     this.notify.accent(
       this.i18n.t('settings.accentPresetChanged', {
         preset: this.i18n.t(`settings.accentPresets.${preset}`),
@@ -237,11 +242,23 @@ export class SettingsPage {
   }
 
   protected onCustomAccentPick(role: ThemeSeedRole, hex: string): void {
+    const userId = this.auth.currentUser()?.id;
     this.theme.setCustomAccent(role, hex);
+    clearTimeout(this.customAccentSaveTimer);
+    this.customAccentSaveTimer = setTimeout(() => {
+      if (!userId || this.auth.currentUser()?.id !== userId) return;
+      this.persistPreferences({
+        uiUx: { customAccents: this.customAccents() },
+      });
+    }, 300);
   }
 
   protected onResetAccents(): void {
+    clearTimeout(this.customAccentSaveTimer);
     this.theme.resetAccents();
+    this.persistPreferences({
+      uiUx: { accentPreset: 'default', customAccents: {} },
+    });
     this.notify.success(this.i18n.t('settings.accentsRestored'));
   }
 
@@ -257,15 +274,18 @@ export class SettingsPage {
 
   protected onLanguageChange(language: AppLanguage): void {
     this.i18n.setLanguage(language);
+    this.persistPreferences({ general: { language } });
   }
 
   protected onCurrencyChange(currency: AppCurrencyCode): void {
     this.i18n.setCurrencyCode(currency);
+    this.persistPreferences({ general: { currency } });
     this.notify.info(this.i18n.t('settings.currencyChanged', { currency }));
   }
 
   protected toggleTransitions(): void {
     const enabled = this.transitions.toggleEnabled();
+    this.persistPreferences({ uiUx: { routeTransitionsEnabled: enabled } });
     this.notify.info(
       this.i18n.t('settings.transitionsChanged', {
         status: this.i18n.t(enabled ? 'settings.enabled' : 'settings.disabled'),
@@ -273,8 +293,16 @@ export class SettingsPage {
     );
   }
 
+  protected onTransitionPresetChange(
+    preset: 'cyber-slide' | 'matrix-fade' | 'holo-zoom',
+  ): void {
+    this.transitions.switchPreset(preset);
+    this.persistPreferences({ uiUx: { routeTransitionPreset: preset } });
+  }
+
   protected onSmoothScrollChange(enabled: boolean): void {
     this.smoothScroll.setEnabled(enabled);
+    this.persistPreferences({ uiUx: { smoothScrollEnabled: enabled } });
     this.notify.info(
       this.i18n.t('settings.smoothScrollChanged', {
         status: this.i18n.t(enabled ? 'settings.enabled' : 'settings.disabled'),
@@ -282,13 +310,40 @@ export class SettingsPage {
     );
   }
 
+  protected onWidgetChange(
+    widget: UserWidgetId,
+    enabled: boolean,
+  ): void {
+    const state =
+      widget === 'active-orders'
+        ? this.lockscreen.showQueue
+        : this.lockscreen.showShiftSummary;
+    state.set(enabled);
+    const enabledWidgets: UserWidgetId[] = [];
+    if (this.lockscreen.showQueue()) enabledWidgets.push('active-orders');
+    if (this.lockscreen.showShiftSummary()) enabledWidgets.push('shift-summary');
+    this.persistPreferences({ widgets: { enabledWidgets } });
+  }
+
+  protected onLockscreenDecorationChange(
+    decoration: 'showGrid' | 'showGlobe',
+    enabled: boolean,
+  ): void {
+    this.lockscreen[decoration].set(enabled);
+    this.persistPreferences({ widgets: { [decoration]: enabled } });
+  }
+
   protected async onInactivityTimeoutChange(minutes: number): Promise<void> {
+    const userId = this.auth.currentUser()?.id;
+    if (!userId) return;
     try {
       await this.preferences.saveForCurrentUser({
         general: { inactivityTimeoutMinutes: minutes },
       });
+      if (this.auth.currentUser()?.id !== userId) return;
       this.inactivityTimeout.set(minutes);
     } catch (error) {
+      if (this.auth.currentUser()?.id !== userId) return;
       this.notify.error(error);
       return;
     }
@@ -297,5 +352,31 @@ export class SettingsPage {
         minutes: this.i18n.formatNumber(minutes) ?? minutes,
       }),
     );
+  }
+
+  private persistPreferences(patch: UserPreferencesPatch): void {
+    const userId = this.auth.currentUser()?.id;
+    if (!userId) return;
+    void this.preferences
+      .saveForCurrentUser(patch)
+      .catch((error: unknown) => {
+        if (this.auth.currentUser()?.id === userId) this.notify.error(error);
+      });
+  }
+
+  private customAccents(): Partial<Record<ThemeSeedRole, string>> {
+    const values: Partial<Record<ThemeSeedRole, string>> = {};
+    for (const role of [
+      'primary',
+      'kaya',
+      'sange',
+      'yasha',
+      'radiance',
+      'dagon',
+    ] as const) {
+      const pair = this.theme.customAccents()[role];
+      if (pair) values[role] = pair.dark;
+    }
+    return values;
   }
 }

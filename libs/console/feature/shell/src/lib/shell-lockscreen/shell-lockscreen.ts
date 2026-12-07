@@ -20,9 +20,10 @@ import {
 } from '@lib/console-core';
 import {
   AuthRepo,
-  OrderStore,
+  LockScreenWidgetRepo,
   RoleAccessService,
 } from '@lib/console-data-access';
+import type { LockScreenWidgetData } from '@lib/console-data-access';
 import { Lockscreen, LockscreenConfig } from '@lib/console-ui-lockscreen';
 import {
   CyberGlobe,
@@ -80,7 +81,7 @@ export class ShellLockscreen {
   protected readonly lockscreenPrefs = inject(LockScreenService);
   protected readonly auth = inject(AuthRepo);
   protected readonly access = inject(RoleAccessService);
-  protected readonly orders = inject(OrderStore, { optional: true });
+  private readonly widgetRepo = inject(LockScreenWidgetRepo);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly identifier = signal('');
@@ -93,6 +94,11 @@ export class ShellLockscreen {
   protected readonly unlockWidgetsFading = signal(false);
   protected readonly unlockError = signal<string | null>(null);
   protected readonly cooldownMessage = signal<string | null>(null);
+  protected readonly widgetData = signal<LockScreenWidgetData>({
+    activeOrders: [],
+    todayShiftSummary: null,
+  });
+  private widgetLoadVersion = 0;
   readonly unlockedDone = output<void>();
 
   protected readonly activeOrders = computed(() =>
@@ -100,13 +106,29 @@ export class ShellLockscreen {
     this.lockscreenPrefs.showQueue() &&
     this.access.can('widgets:active-orders:read') &&
     this.access.can('orders:read') &&
-    this.orders
-      ? this.orders
-          .items()
-          .filter((order) => order.status === 'PENDING')
-          .slice(0, 5)
+    this.widgetData()
+      ? this.widgetData().activeOrders
       : [],
   );
+  protected readonly todayShiftSummary = computed(() => {
+    const summary = this.widgetData().todayShiftSummary;
+    const user = this.auth.currentUser();
+    if (
+      !summary ||
+      !user ||
+      !this.lockscreenPrefs.showShiftSummary() ||
+      !this.access.can('widgets:shift-summary:read') ||
+      !this.access.can('orders:read')
+    ) {
+      return undefined;
+    }
+    return {
+      cashierName: this.i18n.t('shell.lockscreen.workspaceSummary'),
+      sales: summary.sales,
+      completedOrders: summary.paidOrders,
+      averageTicket: summary.averageTicket,
+    };
+  });
   protected readonly lockscreenConfig = computed<LockscreenConfig>(() => {
     const isSignedIn = this.auth.currentUser() !== null;
 
@@ -149,27 +171,14 @@ export class ShellLockscreen {
       showQueueWidget:
         isSignedIn &&
         this.lockscreenPrefs.showQueue() &&
-        this.access.can('widgets:active-orders:read'),
+        this.access.can('widgets:active-orders:read') &&
+        this.access.can('orders:read'),
       showShiftSummaryWidget:
         isSignedIn &&
         this.lockscreenPrefs.showShiftSummary() &&
-        this.access.can('widgets:shift-summary:read'),
-      shiftSummary:
         this.access.can('widgets:shift-summary:read') &&
-        this.access.can('orders:read') &&
-        this.auth.currentUser() &&
-        this.orders
-          ? {
-              cashierName: this.auth.currentUser()?.handle ?? 'Cashier',
-              sales: this.orders.stats().totalVolume,
-              completedOrders: this.orders.stats().completed,
-              averageTicket:
-                this.orders.stats().completed > 0
-                  ? this.orders.stats().totalVolume /
-                    this.orders.stats().completed
-                  : 0,
-            }
-          : undefined,
+        this.access.can('orders:read'),
+      shiftSummary: this.todayShiftSummary(),
     };
   });
 
@@ -196,6 +205,42 @@ export class ShellLockscreen {
   private readonly cyberGlobe = viewChild(CyberGlobe);
 
   constructor() {
+    effect(() => {
+      const userId = this.auth.currentUser()?.id;
+      const permissions = this.access.permissions();
+      const hasEligibleWidget =
+        permissions.has('orders:read') &&
+        ((this.lockscreenPrefs.showQueue() &&
+          permissions.has('widgets:active-orders:read')) ||
+          (this.lockscreenPrefs.showShiftSummary() &&
+            permissions.has('widgets:shift-summary:read')));
+      const version = ++this.widgetLoadVersion;
+
+      if (!userId || !hasEligibleWidget) {
+        this.widgetData.set({ activeOrders: [], todayShiftSummary: null });
+        return;
+      }
+
+      void this.widgetRepo
+        .getForCurrentUser()
+        .then((data) => {
+          if (
+            this.widgetLoadVersion === version &&
+            this.auth.currentUser()?.id === userId
+          ) {
+            this.widgetData.set(data);
+          }
+        })
+        .catch(() => {
+          if (
+            this.widgetLoadVersion === version &&
+            this.auth.currentUser()?.id === userId
+          ) {
+            this.widgetData.set({ activeOrders: [], todayShiftSummary: null });
+          }
+        });
+    });
+
     effect(() => {
       const user = this.auth.currentUser();
       if (!user) {
@@ -245,7 +290,6 @@ export class ShellLockscreen {
 
       const route = resumingSession ? resumeRoute : this.access.landingRoute();
       await navigateToWorkspace(this.router, route);
-
       if (!this.destroyRef.destroyed) this.unlockedDone.emit();
     } catch {
       const shouldCheckCooldown =

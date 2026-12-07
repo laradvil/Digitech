@@ -31,6 +31,7 @@
     "localTime": "LOCAL TIME",
     "shift": "MY SHIFT",
     "shiftSalesToday": "Sales today",
+    "workspaceSummary": "Workspace",
     "paidOrders": "paid orders",
     "averageTicket": "average ticket",
     "awaitingPayment": "Awaiting payment",

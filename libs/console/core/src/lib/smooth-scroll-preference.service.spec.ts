@@ -10,7 +10,7 @@ describe('SmoothScrollPreferenceService', () => {
 
   afterEach(() => TestBed.resetTestingModule());
 
-  it('defaults to enabled and persists changes', () => {
+  it('defaults to enabled and applies changes in memory', () => {
     TestBed.configureTestingModule({
       providers: [SmoothScrollPreferenceService],
     });
@@ -22,15 +22,15 @@ describe('SmoothScrollPreferenceService', () => {
     TestBed.tick();
 
     expect(preference.enabled()).toBe(false);
-    expect(localStorage.getItem('console.uiux.smoothScroll')).toBe('false');
+    expect(localStorage.getItem('console.uiux.smoothScroll')).toBeNull();
   });
 
-  it('restores a saved disabled preference', () => {
+  it('ignores legacy device-wide preference state', () => {
     localStorage.setItem('console.uiux.smoothScroll', 'false');
     TestBed.configureTestingModule({
       providers: [SmoothScrollPreferenceService],
     });
 
-    expect(TestBed.inject(SmoothScrollPreferenceService).enabled()).toBe(false);
+    expect(TestBed.inject(SmoothScrollPreferenceService).enabled()).toBe(true);
   });
 });

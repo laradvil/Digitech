@@ -440,9 +440,9 @@ Priority order: **P0** settles account, credential, and authorization policy; **
 
 ### Phase 10G — Workspace Access administration UI (P2)
 
-- [ ] Gate `Settings -> Access` on `access:manage` (replacing the temporary `catalog.manage` check) for authorized ADMIN/OWNER users in the active workspace
-- [ ] Build the Access category to view locked built-in roles (`ADMIN`, `OWNER`, `CASHIER`) as read-only, create/edit/archive custom workspace roles, configure allow-only grants over the closed `(resource, action)` catalog within the actor's privilege boundary, and view workspace `AccessAuditEvent` history
-- [ ] Keep account creation, lifecycle operations, and workspace user-role assignment in the Users menu; role/grant management must use the shared workspace-aware authorization evaluator
+- [x] Gate `Settings -> Access` on `access:manage` (replacing the temporary `catalog.manage` check) for authorized ADMIN/OWNER users in the active workspace
+- [x] Build the Access category to view locked built-in roles (`ADMIN`, `OWNER`, `CASHIER`) as read-only, create/edit/archive custom workspace roles, configure allow-only grants over the closed `(resource, action)` catalog within the actor's privilege boundary, and view workspace `AccessAuditEvent` history
+- [x] Keep account creation, lifecycle operations, and workspace user-role assignment in the Users menu; role/grant management must use the shared workspace-aware authorization evaluator
 
 **Depends on:** Phase 10D. The UI must not substitute for repository-level authorization or administrative safeguards.
 
@@ -450,8 +450,8 @@ Priority order: **P0** settles account, credential, and authorization policy; **
 
 - [x] Split Settings into General, UI/UX, Widgets, Access, and Translation categories with responsive, keyboard-accessible navigation
 - [x] Keep language and currency selection personal, available to every role, and under General
-- [ ] Persist General, UI/UX, and lockscreen preferences per user (appearance, density, accent, language, currency, route-transition, smooth-scroll, personal `inactivityTimeoutMinutes`, and `LockScreenService` toggles), hydrating on sign-in and reverting to fixed safe guest/device defaults on sign-out without cross-user leakage
-- [ ] Let users configure only their own eligible lock-screen widgets for the active workspace (including the deferred daily session-performance widget with local `Today` stats); enforce workspace-scoped widget grants and workspace-scoped widget data at both the UI and data-access boundary while keeping authorized widgets visible during in-session lock and immediately hiding/blocking data on grant revocation
+- [x] Persist General, UI/UX, and lockscreen preferences per user (appearance, density, accent, language, currency, route-transition, smooth-scroll, personal `inactivityTimeoutMinutes`, and `LockScreenService` toggles), hydrating on sign-in and reverting to fixed safe guest/device defaults on sign-out without cross-user leakage
+- [x] Let users configure only their own eligible lock-screen widgets for the active workspace (including the deferred daily session-performance widget with local `Today` stats); enforce workspace-scoped widget grants and workspace-scoped widget data at both the UI and data-access boundary while keeping authorized widgets visible during in-session lock and immediately hiding/blocking data on grant revocation
 
 **Depends on:** Phase 10C for personal preference contracts; widget configuration also depends on Phase 10D's evaluator and grant enforcement.
 

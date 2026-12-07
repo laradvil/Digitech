@@ -10,6 +10,7 @@ import {
   GUEST_LOCKSCREEN_DEFAULTS,
   ISODate,
   User,
+  UserAccentHexColorSchema,
   UserAccentPresetIdSchema,
   UserCurrencySchema,
   UserLanguageSchema,
@@ -188,8 +189,17 @@ export function readLegacyGlobalPreferencesSnapshot(
       const parsed = JSON.parse(customRaw) as Record<string, unknown>;
       for (const [key, value] of Object.entries(parsed)) {
         const role = UserThemeSeedRoleSchema.safeParse(key);
-        if (role.success && typeof value === 'string') {
-          customAccents[role.data] = value;
+        const candidate =
+          typeof value === 'string'
+            ? value
+            : value && typeof value === 'object' && 'dark' in value
+              ? value.dark
+              : value && typeof value === 'object' && 'light' in value
+                ? value.light
+                : undefined;
+        const color = UserAccentHexColorSchema.safeParse(candidate);
+        if (role.success && color.success) {
+          customAccents[role.data] = color.data;
         }
       }
     } catch {

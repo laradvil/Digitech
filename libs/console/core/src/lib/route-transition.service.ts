@@ -78,6 +78,10 @@ export class RouteTransitionService {
     return enabled;
   }
 
+  setEnabled(enabled: boolean): void {
+    this.#config.update((config) => ({ ...config, enabled }));
+  }
+
   cyclePreset(): RouteTransitionPreset {
     const current = this.config().preset;
     const presets = this.getAvailablePresets();

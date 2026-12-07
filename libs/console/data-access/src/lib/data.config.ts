@@ -31,6 +31,7 @@ import {
   MockImagePresetRepo,
   MockImageStorageRepo,
   MockImageTagRepo,
+  MockLockScreenWidgetRepo,
   MockOrderRepo,
   MockPresetRepo,
   MockProductCategoryRepo,
@@ -43,6 +44,7 @@ import { AccessControlRepo } from './repos/access-control.repo';
 import { AuthRepo } from './repos/auth.repo';
 import { ImageStorageRepo } from './repos/image-storage.repo';
 import { ImageTagRepo } from './repos/image-tag.repo';
+import { LockScreenWidgetRepo } from './repos/lockscreen-widget.repo';
 import { ImagePresetRepo } from './repos/image.repo';
 import { OrderRepo } from './repos/order.repo';
 import { PresetRepo } from './repos/preset.repo';
@@ -103,6 +105,7 @@ export function provideConsoleData(
         { provide: PresetRepo, useClass: MockPresetRepo },
         { provide: ImagePresetRepo, useClass: MockImagePresetRepo },
         { provide: ImageTagRepo, useClass: MockImageTagRepo },
+        { provide: LockScreenWidgetRepo, useClass: MockLockScreenWidgetRepo },
         { provide: ImageStorageRepo, useClass: MockImageStorageRepo },
         { provide: ProductRepo, useClass: MockProductRepo },
         { provide: OrderRepo, useClass: MockOrderRepo },

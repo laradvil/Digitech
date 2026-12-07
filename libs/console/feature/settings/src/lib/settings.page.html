@@ -299,7 +299,7 @@
               class="responsive-toggle-group three-up"
               [attr.aria-label]="t('settings.routeAnimation')"
               [value]="config.preset"
-              (change)="transitions.switchPreset($event.value)"
+              (change)="onTransitionPresetChange($event.value)"
             >
               @for (name of transitions.getAvailablePresets(); track name) {
                 <mat-button-toggle [value]="name">
@@ -322,28 +322,52 @@
           </div>
 
           <div class="lockscreen-setting-list">
-            <div posCyberSurface="panel" class="lockscreen-setting-row">
-              <div class="setting-copy">
-                <h3>{{ t('settings.activeQueue') }}</h3>
-                <p>{{ t('settings.activeQueueDescription') }}</p>
+            @if (
+              access.can('widgets:active-orders:read') &&
+              access.can('orders:read')
+            ) {
+              <div posCyberSurface="panel" class="lockscreen-setting-row">
+                <div class="setting-copy">
+                  <h3>{{ t('settings.activeQueue') }}</h3>
+                  <p>{{ t('settings.activeQueueDescription') }}</p>
+                </div>
+                <mat-slide-toggle
+                  [attr.aria-label]="t('settings.showQueueLabel')"
+                  [checked]="lockscreen.showQueue()"
+                  (change)="onWidgetChange('active-orders', $event.checked)"
+                />
               </div>
-              <mat-slide-toggle
-                [attr.aria-label]="t('settings.showQueueLabel')"
-                [checked]="lockscreen.showQueue()"
-                (change)="lockscreen.showQueue.set($event.checked)"
-              />
-            </div>
-            <div posCyberSurface="panel" class="lockscreen-setting-row">
-              <div class="setting-copy">
-                <h3>{{ t('settings.shiftSummary') }}</h3>
-                <p>{{ t('settings.shiftSummaryDescription') }}</p>
+            }
+            @if (
+              access.can('widgets:shift-summary:read') &&
+              access.can('orders:read')
+            ) {
+              <div posCyberSurface="panel" class="lockscreen-setting-row">
+                <div class="setting-copy">
+                  <h3>{{ t('settings.shiftSummary') }}</h3>
+                  <p>{{ t('settings.shiftSummaryDescription') }}</p>
+                </div>
+                <mat-slide-toggle
+                  [attr.aria-label]="t('settings.showShiftLabel')"
+                  [checked]="lockscreen.showShiftSummary()"
+                  (change)="onWidgetChange('shift-summary', $event.checked)"
+                />
               </div>
-              <mat-slide-toggle
-                [attr.aria-label]="t('settings.showShiftLabel')"
-                [checked]="lockscreen.showShiftSummary()"
-                (change)="lockscreen.showShiftSummary.set($event.checked)"
-              />
-            </div>
+            }
+            @if (
+              !(
+                access.can('widgets:active-orders:read') &&
+                access.can('orders:read')
+              ) &&
+              !(
+                access.can('widgets:shift-summary:read') &&
+                access.can('orders:read')
+              )
+            ) {
+              <p class="text-on-surface-variant text-sm">
+                {{ t('settings.noEligibleWidgets') }}
+              </p>
+            }
             <div posCyberSurface="panel" class="lockscreen-setting-row">
               <div class="setting-copy">
                 <h3>{{ t('settings.neonGrid') }}</h3>
@@ -352,7 +376,9 @@
               <mat-slide-toggle
                 [attr.aria-label]="t('settings.showGridLabel')"
                 [checked]="lockscreen.showGrid()"
-                (change)="lockscreen.showGrid.set($event.checked)"
+                (change)="
+                  onLockscreenDecorationChange('showGrid', $event.checked)
+                "
               />
             </div>
             <div posCyberSurface="panel" class="lockscreen-setting-row">
@@ -363,7 +389,9 @@
               <mat-slide-toggle
                 [attr.aria-label]="t('settings.showGlobeLabel')"
                 [checked]="lockscreen.showGlobe()"
-                (change)="lockscreen.showGlobe.set($event.checked)"
+                (change)="
+                  onLockscreenDecorationChange('showGlobe', $event.checked)
+                "
               />
             </div>
           </div>

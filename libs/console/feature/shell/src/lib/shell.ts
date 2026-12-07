@@ -18,13 +18,25 @@ import {
   RouterOutlet,
 } from '@angular/router';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
-import { BreakpointService } from '@lib/console-core';
+import {
+  BreakpointService,
+  LocalizationService,
+  LockScreenService,
+  RouteTransitionService,
+  SmoothScrollPreferenceService,
+  ThemeSeedRole,
+  ThemeService,
+} from '@lib/console-core';
 import {
   AuthRepo,
   RoleAccessService,
   UserPreferencesRepo,
 } from '@lib/console-data-access';
-import type { AccessPermission } from '@lib/shared-domain';
+import {
+  GUEST_LOCKSCREEN_DEFAULTS,
+  type AccessPermission,
+  type UserPreferences,
+} from '@lib/shared-domain';
 import { ShellLoader, ShellLoaderService } from '@lib/shared-ui';
 
 import { ScrollRuler } from './scroll-ruler/scroll-ruler';
@@ -68,6 +80,11 @@ export class Shell {
   readonly auth = inject(AuthRepo);
   readonly access = inject(RoleAccessService);
   private readonly preferences = inject(UserPreferencesRepo);
+  private readonly theme = inject(ThemeService);
+  private readonly i18n = inject(LocalizationService);
+  private readonly transitions = inject(RouteTransitionService);
+  private readonly smoothScroll = inject(SmoothScrollPreferenceService);
+  private readonly lockscreenPreferences = inject(LockScreenService);
   readonly breakpoint = inject(BreakpointService);
   readonly loaders = inject(ShellLoaderService);
   private readonly router = inject(Router);
@@ -79,6 +96,7 @@ export class Shell {
   readonly sidenav = viewChild.required(MatSidenav);
 
   private lastActivityAt = Date.now();
+  private preferenceLoadVersion = 0;
   private readonly inactivityTimer = globalThis.setInterval(() => {
     const userId = this.auth.currentUser()?.id;
     if (!userId || this.lockState.isLocked()) return;
@@ -102,6 +120,36 @@ export class Shell {
     });
 
     effect(() => {
+      const user = this.auth.currentUser();
+      const version = ++this.preferenceLoadVersion;
+      if (!user || user.status !== 'ACTIVE') {
+        this.applyPreferences(GUEST_LOCKSCREEN_DEFAULTS);
+        return;
+      }
+
+      this.applyPreferences(GUEST_LOCKSCREEN_DEFAULTS);
+      void this.preferences
+        .getForCurrentUser()
+        .then((preferences) => {
+          if (
+            this.preferenceLoadVersion === version &&
+            this.auth.currentUser()?.id === user.id &&
+            preferences
+          ) {
+            this.applyPreferences(preferences);
+          }
+        })
+        .catch(() => {
+          if (
+            this.preferenceLoadVersion === version &&
+            this.auth.currentUser()?.id === user.id
+          ) {
+            this.applyPreferences(GUEST_LOCKSCREEN_DEFAULTS);
+          }
+        });
+    });
+
+    effect(() => {
       this.auth.sessionRevision?.();
       const user = this.auth.currentUser();
       if (!user || user.status !== 'ACTIVE') {
@@ -116,6 +164,26 @@ export class Shell {
         void this.router.navigateByUrl(this.access.landingRoute());
       }
     });
+  }
+
+  private applyPreferences(
+    preferences: Pick<UserPreferences, 'general' | 'uiUx' | 'widgets'>,
+  ): void {
+    this.i18n.setLanguage(preferences.general.language);
+    this.i18n.setCurrencyCode(preferences.general.currency);
+    this.theme.setMode(preferences.uiUx.themeMode);
+    this.theme.setDensity(preferences.uiUx.density);
+    this.theme.resetAccents();
+    this.theme.setAccentPreset(preferences.uiUx.accentPreset);
+    for (const [role, color] of Object.entries(
+      preferences.uiUx.customAccents,
+    )) {
+      this.theme.setCustomAccent(role as ThemeSeedRole, color);
+    }
+    this.transitions.switchPreset(preferences.uiUx.routeTransitionPreset);
+    this.transitions.setEnabled(preferences.uiUx.routeTransitionsEnabled);
+    this.smoothScroll.setEnabled(preferences.uiUx.smoothScrollEnabled);
+    this.lockscreenPreferences.applyPreferences(preferences.widgets);
   }
 
   @HostListener('document:pointerdown')

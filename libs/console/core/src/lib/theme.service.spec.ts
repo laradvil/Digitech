@@ -17,7 +17,7 @@ describe('ThemeService', () => {
     );
   });
 
-  it('persists density and custom accent changes', () => {
+  it('applies density and custom accent changes in memory', () => {
     TestBed.configureTestingModule({ providers: [ThemeService] });
     const service = TestBed.inject(ThemeService);
 

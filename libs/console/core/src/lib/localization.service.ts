@@ -16,8 +16,6 @@ export type AppLanguage = 'en' | 'id';
 export type AppLocale = 'en-US' | 'id-ID';
 export type AppDirection = 'ltr' | 'rtl';
 
-const languageStorageKey = 'posisu.language';
-const currencyStorageKey = 'posisu.currency';
 const directionByLocale: Record<AppLocale, AppDirection> = {
   'en-US': 'ltr',
   'id-ID': 'ltr',
@@ -27,21 +25,11 @@ registerLocaleData(localeEn, 'en-US');
 registerLocaleData(localeId, 'id-ID');
 
 export function getInitialLanguage(): AppLanguage {
-  try {
-    const savedLanguage = globalThis.localStorage?.getItem(languageStorageKey);
-    return savedLanguage === 'id' || savedLanguage === 'id-ID' ? 'id' : 'en';
-  } catch {
-    return 'en';
-  }
+  return 'en';
 }
 
 export function getInitialCurrency(): AppCurrencyCode {
-  try {
-    const savedCurrency = globalThis.localStorage?.getItem(currencyStorageKey);
-    return savedCurrency === 'USD' ? 'USD' : 'IDR';
-  } catch {
-    return 'IDR';
-  }
+  return 'IDR';
 }
 
 @Service()
@@ -60,20 +48,10 @@ export class LocalizationService {
   setLanguage(language: AppLanguage): void {
     this.transloco.setActiveLang(language);
     this.applyLocale(language);
-    try {
-      globalThis.localStorage?.setItem(languageStorageKey, language);
-    } catch {
-      // Keep the in-memory choice if browser storage is unavailable.
-    }
   }
 
   setCurrencyCode(currency: AppCurrencyCode): void {
     this.currencyCode.set(currency);
-    try {
-      globalThis.localStorage?.setItem(currencyStorageKey, currency);
-    } catch {
-      // Keep the in-memory choice if browser storage is unavailable.
-    }
   }
 
   formatCurrency(
