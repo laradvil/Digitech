@@ -5,9 +5,9 @@
 **Status:** Active product baseline  
 **Audience:** Console developers, maintainers, and reviewers  
 **Scope:** `@app/console` and its active console/shared dependencies  
-**Source of truth:** `docs/REFACTORING.md` for binding architecture and implementation contracts
+**Source of truth:** [CONTRACT.md](./CONTRACT.md) for binding architecture and implementation contracts
 
-This document describes what exists now. Future implementation work, deferred items, and expanding checklists are tracked in `docs/CHECKLIST.md`. It is not a landing-page, marketing, or workspace-wide implementation specification.
+This document describes what exists now. Future implementation work, deferred items, and expanding checklists are tracked in [CHECKLIST.md](./CHECKLIST.md). It is not a landing-page, marketing, or workspace-wide implementation specification.
 
 ### Planning Rules
 
@@ -391,4 +391,4 @@ The following modules do not affect the current console execution path and must 
 - `libs/console/feature/user-profile`;
 - unused/empty console UI libraries and the receipt library unless explicitly added to an active route or feature.
 
-The refactoring masterplan's baseline phases are complete. Future phases and the expandable implementation checklist are maintained in `docs/CHECKLIST.md`; this document should remain product/context documentation rather than a task tracker.
+The baseline phases are recorded in [CHECKLIST.md](./CHECKLIST.md). Future phases and the expandable implementation checklist are maintained there; this document should remain product/context documentation rather than a task tracker.

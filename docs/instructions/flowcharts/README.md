@@ -2,7 +2,7 @@
 
 These diagrams describe the current mock authentication and account-management flows in development mode. They are implementation documentation, not production identity-provider guidance.
 
-Authentication rules live in [`../CONTRACT.md`](../CONTRACT.md). Step-by-step development instructions and seeded credentials are in [`../DOCUMENTATION.md`](../DOCUMENTATION.md).
+Authentication rules live in [`../CONTRACT.md`](../CONTRACT.md). Step-by-step authentication instructions and seeded credentials are in [`../guides/AUTHENTICATION.md`](../guides/AUTHENTICATION.md).
 
 ## Flows
 

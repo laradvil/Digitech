@@ -27,7 +27,7 @@
 2. **Commit after each phase**
    - Commit clean milestones (`git add -A && git commit`) so `nx affected` and `git diff` stay small.
 3. **Reset or compact context between phases**
-   - Start a new chat (or use `/compact`) per phase, pointing directly to `docs/REFACTORING.md`.
+   - Start a new chat (or use `/compact`) per phase, pointing to `docs/instructions/README.md` for the current context and reading order.
 4. **Scope prompts narrowly**
    - Request 1 small vertical slice at a time and mention *"skip build/lint, I'll check locally"* when actively running `nx serve`.
 
@@ -38,3 +38,8 @@
   - `libs/console/feature/inventory/src/index.ts`
   - `libs/console/feature/new-order/src/index.ts`
   - `libs/console/feature/user-profile/src/index.ts`
+
+## Agent initial prompt
+
+  `Read AGENTS.md and docs/instructions/README.md, check the current status in docs/instructions/CHECKLIST.md, then
+  continue with the next unchecked phase. Follow CONTRACT.md and leave build, lint, and test verification to me.`

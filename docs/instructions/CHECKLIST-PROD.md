@@ -1,6 +1,6 @@
-# Project Posisu Console Checklist (DEV)
+# Project Posisu Console Checklist (PRODUCTION)
 
-**Status:** Active baseline with an ordered future roadmap  
+**Status:** Deferred production integration roadmap
 **Scope:** `@app/console`, active `libs/console/*`, and active `libs/shared/*` dependencies  
 **Out of scope:** Landing app, landing libraries, and the Dashboard, Inventory, New Order, and User Profile placeholders unless explicitly activated
 
