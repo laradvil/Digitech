@@ -106,7 +106,7 @@ export function resolveLandingRoute(
       return entry.route;
     }
   }
-  return '/lock';
+  return '/terminal/no-destination';
 }
 
 export function missingSubsetPermissions(

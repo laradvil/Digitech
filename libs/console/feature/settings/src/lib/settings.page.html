@@ -385,14 +385,7 @@
       }
       @case ('access') {
         @if (access.can('access:manage')) {
-          <section posCyberSurface="card" class="gap-gap flex flex-col">
-            <div class="section-heading">
-              <h2 class="type-title">{{ t('settings.categories.access') }}</h2>
-              <p class="type-body text-on-surface-variant">
-                {{ t('settings.accessManagementComingSoon') }}
-              </p>
-            </div>
-          </section>
+          <pos-console-settings-access-administration />
         }
       }
     }

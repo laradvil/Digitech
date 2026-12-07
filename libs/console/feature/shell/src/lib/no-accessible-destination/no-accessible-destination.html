@@ -1,0 +1,17 @@
+<section
+  *transloco="let t; scope: 'shell'"
+  posCyberSurface="card"
+  class="mx-auto flex max-w-2xl flex-col items-center gap-4 p-6 text-center sm:p-10"
+>
+  <mat-icon class="text-primary size-12! text-5xl!">explore_off</mat-icon>
+  <div class="section-heading items-center">
+    <h1 class="type-title">{{ t('shell.noDestination.title') }}</h1>
+    <p class="type-body text-on-surface-variant">
+      {{ t('shell.noDestination.description') }}
+    </p>
+  </div>
+  <button type="button" matButton="filled" (click)="signOut()">
+    <mat-icon>logout</mat-icon>
+    <span>{{ t('shell.auth.signOut') }}</span>
+  </button>
+</section>

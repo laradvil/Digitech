@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { roleGuard } from '@lib/console-data-access';
+import { anyAccessGuard, roleGuard } from '@lib/console-data-access';
 import {
   ImagePresetsStore,
   OrderStore,
@@ -20,6 +20,13 @@ export const terminalRoutes: Routes = [
       ProductStore,
     ],
     children: [
+      {
+        path: 'no-destination',
+        title: (route) => `${route.title} / No available destination`,
+        canActivate: [anyAccessGuard],
+        loadComponent: async () =>
+          (await import('@lib/console-feature-shell')).NoAccessibleDestination,
+      },
       {
         path: 'orders',
         title: (route) => `${route.title} / Orders`,

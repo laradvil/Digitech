@@ -35,6 +35,8 @@ import {
   StatusBadge,
 } from '@lib/shared-ui';
 
+import { AccessAdministration } from './access-administration/access-administration';
+
 interface AccentRoleOption {
   readonly role: ThemeSeedRole;
   readonly label: string;
@@ -111,6 +113,7 @@ const ACCENT_ROLE_OPTIONS: readonly AccentRoleOption[] = [
     PosToneDirective,
     SimpleTabs,
     StatusBadge,
+    AccessAdministration,
     TranslocoDirective,
   ],
 })

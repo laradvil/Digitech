@@ -65,5 +65,9 @@
     "userId": "User ID",
     "role": "Role",
     "close": "Close"
+  },
+  "noDestination": {
+    "title": "No available destination",
+    "description": "Your account is active, but its current permissions do not provide access to a page in this workspace. Ask a workspace owner to review your role."
   }
 }

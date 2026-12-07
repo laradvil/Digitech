@@ -84,6 +84,8 @@ export const LANDING_ROUTE_CAPABILITY_ORDER: readonly {
 }[] = [
   { permission: 'orders:read', route: '/terminal/orders' },
   { permission: 'catalog:manage', route: '/terminal/products' },
+  { permission: 'images:manage', route: '/terminal/image-gallery' },
+  { permission: 'users:manage', route: '/terminal/users' },
   { permission: 'settings:access', route: '/terminal/settings' },
 ];
 

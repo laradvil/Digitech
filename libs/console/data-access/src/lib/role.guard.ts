@@ -10,6 +10,7 @@ import type { ConsolePermissionInput } from '@lib/console-domain';
 import { DEFAULT_WORKSPACE_ID } from '@lib/shared-domain';
 
 import { AccessEvaluator } from './access-evaluator.service';
+import { RoleAccessService } from './role-access.service';
 import { AuthRepo } from './repos/auth.repo';
 
 export function roleGuard(permission: ConsolePermissionInput): CanActivateFn {
@@ -36,6 +37,19 @@ export function roleGuard(permission: ConsolePermissionInput): CanActivateFn {
     return router.parseUrl(evaluator.landingRouteFor(user, workspaceId));
   };
 }
+
+export const anyAccessGuard: CanActivateFn = (): boolean | UrlTree => {
+  const auth = inject(AuthRepo);
+  const access = inject(RoleAccessService);
+  const router = inject(Router);
+  const user = auth.currentUser();
+
+  if (user?.status === 'ACTIVE' && access.permissions().size > 0) {
+    return true;
+  }
+
+  return router.parseUrl('/lock');
+};
 
 export const guestOnlyGuard: CanActivateFn = (): boolean | UrlTree => {
   const auth = inject(AuthRepo);

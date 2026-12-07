@@ -1,0 +1,90 @@
+<ng-container *transloco="let t; scope: 'access-admin'">
+  <div class="bg-surface-container flex max-h-[90vh] flex-col overflow-hidden rounded-2xl">
+    <header class="border-outline-variant flex items-start justify-between gap-4 border-b p-5">
+      <div>
+        <h2 class="type-title m-0">
+          {{ data.role ? t('accessAdmin.editRoleTitle') : t('accessAdmin.createRoleTitle') }}
+        </h2>
+        <p class="text-on-surface-variant mt-1 text-sm">
+          {{ t('accessAdmin.editorDescription') }}
+        </p>
+      </div>
+      <button
+        type="button"
+        matIconButton
+        [attr.aria-label]="t('accessAdmin.close')"
+        (click)="close()"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    </header>
+
+    <form
+      [formGroup]="form"
+      (ngSubmit)="submit()"
+      class="flex min-h-0 flex-col"
+    >
+      <div class="flex flex-col gap-4 overflow-y-auto p-5">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ t('accessAdmin.roleName') }}</mat-label>
+          <input matInput formControlName="name" maxlength="48" />
+          @if (form.controls.name.hasError('required')) {
+            <mat-error>{{ t('accessAdmin.roleNameRequired') }}</mat-error>
+          } @else if (form.controls.name.hasError('minlength')) {
+            <mat-error>{{ t('accessAdmin.roleNameTooShort') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ t('accessAdmin.roleDescription') }}</mat-label>
+          <textarea
+            matInput
+            formControlName="description"
+            rows="2"
+            maxlength="240"
+          ></textarea>
+        </mat-form-field>
+
+        @if (data.role) {
+          <div
+            posCyberSurface="panel"
+            class="text-on-surface-variant rounded-xl p-3 text-sm"
+          >
+            {{ t('accessAdmin.removedOutOfScopeGrantsNote') }}
+          </div>
+        }
+
+        <section class="flex flex-col gap-2">
+          <h3 class="type-label">{{ t('accessAdmin.grantPermissions') }}</h3>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            @for (option of permissionOptions; track option.permission) {
+              <mat-checkbox
+                [checked]="isSelected(option.permission)"
+                (change)="togglePermission(option.permission, $event.checked)"
+              >
+                {{ t(option.labelKey) }}
+                <span class="text-on-surface-variant block font-mono text-xs">
+                  {{ option.permission }}
+                </span>
+              </mat-checkbox>
+            } @empty {
+              <p class="text-on-surface-variant text-sm">
+                {{ t('accessAdmin.noAssignablePermissions') }}
+              </p>
+            }
+          </div>
+        </section>
+      </div>
+
+      <footer class="border-outline-variant flex justify-end gap-2 border-t p-4">
+        <button type="button" matButton (click)="close()">
+          {{ t('accessAdmin.cancel') }}
+        </button>
+        <button type="submit" matButton="filled">
+          <mat-icon>save</mat-icon>
+          <span>{{ t('accessAdmin.saveRole') }}</span>
+        </button>
+      </footer>
+    </form>
+  </div>
+</ng-container>

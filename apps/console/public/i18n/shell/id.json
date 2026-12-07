@@ -65,5 +65,9 @@
     "userId": "ID Pengguna",
     "role": "Peran",
     "close": "Tutup"
+  },
+  "noDestination": {
+    "title": "Tidak ada halaman yang tersedia",
+    "description": "Akun Anda aktif, tetapi izin saat ini tidak memberikan akses ke halaman di workspace ini. Minta pemilik workspace untuk meninjau peran Anda."
   }
 }
