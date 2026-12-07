@@ -4,6 +4,7 @@ export * from './lib/localization.service';
 export * from './lib/lockscreen.service';
 export * from './lib/notification.service';
 export * from './lib/route-transition.service';
+export * from './lib/smooth-scroll-preference.service';
 export * from './lib/theme.service';
 export * from './lib/transloco-loader';
 

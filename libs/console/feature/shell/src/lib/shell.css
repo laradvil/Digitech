@@ -16,8 +16,7 @@
 
   /* Hide the native scrollbar so route changes never add/remove a gutter
      (which is what shifts the shell horizontally). The right-edge scroll
-     ruler is the visual indicator; wheel scrolling is smoothed by the
-     [posSmoothScroll] directive. */
+     ruler is the visual indicator; [posSmoothScroll] optionally adds Lenis. */
   mat-sidenav-content {
     scrollbar-width: none;
     -ms-overflow-style: none;

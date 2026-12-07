@@ -5,9 +5,8 @@ import type { ScrollToOptions } from 'lenis';
 /**
  * Shared handle to the shell's scrolling viewport.
  *
- * `SmoothScroll` attaches the element + Lenis instance, and UI such as the
- * scroll ruler can read progress and drive programmatic scrolls without
- * reaching into the shell's DOM.
+ * `SmoothScroll` attaches the element with an optional Lenis instance, so UI
+ * such as the scroll ruler can work with either native or inertial scrolling.
  */
 @Injectable({ providedIn: 'root' })
 export class ScrollViewport {
@@ -16,7 +15,7 @@ export class ScrollViewport {
 
   readonly element = this.elementState.asReadonly();
 
-  attach(element: HTMLElement, lenis: Lenis): void {
+  attach(element: HTMLElement, lenis: Lenis | null): void {
     this.lenis = lenis;
     this.elementState.set(element);
   }
@@ -39,7 +38,7 @@ export class ScrollViewport {
 
     element.scrollTo({
       top,
-      behavior: options.immediate ? 'auto' : 'smooth',
+      behavior: 'auto',
     });
   }
 

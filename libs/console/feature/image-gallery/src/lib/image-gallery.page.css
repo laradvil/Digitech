@@ -575,7 +575,7 @@
   position: relative;
   display: grid;
   width: 100%;
-  aspect-ratio: 1.35;
+  aspect-ratio: 1.8;
   place-items: center;
   overflow: hidden;
   background:

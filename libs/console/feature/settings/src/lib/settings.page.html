@@ -235,6 +235,29 @@
         </section>
 
         <section posCyberSurface="card" class="gap-gap flex flex-col">
+          <div class="section-heading">
+            <h2 class="type-title">{{ t('settings.smoothScroll') }}</h2>
+            <p class="type-body text-on-surface-variant">
+              {{ t('settings.smoothScrollDescription') }}
+            </p>
+          </div>
+          <div
+            posCyberSurface="panel"
+            class="flex items-center justify-between gap-4"
+          >
+            <p class="text-on-surface-variant text-sm">
+              {{ t('settings.toggleSmoothScrollLabel') }}
+            </p>
+            <mat-slide-toggle
+              [attr.aria-label]="t('settings.toggleSmoothScrollLabel')"
+              [matTooltip]="t('settings.toggleSmoothScrollLabel')"
+              [checked]="smoothScroll.enabled()"
+              (change)="onSmoothScrollChange($event.checked)"
+            />
+          </div>
+        </section>
+
+        <section posCyberSurface="card" class="gap-gap flex flex-col">
           @let config = transitions.config();
           <div class="gap-gap-sm flex flex-wrap items-center justify-between">
             <h2 class="type-title">{{ t('settings.routeAnimation') }}</h2>

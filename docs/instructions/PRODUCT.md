@@ -146,6 +146,7 @@ The product detail dialog coordinates product, category, preset, confirmation, a
 - English/Indonesian language selection;
 - IDR/USD display-currency selection;
 - route-transition enablement;
+- Lenis-based smooth-scroll enablement;
 - lock-screen controls.
 
 Current personal preferences remain available to every role. Language and currency selection belongs to General.

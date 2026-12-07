@@ -16,6 +16,7 @@ import {
   LockScreenService,
   NotificationService,
   RouteTransitionService,
+  SmoothScrollPreferenceService,
   ThemeMode,
   ThemeSeedRole,
   ThemeService,
@@ -117,6 +118,7 @@ export class SettingsPage {
   protected readonly lockscreen = inject(LockScreenService);
   protected readonly i18n = inject(LocalizationService);
   protected readonly transitions = inject(RouteTransitionService);
+  protected readonly smoothScroll = inject(SmoothScrollPreferenceService);
   protected readonly inactivityTimeout = signal(
     Number(localStorage.getItem('console.inactivityTimeoutMinutes')) || 15,
   );
@@ -241,6 +243,15 @@ export class SettingsPage {
     const enabled = this.transitions.toggleEnabled();
     this.notify.info(
       this.i18n.t('settings.transitionsChanged', {
+        status: this.i18n.t(enabled ? 'settings.enabled' : 'settings.disabled'),
+      }),
+    );
+  }
+
+  protected onSmoothScrollChange(enabled: boolean): void {
+    this.smoothScroll.setEnabled(enabled);
+    this.notify.info(
+      this.i18n.t('settings.smoothScrollChanged', {
         status: this.i18n.t(enabled ? 'settings.enabled' : 'settings.disabled'),
       }),
     );

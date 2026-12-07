@@ -366,11 +366,11 @@ Replace the fixed role-to-capability map with provider-neutral, data-backed role
 - [ ] Enforce default-deny checks and actor revalidation in mock repositories; preserve cashier order assignment and image read/manage boundaries
 - [ ] Build the workspace Access category for authorized ADMIN/OWNER users to create/edit/archive supported roles, assign users, and configure grants over the resource/action catalog
 - [x] Split Settings into General, UI/UX, Widgets, Access, and Translation categories with responsive, keyboard-accessible navigation
-- [ ] Persist General and UI/UX preferences per user and migrate existing appearance, density, accent, currency, and transition settings without cross-user leakage
+- [ ] Persist General and UI/UX preferences per user and migrate existing appearance, density, accent, currency, route-transition, and smooth-scroll settings without cross-user leakage
 - [ ] Let users configure only their own eligible lock-screen widgets; enforce widget grants at both the UI and data-access boundary
 - [x] Keep language and currency selection personal, available to every role, and under General
 - [ ] Build an ADMIN-only Translation editor for the current app's catalogs and enforce authorization at the trusted data boundary
-- [ ] Test role/grant evaluation, unauthorized and self-escalating changes, role migration, per-user preference isolation, widget grant/revocation, cashier ownership, image access, and category navigation
+- [ ] Test role/grant evaluation, unauthorized and self-escalating changes, role migration, per-user preference isolation, widget grant/revocation, cashier ownership, image access, category navigation, and smooth-scroll preference behavior
 
 **Dependencies:** settle policy and scope decisions before schemas; finish schemas and repository contracts before the mock evaluator; complete the evaluator before Access UI and widget eligibility; then migrate settings and run integration/regression checks.
 
