@@ -6,7 +6,9 @@ import { UserRoleSchema } from './user-role';
 
 export const UserSchema = z.object({
   id: IdSchema,
-  handle: z.string().min(2).max(32),
+  handle: z.string().lowercase().min(2).max(32),
+  displayName: z.string().min(2).max(32),
+  email: z.email().min(12),
   role: UserRoleSchema,
   avatarUrl: z.url().nullable().default(null),
   bio: z.string().max(500).nullable().default(null),
