@@ -1,4 +1,4 @@
-# Planned Phase 20 — Dashboard and Reports Consistency
+# Phase 20 — Dashboard and Reports Consistency
 
 Align the analytics and transaction-history screens using the Phase 17 findings
 and shared foundations. Dashboard and Reports are the initial scope; expand only
@@ -6,6 +6,11 @@ if the audit identifies a direct shared dependency.
 
 ## Candidate Tasks
 
+- [ ] Match Reports date-range menu selection visuals and `aria-pressed` state
+  to Dashboard, using shared semantic utilities rather than the Orders-scoped
+  `active-menu-option` class.
+- [ ] Match Dashboard cashier-table headers to Reports' semantic surface and
+  label typography while keeping the dashboard's five-column data layout.
 - [ ] Align the duplicated date-range/filter panel composition and repeated
   cyber surface/shadow treatment while retaining the shared `MetricSummary`
   component.
