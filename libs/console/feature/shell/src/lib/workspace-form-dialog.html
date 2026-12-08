@@ -1,14 +1,21 @@
 <pos-console-ui-dialog-shell
+  class="block max-h-[calc(100dvh-2rem)] overflow-y-auto"
   tone="kaya"
   [iconName]="isCreate() ? 'add_business' : 'edit_location_alt'"
-  [headerTag]="isCreate() ? 'WORKSPACE / INITIALIZE' : 'WORKSPACE / PROFILE'"
+  [headerTag]="
+    isCreate()
+      ? i18n.t('shell.workspaceForm.initializeTag')
+      : i18n.t('shell.workspaceForm.profileTag')
+  "
   [dialogTitle]="
-    isCreate() ? 'Initialize a client workspace' : 'Update workspace profile'
+    isCreate()
+      ? i18n.t('shell.workspaceForm.initializeTitle')
+      : i18n.t('shell.workspaceForm.updateTitle')
   "
   [dialogSubtitle]="dialogSubtitle()"
   (closeDialog)="close()"
 >
-  <form [formGroup]="form" (ngSubmit)="submit()" class="workspace-form">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="gap-gap flex flex-col">
     @if (errorMessage(); as error) {
       <div
         posCyberSurface="panel"
@@ -21,9 +28,9 @@
       </div>
     }
 
-    <section class="workspace-fields">
+    <section class="gap-gap-sm grid grid-cols-1 sm:grid-cols-2">
       <mat-form-field appearance="outline">
-        <mat-label>Workspace name</mat-label>
+        <mat-label>{{ i18n.t('shell.workspaceForm.name') }}</mat-label>
         <input
           matInput
           formControlName="name"
@@ -31,16 +38,18 @@
           maxlength="64"
           placeholder="Harbor Cafe"
         />
-        <mat-hint>Shown throughout the client workspace.</mat-hint>
+        <mat-hint>{{ i18n.t('shell.workspaceForm.nameHint') }}</mat-hint>
         @if (form.controls.name.hasError('required')) {
-          <mat-error>Enter a workspace name.</mat-error>
+          <mat-error>{{
+            i18n.t('shell.workspaceForm.nameRequired')
+          }}</mat-error>
         } @else if (form.controls.name.hasError('minlength')) {
-          <mat-error>Use at least 2 characters.</mat-error>
+          <mat-error>{{ i18n.t('shell.workspaceForm.tooShort') }}</mat-error>
         }
       </mat-form-field>
 
       <mat-form-field appearance="outline">
-        <mat-label>Workspace slug</mat-label>
+        <mat-label>{{ i18n.t('shell.workspaceForm.slug') }}</mat-label>
         <input
           matInput
           formControlName="slug"
@@ -49,34 +58,41 @@
           maxlength="64"
           placeholder="harbor-cafe"
         />
-        <mat-hint>Unique short identifier for this workspace.</mat-hint>
+        <mat-hint>{{ i18n.t('shell.workspaceForm.slugHint') }}</mat-hint>
         @if (form.controls.slug.hasError('required')) {
-          <mat-error>Enter a workspace slug.</mat-error>
+          <mat-error>{{
+            i18n.t('shell.workspaceForm.slugRequired')
+          }}</mat-error>
         } @else if (form.controls.slug.hasError('pattern')) {
-          <mat-error>Use letters, numbers, and hyphens only.</mat-error>
+          <mat-error>{{ i18n.t('shell.workspaceForm.slugPattern') }}</mat-error>
         } @else if (form.controls.slug.hasError('minlength')) {
-          <mat-error>Use at least 2 characters.</mat-error>
+          <mat-error>{{ i18n.t('shell.workspaceForm.tooShort') }}</mat-error>
         }
       </mat-form-field>
     </section>
 
     @if (isCreate()) {
-      <div class="owner-invite" posCyberSurface="panel">
-        <span class="owner-invite__icon" posTone="yasha" posToneVariant="soft">
+      <div class="gap-gap-sm flex items-start" posCyberSurface="panel">
+        <span
+          class="rounded-panel grid size-11 shrink-0 place-items-center border border-[var(--pos-tone-border)]"
+          posTone="yasha"
+          posToneVariant="soft"
+        >
           <mat-icon aria-hidden="true">verified_user</mat-icon>
         </span>
         <div>
-          <h3 class="type-title">Invite the initial OWNER</h3>
-          <p class="text-on-surface-variant text-sm">
-            Their account is created with this workspace. You’ll receive a
-            single-use activation code after setup.
+          <h3 class="type-title m-0">
+            {{ i18n.t('shell.workspaceForm.ownerInviteTitle') }}
+          </h3>
+          <p class="text-on-surface-variant mt-1 text-sm">
+            {{ i18n.t('shell.workspaceForm.ownerInviteDescription') }}
           </p>
         </div>
       </div>
 
-      <section class="workspace-fields">
+      <section class="gap-gap-sm grid grid-cols-1 sm:grid-cols-2">
         <mat-form-field appearance="outline">
-          <mat-label>Owner handle</mat-label>
+          <mat-label>{{ i18n.t('shell.workspaceForm.ownerHandle') }}</mat-label>
           <input
             matInput
             formControlName="handle"
@@ -86,14 +102,18 @@
             placeholder="harbor-owner"
           />
           @if (form.controls.handle.hasError('required')) {
-            <mat-error>Enter the OWNER’s handle.</mat-error>
+            <mat-error>{{
+              i18n.t('shell.workspaceForm.ownerHandleRequired')
+            }}</mat-error>
           } @else if (form.controls.handle.hasError('minlength')) {
-            <mat-error>Use at least 2 characters.</mat-error>
+            <mat-error>{{ i18n.t('shell.workspaceForm.tooShort') }}</mat-error>
           }
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Owner display name</mat-label>
+          <mat-label>{{
+            i18n.t('shell.workspaceForm.ownerDisplayName')
+          }}</mat-label>
           <input
             matInput
             formControlName="displayName"
@@ -102,14 +122,16 @@
             placeholder="Harbor Owner"
           />
           @if (form.controls.displayName.hasError('required')) {
-            <mat-error>Enter the OWNER’s display name.</mat-error>
+            <mat-error>{{
+              i18n.t('shell.workspaceForm.ownerDisplayNameRequired')
+            }}</mat-error>
           } @else if (form.controls.displayName.hasError('minlength')) {
-            <mat-error>Use at least 2 characters.</mat-error>
+            <mat-error>{{ i18n.t('shell.workspaceForm.tooShort') }}</mat-error>
           }
         </mat-form-field>
 
-        <mat-form-field appearance="outline" class="owner-email-field">
-          <mat-label>Owner email</mat-label>
+        <mat-form-field appearance="outline" class="sm:col-span-2">
+          <mat-label>{{ i18n.t('shell.workspaceForm.ownerEmail') }}</mat-label>
           <input
             matInput
             type="email"
@@ -118,24 +140,28 @@
             placeholder="owner@example.com"
           />
           @if (form.controls.email.hasError('required')) {
-            <mat-error>Enter the OWNER’s email.</mat-error>
+            <mat-error>{{
+              i18n.t('shell.workspaceForm.ownerEmailRequired')
+            }}</mat-error>
           } @else if (form.controls.email.hasError('email')) {
-            <mat-error>Enter a valid email address.</mat-error>
+            <mat-error>{{
+              i18n.t('shell.workspaceForm.emailInvalid')
+            }}</mat-error>
           }
         </mat-form-field>
       </section>
     }
 
-    <div class="workspace-form__actions">
+    <div class="gap-gap-sm flex flex-wrap justify-end">
       <button matButton type="button" [disabled]="saving()" (click)="close()">
-        Cancel
+        {{ i18n.t('shell.workspaceForm.cancel') }}
       </button>
       <button matButton="filled" type="submit" [disabled]="saving()">
         @if (saving()) {
           <mat-progress-spinner
             mode="indeterminate"
             diameter="18"
-            aria-label="Saving workspace"
+            [attr.aria-label]="i18n.t('shell.workspaceForm.savingLabel')"
           />
         } @else {
           <mat-icon aria-hidden="true">
@@ -144,10 +170,10 @@
         }
         {{
           saving()
-            ? 'Saving…'
+            ? i18n.t('shell.workspaceForm.saving')
             : isCreate()
-              ? 'Initialize workspace'
-              : 'Save profile'
+              ? i18n.t('shell.workspaceForm.initialize')
+              : i18n.t('shell.workspaceForm.save')
         }}
       </button>
     </div>

@@ -11,6 +11,7 @@ import {
   AccentPresetId,
   AppCurrencyCode,
   AppLanguage,
+  GlassViewService,
   LayoutDensity,
   LocalizationService,
   LockScreenService,
@@ -26,8 +27,8 @@ import {
   RoleAccessService,
   UserPreferencesRepo,
 } from '@lib/console-data-access';
-import type { UserPreferencesPatch, UserWidgetId } from '@lib/shared-domain';
 import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
+import type { UserPreferencesPatch, UserWidgetId } from '@lib/shared-domain';
 import {
   PageHeader,
   PosCyberSurfaceDirective,
@@ -127,14 +128,13 @@ export class SettingsPage {
   protected readonly breakpoint = inject(BreakpointService);
   protected readonly access = inject(RoleAccessService);
   protected readonly theme = inject(ThemeService);
+  protected readonly glassView = inject(GlassViewService);
   protected readonly lockscreen = inject(LockScreenService);
   protected readonly i18n = inject(LocalizationService);
   protected readonly transitions = inject(RouteTransitionService);
   protected readonly smoothScroll = inject(SmoothScrollPreferenceService);
   private customAccentSaveTimer: ReturnType<typeof setTimeout> | undefined;
-  protected readonly inactivityTimeout = signal(
-    15,
-  );
+  protected readonly inactivityTimeout = signal(15);
   protected readonly activeCategory = signal<SettingsCategory>('general');
   protected readonly canEditTranslations = computed(() =>
     this.access.can('translations:manage'),
@@ -312,10 +312,17 @@ export class SettingsPage {
     );
   }
 
-  protected onWidgetChange(
-    widget: UserWidgetId,
-    enabled: boolean,
-  ): void {
+  protected onGlassViewChange(enabled: boolean): void {
+    this.glassView.setEnabled(enabled);
+    this.persistPreferences({ uiUx: { glassViewEnabled: enabled } });
+    this.notify.info(
+      this.i18n.t('settings.glassViewChanged', {
+        status: this.i18n.t(enabled ? 'settings.enabled' : 'settings.disabled'),
+      }),
+    );
+  }
+
+  protected onWidgetChange(widget: UserWidgetId, enabled: boolean): void {
     const state =
       widget === 'active-orders'
         ? this.lockscreen.showQueue
@@ -323,7 +330,8 @@ export class SettingsPage {
     state.set(enabled);
     const enabledWidgets: UserWidgetId[] = [];
     if (this.lockscreen.showQueue()) enabledWidgets.push('active-orders');
-    if (this.lockscreen.showShiftSummary()) enabledWidgets.push('shift-summary');
+    if (this.lockscreen.showShiftSummary())
+      enabledWidgets.push('shift-summary');
     this.persistPreferences({ widgets: { enabledWidgets } });
   }
 
@@ -359,11 +367,9 @@ export class SettingsPage {
   private persistPreferences(patch: UserPreferencesPatch): void {
     const userId = this.auth.currentUser()?.id;
     if (!userId) return;
-    void this.preferences
-      .saveForCurrentUser(patch)
-      .catch((error: unknown) => {
-        if (this.auth.currentUser()?.id === userId) this.notify.error(error);
-      });
+    void this.preferences.saveForCurrentUser(patch).catch((error: unknown) => {
+      if (this.auth.currentUser()?.id === userId) this.notify.error(error);
+    });
   }
 
   private customAccents(): Partial<Record<ThemeSeedRole, string>> {

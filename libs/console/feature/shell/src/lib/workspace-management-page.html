@@ -1,8 +1,8 @@
-<div class="mx-auto flex w-full max-w-6xl flex-col gap-section">
+<div class="gap-section mx-auto flex w-full max-w-6xl flex-col">
   <pos-page-header
-    title="Workspaces"
-    subtitle="Provision client workspaces and control the active operating scope."
-    tag="MULTI-WORKSPACE CONTROL"
+    [title]="i18n.t('shell.workspaces.title')"
+    [subtitle]="i18n.t('shell.workspaces.subtitle')"
+    [tag]="i18n.t('shell.workspaces.tag')"
     tagTone="kaya"
     icon="domain"
   >
@@ -14,44 +14,25 @@
         (click)="reload()"
       >
         <mat-icon>refresh</mat-icon>
-        Refresh directory
+        {{ i18n.t('shell.workspaces.refresh') }}
       </button>
       <button type="button" matButton="filled" (click)="createWorkspace()">
         <mat-icon>add</mat-icon>
-        Create workspace
+        {{ i18n.t('shell.workspaces.create') }}
       </button>
-    </div>
-    <div posPageStats class="flex flex-wrap items-center gap-2">
-      <pos-status-badge
-        tone="kaya"
-        [label]="workspaces().length + ' WORKSPACES'"
-      />
-      <pos-status-badge tone="yasha" [label]="readyCount() + ' READY'" />
-      <pos-status-badge tone="radiance" [label]="setupCount() + ' IN SETUP'" />
     </div>
   </pos-page-header>
 
-  <section class="workspace-metrics" aria-label="Workspace summary">
-    <article posCyberSurface="card" class="metric-card">
-      <span class="metric-label">Directory size</span>
-      <span class="metric-value font-mono">{{ workspaces().length }}</span>
-      <span class="metric-footnote">registered workspace nodes</span>
-    </article>
-    <article posCyberSurface="card" class="metric-card" posTone="yasha">
-      <span class="metric-label">Operational</span>
-      <span class="metric-value font-mono">{{ readyCount() }}</span>
-      <span class="metric-footnote">ready for owner access</span>
-    </article>
-    <article posCyberSurface="card" class="metric-card" posTone="radiance">
-      <span class="metric-label">Onboarding</span>
-      <span class="metric-value font-mono">{{ setupCount() }}</span>
-      <span class="metric-footnote">waiting for owner activation</span>
-    </article>
-  </section>
+  <pos-console-ui-metric-summary
+    [title]="i18n.t('shell.workspaces.summary')"
+    [periodLabel]="i18n.t('shell.workspaces.scope')"
+    [metrics]="summaryMetrics()"
+    [columns]="3"
+  />
 
   @if (feedback()) {
     <div
-      class="feedback-strip"
+      class="gap-gap-sm flex items-center"
       posCyberSurface="panel"
       posTone="kaya"
       role="status"
@@ -63,42 +44,51 @@
 
   @if (error(); as loadError) {
     <pos-empty-state
-      title="Workspace operation needs attention"
+      [title]="i18n.t('shell.workspaces.operationFailed')"
       [description]="loadError"
       icon="warning_amber"
       tone="dagon"
-      tag="CONTROL PLANE"
+      [tag]="i18n.t('shell.workspaces.controlPlane')"
     />
   }
 
-  <section posCyberSurface="card" class="directory-panel flex flex-col gap-4">
+  <section posCyberSurface="card" class="gap-section flex min-w-0 flex-col p-4">
     <div class="flex flex-wrap items-end justify-between gap-3">
-      <div class="section-heading">
-        <span class="directory-kicker">CLIENT REGISTRY / 01</span>
-        <h2 class="type-title">Workspace directory</h2>
+      <div class="flex min-w-0 flex-col gap-1">
+        <span
+          class="type-label-sm text-sange font-mono font-bold tracking-[0.08em] uppercase"
+          >{{ i18n.t('shell.workspaces.directoryKicker') }}</span
+        >
+        <h2 class="type-title">
+          {{ i18n.t('shell.workspaces.directoryTitle') }}
+        </h2>
         <p class="type-body text-on-surface-variant">
-          Select the scope used by workspace-aware console features.
+          {{ i18n.t('shell.workspaces.directoryDescription') }}
         </p>
       </div>
-      <pos-status-badge tone="sange" label="ADMIN CONTROL" icon="security" />
+      <pos-status-badge
+        tone="sange"
+        [label]="i18n.t('shell.workspaces.adminControl')"
+        icon="security"
+      />
     </div>
 
     @if (loading()) {
       <pos-loading-state
         variant="cards"
         [count]="3"
-        label="Loading workspace directory"
+        [label]="i18n.t('shell.workspaces.loading')"
       />
     } @else if (workspaces().length === 0) {
       <pos-empty-state
-        title="No workspaces registered"
-        description="Initialize a workspace and invite its first owner to get started."
+        [title]="i18n.t('shell.workspaces.emptyTitle')"
+        [description]="i18n.t('shell.workspaces.emptyDescription')"
         icon="domain_disabled"
         tone="kaya"
-        tag="EMPTY DIRECTORY"
+        [tag]="i18n.t('shell.workspaces.emptyTag')"
       />
     } @else {
-      <div class="workspace-grid">
+      <div class="gap-gap grid min-w-0 grid-cols-1 sm:grid-cols-2">
         @for (workspace of workspaces(); track workspace.id) {
           @let selected = auth.activeWorkspaceId() === workspace.id;
           @let ready = workspace.status === 'READY';
@@ -106,13 +96,12 @@
             posCyberSurface="panel"
             posTone="kaya"
             [posBrackets]="selected"
-            [class.workspace-card--active]="selected"
-            class="workspace-card flex flex-col gap-4"
+            class="flex min-h-[13rem] min-w-0 flex-col gap-4 transition-all duration-200 motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none"
           >
             <div class="flex items-start justify-between gap-3">
               <div class="flex min-w-0 items-center gap-3">
                 <span
-                  class="workspace-mark"
+                  class="rounded-card grid size-12 shrink-0 place-items-center border border-[var(--pos-tone-border)]"
                   posTone="kaya"
                   posToneVariant="soft"
                 >
@@ -120,34 +109,43 @@
                 </span>
                 <div class="min-w-0">
                   <h3 class="type-title truncate">{{ workspace.name }}</h3>
-                  <p class="workspace-id font-mono">{{ workspace.id }}</p>
+                  <p
+                    class="text-on-surface-variant mt-1 font-mono text-xs break-all"
+                  >
+                    {{ workspace.id }}
+                  </p>
                 </div>
               </div>
               <button
                 matIconButton
                 type="button"
-                [attr.aria-label]="'Edit ' + workspace.name"
-                matTooltip="Edit workspace"
+                [attr.aria-label]="
+                  i18n.t('shell.workspaces.edit', { name: workspace.name })
+                "
+                [matTooltip]="i18n.t('shell.workspaces.editTooltip')"
                 (click)="editWorkspace(workspace)"
               >
                 <mat-icon>edit</mat-icon>
               </button>
             </div>
 
-            <div class="workspace-meta flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <pos-status-badge
                 [tone]="ready ? 'yasha' : 'radiance'"
-                [label]="ready ? 'READY' : 'OWNER SETUP PENDING'"
+                [label]="
+                  ready
+                    ? i18n.t('shell.workspaces.ready')
+                    : i18n.t('shell.workspaces.ownerSetupPending')
+                "
                 [icon]="ready ? 'verified' : 'hourglass_top'"
               />
-              <span class="workspace-slug font-mono"
+              <span
+                class="border-outline-variant text-on-surface-variant rounded-full border px-2 py-1 font-mono text-xs break-all"
                 >/{{ workspace.slug }}</span
               >
             </div>
 
-            <div
-              class="workspace-card__actions flex flex-wrap items-center gap-2"
-            >
+            <div class="mt-auto flex flex-wrap items-center gap-2">
               <button
                 matButton="filled"
                 type="button"
@@ -157,7 +155,11 @@
                 <mat-icon>{{
                   selected ? 'check_circle' : 'swap_horiz'
                 }}</mat-icon>
-                {{ selected ? 'Active workspace' : 'Switch workspace' }}
+                {{
+                  selected
+                    ? i18n.t('shell.workspaces.active')
+                    : i18n.t('shell.workspaces.switch')
+                }}
               </button>
               @if (!ready) {
                 <button
@@ -166,7 +168,7 @@
                   (click)="reissue(workspace)"
                 >
                   <mat-icon>key</mat-icon>
-                  Reissue OWNER code
+                  {{ i18n.t('shell.workspaces.reissueCode') }}
                 </button>
               }
             </div>

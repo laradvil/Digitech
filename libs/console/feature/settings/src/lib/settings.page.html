@@ -1,5 +1,5 @@
 <ng-container *transloco="let t">
-  <div class="mx-auto flex w-full max-w-4xl flex-col gap-section">
+  <div class="gap-section mx-auto flex w-full max-w-4xl flex-col">
     <pos-page-header
       [title]="t('settings.title')"
       [subtitle]="t('settings.subtitle')"
@@ -231,6 +231,29 @@
                 </div>
               </label>
             }
+          </div>
+        </section>
+
+        <section posCyberSurface="card" class="gap-gap flex flex-col">
+          <div class="section-heading">
+            <h2 class="type-title">{{ t('settings.glassView') }}</h2>
+            <p class="type-body text-on-surface-variant">
+              {{ t('settings.glassViewDescription') }}
+            </p>
+          </div>
+          <div
+            posCyberSurface="panel"
+            class="flex items-center justify-between gap-4"
+          >
+            <p class="text-on-surface-variant text-sm">
+              {{ t('settings.toggleGlassViewLabel') }}
+            </p>
+            <mat-slide-toggle
+              [aria-label]="t('settings.toggleGlassViewLabel')"
+              [matTooltip]="t('settings.toggleGlassViewLabel')"
+              [checked]="glassView.enabled()"
+              (change)="onGlassViewChange($event.checked)"
+            />
           </div>
         </section>
 

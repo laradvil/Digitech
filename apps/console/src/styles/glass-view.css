@@ -1,0 +1,36 @@
+[data-pos-glass-view='true'] {
+  isolation: isolate;
+}
+
+[data-pos-glass-view='true'] > mat-toolbar {
+  position: relative;
+  z-index: 1;
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  [data-pos-glass-view='true'] > mat-toolbar {
+    --mat-toolbar-container-background-color: color-mix(
+      in srgb,
+      var(--pos-sys-surface-container) 65%,
+      transparent
+    );
+    background-image:
+      radial-gradient(
+        ellipse 32% 180% at 14% 0%,
+        color-mix(in srgb, var(--pos-sys-primary) 20%, transparent),
+        transparent 100%
+      ),
+      radial-gradient(
+        ellipse 28% 145% at 84% 100%,
+        color-mix(in srgb, var(--pos-sys-sange) 16%, transparent),
+        transparent 100%
+      );
+    backdrop-filter: blur(18px) saturate(140%);
+  }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  [data-pos-glass-view='true'] > mat-toolbar {
+    --mat-toolbar-container-background-color: var(--pos-sys-surface-container);
+  }
+}

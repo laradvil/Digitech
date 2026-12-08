@@ -38,69 +38,76 @@
   </pos-page-header>
 
   <div
-    class="gallery-layout"
-    [class.gallery-layout--sidebar-collapsed]="isSidebarCollapsed()"
+    class="gallery-layout gap-section grid min-w-0 grid-cols-1 items-start md:grid-cols-[minmax(12rem,15rem)_minmax(0,1fr)] md:data-[sidebar-collapsed=true]:grid-cols-[4.5rem_minmax(0,1fr)] xl:grid-cols-[18rem_minmax(0,1fr)_18rem] xl:data-[sidebar-collapsed=true]:grid-cols-[4.5rem_minmax(0,1fr)_18rem]"
+    [attr.data-sidebar-collapsed]="isSidebarCollapsed()"
   >
     <aside
       posCyberSurface="card"
-      class="gallery-sidebar flex flex-col gap-5"
+      class="group/gallery-sidebar gallery-sidebar flex min-w-0 flex-col gap-5 max-md:static max-md:p-3 md:sticky md:top-4"
       [class.gallery-sidebar--collapsed]="isSidebarCollapsed()"
+      [attr.data-collapsed]="isSidebarCollapsed()"
       [attr.aria-label]="i18n.t('console.gallery.tags')"
     >
-      <div class="gallery-sidebar__heading flex items-center justify-between">
+      <div
+        class="gallery-sidebar__heading flex items-center justify-between md:group-data-[collapsed=true]/gallery-sidebar:flex-col md:group-data-[collapsed=true]/gallery-sidebar:items-center md:group-data-[collapsed=true]/gallery-sidebar:gap-1"
+      >
         <span
-          class="text-on-surface-variant font-mono text-[10px] font-bold tracking-[0.18em]"
+          class="text-on-surface-variant font-mono text-[10px] font-bold tracking-[0.18em] max-md:hidden md:group-data-[collapsed=true]/gallery-sidebar:hidden"
         >
           {{ i18n.t('console.gallery.tagsHeading') }}
         </span>
-        <button
-          type="button"
-          matIconButton
-          class="gallery-tag-create-button--desktop"
-          [attr.aria-label]="i18n.t('console.gallery.createTag')"
-          [matTooltip]="i18n.t('console.gallery.createTag')"
-          (click)="openTagForm()"
-        >
-          <mat-icon>new_label</mat-icon>
-        </button>
-        <button
-          type="button"
-          matButton="outlined"
-          class="gallery-tag-create-button--mobile"
-          (click)="openTagForm()"
-        >
-          <mat-icon>new_label</mat-icon>
-          <span>{{ i18n.t('console.gallery.createTag') }}</span>
-        </button>
-        <button
-          type="button"
-          matIconButton
-          class="gallery-sidebar__toggle"
-          [attr.aria-expanded]="!isSidebarCollapsed()"
-          aria-controls="gallery-tag-filters"
-          [attr.aria-label]="
-            i18n.t(
-              isSidebarCollapsed()
-                ? 'console.gallery.expandTags'
-                : 'console.gallery.collapseTags'
-            )
-          "
-          [matTooltip]="
-            i18n.t(
-              isSidebarCollapsed()
-                ? 'console.gallery.expandTags'
-                : 'console.gallery.collapseTags'
-            )
-          "
-          (click)="toggleSidebar()"
-        >
-          <mat-icon
-            class="transition-transform duration-200 motion-reduce:transition-none"
-            [class.rotate-180]="isSidebarCollapsed()"
+        @if (breakpoint.md()) {
+          <button
+            type="button"
+            matIconButton
+            [attr.aria-label]="i18n.t('console.gallery.createTag')"
+            [matTooltip]="i18n.t('console.gallery.createTag')"
+            (click)="openTagForm()"
           >
-            chevron_left
-          </mat-icon>
-        </button>
+            <mat-icon>new_label</mat-icon>
+          </button>
+        }
+        @if (!breakpoint.md()) {
+          <button
+            type="button"
+            matButton="outlined"
+            class="w-full"
+            (click)="openTagForm()"
+          >
+            <mat-icon>new_label</mat-icon>
+            <span>{{ i18n.t('console.gallery.createTag') }}</span>
+          </button>
+        }
+        @if (breakpoint.md()) {
+          <button
+            type="button"
+            matIconButton
+            [attr.aria-expanded]="!isSidebarCollapsed()"
+            aria-controls="gallery-tag-filters"
+            [attr.aria-label]="
+              i18n.t(
+                isSidebarCollapsed()
+                  ? 'console.gallery.expandTags'
+                  : 'console.gallery.collapseTags'
+              )
+            "
+            [matTooltip]="
+              i18n.t(
+                isSidebarCollapsed()
+                  ? 'console.gallery.expandTags'
+                  : 'console.gallery.collapseTags'
+              )
+            "
+            (click)="toggleSidebar()"
+          >
+            <mat-icon
+              class="transition-transform duration-200 motion-reduce:transition-none"
+              [class.rotate-180]="isSidebarCollapsed()"
+            >
+              chevron_left
+            </mat-icon>
+          </button>
+        }
       </div>
 
       @if (tagFormOpen()) {
@@ -166,12 +173,12 @@
 
       <nav
         id="gallery-tag-filters"
-        class="flex flex-col gap-1 text-nowrap"
+        class="flex flex-col gap-1 text-nowrap max-md:flex-row max-md:overflow-x-auto"
         [attr.aria-label]="i18n.t('console.gallery.tagFilters')"
       >
         <button
           type="button"
-          class="gallery-tag-filter"
+          class="gallery-tag-filter max-md:min-w-max"
           [attr.aria-label]="i18n.t('console.gallery.allImages')"
           [matTooltip]="i18n.t('console.gallery.allImages')"
           [matTooltipDisabled]="!isSidebarCollapsed()"
@@ -185,7 +192,7 @@
         </button>
         <button
           type="button"
-          class="gallery-tag-filter"
+          class="gallery-tag-filter max-md:min-w-max"
           [attr.aria-label]="i18n.t('console.gallery.myUploads')"
           [matTooltip]="i18n.t('console.gallery.myUploads')"
           [matTooltipDisabled]="!isSidebarCollapsed()"
@@ -199,7 +206,7 @@
         </button>
         <button
           type="button"
-          class="gallery-tag-filter"
+          class="gallery-tag-filter max-md:min-w-max"
           [attr.aria-label]="i18n.t('console.gallery.seedLibrary')"
           [matTooltip]="i18n.t('console.gallery.seedLibrary')"
           [matTooltipDisabled]="!isSidebarCollapsed()"
@@ -213,7 +220,7 @@
         </button>
         <button
           type="button"
-          class="gallery-tag-filter"
+          class="gallery-tag-filter max-md:min-w-max"
           [attr.aria-label]="i18n.t('console.gallery.untagged')"
           [matTooltip]="i18n.t('console.gallery.untagged')"
           [matTooltipDisabled]="!isSidebarCollapsed()"
@@ -231,7 +238,7 @@
           <div class="gallery-tag-filter-row">
             <button
               type="button"
-              class="gallery-tag-filter gallery-tag-filter--colored"
+              class="gallery-tag-filter gallery-tag-filter--colored max-md:min-w-max"
               [class.gallery-tag-filter--active]="isTagFilterSelected(tag.id)"
               [style.--tag-color]="tag.color"
               [matTooltip]="tag.name"
@@ -266,18 +273,20 @@
         }
       </nav>
 
-      <div class="gallery-storage-note">
-        <mat-icon>database</mat-icon>
-        <div>
-          <span>{{ i18n.t('console.gallery.localStorage') }}</span>
-          <p>{{ i18n.t('console.gallery.localStorageDescription') }}</p>
+      @if (breakpoint.md() && !isSidebarCollapsed()) {
+        <div class="gallery-storage-note">
+          <mat-icon>database</mat-icon>
+          <div>
+            <span>{{ i18n.t('console.gallery.localStorage') }}</span>
+            <p>{{ i18n.t('console.gallery.localStorageDescription') }}</p>
+          </div>
         </div>
-      </div>
+      }
     </aside>
 
-    <main class="gallery-main min-w-0">
+    <main class="gap-gap flex min-w-0 flex-col">
       <section
-        class="gallery-dropzone"
+        class="gallery-dropzone max-[520px]:flex-wrap"
         [class.gallery-dropzone--active]="dragDepth() > 0"
         [attr.aria-label]="i18n.t('console.gallery.dropZone')"
         (dragenter)="onDragEnter($event)"
@@ -295,13 +304,21 @@
             {{ i18n.t('console.gallery.uploadTag', { tag: uploadTagName() }) }}
           </span>
         </div>
-        <button type="button" matButton="outlined" (click)="openFilePicker()">
+        <button
+          type="button"
+          matButton="outlined"
+          class="max-[520px]:w-full"
+          (click)="openFilePicker()"
+        >
           <mat-icon>folder_open</mat-icon>
           {{ i18n.t('console.gallery.browseFiles') }}
         </button>
       </section>
 
-      <section posCyberSurface="panel" class="gallery-toolbar">
+      <section
+        posCyberSurface="panel"
+        class="flex min-w-0 items-center justify-between gap-4 max-[520px]:flex-col max-[520px]:items-stretch"
+      >
         <div class="min-w-0">
           <div class="gallery-breadcrumb">
             <mat-icon>folder</mat-icon>
@@ -368,8 +385,12 @@
         </pos-empty-state>
       } @else {
         <div
-          class="gallery-items"
-          [class.gallery-items--grid]="layout() === 'grid'"
+          class="grid min-w-0 gap-3 max-[520px]:gap-2"
+          [class]="
+            layout() === 'grid'
+              ? 'grid-cols-[repeat(auto-fill,minmax(min(100%,12.5rem),1fr))] max-[520px]:grid-cols-2'
+              : 'grid-cols-1'
+          "
           [class.gallery-items--list]="layout() === 'compact'"
           [attr.aria-label]="i18n.t('console.gallery.galleryImages')"
         >
@@ -417,7 +438,7 @@
                     </span>
                   }
                 </span>
-                <span class="gallery-item__meta">
+                <span class="gallery-item__meta max-[520px]:p-2">
                   <strong [title]="imageName(image)">{{
                     imageName(image)
                   }}</strong>
@@ -430,7 +451,7 @@
                   }}</small>
                 </span>
               </button>
-              <div class="gallery-item__actions">
+              <div class="gallery-item__actions max-[520px]:opacity-100">
                 <button
                   type="button"
                   matIconButton
@@ -460,7 +481,7 @@
     <ng-template #inspectorTemplate>
       <aside
         posCyberSurface="card"
-        class="gallery-inspector"
+        class="gallery-inspector grid min-w-0 gap-4 md:col-start-2 xl:sticky xl:top-4 xl:col-start-auto"
         [class.gallery-inspector--sheet]="inspectorSheetOpen()"
         [attr.aria-label]="i18n.t('console.gallery.selected')"
       >

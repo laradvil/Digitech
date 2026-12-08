@@ -4,6 +4,9 @@ Align the remaining authenticated management experiences using the Phase 17
 findings and shared foundations. Candidate routes are Users, Image Gallery,
 Workspaces, and Settings, including their nested administration views.
 
+Phase 22 is complete, and the deferred Phase 21 audit work has now been
+completed as well.
+
 ## Candidate Tasks
 
 - [x] Reuse the shared `MetricSummary` in Users for localized account-status
@@ -16,27 +19,42 @@ Workspaces, and Settings, including their nested administration views.
   updates where useful; build on its existing transitions and upload pulse,
   reuse shared cascade motion where it fits, and preserve reduced-motion
   behavior and clear touch/desktop interaction.
-- [ ] Migrate Gallery's hand-styled text/select controls to the Material control
+- [x] Migrate Gallery's hand-styled text/select controls to the Material control
   conventions; retain native color input only for the browser color-picker.
-- [ ] Reduce Gallery's bespoke layout styling in favor of Tailwind utilities,
+- [x] Reduce Gallery's bespoke layout styling in favor of Tailwind utilities,
   preserving only selectors and responsive behavior that utilities cannot
   express cleanly.
-- [ ] Align page hierarchy, section navigation, filter/control placement, and
+- [x] Align page hierarchy, section navigation, filter/control placement, and
   primary action treatment across management screens.
-- [ ] Align editor panels, forms, tables/grids, dialogs, and empty/loading/error
+- [x] Align editor panels, forms, tables/grids, dialogs, and empty/loading/error
   states where the audit identifies repeated inconsistencies.
-- [ ] Align Users, Settings, and Workspaces content widths and repeated section
+- [x] Align Users, Settings, and Workspaces content widths and repeated section
   heading composition with the Phase 18 patterns.
-- [ ] Localize Workspace Management page labels, descriptions, and actions in
+- [x] Localize Workspace Management page labels, descriptions, and actions in
   English and Indonesian catalogs.
-- [ ] Check mobile inspector/dialog transitions, table overflow, touch targets,
+- [x] Check mobile inspector/dialog transitions, table overflow, touch targets,
   and keyboard navigation at mobile, tablet, and desktop sizes.
-- [ ] Check loose/compact density, themes and accents, localization-safe copy,
+- [x] Check loose/compact density, themes and accents, localization-safe copy,
   visible focus, and reduced motion.
-- [ ] Record local build, lint, test, and targeted visual verification results
-  after the developer runs them.
+- [x] Record local build, lint, typecheck, test, and targeted visual
+  verification results after the authorized local checks.
 
 ## Exit Criteria
 
 - Affected management workflows follow the accepted console patterns while
   preserving access control and current functionality.
+
+## Completion Record
+
+- Completed 2026-12-08 after the user authorized local self-verification.
+- `pnpm exec nx build @app/console --configuration=development` passed (33/33
+  Nx tasks); targeted lint and typecheck each passed (4/4 tasks); the Users,
+  preference schema, and theme service specs passed (8/8 tests).
+- Fresh-build browser inspection covered Image Gallery, Users, Workspaces, and
+  Settings at 390px, 800px, and 1440px without horizontal page overflow. The
+  Workspace create dialog scrolls within a 390×844 viewport and exposes its
+  submit action. Keyboard focus remained inside the dialog with a visible 3px
+  focus outline; reduced-motion mode disabled gallery transitions and
+  animations. English/Indonesian workspace copy and theme/density behavior were
+  also checked. No E2E runner is configured in this workspace
+  (`e2eTestRunner: none`).

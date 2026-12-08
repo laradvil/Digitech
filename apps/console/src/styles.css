@@ -6,6 +6,7 @@
 @import './styles/route-transitions.css';
 @import '../../../libs/shared/styles/cyber-effects.css';
 @import '../../../libs/shared/styles/overlays.css';
+@import './styles/glass-view.css';
 
 /* ==========================================================================
  * Console scrollbars

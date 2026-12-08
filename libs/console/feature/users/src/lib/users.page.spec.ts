@@ -60,15 +60,13 @@ describe('UsersPage', () => {
     const { page } = setup('u-owner-1');
     await page.loadDirectory();
 
-    const loaded = (
-      page as unknown as {
-        users: () => readonly { id: string; role: string }[];
-        filteredUsers: () => readonly { id: string }[];
-        assignableCreateRoles: () => readonly { builtInRole: string | null }[];
-        searchQuery: { set: (value: string) => void };
-        statusFilter: { set: (value: string) => void };
-      }
-    );
+    const loaded = page as unknown as {
+      users: () => readonly { id: string; role: string }[];
+      filteredUsers: () => readonly { id: string }[];
+      assignableCreateRoles: () => readonly { builtInRole: string | null }[];
+      searchQuery: { set: (value: string) => void };
+      statusFilter: { set: (value: string) => void };
+    };
 
     expect(loaded.users().some((u) => u.id === 'u-admin')).toBe(false);
     expect(loaded.users().some((u) => u.id === 'u-cashier-pending')).toBe(true);
@@ -81,9 +79,7 @@ describe('UsersPage', () => {
         .some((role) => role.builtInRole === 'ADMIN'),
     ).toBe(false);
     expect(
-      loaded
-        .assignableCreateRoles()
-        .map((role) => role.builtInRole),
+      loaded.assignableCreateRoles().map((role) => role.builtInRole),
     ).toEqual(['OWNER', 'CASHIER']);
 
     loaded.statusFilter.set('PENDING_ACTIVATION');
@@ -143,7 +139,7 @@ describe('UsersPage', () => {
       expect.objectContaining({
         disableClose: true,
         data: expect.objectContaining({
-          reasonLabel: 'PIN reset — New activation code',
+          reasonLabel: 'users.reasons.pinReset',
         }),
       }),
     );
@@ -153,23 +149,21 @@ describe('UsersPage', () => {
     const { page, dialogOpen, notify } = setup('u-admin');
     await page.loadDirectory();
 
-    const users = (
-      page as unknown as {
-        users: () => readonly {
-          id: string;
-          handle: string;
-          displayName: string;
-          email: string;
-          role: 'CASHIER' | 'OWNER' | 'ADMIN';
-          status: 'PENDING_ACTIVATION' | 'ACTIVE' | 'SUSPENDED';
-          workspaceId: string | null;
-          avatarUrl: string | null;
-          bio: string | null;
-          createdAt: string;
-        }[];
-        auditEvents: () => readonly { action: string }[];
-      }
-    );
+    const users = page as unknown as {
+      users: () => readonly {
+        id: string;
+        handle: string;
+        displayName: string;
+        email: string;
+        role: 'CASHIER' | 'OWNER' | 'ADMIN';
+        status: 'PENDING_ACTIVATION' | 'ACTIVE' | 'SUSPENDED';
+        workspaceId: string | null;
+        avatarUrl: string | null;
+        bio: string | null;
+        createdAt: string;
+      }[];
+      auditEvents: () => readonly { action: string }[];
+    };
 
     const owner = users.users().find((u) => u.id === 'u-owner-1');
     const cashier = users.users().find((u) => u.id === 'u-cashier-1');
@@ -188,8 +182,8 @@ describe('UsersPage', () => {
 
     if (!updatedCashier) throw new Error('Expected suspended cashier.');
     await page.toggleSuspend(updatedCashier);
-    expect(
-      users.users().find((u) => u.id === 'u-cashier-1')?.status,
-    ).toBe('ACTIVE');
+    expect(users.users().find((u) => u.id === 'u-cashier-1')?.status).toBe(
+      'ACTIVE',
+    );
   });
 });

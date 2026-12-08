@@ -220,6 +220,9 @@ and above), the editor uses the persistent inspector side panel.
 - IDR/USD display-currency selection;
 - route-transition enablement;
 - Lenis-based smooth-scroll enablement;
+- per-user **Glass View**, which applies a token-based translucent aurora and
+  backdrop blur to the authenticated shell top bar regardless of scroll
+  position;
 - lock-screen controls.
 
 Current personal preferences remain available to every role. Language and currency selection belongs to General.
@@ -418,6 +421,13 @@ The shared token system provides semantic accents:
 - `data-density="loose|compact"` for layout density;
 - runtime seed CSS variables for accent presets and custom colors;
 - persisted values in `localStorage`.
+
+Glass View is stored with the current user's UI/UX preferences. Its reusable
+`PosGlassViewDirective` only applies the enabled visual state; the shell owns
+the preference and provides it to the top bar. The top bar uses the current
+primary and Sange accent tokens for its subtle aurora, with a solid-surface
+fallback when backdrop filtering is unavailable. The treatment does not depend
+on scroll position and has no motion that needs to be reduced.
 
 The settings page is the current user-facing control surface for these preferences.
 

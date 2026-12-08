@@ -65,9 +65,9 @@ export const UiUxPreferencesSchema = z.object({
     .partialRecord(UserThemeSeedRoleSchema, UserAccentHexColorSchema)
     .default({}),
   routeTransitionsEnabled: z.boolean().default(true),
-  routeTransitionPreset:
-    UserRouteTransitionPresetSchema.default('cyber-slide'),
+  routeTransitionPreset: UserRouteTransitionPresetSchema.default('cyber-slide'),
   smoothScrollEnabled: z.boolean().default(true),
+  glassViewEnabled: z.boolean().default(true),
 });
 
 export type UiUxPreferences = z.infer<typeof UiUxPreferencesSchema>;
@@ -128,6 +128,7 @@ export const GUEST_LOCKSCREEN_DEFAULTS = {
     routeTransitionsEnabled: true,
     routeTransitionPreset: 'cyber-slide',
     smoothScrollEnabled: true,
+    glassViewEnabled: true,
   },
   widgets: {
     showGrid: true,

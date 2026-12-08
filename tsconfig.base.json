@@ -83,6 +83,9 @@
       "@lib/console-ui-simple-search": [
         "./libs/console/ui/simple-search/src/index.ts"
       ],
+      "@lib/console-ui-glass-view": [
+        "./libs/console/ui/glass-view/src/index.ts"
+      ],
       "@lib/console-ui-simple-item-card": [
         "./libs/console/ui/simple-item-card/src/index.ts"
       ],

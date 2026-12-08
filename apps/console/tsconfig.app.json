@@ -13,5 +13,46 @@
     "../../libs/console/feature/reports/src/**/*.ts",
     "../../libs/console/feature/dashboard/src/**/*.ts"
   ],
-  "exclude": ["src/**/*.spec.ts", "src/**/*.test.ts"]
+  "exclude": ["src/**/*.spec.ts", "src/**/*.test.ts"],
+  "references": [
+    {
+      "path": "../../libs/console/feature/settings"
+    },
+    {
+      "path": "../../libs/console/feature/users"
+    },
+    {
+      "path": "../../libs/console/feature/image-gallery"
+    },
+    {
+      "path": "../../libs/console/feature/product-categories"
+    },
+    {
+      "path": "../../libs/console/feature/products"
+    },
+    {
+      "path": "../../libs/console/feature/dashboard"
+    },
+    {
+      "path": "../../libs/console/feature/reports"
+    },
+    {
+      "path": "../../libs/console/feature/orders"
+    },
+    {
+      "path": "../../libs/console/domain"
+    },
+    {
+      "path": "../../libs/shared/domain"
+    },
+    {
+      "path": "../../libs/console/feature/shell"
+    },
+    {
+      "path": "../../libs/console/core"
+    },
+    {
+      "path": "../../libs/console/data-access"
+    }
+  ]
 }

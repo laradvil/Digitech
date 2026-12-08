@@ -51,8 +51,10 @@ const BUILT_IN_ROLE_NAMES: Readonly<Record<UserRole, string>> = {
 };
 
 const BUILT_IN_ROLE_DESCRIPTIONS: Readonly<Record<UserRole, string>> = {
-  ADMIN: 'Global cross-workspace administrator with catalog, access, and translation control.',
-  OWNER: 'Workspace owner with read-only order analytics, catalog, user, and custom-role management.',
+  ADMIN:
+    'Global cross-workspace administrator with catalog, access, and translation control.',
+  OWNER:
+    'Workspace owner with read-only order analytics, catalog, user, and custom-role management.',
   CASHIER: 'Workspace cashier scoped to Today and assigned order operations.',
 };
 
@@ -249,6 +251,7 @@ export function readLegacyGlobalPreferencesSnapshot(
         LEGACY_GLOBAL_SETTINGS_KEYS.smoothScrollEnabled,
         GUEST_LOCKSCREEN_DEFAULTS.uiUx.smoothScrollEnabled,
       ),
+      glassViewEnabled: GUEST_LOCKSCREEN_DEFAULTS.uiUx.glassViewEnabled,
     },
     widgets: {
       showGrid: readBool(

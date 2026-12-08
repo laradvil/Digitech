@@ -1,0 +1,10 @@
+{
+  "name": "console-ui-glass-view",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/console/ui/glass-view/src",
+  "prefix": "pos",
+  "projectType": "library",
+  "tags": ["type:ui", "scope:console", "platform:web", "surface:console"],
+  "// targets": "to see all targets run: nx show project console-ui-glass-view --web",
+  "targets": {}
+}

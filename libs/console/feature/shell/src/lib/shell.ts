@@ -22,6 +22,7 @@ import {
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import {
   BreakpointService,
+  GlassViewService,
   LocalizationService,
   LockScreenService,
   RouteTransitionService,
@@ -103,6 +104,7 @@ export class Shell {
   });
   private readonly images = inject(ImagePresetsStore, { optional: true });
   private readonly theme = inject(ThemeService);
+  private readonly glassView = inject(GlassViewService);
   private readonly i18n = inject(LocalizationService);
   private readonly transitions = inject(RouteTransitionService);
   private readonly smoothScroll = inject(SmoothScrollPreferenceService);
@@ -257,6 +259,7 @@ export class Shell {
     this.transitions.switchPreset(preferences.uiUx.routeTransitionPreset);
     this.transitions.setEnabled(preferences.uiUx.routeTransitionsEnabled);
     this.smoothScroll.setEnabled(preferences.uiUx.smoothScrollEnabled);
+    this.glassView.setEnabled(preferences.uiUx.glassViewEnabled);
     this.lockscreenPreferences.applyPreferences(preferences.widgets);
   }
 

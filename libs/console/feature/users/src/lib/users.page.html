@@ -1,4 +1,4 @@
-<div class="flex flex-col gap-section">
+<div class="gap-section mx-auto flex w-full max-w-6xl flex-col">
   <pos-page-header
     [title]="i18n.t('users.title')"
     [subtitle]="i18n.t('users.subtitle')"
@@ -36,7 +36,9 @@
   />
 
   <section posCyberSurface="card" class="flex flex-col gap-4 p-4">
-    <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div
+      class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between"
+    >
       <pos-console-ui-simple-search
         class="w-full lg:max-w-md"
         [(searchQuery)]="searchQuery"
@@ -54,7 +56,11 @@
     </div>
 
     @if (loading()) {
-      <pos-loading-state variant="rows" [count]="4" [label]="i18n.t('users.loading')" />
+      <pos-loading-state
+        variant="rows"
+        [count]="4"
+        [label]="i18n.t('users.loading')"
+      />
     } @else if (error(); as loadError) {
       <pos-empty-state
         [title]="i18n.t('users.unableToLoad')"
@@ -88,7 +94,11 @@
                 <div class="flex flex-wrap items-center gap-2">
                   <h3 class="type-title truncate">{{ user.displayName }}</h3>
                   @if (self) {
-                    <pos-status-badge tone="kaya" [label]="i18n.t('users.you')" size="sm" />
+                    <pos-status-badge
+                      tone="kaya"
+                      [label]="i18n.t('users.you')"
+                      size="sm"
+                    />
                   }
                 </div>
                 <p class="text-on-surface-variant font-mono text-xs">
@@ -116,7 +126,11 @@
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
               <span class="text-on-surface-variant font-mono text-xs">
-                {{ i18n.t('users.scope', { workspace: user.workspaceId ?? i18n.t('users.globalScope') }) }}
+                {{
+                  i18n.t('users.scope', {
+                    workspace: user.workspaceId ?? i18n.t('users.globalScope'),
+                  })
+                }}
               </span>
 
               <div class="flex flex-wrap items-center gap-1.5">
@@ -152,7 +166,9 @@
                       ? i18n.t('users.accountActions')
                       : i18n.t('users.globalAdminTooltip')
                   "
-                  [attr.aria-label]="i18n.t('users.moreActions', { name: user.displayName })"
+                  [attr.aria-label]="
+                    i18n.t('users.moreActions', { name: user.displayName })
+                  "
                 >
                   <mat-icon>more_vert</mat-icon>
                 </button>
@@ -244,14 +260,25 @@
           >
             <div class="flex flex-col gap-0.5">
               <div class="flex flex-wrap items-center gap-2">
-                <pos-status-badge tone="sange" [label]="event.action" size="sm" />
+                <pos-status-badge
+                  tone="sange"
+                  [label]="event.action"
+                  size="sm"
+                />
                 <span class="text-sm font-medium">{{ event.summary }}</span>
               </div>
               <span class="text-on-surface-variant font-mono text-xs">
-                {{ i18n.t('users.actorTarget', { actor: event.actorId, target: event.targetId }) }}
+                {{
+                  i18n.t('users.actorTarget', {
+                    actor: event.actorId,
+                    target: event.targetId,
+                  })
+                }}
               </span>
             </div>
-            <span class="text-on-surface-variant font-mono text-xs whitespace-nowrap">
+            <span
+              class="text-on-surface-variant font-mono text-xs whitespace-nowrap"
+            >
               {{ i18n.formatDate(event.timestamp, 'medium') }}
             </span>
           </div>

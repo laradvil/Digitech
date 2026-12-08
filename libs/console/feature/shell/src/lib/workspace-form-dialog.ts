@@ -14,6 +14,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { provideTranslocoScope } from '@jsverse/transloco';
+import { LocalizationService } from '@lib/console-core';
 import {
   WorkspaceRepo,
   type WorkspaceSetupResult,
@@ -34,7 +36,7 @@ export type WorkspaceFormDialogResult =
   selector: 'pos-workspace-form-dialog',
   standalone: true,
   templateUrl: './workspace-form-dialog.html',
-  styleUrl: './workspace-form-dialog.css',
+  providers: [provideTranslocoScope('shell')],
   imports: [
     DialogShell,
     MatButtonModule,
@@ -51,6 +53,7 @@ export type WorkspaceFormDialogResult =
 export class WorkspaceFormDialog {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly repo = inject(WorkspaceRepo);
+  protected readonly i18n = inject(LocalizationService);
   private readonly dialogRef = inject(
     MatDialogRef<WorkspaceFormDialog, WorkspaceFormDialogResult>,
   );
@@ -58,8 +61,10 @@ export class WorkspaceFormDialog {
   protected readonly isCreate = computed(() => this.data.mode === 'create');
   protected readonly dialogSubtitle = computed(() =>
     this.data.mode === 'create'
-      ? 'Set the workspace identity and invite its first owner.'
-      : `${this.data.workspace.name} · change its display name or slug.`,
+      ? this.i18n.t('shell.workspaceForm.createSubtitle')
+      : this.i18n.t('shell.workspaceForm.editSubtitle', {
+          name: this.data.workspace.name,
+        }),
   );
   protected readonly saving = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
@@ -142,7 +147,7 @@ export class WorkspaceFormDialog {
       this.errorMessage.set(
         error instanceof Error
           ? error.message
-          : 'Workspace could not be saved.',
+          : this.i18n.t('shell.workspaceForm.saveFailed'),
       );
     } finally {
       this.saving.set(false);

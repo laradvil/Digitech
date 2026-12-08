@@ -108,8 +108,12 @@ export class MockUserPreferencesRepo
   private ensurePreferencesForUser(userId: Id): UserPreferences {
     const existing = this.db.userPreferences.find((p) => p.userId === userId);
     if (existing) {
+      const normalized = UserPreferencesSchema.parse(existing);
+      if (existing.uiUx.glassViewEnabled !== normalized.uiUx.glassViewEnabled) {
+        this.upsertPreferences(normalized);
+      }
       this.clearLegacyGlobalPreferences();
-      return existing;
+      return normalized;
     }
 
     const persisted = this.readPersistedPreferences(userId);

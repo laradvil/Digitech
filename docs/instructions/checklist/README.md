@@ -4,8 +4,8 @@
 
 ### Status
 
-Active [Phase 21: Administration and Settings Screen Consistency](./18-phase-21.md).
-Phases 17–20 are archived; remaining implementation work is split into
+Phases 21 and 22 are complete; no implementation phase is currently active.
+Phases 17–20 are archived, and follow-up implementation history is tracked in
 Phases 21–22.
 
 ### Scope
@@ -50,7 +50,7 @@ Archives are not meant to be read, unless specified later in some unfinished pha
 - [Phase 19: Commerce Screen Consistency](./archives/16-phase-19.md)
 - [Phase 20: Dashboard and Reports Consistency](./archives/17-phase-20.md)
 
-## ONGOING CHECKLIST
+## PHASE TRACKING
 
-- [Phase 21: Administration and Settings Screen Consistency](./18-phase-21.md)
-- Planned: [Phase 22: Glass View for the Shell Top Bar](./19-phase-22.md)
+- [Phase 21: Administration and Settings Screen Consistency](./18-phase-21.md) — complete
+- [Phase 22: Glass View for the Shell Top Bar](./19-phase-22.md) — complete

@@ -26,6 +26,18 @@ export default defineConfig({
       '@lib/console-ui-dialog-shell': fileURLToPath(
         new URL('./libs/console/ui/dialog-shell/src/index.ts', import.meta.url),
       ),
+      '@lib/console-ui-metric-summary': fileURLToPath(
+        new URL(
+          './libs/console/ui/metric-summary/src/index.ts',
+          import.meta.url,
+        ),
+      ),
+      '@lib/console-ui-simple-search': fileURLToPath(
+        new URL(
+          './libs/console/ui/simple-search/src/index.ts',
+          import.meta.url,
+        ),
+      ),
       '@lib/console-ui-simple-tabs': fileURLToPath(
         new URL('./libs/console/ui/simple-tabs/src/index.ts', import.meta.url),
       ),

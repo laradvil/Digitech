@@ -15,8 +15,13 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router } from '@angular/router';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
-import { LocalizationService, ThemeService } from '@lib/console-core';
+import {
+  GlassViewService,
+  LocalizationService,
+  ThemeService,
+} from '@lib/console-core';
 import { AuthRepo, UserPreferencesRepo } from '@lib/console-data-access';
+import { PosGlassViewDirective } from '@lib/console-ui-glass-view';
 import type { User } from '@lib/shared-domain';
 
 import { UserProfileDialog } from './user-profile-dialog';
@@ -38,11 +43,13 @@ const BRAND_LABEL = '✦ P o s i s u';
     MatIconModule,
     MatMenuModule,
     MatDialogModule,
+    PosGlassViewDirective,
     TranslocoDirective,
   ],
 })
 export class ShellTopBar {
   protected readonly theme = inject(ThemeService);
+  protected readonly glassView = inject(GlassViewService);
   protected readonly i18n = inject(LocalizationService);
   protected readonly auth = inject(AuthRepo);
   private readonly preferences = inject(UserPreferencesRepo);

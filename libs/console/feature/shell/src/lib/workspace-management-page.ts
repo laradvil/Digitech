@@ -15,8 +15,14 @@ import {
 import { MatIcon } from '@angular/material/icon';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { provideTranslocoScope } from '@jsverse/transloco';
+import { LocalizationService } from '@lib/console-core';
 import { AuthRepo, WorkspaceRepo } from '@lib/console-data-access';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
+import {
+  MetricSummary,
+  type MetricSummaryItem,
+} from '@lib/console-ui-metric-summary';
 import type { Workspace } from '@lib/shared-domain';
 import {
   EmptyState,
@@ -38,12 +44,14 @@ import {
   standalone: true,
   templateUrl: './workspace-management-page.html',
   styleUrl: './workspace-management-page.css',
+  providers: [provideTranslocoScope('shell')],
   imports: [
     EmptyState,
     LoadingState,
     MatButtonModule,
     MatIconModule,
     MatTooltipModule,
+    MetricSummary,
     PageHeader,
     PosCyberSurfaceDirective,
     PosToneDirective,
@@ -52,6 +60,7 @@ import {
 })
 export class WorkspaceManagementPage {
   protected readonly auth = inject(AuthRepo);
+  protected readonly i18n = inject(LocalizationService);
   private readonly repo = inject(WorkspaceRepo);
   private readonly dialog = inject(MatDialog);
   private readonly viewContainerRef = inject(ViewContainerRef);
@@ -71,6 +80,32 @@ export class WorkspaceManagementPage {
         (workspace) => workspace.status === 'SETUP_PENDING',
       ).length,
   );
+  protected readonly summaryMetrics = computed<readonly MetricSummaryItem[]>(
+    () => {
+      const formatCount = (count: number): string =>
+        this.i18n.formatNumber(count) ?? String(count);
+      return [
+        {
+          label: this.i18n.t('shell.workspaces.metrics.total'),
+          value: formatCount(this.workspaces().length),
+          icon: 'domain',
+          tone: 'kaya',
+        },
+        {
+          label: this.i18n.t('shell.workspaces.metrics.ready'),
+          value: formatCount(this.readyCount()),
+          icon: 'verified',
+          tone: 'yasha',
+        },
+        {
+          label: this.i18n.t('shell.workspaces.metrics.setup'),
+          value: formatCount(this.setupCount()),
+          icon: 'hourglass_top',
+          tone: 'radiance',
+        },
+      ];
+    },
+  );
 
   constructor() {
     void this.reload();
@@ -82,7 +117,9 @@ export class WorkspaceManagementPage {
     try {
       this.workspaces.set(await this.repo.list());
     } catch (error) {
-      this.error.set(this.messageFor(error, 'Could not load workspaces.'));
+      this.error.set(
+        this.messageFor(error, this.i18n.t('shell.workspaces.loadFailed')),
+      );
     } finally {
       this.loading.set(false);
     }
@@ -103,6 +140,7 @@ export class WorkspaceManagementPage {
       data,
       viewContainerRef: this.viewContainerRef,
       width: 'min(92vw, 42rem)',
+      maxHeight: 'calc(100dvh - 2rem)',
       panelClass: 'pos-cyber-dialog',
       backdropClass: 'pos-dialog-backdrop-blur',
     });
@@ -111,12 +149,16 @@ export class WorkspaceManagementPage {
 
     if (result.kind === 'created') {
       this.feedback.set(
-        `Workspace initialized for ${result.setup.ownerHandle}.`,
+        this.i18n.t('shell.workspaces.created', {
+          owner: result.setup.ownerHandle,
+        }),
       );
       this.revealCode(result.setup.ownerHandle, result.setup.activationCode);
     } else {
       this.feedback.set(
-        `Workspace profile updated for ${result.workspace.name}.`,
+        this.i18n.t('shell.workspaces.updated', {
+          name: result.workspace.name,
+        }),
       );
     }
     await this.reload();
@@ -127,9 +169,15 @@ export class WorkspaceManagementPage {
     this.feedback.set(null);
     try {
       await this.auth.selectWorkspace(workspace.id);
-      this.feedback.set(`Active workspace changed to ${workspace.name}.`);
+      this.feedback.set(
+        this.i18n.t('shell.workspaces.activeChanged', {
+          name: workspace.name,
+        }),
+      );
     } catch (error) {
-      this.error.set(this.messageFor(error, 'Could not select workspace.'));
+      this.error.set(
+        this.messageFor(error, this.i18n.t('shell.workspaces.selectFailed')),
+      );
     }
   }
 
@@ -138,11 +186,15 @@ export class WorkspaceManagementPage {
     this.feedback.set(null);
     try {
       const result = await this.repo.reissueOwnerActivation(workspace.id);
-      this.feedback.set(`Activation code reissued for ${result.ownerHandle}.`);
+      this.feedback.set(
+        this.i18n.t('shell.workspaces.codeReissued', {
+          owner: result.ownerHandle,
+        }),
+      );
       this.revealCode(result.ownerHandle, result.activationCode);
     } catch (error) {
       this.error.set(
-        this.messageFor(error, 'Could not reissue activation code.'),
+        this.messageFor(error, this.i18n.t('shell.workspaces.reissueFailed')),
       );
     }
   }
@@ -166,32 +218,39 @@ export class WorkspaceManagementPage {
   selector: 'pos-workspace-activation-code-dialog',
   standalone: true,
   styleUrl: './workspace-activation-code-dialog.css',
+  providers: [provideTranslocoScope('shell')],
   imports: [DialogShell, MatButtonModule, MatDialogModule, MatIcon],
   template: `
     <pos-console-ui-dialog-shell
       tone="radiance"
       iconName="key"
-      headerTag="ONE-TIME CODE · 24 HOURS"
-      dialogTitle="Initial OWNER activation code"
-      [dialogSubtitle]="'Share this code directly with ' + data.handle + '.'"
+      [headerTag]="i18n.t('shell.workspaces.activation.headerTag')"
+      [dialogTitle]="i18n.t('shell.workspaces.activation.title')"
+      [dialogSubtitle]="
+        i18n.t('shell.workspaces.activation.subtitle', { handle: data.handle })
+      "
       (closeDialog)="close()"
     >
       <div class="code-dialog">
         <code class="activation-code">{{ data.code }}</code>
         @if (copied()) {
-          <p role="status" class="copy-status">Code copied to clipboard.</p>
+          <p role="status" class="copy-status">
+            {{ i18n.t('shell.workspaces.activation.copied') }}
+          </p>
         } @else if (copyFailed()) {
           <p role="status" class="copy-status">
-            Clipboard unavailable. Select and copy the code above.
+            {{ i18n.t('shell.workspaces.activation.copyFailed') }}
           </p>
         }
       </div>
       <mat-dialog-actions align="end">
         <button matButton type="button" (click)="copy()">
           <mat-icon>content_copy</mat-icon>
-          Copy code
+          {{ i18n.t('shell.workspaces.activation.copy') }}
         </button>
-        <button matButton="filled" type="button" (click)="close()">Done</button>
+        <button matButton="filled" type="button" (click)="close()">
+          {{ i18n.t('shell.workspaces.activation.done') }}
+        </button>
       </mat-dialog-actions>
     </pos-console-ui-dialog-shell>
   `,
@@ -203,6 +262,7 @@ class WorkspaceActivationCodeDialog {
   protected readonly data = inject<{ handle: string; code: string }>(
     MAT_DIALOG_DATA,
   );
+  protected readonly i18n = inject(LocalizationService);
   protected readonly copied = signal(false);
   protected readonly copyFailed = signal(false);
 

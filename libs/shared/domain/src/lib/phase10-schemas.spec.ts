@@ -180,4 +180,20 @@ describe('Phase 10B shared-domain schemas', () => {
       }).success,
     ).toBe(true);
   });
+
+  it('defaults Glass View on when reading older UI/UX preference snapshots', () => {
+    const legacyUiUx = Object.fromEntries(
+      Object.entries(GUEST_LOCKSCREEN_DEFAULTS.uiUx).filter(
+        ([key]) => key !== 'glassViewEnabled',
+      ),
+    );
+    const parsed = UserPreferencesSchema.parse({
+      userId: 'u-cashier-1',
+      ...GUEST_LOCKSCREEN_DEFAULTS,
+      uiUx: legacyUiUx,
+      updatedAt: NOW,
+    });
+
+    expect(parsed.uiUx.glassViewEnabled).toBe(true);
+  });
 });
