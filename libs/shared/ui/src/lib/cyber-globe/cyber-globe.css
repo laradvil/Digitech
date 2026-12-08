@@ -33,6 +33,10 @@
   cursor: grabbing;
 }
 
+:host([data-pointer-mode='hover']) .globe-canvas {
+  pointer-events: none;
+}
+
 .globe-location-label {
   position: absolute;
   top: 0;

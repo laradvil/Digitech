@@ -1,0 +1,22 @@
+{
+  "name": "@pos/popover",
+  "version": "0.0.1",
+  "private": true,
+  "sideEffects": false,
+  "peerDependencies": {
+    "@angular/cdk": "^22.2.0",
+    "@angular/common": "^22.2.0",
+    "@angular/core": "^22.2.0",
+    "@angular/material": "^22.2.0",
+    "@angular/router": "^22.2.0",
+    "zod": "^4.6.7"
+  },
+  "peerDependenciesMeta": {
+    "@angular/material": {
+      "optional": true
+    },
+    "@angular/router": {
+      "optional": true
+    }
+  }
+}

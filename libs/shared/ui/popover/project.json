@@ -1,0 +1,25 @@
+{
+  "name": "shared-ui-popover",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/ui/popover/src",
+  "prefix": "pos",
+  "projectType": "library",
+  "tags": ["scope:shared", "type:ui", "platform:web"],
+  "targets": {
+    "build": {
+      "executor": "@nx/angular:ng-packagr-lite",
+      "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "project": "libs/shared/ui/popover/ng-package.json",
+        "tsConfig": "libs/shared/ui/popover/tsconfig.lib.json"
+      },
+      "configurations": {
+        "production": {
+          "tsConfig": "libs/shared/ui/popover/tsconfig.lib.prod.json"
+        },
+        "development": {}
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+<div
+  class="flex flex-wrap gap-2.5"
+  (mouseenter)="pillHovered.emit(true)"
+  (mouseleave)="pillHovered.emit(false)"
+  (focusin)="pillFocused.emit(true)"
+  (focusout)="onFocusOut($event)"
+>
+  @for (pill of pills(); track pill.id; let i = $index) {
+    <button
+      type="button"
+      [attr.aria-pressed]="i === activeIndex()"
+      (click)="selectPill(i)"
+      class="relative inline-flex min-h-[48px] cursor-pointer items-center justify-center overflow-hidden rounded-full px-4 text-[14px] font-semibold transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      [class.border]="i !== activeIndex()"
+      [class.border-white/10]="i !== activeIndex()"
+      [class.bg-white/[0.08]]="i !== activeIndex()"
+      [class.text-white/85]="i !== activeIndex()"
+      [class.hover:bg-white/[0.14]]="i !== activeIndex()"
+      [class.text-[#0a0a0a]]="i === activeIndex()"
+      [style.backgroundColor]="i === activeIndex() ? accentHex() : null"
+    >
+      @if (i === activeIndex() && autoAdvancing()) {
+        <span
+          aria-hidden="true"
+          class="pos-landing-pill-fill pointer-events-none absolute inset-0"
+          [style.--pos-pill-duration]="durationMs() + 'ms'"
+        ></span>
+      }
+      <span class="relative z-10">{{ pill.label }}</span>
+    </button>
+  }
+</div>

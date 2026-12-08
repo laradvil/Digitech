@@ -4,7 +4,7 @@
   "sourceRoot": "libs/landing/feature/about/src",
   "prefix": "pos",
   "projectType": "library",
-  "tags": ["scope:landing", "type:feature", "platform:web"],
+  "tags": ["scope:landing", "type:feature", "platform:web", "surface:landing"],
   "// targets": "to see all targets run: nx show project landing-feature-about --web",
   "targets": {}
 }

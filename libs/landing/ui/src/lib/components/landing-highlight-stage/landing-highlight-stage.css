@@ -1,0 +1,20 @@
+@keyframes posLandingStageEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.pos-landing-stage-enter {
+  animation: posLandingStageEnter 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pos-landing-stage-enter {
+    animation: none;
+  }
+}

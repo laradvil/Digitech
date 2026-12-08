@@ -1,0 +1,1 @@
+{"name":"landing-feature-use-cases","$schema":"../../../../node_modules/nx/schemas/project-schema.json","sourceRoot":"libs/landing/feature/use-cases/src","prefix":"pos","projectType":"library","tags":["scope:landing","type:feature","platform:web","surface:landing"],"targets":{}}

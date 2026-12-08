@@ -53,7 +53,7 @@
           [formField]="form.name"
         />
         @if (form().invalid() && form().touched()) {
-          @for (error of form().errors(); track error) {
+          @for (error of form().errors(); track error.kind) {
             <mat-error class="text-xs">{{ error.message }}</mat-error>
           }
         }

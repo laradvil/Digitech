@@ -1,0 +1,78 @@
+/* ==========================================================================
+ * Landing Design Tokens & Editorial Motion Hooks
+ * --------------------------------------------------------------------------
+ * Extends canonical --pos-sys-* tokens for the dark-first editorial landing
+ * canvas, high-saturation highlight accents, and scroll-reveal primitives.
+ * ========================================================================== */
+
+:root {
+  --pos-landing-canvas: #000000;
+  --pos-landing-surface: #0a0a0a;
+  --pos-landing-soft-white: #edeeef;
+  --pos-landing-cta: var(--pos-sys-kaya);
+  --pos-landing-cta-glow: 0 24px 70px
+    color-mix(in srgb, var(--pos-landing-cta) 34%, transparent);
+  --pos-landing-solo: var(--pos-sys-kaya);
+  --pos-landing-friends: #55efc4;
+  --pos-landing-friends-alt: #86efac;
+  --pos-landing-everyone: #60a5fa;
+  --pos-landing-violet: #a78bfa;
+  --pos-landing-pink: #f9a8d4;
+  --pos-landing-primary-card: var(--pos-sys-kaya);
+  --pos-landing-teal-card: #5eead4;
+  --pos-landing-discord: #5865f2;
+}
+
+@keyframes posLandingGrainShift {
+  0% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-2%, 1%);
+  }
+  40% {
+    transform: translate(1%, -2%);
+  }
+  60% {
+    transform: translate(-1%, 2%);
+  }
+  80% {
+    transform: translate(2%, -1%);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes posLandingCopyIn {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Scroll-triggered reveal state driven by LandingRevealDirective */
+[data-landing-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 620ms cubic-bezier(0.16, 1, 0.3, 1) var(--pos-reveal-delay, 0ms),
+    transform 620ms cubic-bezier(0.16, 1, 0.3, 1) var(--pos-reveal-delay, 0ms);
+}
+
+[data-landing-reveal][data-revealed='true'] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-landing-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

@@ -21,6 +21,10 @@ export const depConstraints = [
     onlyDependOnLibsWithTags: ['scope:console', 'scope:shared'],
   },
   {
+    sourceTag: 'scope:landing',
+    onlyDependOnLibsWithTags: ['scope:landing', 'scope:shared'],
+  },
+  {
     sourceTag: 'scope:api',
     onlyDependOnLibsWithTags: ['scope:api', 'scope:console', 'scope:shared'],
   },

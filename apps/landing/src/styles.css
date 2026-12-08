@@ -1,14 +1,24 @@
-@reference "./tw4.css";
+@reference './tw4.css';
 
+@import '@angular/cdk/overlay-prebuilt.css';
 @import '../../../libs/shared/styles/density.css';
 @import '../../../libs/shared/styles/base.css';
 @import '../../../libs/shared/styles/animations.css';
 @import '../../../libs/shared/styles/cyber-effects.css';
+@import '../../../libs/landing/ui/src/lib/styles/landing-tokens.css';
 
 html {
-  color-scheme: light;
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--pos-landing-canvas);
 }
 
 html.dark {
   color-scheme: dark;
+}
+
+body {
+  background-color: var(--pos-landing-canvas);
+  color: #ffffff;
 }

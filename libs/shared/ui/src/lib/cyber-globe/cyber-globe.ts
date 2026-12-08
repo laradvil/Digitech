@@ -54,9 +54,17 @@ export interface CyberGlobeConfig {
   };
   readonly controls?: {
     readonly pointer?: boolean;
+    /** `hover` follows pointer position without consuming pointer input. */
+    readonly pointerMode?: 'drag' | 'hover';
+    /** Restricts drag rotation to a modified pointer press when configured. */
+    readonly dragModifier?: 'shift';
     readonly wheel?: boolean;
+    /** Restricts wheel zoom to a modified wheel gesture when configured. */
+    readonly wheelModifier?: 'shift';
     readonly keyboard?: boolean;
   };
+  /** Hides decorative city labels while keeping their route markers active. */
+  readonly showLabels?: boolean;
   readonly landDotsAssetUrl?: string;
   readonly unlockAnimation?: {
     readonly enabled?: boolean;
@@ -70,19 +78,22 @@ export interface CyberGlobeConfig {
   host: {
     '[style.z-index]': 'config().layerOrder ?? 1',
     '[attr.data-colorscheme]': 'config().colorscheme ?? "dark"',
+    '[attr.data-pointer-mode]': 'config().controls?.pointerMode ?? "drag"',
   },
   template: `
     <canvas #surface class="globe-canvas" aria-hidden="true"></canvas>
-    @for (location of locations(); track location.name) {
-      <span
-        #locationLabel
-        class="globe-location-label"
-        [attr.data-city]="location.name"
-        [style.--city-color]="location.color"
-      >
-        <span class="globe-location-dot"></span>
-        {{ location.name }}
-      </span>
+    @if (config().showLabels ?? true) {
+      @for (location of locations(); track location.name) {
+        <span
+          #locationLabel
+          class="globe-location-label"
+          [attr.data-city]="location.name"
+          [style.--city-color]="location.color"
+        >
+          <span class="globe-location-dot"></span>
+          {{ location.name }}
+        </span>
+      }
     }
   `,
 })
@@ -106,7 +117,10 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
   }));
   private readonly controlsConfig = computed(() => ({
     pointer: this.config().controls?.pointer ?? true,
+    pointerMode: this.config().controls?.pointerMode ?? 'drag',
+    dragModifier: this.config().controls?.dragModifier,
     wheel: this.config().controls?.wheel ?? true,
+    wheelModifier: this.config().controls?.wheelModifier,
     keyboard: this.config().controls?.keyboard ?? true,
   }));
   private readonly routeMode = computed(
@@ -164,6 +178,8 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
   private lastFrameTime = 0;
   private targetRotationX = -0.12;
   private targetRotationY = 0;
+  private baseRotationX = -0.12;
+  private baseRotationY = 0;
   private dragPointerId: number | null = null;
   private lastDragX = 0;
   private lastDragY = 0;
@@ -192,6 +208,76 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
       Math.min(1.1, this.targetRotationX + deltaY * 0.006),
     );
   };
+  private readonly onHoverPointerMove = (event: PointerEvent): void => {
+    if (this.controlsConfig().pointerMode !== 'hover') return;
+    const view = this.doc.defaultView;
+    if (view?.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    if (event.pointerId === this.dragPointerId) {
+      const deltaX = event.clientX - this.lastDragX;
+      const deltaY = event.clientY - this.lastDragY;
+      this.lastDragX = event.clientX;
+      this.lastDragY = event.clientY;
+      this.targetRotationY += deltaX * 0.007;
+      this.targetRotationX = Math.max(
+        -1.1,
+        Math.min(1.1, this.targetRotationX + deltaY * 0.006),
+      );
+      return;
+    }
+
+    const bounds = this.surface.nativeElement.getBoundingClientRect();
+    const isInside =
+      event.clientX >= bounds.left &&
+      event.clientX <= bounds.right &&
+      event.clientY >= bounds.top &&
+      event.clientY <= bounds.bottom;
+    if (!isInside || bounds.width === 0 || bounds.height === 0) {
+      this.autoFollowRouteDot = true;
+      return;
+    }
+
+    this.autoFollowRouteDot = false;
+    const horizontalPosition =
+      (event.clientX - bounds.left) / bounds.width - 0.5;
+    const verticalPosition =
+      (event.clientY - bounds.top) / bounds.height - 0.5;
+    this.targetRotationY = this.baseRotationY + horizontalPosition * 0.42;
+    this.targetRotationX = Math.max(
+      -1.1,
+      Math.min(1.1, this.baseRotationX - verticalPosition * 0.24),
+    );
+  };
+  private readonly onHoverPointerDown = (event: PointerEvent): void => {
+    const controls = this.controlsConfig();
+    if (
+      controls.pointerMode !== 'hover' ||
+      !controls.pointer ||
+      controls.dragModifier !== 'shift' ||
+      !event.shiftKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+
+    const view = this.doc.defaultView;
+    if (view?.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const bounds = this.surface.nativeElement.getBoundingClientRect();
+    const isInside =
+      event.clientX >= bounds.left &&
+      event.clientX <= bounds.right &&
+      event.clientY >= bounds.top &&
+      event.clientY <= bounds.bottom;
+    if (!isInside) return;
+
+    event.preventDefault();
+    this.autoFollowRouteDot = false;
+    this.unlockWidgetsFadeTriggered = false;
+    this.dragPointerId = event.pointerId;
+    this.lastDragX = event.clientX;
+    this.lastDragY = event.clientY;
+  };
   private readonly onPointerDown = (event: PointerEvent): void => {
     if (!this.controlsConfig().pointer || event.button !== 0) return;
     event.preventDefault();
@@ -213,6 +299,24 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
   };
   private readonly onWheel = (event: WheelEvent): void => {
     if (!this.controlsConfig().wheel) return;
+    const controls = this.controlsConfig();
+    if (controls.wheelModifier === 'shift' && !event.shiftKey) return;
+    if (controls.pointerMode === 'hover') {
+      const bounds = this.surface.nativeElement.getBoundingClientRect();
+      const isInside =
+        event.clientX >= bounds.left &&
+        event.clientX <= bounds.right &&
+        event.clientY >= bounds.top &&
+        event.clientY <= bounds.bottom;
+      if (!isInside) return;
+    }
+    if (
+      controls.pointerMode === 'hover' &&
+      this.doc.defaultView?.matchMedia('(prefers-reduced-motion: reduce)')
+        .matches
+    ) {
+      return;
+    }
     event.preventDefault();
     this.autoFollowRouteDot = false;
     this.targetCameraZ = Math.max(
@@ -275,6 +379,19 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
       // Listen on the window so scrolling over the lock-screen UI still zooms the globe.
       view.addEventListener('wheel', this.onWheel, { passive: false });
       view.addEventListener('pointerdown', this.onOutsidePointerDown, true);
+      if (this.controlsConfig().pointerMode === 'hover') {
+        view.addEventListener('pointermove', this.onHoverPointerMove, {
+          passive: true,
+        });
+        if (
+          this.controlsConfig().pointer &&
+          this.controlsConfig().dragModifier === 'shift'
+        ) {
+          view.addEventListener('pointerdown', this.onHoverPointerDown, true);
+          view.addEventListener('pointerup', this.onPointerUp);
+          view.addEventListener('pointercancel', this.onPointerUp);
+        }
+      }
       view.addEventListener('blur', this.onWindowBlur);
       view.addEventListener('keydown', this.onArrowKeyDown);
       view.addEventListener('keyup', this.onArrowKeyUp);
@@ -307,6 +424,10 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
     canvas.removeEventListener('lostpointercapture', this.onPointerUp);
     view?.removeEventListener('wheel', this.onWheel);
     view?.removeEventListener('pointerdown', this.onOutsidePointerDown, true);
+    view?.removeEventListener('pointermove', this.onHoverPointerMove);
+    view?.removeEventListener('pointerdown', this.onHoverPointerDown, true);
+    view?.removeEventListener('pointerup', this.onPointerUp);
+    view?.removeEventListener('pointercancel', this.onPointerUp);
     view?.removeEventListener('blur', this.onWindowBlur);
     view?.removeEventListener('keydown', this.onArrowKeyDown);
     view?.removeEventListener('keyup', this.onArrowKeyUp);
@@ -401,6 +522,8 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
     this.earthRoot.rotation.y =
       (firstLocation.longitude * Math.PI) / 180 + cameraAzimuth - Math.PI;
     this.targetRotationY = this.earthRoot.rotation.y;
+    this.baseRotationX = this.earthRoot.rotation.x;
+    this.baseRotationY = this.earthRoot.rotation.y;
     scene.add(this.earthRoot);
 
     const radius = 2.28;
@@ -556,7 +679,9 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
       dotPosition.copy(animation.routeCurve.getPoint(1, new Vector3()));
       this.routeDot?.position.copy(dotPosition);
       this.routeDotGlow?.position.copy(dotPosition);
-      const kendariColor = this.locations()[0]?.color ?? '#ffffff';
+      const kendariColor = this.resolveLocationColor(
+        this.locations()[0]?.color ?? '#ffffff',
+      );
       (this.routeDot?.material as MeshBasicMaterial | undefined)?.color.set(
         kendariColor,
       );
@@ -813,14 +938,17 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
 
     const pin = new Mesh(
       new SphereGeometry(0.014, 16, 16),
-      new MeshBasicMaterial({ color: location.color, toneMapped: false }),
+      new MeshBasicMaterial({
+        color: this.resolveLocationColor(location.color),
+        toneMapped: false,
+      }),
     );
     pin.position.y = 0.014;
     marker.add(pin);
     const halo = new Mesh(
       new SphereGeometry(0.035, 16, 16),
       new MeshBasicMaterial({
-        color: location.color,
+        color: this.resolveLocationColor(location.color),
         transparent: true,
         opacity: 0.24,
         blending: AdditiveBlending,
@@ -865,7 +993,7 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
       new Mesh(
         new TubeGeometry(curve, segments, 0.004, 6, false),
         new MeshBasicMaterial({
-          color: from.color,
+          color: this.resolveLocationColor(from.color),
           transparent: true,
           opacity: 0.62,
           toneMapped: false,
@@ -879,7 +1007,9 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
 
   private addRouteDot(parent: Group): void {
     const initialColor =
-      this.locations()[1]?.color ?? this.locations()[0]?.color ?? '#ffffff';
+      this.resolveLocationColor(
+        this.locations()[1]?.color ?? this.locations()[0]?.color ?? '#ffffff',
+      );
     this.routeDotGlow = new Mesh(
       new SphereGeometry(0.052, 16, 16),
       new MeshBasicMaterial({
@@ -962,7 +1092,7 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
           : segment;
       this.routeGlowStrength = 1;
       (this.routeDotGlow?.material as MeshBasicMaterial | undefined)?.color.set(
-        this.locations()[arrivalIndex].color,
+        this.resolveLocationColor(this.locations()[arrivalIndex].color),
       );
     } else {
       this.routeGlowStrength *= Math.exp(-delta * 3.2);
@@ -978,7 +1108,20 @@ export class CyberGlobe implements AfterViewInit, OnDestroy {
         ? (segment + 1) % this.locations().length
         : segment;
     const routeDotMaterial = this.routeDot.material as MeshBasicMaterial;
-    routeDotMaterial.color.set(this.locations()[destinationIndex].color);
+    routeDotMaterial.color.set(
+      this.resolveLocationColor(this.locations()[destinationIndex].color),
+    );
+  }
+
+  private resolveLocationColor(color: string): string {
+    const variableName = /^var\((--[\w-]+)\)$/.exec(color.trim())?.[1];
+    if (!variableName) return color;
+
+    const resolvedColor = this.doc.defaultView
+      ?.getComputedStyle(this.surface.nativeElement)
+      .getPropertyValue(variableName)
+      .trim();
+    return resolvedColor || '#ffffff';
   }
 
   private createPointGeometry(positions: number[]): BufferGeometry {

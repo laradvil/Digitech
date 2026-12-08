@@ -1,2 +1,30 @@
-<h1>Welcome @app/landing</h1>
-<router-outlet></router-outlet>
+<a
+  href="#main-content"
+  class="type-landing-ui sr-only fixed top-4 left-4 z-[60] rounded-full bg-white px-4 py-2 text-black focus:not-sr-only"
+>
+  Skip to content
+</a>
+
+<pos-landing-pill-navbar
+  [nav]="store.nav()"
+  [locale]="store.locale()"
+  [locales]="store.footer().locales"
+  (localeChange)="store.setLocale($event)"
+  (navigateAnchor)="handleAnchor($event)"
+/>
+
+<pos-landing-grain-overlay />
+<pos-landing-buddy-cursors />
+
+<main
+  id="main-content"
+  class="min-h-dvh overflow-x-clip bg-landing-canvas text-white"
+>
+  <router-outlet />
+</main>
+
+<pos-landing-footer
+  [footer]="store.footer()"
+  [locale]="store.locale()"
+  (localeChange)="store.setLocale($event)"
+/>

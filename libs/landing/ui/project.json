@@ -4,7 +4,7 @@
   "sourceRoot": "libs/landing/ui/src",
   "prefix": "pos",
   "projectType": "library",
-  "tags": ["scope:landing", "type:ui", "platform:web"],
+  "tags": ["scope:landing", "type:ui", "platform:web", "surface:landing"],
   "// targets": "to see all targets run: nx show project landing-ui --web",
   "targets": {}
 }

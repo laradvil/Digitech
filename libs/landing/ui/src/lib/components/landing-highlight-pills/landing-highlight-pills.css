@@ -1,0 +1,20 @@
+@keyframes posLandingPillFill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.pos-landing-pill-fill {
+  background: rgba(10, 10, 10, 0.14);
+  transform-origin: left center;
+  animation: posLandingPillFill var(--pos-pill-duration, 4200ms) linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pos-landing-pill-fill {
+    display: none;
+  }
+}

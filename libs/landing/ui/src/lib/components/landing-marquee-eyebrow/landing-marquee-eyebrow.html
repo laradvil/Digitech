@@ -1,0 +1,42 @@
+<div class="w-full overflow-hidden py-2">
+  <h2 class="sr-only">{{ text() }}</h2>
+
+  <div
+    aria-hidden="true"
+    class="w-full overflow-hidden select-none"
+    [style.color]="accentHex()"
+  >
+    <div class="pos-landing-marquee-track">
+      <div class="flex shrink-0 items-center gap-8 pr-8">
+        @for (item of repeats; track item) {
+          <span
+            class="text-[clamp(2rem,5.2vw,4.25rem)] leading-none font-semibold tracking-[-0.03em] whitespace-nowrap uppercase"
+          >
+            {{ text() }}
+          </span>
+          <span
+            class="inline-block size-2.5 shrink-0 rounded-full opacity-55"
+            [style.backgroundColor]="accentHex()"
+          ></span>
+        }
+      </div>
+
+      <div
+        data-marquee-duplicate="true"
+        class="flex shrink-0 items-center gap-8 pr-8"
+      >
+        @for (item of repeats; track item) {
+          <span
+            class="text-[clamp(2rem,5.2vw,4.25rem)] leading-none font-semibold tracking-[-0.03em] whitespace-nowrap uppercase"
+          >
+            {{ text() }}
+          </span>
+          <span
+            class="inline-block size-2.5 shrink-0 rounded-full opacity-55"
+            [style.backgroundColor]="accentHex()"
+          ></span>
+        }
+      </div>
+    </div>
+  </div>
+</div>

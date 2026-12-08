@@ -1,0 +1,44 @@
+@keyframes posLandingEyePop {
+  0% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.pos-landing-eye-socket {
+  transform-origin: center;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:host([data-pop-in='true']) .pos-landing-eye-socket {
+  animation: posLandingEyePop 620ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+
+.pos-landing-eye-socket.is-blinking {
+  transform: scaleY(0.12);
+}
+
+.pos-landing-eye-socket.is-booped {
+  transform: scale(0.9, 1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pos-landing-eye-socket,
+  :host([data-pop-in='true']) .pos-landing-eye-socket {
+    animation: none;
+    transition: none;
+  }
+
+  .pos-landing-eye-socket.is-blinking,
+  .pos-landing-eye-socket.is-booped {
+    transform: none;
+  }
+}

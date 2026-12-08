@@ -1,0 +1,123 @@
+<div #sectionRoot class="w-full py-12 md:py-24">
+  <!-- Top Marquee Eyebrow -->
+  <pos-landing-marquee-eyebrow
+    [text]="useCases().eyebrow"
+    [accentHex]="activeItem().accentHex"
+  />
+
+  <!-- Masked Section Headline -->
+  <div class="mx-auto mt-8 max-w-[1280px] overflow-hidden px-6 md:mt-12 md:px-12">
+    <h3
+      posLandingReveal
+      class="type-landing-headline max-w-[24ch] text-balance text-white"
+    >
+      {{ useCases().title }}
+    </h3>
+  </div>
+
+  <!-- 2-Column Sticky Visual + Progress Accordion -->
+  <div
+    class="mx-auto mt-10 grid max-w-[1280px] grid-cols-1 items-start gap-10 px-6 md:mt-14 md:px-12 lg:grid-cols-[7fr_5fr] lg:gap-x-16"
+  >
+    <!-- Active scene leads the composition on mobile and stays sticky at left on desktop. -->
+    <div class="order-1 w-full lg:sticky lg:top-28">
+      <pos-landing-use-case-visual-stage [item]="activeItem()" />
+    </div>
+
+    <!-- Interactive 7-item Accordion List -->
+    <div
+      class="order-2 w-full divide-y divide-white/10 border-y border-white/10"
+      (mouseenter)="listHovered.set(true)"
+      (mouseleave)="listHovered.set(false)"
+      (focusin)="listFocused.set(true)"
+      (focusout)="onListFocusOut($event)"
+    >
+      @for (item of useCases().items; track item.slug; let i = $index) {
+        <div class="relative py-5 pl-5">
+          <!-- Vertical Left Progress Track -->
+          <div
+            aria-hidden="true"
+            class="absolute top-5 bottom-5 left-0 w-[3px] overflow-hidden rounded-full bg-white/10"
+          >
+            @if (i === activeIndex()) {
+              <span
+                class="pos-landing-uc-progress block h-full w-full rounded-full"
+                [class.is-animating]="autoStepping()"
+                [style.backgroundColor]="item.accentHex"
+                [style.--pos-uc-duration]="stepDurationMs + 'ms'"
+              ></span>
+            }
+          </div>
+
+          <!-- Accordion Trigger -->
+          <button
+            type="button"
+            [id]="'uc-trigger-' + item.slug"
+            [attr.aria-expanded]="i === activeIndex()"
+            [attr.aria-controls]="'uc-panel-' + item.slug"
+            (click)="selectItem(i)"
+            class="flex w-full cursor-pointer items-center justify-between gap-4 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            [class.text-white]="i === activeIndex()"
+            [class.text-white/55]="i !== activeIndex()"
+            [class.hover:text-white]="i !== activeIndex()"
+          >
+            <span
+              class="text-[clamp(1.2rem,1.85vw,1.625rem)] leading-tight font-medium tracking-[-0.02em]"
+            >
+              {{ item.title }}
+            </span>
+
+            <span
+              aria-hidden="true"
+              class="shrink-0 font-mono text-lg leading-none transition-transform duration-200"
+              [style.color]="i === activeIndex() ? item.accentHex : null"
+            >
+              {{ i === activeIndex() ? '−' : '+' }}
+            </span>
+          </button>
+
+          <!-- Smoothly Expandable Region -->
+          <div
+            [id]="'uc-panel-' + item.slug"
+            role="region"
+            [attr.aria-labelledby]="'uc-trigger-' + item.slug"
+            [attr.aria-hidden]="i !== activeIndex()"
+            [inert]="i !== activeIndex()"
+            [attr.data-open]="i === activeIndex() ? 'true' : 'false'"
+            class="pos-landing-uc-panel"
+          >
+            <div class="overflow-hidden">
+              <p class="type-landing-p mt-3 max-w-[46ch] text-balance text-white/70">
+                {{ item.description }}
+              </p>
+
+              <a
+                [routerLink]="routePath(item.href)"
+                [fragment]="routeFragment(item.href)"
+                class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                [style.color]="item.accentHex"
+              >
+                <span>{{ item.readMoreLabel }}</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (userPaused() && !reducedMotion()) {
+        <div class="flex justify-end py-3">
+          <button
+            type="button"
+            (click)="resumeCycle()"
+            class="cursor-pointer rounded-full border border-white/12 bg-white/[0.06] px-3.5 py-1.5 text-xs font-medium text-white/80 transition-colors hover:bg-white/[0.14] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            Resume walkthrough
+          </button>
+        </div>
+      }
+    </div>
+
+  </div>
+</div>

@@ -29,6 +29,13 @@ export const routes: Routes = [
           (await import('./terminal.routes')).terminalRoutes,
       },
       {
+        path: 'examples',
+        title: 'Examples',
+        canActivate: [signedOutOnlyGuard],
+        loadChildren: async () =>
+          (await import('@pos/popover/playground')).posPopoverPlaygroundRoutes,
+      },
+      {
         path: '',
         pathMatch: 'full',
         redirectTo: fallbackRoute,

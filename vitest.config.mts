@@ -83,6 +83,15 @@ export default defineConfig({
       '@lib/shared-utils': fileURLToPath(
         new URL('./libs/shared/utils/src/index.ts', import.meta.url),
       ),
+      '@pos/popover': fileURLToPath(
+        new URL('./libs/shared/ui/popover/src/index.ts', import.meta.url),
+      ),
+      '@pos/popover/playground': fileURLToPath(
+        new URL(
+          './libs/shared/ui/popover/playground/index.ts',
+          import.meta.url,
+        ),
+      ),
     },
   },
   test: {

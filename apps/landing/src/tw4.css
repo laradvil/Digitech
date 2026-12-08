@@ -1,7 +1,71 @@
 @import 'tailwindcss';
 
-@source ".";
-@source "../../../libs/landing";
-@source "../../../libs/shared";
+@source '.';
+@source '../../../libs/landing';
+@source '../../../libs/shared';
 
 @import '../../../libs/shared/styles/tw4-theme.css';
+
+@theme inline {
+  --font-landing-ui: 'Inter', var(--pos-font-sans);
+
+  --color-landing-canvas: var(--pos-landing-canvas);
+  --color-landing-surface: var(--pos-landing-surface);
+  --color-landing-soft-white: var(--pos-landing-soft-white);
+  --color-landing-cta: var(--pos-landing-cta);
+  --color-landing-solo: var(--pos-landing-solo);
+  --color-landing-friends: var(--pos-landing-friends);
+  --color-landing-friends-alt: var(--pos-landing-friends-alt);
+  --color-landing-everyone: var(--pos-landing-everyone);
+  --color-landing-violet: var(--pos-landing-violet);
+  --color-landing-pink: var(--pos-landing-pink);
+  --color-landing-primary-card: var(--pos-landing-primary-card);
+  --color-landing-teal-card: var(--pos-landing-teal-card);
+  --color-landing-discord: var(--pos-landing-discord);
+}
+
+@utility type-landing-h1 {
+  font-family: var(--pos-font-display);
+  font-size: clamp(110px, 22vw, 360px);
+  line-height: 0.85;
+  letter-spacing: -0.045em;
+  font-weight: 900;
+}
+
+@utility type-landing-h2 {
+  font-family: var(--pos-font-display);
+  font-size: clamp(32px, 6vw, 96px);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+@utility type-landing-headline {
+  font-family: var(--pos-font-display);
+  font-size: clamp(32px, 4.4vw, 72px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+}
+
+@utility type-landing-h3 {
+  font-family: var(--pos-font-display);
+  font-size: clamp(20px, 2vw, 28px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+}
+
+@utility type-landing-p {
+  font-family: var(--pos-font-sans);
+  font-size: clamp(15px, 1.25vw, 20px);
+  line-height: 1.45;
+  font-weight: 400;
+}
+
+@utility type-landing-ui {
+  font-family: var(--font-landing-ui);
+  font-size: 14px;
+  line-height: 1;
+  font-weight: 600;
+}

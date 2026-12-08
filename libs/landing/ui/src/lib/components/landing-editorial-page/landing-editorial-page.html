@@ -1,0 +1,161 @@
+@switch (page()) {
+  @case ('use-case-detail') {
+    @if (useCase(); as story) {
+      <article class="mx-auto max-w-[1240px] px-6 pt-32 pb-24 md:px-12 md:pt-40 md:pb-36">
+        <a routerLink="/use-cases" class="type-landing-ui inline-flex rounded-full border border-white/20 px-4 py-2 text-white/75 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">← {{ isId() ? 'Semua kemungkinan' : 'All use cases' }}</a>
+        <header class="mt-8 rounded-[32px] border border-white/10 p-8 md:p-14" [style.background]="'linear-gradient(130deg, ' + story.accentHex + '22, rgba(255,255,255,0.035) 60%)'">
+          <p class="type-landing-ui mb-5 font-mono" [style.color]="story.accentHex">{{ isId() ? 'ALUR KERJA' : 'WORKFLOW' }}</p>
+          <h1 class="type-landing-headline max-w-[16ch] text-white">{{ story.title }}</h1>
+          <p class="type-landing-p mt-6 max-w-[62ch] text-white/70">{{ story.summary }}</p>
+        </header>
+        @if (useCaseItem(); as visualItem) {
+          <div class="mt-8 md:mt-10">
+            <pos-landing-use-case-visual-stage [item]="visualItem" />
+          </div>
+        }
+        <section class="mt-16 md:mt-20">
+          <h2 class="type-landing-h2 text-white">{{ isId() ? 'Cara kerjanya' : 'How it works' }}</h2>
+          <div class="mt-7 grid gap-4 md:grid-cols-3">
+            @for (step of story.steps; track step.title; let index = $index) {
+              <article class="rounded-[24px] border border-white/10 bg-white/[0.035] p-7 md:p-8">
+                <p class="type-landing-ui font-mono" [style.color]="story.accentHex">0{{ index + 1 }}</p>
+                <h3 class="type-landing-h3 mt-7 text-white">{{ step.title }}</h3>
+                <p class="type-landing-p mt-4 text-white/65">{{ step.description }}</p>
+              </article>
+            }
+          </div>
+        </section>
+        <section class="mt-16 max-w-[820px] md:mt-20">
+          <h2 class="type-landing-h2 text-white">{{ isId() ? 'Pertanyaan umum' : 'Common questions' }}</h2>
+          <div class="mt-6 divide-y divide-white/10 border-y border-white/10">
+            @for (item of story.questions; track item.question) {
+              <details class="py-5">
+                <summary class="cursor-pointer font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">{{ item.question }}</summary>
+                <p class="type-landing-p mt-3 max-w-[68ch] text-white/65">{{ item.answer }}</p>
+              </details>
+            }
+          </div>
+        </section>
+        <section class="mt-16 md:mt-20">
+          <h2 class="type-landing-h2 text-white">{{ isId() ? 'Jelajahi alur lainnya' : 'Explore related workflows' }}</h2>
+          <div class="mt-7 grid gap-4 md:grid-cols-2">
+            @for (item of relatedUseCases(); track item.slug) {
+              <a [routerLink]="'/use-cases/' + item.slug" class="rounded-[24px] border border-white/10 bg-white/[0.035] p-7 transition-colors hover:bg-white/[0.07] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                <p class="type-landing-ui mb-4 font-mono" [style.color]="item.accentHex">{{ isId() ? 'ALUR TERKAIT' : 'RELATED WORKFLOW' }}</p>
+                <h3 class="type-landing-h3 text-white">{{ item.title }} <span aria-hidden="true">→</span></h3>
+                <p class="type-landing-p mt-3 text-white/65">{{ item.description }}</p>
+              </a>
+            }
+          </div>
+        </section>
+      </article>
+    } @else {
+      <section class="mx-auto max-w-3xl px-6 pt-40 pb-32"><h1 class="type-landing-headline text-white">{{ isId() ? 'Alur kerja tidak ditemukan' : 'Use case not found' }}</h1><a routerLink="/use-cases" class="mt-8 inline-block text-white underline">{{ isId() ? 'Jelajahi semua kemungkinan' : 'Browse all use cases' }}</a></section>
+    }
+  }
+  @case ('use-cases') {
+    <section class="mx-auto max-w-[1240px] px-6 pt-36 pb-24 md:px-12 md:pt-44 md:pb-36">
+      <p class="type-landing-ui mb-5 uppercase tracking-[0.18em] text-landing-friends">{{ isId() ? 'Kemungkinan' : 'Possibilities' }}</p>
+      <h1 class="type-landing-headline max-w-[16ch] text-white">{{ isId() ? 'Apa yang bisa dijalankan dengan Posisu?' : 'What can you run with Posisu?' }}</h1>
+      <p class="type-landing-p mt-6 max-w-[58ch] text-white/65">{{ isId() ? 'Jelajahi alur kerja untuk kasir, banyak toko, pelaporan, dan akses tim.' : 'Explore workflows for checkout counters, multiple stores, reporting, and team access.' }}</p>
+      <div class="mt-14 grid gap-4 md:grid-cols-2 md:gap-6">
+        @for (item of store.useCases().items; track item.slug) {
+          <a [routerLink]="'/use-cases/' + item.slug" class="scroll-mt-32 rounded-[28px] border border-white/10 bg-white/[0.035] p-7 transition-colors hover:bg-white/[0.07] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white md:p-9">
+            <p class="type-landing-ui mb-5 font-mono" [style.color]="item.accentHex">0{{ $index + 1 }}</p>
+            <h2 class="type-landing-h2 text-white">{{ item.title }}</h2>
+            <p class="type-landing-p mt-4 text-white/65">{{ item.description }}</p>
+          </a>
+        }
+      </div>
+    </section>
+  }
+  @case ('journal') {
+    <section class="mx-auto max-w-[1240px] px-6 pt-36 pb-24 md:px-12 md:pt-44 md:pb-36">
+      <p class="type-landing-ui mb-5 uppercase tracking-[0.18em] text-landing-friends">{{ isId() ? 'Jurnal' : 'Journal' }}</p>
+      <h1 class="type-landing-headline max-w-[18ch] text-white">{{ isId() ? 'Catatan untuk operasional toko yang lebih baik' : 'Notes for better live floors' }}</h1>
+      <div class="mt-12 grid gap-5 md:grid-cols-3 md:gap-7">
+        @for (post of store.journal().posts; track post.slug) {
+          <pos-landing-journal-card [post]="post" />
+        }
+      </div>
+    </section>
+  }
+  @case ('journal-article') {
+    @if (article(); as post) {
+      <article class="mx-auto max-w-[900px] px-6 pt-32 pb-24 md:px-12 md:pt-40 md:pb-36">
+        <a routerLink="/journal" class="type-landing-ui inline-flex rounded-full border border-white/20 px-4 py-2 text-white/75 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">← {{ isId() ? 'Kembali ke jurnal' : 'Back to journal' }}</a>
+        <header class="mt-8 overflow-hidden rounded-[28px] text-black" [style.backgroundColor]="post.color">
+          <div class="relative flex aspect-[2/1] items-center justify-center overflow-hidden border-b border-black/10 p-6 md:p-12" aria-hidden="true">
+            <div class="absolute -right-12 -top-20 size-64 rounded-full border border-black/15 md:size-96"></div>
+            <div class="absolute -bottom-24 -left-16 size-64 rounded-full border border-black/15 md:size-96"></div>
+            <div class="relative grid w-full max-w-[760px] grid-cols-[1.2fr_0.8fr] gap-3 rounded-[20px] border-2 border-black/80 bg-white/40 p-3 shadow-[12px_14px_0_rgba(0,0,0,0.16)] md:gap-5 md:rounded-[28px] md:p-6">
+              <div class="flex min-h-32 flex-col justify-between rounded-[14px] bg-black p-4 text-white md:min-h-56 md:rounded-[20px] md:p-7">
+                <span class="type-landing-ui text-white/60">POSISU / {{ post.category }}</span>
+                <span class="type-landing-h2 text-white">{{ post.slug === 'big-picture-checkout-ergonomics' ? (isId() ? 'PESANAN' : 'ORDERS') : post.slug === 'workspace-isolation-without-friction' ? 'WORKSPACES' : 'TOKENS' }}</span>
+                <div class="h-2 w-3/4 rounded-full bg-white/25"><div class="h-full w-2/3 rounded-full bg-white"></div></div>
+              </div>
+              <div class="flex flex-col gap-2 md:gap-4">
+                <div class="flex flex-1 items-center justify-center rounded-[14px] border-2 border-black/70 bg-white/40 md:rounded-[20px]"><span class="size-10 rounded-full border-[6px] border-black md:size-20 md:border-[10px]" [style.borderTopColor]="post.color"></span></div>
+                <div class="space-y-2 rounded-[14px] bg-black/10 p-3 md:space-y-3 md:rounded-[20px] md:p-5"><div class="h-2 rounded-full bg-black/60"></div><div class="h-2 w-2/3 rounded-full bg-black/25"></div><div class="h-2 w-4/5 rounded-full bg-black/25"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="p-8 md:p-12">
+            <p class="type-landing-ui font-semibold">{{ post.category }} · {{ post.readTime }}</p>
+            <h1 class="type-landing-headline mt-5 text-balance">{{ post.title }}</h1>
+            <p class="type-landing-p mt-5 max-w-[58ch]">{{ post.intro }}</p>
+            <div class="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-black/15 pt-5 text-sm font-medium">
+              <span>{{ post.author }}</span><span aria-hidden="true">·</span><time datetime="2026-11-26">{{ post.date }}</time><span aria-hidden="true">·</span><span>{{ post.readTime }}</span>
+            </div>
+          </div>
+        </header>
+        <div class="mx-auto mt-12 max-w-[68ch] space-y-10">
+          @for (section of post.sections; track section.heading) {
+            <section><h2 class="type-landing-h2 text-white">{{ section.heading }}</h2><p class="type-landing-p mt-3 text-white/70">{{ section.body }}</p></section>
+          }
+        </div>
+      </article>
+    } @else {
+      <section class="mx-auto max-w-3xl px-6 pt-40 pb-32"><h1 class="type-landing-headline">{{ isId() ? 'Artikel tidak ditemukan' : 'Article not found' }}</h1><a routerLink="/journal" class="mt-8 inline-block underline">{{ isId() ? 'Jelajahi jurnal' : 'Browse the journal' }}</a></section>
+    }
+  }
+  @case ('support') {
+    <section class="mx-auto max-w-[1100px] px-6 pt-36 pb-24 md:px-12 md:pt-44 md:pb-36">
+      <p class="type-landing-ui mb-5 uppercase tracking-[0.18em] text-landing-friends">{{ isId() ? 'Bantuan' : 'Support' }}</p>
+      <h1 class="type-landing-headline max-w-[16ch] text-white">{{ isId() ? 'Mulai gunakan Posisu' : 'Get started with Posisu' }}</h1>
+      <p class="type-landing-p mt-6 max-w-[62ch] text-white/65">{{ isId() ? 'Panduan ini menjelaskan alur konsol Posisu yang tersedia saat ini, termasuk akun dan data demo mode mock.' : 'This guide covers the Posisu console flows currently available, including accounts and demo data in mock mode.' }}</p>
+      <div class="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+        @for (step of supportSteps(); track step.title; let index = $index) {
+          <article class="rounded-[24px] border border-white/10 bg-white/[0.035] p-7 md:p-8">
+            <p class="type-landing-ui font-mono text-landing-solo">0{{ index + 1 }}</p>
+            <h2 class="type-landing-h3 mt-6 text-white">{{ step.title }}</h2>
+            <p class="type-landing-p mt-4 text-white/70">{{ step.description }}</p>
+          </article>
+        }
+      </div>
+      <h2 class="type-landing-h2 mt-20 text-white">{{ isId() ? 'Pemecahan masalah' : 'Troubleshooting' }}</h2>
+      <div class="mt-6 divide-y divide-white/10 border-y border-white/10">
+        @for (issue of supportIssues(); track issue.question) {
+          <details class="py-5">
+            <summary class="cursor-pointer font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">{{ issue.question }}</summary>
+            <p class="type-landing-p mt-3 max-w-[68ch] text-white/65">{{ issue.answer }}</p>
+          </details>
+        }
+      </div>
+      <p class="type-landing-p mt-10 max-w-[65ch] text-white/60">{{ isId() ? 'Untuk pengaturan akun dan izin, hubungi ADMIN atau OWNER workspace Anda.' : 'For account and access changes, contact an ADMIN or OWNER in your workspace.' }}</p>
+      <a routerLink="/privacy" class="type-landing-ui mt-5 inline-flex rounded-full border border-white/20 px-5 py-3 text-white/75 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">{{ isId() ? 'Baca informasi privasi' : 'Read privacy information' }} <span aria-hidden="true" class="ml-2">→</span></a>
+    </section>
+  }
+  @case ('privacy') {
+    <article class="mx-auto max-w-[900px] px-6 pt-36 pb-24 md:px-12 md:pt-44 md:pb-36">
+      <p class="type-landing-ui mb-5 uppercase tracking-[0.18em] text-landing-friends">{{ isId() ? 'Privasi' : 'Privacy' }}</p>
+      <h1 class="type-landing-headline text-white">{{ isId() ? 'Privasi dan batas workspace' : 'Privacy and workspace boundaries' }}</h1>
+      <p class="type-landing-p mt-6 max-w-[65ch] text-white/70">{{ isId() ? 'Informasi ini menjelaskan pemrosesan pada konsol demo Posisu yang tersedia saat ini. Ini bukan kebijakan untuk layanan produksi atau penyedia hosted.' : 'This page describes data handling in the current Posisu console demo. It is not a policy for a production service or hosted provider.' }}</p>
+      <div class="mt-12 space-y-10">
+        @for (section of privacySections(); track section.heading) {
+          <section><h2 class="type-landing-h2 text-white">{{ section.heading }}</h2><p class="type-landing-p mt-3 max-w-[68ch] text-white/65">{{ section.body }}</p></section>
+        }
+      </div>
+    </article>
+  }
+}

@@ -1,0 +1,20 @@
+<div class="pos-popover-content">
+  @if (textContent(); as text) {
+    <div class="pos-popover-text">{{ text }}</div>
+  }
+  <ng-template cdkPortalOutlet />
+</div>
+
+@if (resizable()) {
+  @for (handle of resizeHandles; track handle.direction) {
+    <div
+      [class]="handle.className"
+      aria-hidden="true"
+      (pointerdown)="startResize($event, handle.direction)"
+    >
+      @if (handle.direction === 'se') {
+        <span class="pos-popover-resize-grip"></span>
+      }
+    </div>
+  }
+}

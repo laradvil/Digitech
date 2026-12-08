@@ -1,0 +1,28 @@
+@keyframes posLandingMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.pos-landing-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: posLandingMarquee 26s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pos-landing-marquee-track {
+    animation: none;
+    transform: none;
+    width: 100%;
+    justify-content: center;
+  }
+
+  [data-marquee-duplicate='true'] {
+    display: none;
+  }
+}
