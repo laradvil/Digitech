@@ -17,9 +17,9 @@ nx g @nx/js:library \
 
 ```bash
 nx g @nx/angular:library \
-      --name="console-ui-icon-picker-dialog" \
-      --directory="libs/console/ui/icon-picker-dialog" \
-      --importPath="@lib/console-ui-icon-picker-dialog" \
+      --name="shared-ui-qrcode" \
+      --directory="libs/console/ui/qrcode" \
+      --importPath="@lib/shared-ui-qrcode" \
       --unitTestRunner="none" \
       --publishable=false \
       --buildable=false \

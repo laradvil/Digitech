@@ -70,10 +70,18 @@
       "@lib/landing-feature-about": [
         "./libs/landing/feature/about/src/index.ts"
       ],
-      "@lib/landing-feature-use-cases": ["./libs/landing/feature/use-cases/src/index.ts"],
-      "@lib/landing-feature-journal": ["./libs/landing/feature/journal/src/index.ts"],
-      "@lib/landing-feature-support": ["./libs/landing/feature/support/src/index.ts"],
-      "@lib/landing-feature-privacy": ["./libs/landing/feature/privacy/src/index.ts"],
+      "@lib/landing-feature-use-cases": [
+        "./libs/landing/feature/use-cases/src/index.ts"
+      ],
+      "@lib/landing-feature-journal": [
+        "./libs/landing/feature/journal/src/index.ts"
+      ],
+      "@lib/landing-feature-support": [
+        "./libs/landing/feature/support/src/index.ts"
+      ],
+      "@lib/landing-feature-privacy": [
+        "./libs/landing/feature/privacy/src/index.ts"
+      ],
       "@lib/console-feature-shell": [
         "./libs/console/feature/shell/src/index.ts"
       ],
@@ -126,7 +134,8 @@
       "@pos/popover": ["./libs/shared/ui/popover/src/index.ts"],
       "@pos/popover/playground": [
         "./libs/shared/ui/popover/playground/index.ts"
-      ]
+      ],
+      "@lib/shared-ui-qrcode": ["./libs/shared/ui/qrcode/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
