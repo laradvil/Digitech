@@ -7,9 +7,12 @@ and Product Categories.
 ## Candidate Tasks
 
 - [ ] Align page hierarchy, toolbar/filter composition, section spacing, and
-  primary/secondary action placement across commerce screens.
+  primary/secondary action placement across Orders, Products, and Categories.
 - [ ] Align grid/table transitions, pagination, status/visibility treatments,
-  and responsive overflow without changing workflow behavior.
+  and responsive overflow while preserving each feature's existing view modes.
+- [ ] Compare category's persistent desktop inspector/mobile dialog with
+  product dialogs and New Order composition; align common behavior without
+  flattening their distinct workflows.
 - [ ] Align create/edit forms, inspectors, dialogs, and confirmation surfaces
   where the audit identifies repeated inconsistencies.
 - [ ] Check mobile and tablet action reachability, touch targets, compact mode,

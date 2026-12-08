@@ -6,10 +6,12 @@ if the audit identifies a direct shared dependency.
 
 ## Candidate Tasks
 
-- [ ] Align page header, metric summary, date-range controls, and filter
-  hierarchy while retaining the shared `MetricSummary` component.
+- [ ] Align the duplicated date-range/filter panel composition and repeated
+  cyber surface/shadow treatment while retaining the shared `MetricSummary`
+  component.
 - [ ] Align table/panel framing, loading/error/empty states, and responsive
-  behavior across dashboard and reports.
+  behavior across dashboard and reports without forcing their distinct metric
+  counts or comparison content into identical layouts.
 - [ ] Check date controls, metric layouts, and comparison content at mobile,
   tablet, and desktop sizes in both density modes.
 - [ ] Preserve semantic accent roles, locale/currency formatting, access-aware
