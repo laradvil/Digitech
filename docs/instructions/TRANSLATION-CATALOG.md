@@ -18,6 +18,7 @@ remain in `shell`. The closed scope set is:
 | --- | --- |
 | `common` | Shared controls, dialogs, and common labels used across menus |
 | `orders` | Orders and payment workflows |
+| `reports` | Transaction history and report summaries |
 | `products` | Product catalog |
 | `categories` | Product categories |
 | `gallery` | Image gallery and image-specific labels |

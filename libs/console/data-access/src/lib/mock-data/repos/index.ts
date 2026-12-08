@@ -12,4 +12,5 @@ export * from './mock-product.repo';
 export * from './mock-user-management.repo';
 export * from './mock-user-preferences.repo';
 export * from './mock-translation-catalog.repo';
+export * from './mock-transaction-report.repo';
 export * from './mock-workspace.repo';

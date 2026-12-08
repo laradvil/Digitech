@@ -15,6 +15,7 @@ export * from './lib/repos/product.repo';
 export * from './lib/repos/user-management.repo';
 export * from './lib/repos/user-preferences.repo';
 export * from './lib/repos/translation-catalog.repo';
+export * from './lib/repos/transaction-report.repo';
 export * from './lib/repos/workspace.repo';
 export * from './lib/repos/workspace.repo';
 

@@ -4,7 +4,7 @@ This guide covers the local Project Posisu console's mock authentication flow. I
 
 It does not describe production authentication. Production identity and account provisioning will be documented separately. Do not use the development credentials below in a production environment.
 
-Authentication policy and security requirements are defined in [CONTRACT.md](../CONTRACT.md). The current implementation roadmap is in [CHECKLIST.md](../CHECKLIST.md).
+Authentication policy and security requirements are defined in [CONTRACT.md](../CONTRACT.md). The current implementation roadmap is in the [development checklist](../checklist/README.md).
 Mermaid diagrams for the complete development authentication flows are in the [authentication flowcharts](../flowcharts/README.md).
 
 ## Start the development console

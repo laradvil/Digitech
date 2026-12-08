@@ -38,23 +38,28 @@ Do not spend agent turns inspecting, refactoring, linting, or building these unl
 - `apps/console/src/m3.scss` defines Material M3 (`theme-type: color-scheme`, `mat.$violet-palette`, `light-dark(...)` `--mat-sys-*` overrides, `Google Sans`).
 - `libs/console/feature/product-categories/src/lib/product-categories.page.css` defines a separate `.cyber-light`/`.cyber-dark` dual theme (`--cyber-border-tech`, `--cyber-glow`, `--grid-color`, `--scanline-opacity`, `.font-display`, `.font-mono`).
 - `libs/console/ui/dialog-shell/src/lib/dialog-shell.css`, `libs/console/ui/simple-tabs/src/lib/simple-tabs.css`, and `apps/console/src/styles.css` reference `var(--cyber-glow)` and `var(--cyber-border-tech)`, which are **not defined globally**.
+
 1. **Monolithic global `styles.css` mixing unrelated concerns**:
 
 - `apps/console/src/styles.css` (233 lines) mixes Material sizing overrides, `body` resets, `:focus-visible`, gradient headlines, `@keyframes` animations, card surfaces, `.cyber-grid-bg`, `.pos-corner-bracket`, danger/warning fill helpers, and `.pos-snack-bar-panel` overlay styles in a single file.
+
 1. **Hardcoded colors & non-semantic Tailwind palette leakage**:
 
 - `apps/console/src/styles.css` hardcodes `#f43f5e`, `#f59e0b`, `#090d16`, `#ffffff`, and mixes `var(--color-on-surface)`/`var(--color-on-primary)` inside raw CSS.
 - `libs/console/feature/orders/src/lib/orders.page.ts` (`getStatusClasses`) hardcodes `emerald-500`, `blue-500`, `rose-500`; `orders.page.html` hardcodes `hover:border-cyan-500/60`.
 - `libs/console/ui/lockscreen/src/lib/lockscreen.css` & `lockscreen-theme.css` hardcode standalone palettes (`#101729`, `#172033`, `#315b9a`, `#c2e5ff`, `#73e5b2`).
 - `libs/console/ui/simple-item-card/src/lib/simple-item-card.ts` hardcodes `#00F0FF` and `#101320`.
+
 1. **No layout density support (`loose` vs `compact`) or custom user accent support**:
 
 - Spacing, hit targets, card radii, and Material density are static; users cannot switch between Big Picture (`loose`) and dense terminal (`compact`) modes or customize accent colors at runtime.
+
 1. **Desktop-first / mismatched breakpoints & font loading**:
 
 - `BreakpointService` (`libs/console/core/src/lib/breakpoint.service.ts`) observes `@angular/cdk/layout` `Breakpoints` (`600px`, `960px`, `1280px`, `1920px`), which disagree with Tailwind v4 breakpoints (`640px`, `768px`, `1024px`, `1280px`, `1536px`).
 - `orders.page.css` and `lockscreen.css` still use desktop-first `@media (max-width: 640px)` overrides instead of mobile-first authoring.
 - `apps/console/src/index.html` loads `Google Sans` and `Material Symbols Outlined`, while CSS references unloaded `'Plus Jakarta Sans'`, `'Space Grotesk'`, and `'JetBrains Mono'`.
+
 1. **Orphaned stylesheets, typos, & `ViewEncapsulation.None` sprawl**:
 
 - `apps/console/src/styles/route-transitions.css` is not imported in `apps/console/project.json` or `styles.css`.
@@ -73,15 +78,18 @@ Do not spend agent turns inspecting, refactoring, linting, or building these unl
 
 - `MockBase.respondInPromise` (`libs/console/data-access/src/lib/mock-data/mock-base.ts`) comments out `await wait(LATENCY_MS, signal)`, ignores `MOCK_OPTIONS.latencyMs`, and ignores `AbortSignal` from Angular `resource()` loaders.
 - `ProductDetailDialog` and `OrdersPage` compensate with `setTimeout(...)` delays in UI components.
+
 1. **Mock pagination, sorting, and filtering bugs**:
 
 - `MockDatabase.getOrders`, `getProducts`, `getProductCategories`, and `getImagePresets` run `.slice(start, start + q.pageSize).sort(...)` (**slicing before sorting**).
 - `Paginated<T>` lacks `total` (total matching count prior to pagination).
 - `MockDatabase.getOrders` comments out `q.status` filtering and ignores date ranges/sorting, forcing `OrdersPage` to filter/sort/paginate client-side and hardcode `getCashierName`.
+
 1. **Output validation overhead & inconsistent timestamps/IDs**:
 
 - `MockDatabase` parses mock read responses with Zod (`Paginated*Schema.parse(...)`), conflicting with `docs/adr/000-Note.md` ("No need to validate API response, just make sure to validate all input").
 - Mixes `TimeUtil.toUTCNoMs(this.clock())` and `new Date().toISOString()`, and mixes ID generators (`nextId`, `ord-001`, `crypto.randomUUID()`).
+
 1. **Non-deterministic seeds & repo/store contract leaks**:
 
 - `seeds/orders.ts` uses `ObjectUtil.randomFrom` / `randomFromList` on module load.
@@ -182,6 +190,7 @@ To let users choose their own custom accent colors later (either curated cyber p
   - `--pos-sys-<name>-border`: `color-mix(in srgb, var(--pos-sys-<name>) 42%, transparent)`
   - `--pos-sys-<name>-glow`: `0 0 20px color-mix(in srgb, var(--pos-sys-<name>) 28%, transparent)` (toned down in light mode)
 - Material `--mat-sys-primary` (and `--pos-cyber-border`, `--pos-cyber-glow`) can link directly to `--pos-seed-primary` / `--pos-sys-kaya` so switching the user's primary/accent preference updates **both** Angular Material components (buttons, ripples, active nav items, progress spinners) and Tailwind utilities simultaneously.
+
 1. **`ThemeService` Accent Preferences**:
 
 - Extend `ThemeService` with `accentPreset` (`'default' | ...`) and optional `customAccents` overrides persisted in `localStorage`, applying CSS custom properties onto `document.documentElement.style` cleanly via an `effect()`.
@@ -246,9 +255,11 @@ Create cohesive, signal-driven standalone directives (in `@lib/console-ui-*` or 
 
 - All async repo read/write methods return `Promise<T>` and read methods accept `{ signal?: AbortSignal }` so Angular `resource()` loaders cancel in-flight requests cleanly.
 - Align `AuthRepo.signOut()` with `Promise<void>` (or explicitly document reactive auth signal semantics).
+
 1. **Complete `Paginated<T>` Contract**:
 
 - Add `total: number` (total matching records before pagination) to `Paginated<T>` in `@lib/shared-domain` so paginators and counters never require `pageSize: 1000` workarounds.
+
 1. **Clean Repo Boundaries**:
 
 - Separate preset CRUD (`ColorPreset`, `PosIcon`, `ImagePreset`) cleanly from `ProductCategoryRepo` (e.g. `PresetRepo` + `ImagePresetRepo`), remove uncontracted `MockProductCategoryRepo.getImagePresets()`, and align `ImagePresetRepo.remove(id: Id)` so parameter and lookup key match.
@@ -259,18 +270,22 @@ Create cohesive, signal-driven standalone directives (in `@lib/console-ui-*` or 
 
 - Implement `wait(this.options.latencyMs, signal)` in `MockBase.respondInPromise` (rejecting cleanly with `DOMException('Aborted', 'AbortError')` if aborted).
 - Remove all UI-layer `setTimeout(...)` fake delays (`ProductDetailDialog`, `OrdersPage`).
+
 1. **Deterministic Seeds, Clock & IDs**:
 
 - Replace `ObjectUtil.randomFrom` / `randomFromList` in `seeds/orders.ts` with deterministic fixtures or a seeded PRNG.
 - Use one injected clock + `TimeUtil.toUTCNoMs` and one consistent ID generator across `MockDatabase`.
+
 1. **Correct Query Semantics (Filter → Sort → Slice)**:
 
 - Every mock list query (`getOrders`, `getProducts`, `getProductCategories`, `getImagePresets`) **must** filter first, sort the full filtered collection, record `total`, and `.slice(start, start + pageSize)` last.
 - Move `OrdersPage` filtering (`status`, date range/preset, search) and sorting into `OrderRepo` / `MockDatabase.getOrders` and resolve cashier display info from `users` rather than a hardcoded component map.
+
 1. **Input Validation Only & Modular Handlers**:
 
 - Validate **inputs** with `parseOrThrow` at entrypoints; remove redundant `Paginated*Schema.parse(...)` on mock outputs (per `docs/adr/000-Note.md`).
 - Split the 568-line `MockDatabase` into modular domain collections sharing a small `MockStoreContext` (`clock`, `nextId`, `requireUser`, `requireOwner`), and remove `console.log` noise.
+
 1. **Configurable Fault Injection & Optional Persistence**:
 
 - Move `FAILURE_RATE` into `ConsoleDataConfig` / `MockOptions` (`failureRate?: number`, `persistDb?: boolean`) so error states and reload persistence can be exercised deterministically.
@@ -282,6 +297,7 @@ Create cohesive, signal-driven standalone directives (in `@lib/console-ui-*` or 
 - Forward `opts.abortSignal` from `resource()` loader into repo calls, remove unused `_debounceTime`, and expose `items`, `total`, `isLoading`, `error`, `hasValue`, `reload()`.
 - Remove `MatSnackBar` from `ProductStore`; stores manage state/mutations and return results or throw `RepositoryError`.
 - Ensure mutations keep paginated/sorted views consistent (reload or sorted insert + stats invalidation).
+
 1. **`NotificationService`**:
 
 - Centralize snackbars in `@lib/console-core` (or `@lib/console-ui`) with semantic methods (`info` → `kaya`, `accent` → `sange`, `success` → `yasha`, `warning` → `radiance`, `error` → `dagon`), removing duplicated `notify()` methods from components.
@@ -294,12 +310,14 @@ Create cohesive, signal-driven standalone directives (in `@lib/console-ui-*` or 
 
 - Refactor `SimpleItemCard` to call `StringUtil.hexToRgba` directly instead of injecting `HexToRgbaPipe`.
 - Refactor `PosCurrencyPipe` to call standalone `formatCurrency` from `@angular/common` (instead of `new CurrencyPipe('en-US')`) and extract any shared TS formatting helpers into plain functions.
+
 1. **Localization Best Practices (English-First, Deferred Translation JSONs)**:
 
 - **Do not author new `i18n/*.json` translation files for now**; keep existing `apps/console/public/i18n/*.json` untouched and write new/refactored UI copy cleanly in English (`en` / `en-US` default).
 - **Keep all localization machinery functional**: preserve `LocalizationService` (`document.documentElement.lang`, Material `DateAdapter.setLocale`, `Intl.PluralRules`, `t()`/`tPlural()`), `TranslocoHttpLoader`, and existing `*transloco` bindings in `shell` and `settings`.
 - **Locale-aware formatting**: route date, number, and currency formatting through `LocalizationService.locale()` (`DatePipe` / `formatDate`, `formatCurrency`, `formatNumber`, `Intl`) rather than hardcoding `'en-US'` in feature helpers (`OrdersPage.formatDateDisplay`), and decouple currency code / `ngx-mask` config from language switching.
 - **Future-ready copy**: avoid brittle string concatenation in templates/TS so keys can be moved into `i18n/*.json` later without structural rewrites.
+
 1. **Naming Consistency**: Standardize feature page files/classes to `*.page.ts` (`dashboard`, `new-order`, `inventory`, `user-profile` aligned with `orders`, `products`, `product-categories`, `settings`).
 2. **Domain & ESLint Boundaries**: Populate `@lib/console-domain` for console-specific UI/view models and remove `type:feature -> type:feature` from `tools/eslint/boundaries.mjs` (decoupling `product-detail-dialog` from `@lib/console-feature-image-presets`).
 3. **Verification Policy (Local-First)**: **Skip full builds, workspace-wide linting, and typechecks in agent turns** — the developer runs `pnpm nx serve @app/console`, `nx affected`, and builds locally and shares any errors if needed. Ignore all out-of-scope projects listed above (`@app/landing`, `libs/landing/*`, unwired feature stubs, and unused UI libs).

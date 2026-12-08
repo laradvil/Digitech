@@ -39,6 +39,7 @@ import {
   MockUserManagementRepo,
   MockUserPreferencesRepo,
   MockTranslationCatalogRepo,
+  MockTransactionReportRepo,
   MockWorkspaceRepo,
 } from './mock-data';
 import { AccessAuditRepo } from './repos/access-audit.repo';
@@ -55,6 +56,7 @@ import { ProductRepo } from './repos/product.repo';
 import { UserManagementRepo } from './repos/user-management.repo';
 import { UserPreferencesRepo } from './repos/user-preferences.repo';
 import { TranslationCatalogRepo } from './repos/translation-catalog.repo';
+import { TransactionReportRepo } from './repos/transaction-report.repo';
 import { WorkspaceRepo } from './repos/workspace.repo';
 import { RoleAccessService } from './role-access.service';
 
@@ -106,6 +108,7 @@ export function provideConsoleData(
         { provide: AccessAuditRepo, useClass: MockAccessAuditRepo },
         { provide: UserPreferencesRepo, useClass: MockUserPreferencesRepo },
         { provide: TranslationCatalogRepo, useClass: MockTranslationCatalogRepo },
+        { provide: TransactionReportRepo, useClass: MockTransactionReportRepo },
         { provide: WorkspaceRepo, useClass: MockWorkspaceRepo },
         { provide: ProductCategoryRepo, useClass: MockProductCategoryRepo },
         { provide: PresetRepo, useClass: MockPresetRepo },

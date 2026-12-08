@@ -7,7 +7,7 @@
 **Scope:** `@app/console` and its active console/shared dependencies  
 **Source of truth:** [CONTRACT.md](./CONTRACT.md) for binding architecture and implementation contracts
 
-This document describes what exists now. Future implementation work, deferred items, and expanding checklists are tracked in [CHECKLIST.md](./CHECKLIST.md). It is not a landing-page, marketing, or workspace-wide implementation specification.
+This document describes what exists now. Future implementation work, deferred items, and expanding checklists are tracked in the [development checklist](./checklist/README.md). It is not a landing-page, marketing, or workspace-wide implementation specification.
 
 For the instruction map and contributor workflows, see
 [docs/instructions/README.md](./README.md) and the
@@ -30,6 +30,7 @@ Project Posisu is an Angular POS and retail-operations console presented as a cy
 - an order queue and order-status workflow;
 - a product catalog with grid and compact table views;
 - product-category management;
+- workspace-scoped transaction history and date-filtered report summaries;
 - routed new-order creation, image gallery, and workspace user administration;
 - global ADMIN workspace management and selection;
 - workspace-scoped roles, grants, audit history, and translation catalogs;
@@ -52,6 +53,7 @@ terminal route group:
 | `/terminal`                    | Authenticated POS console shell                                                          | `apps/console/src/app/terminal.routes.ts` |
 | `/terminal/orders`             | Workspace-scoped order queue, filters, status changes, and details                        | `libs/console/feature/orders`             |
 | `/terminal/orders/new`         | Routed cashier workflow for creating a pending order                                      | `libs/console/feature/orders`             |
+| `/terminal/reports`            | Workspace-scoped completed and canceled history with date-scoped summaries                | `libs/console/feature/reports`            |
 | `/terminal/products`           | Workspace-scoped product catalog and editing                                             | `libs/console/feature/products`           |
 | `/terminal/product-categories` | Workspace-scoped category browsing and create/edit/delete                                | `libs/console/feature/product-categories` |
 | `/terminal/image-gallery`      | Image gallery management                                                                 | `libs/console/feature/image-gallery`      |
@@ -61,10 +63,10 @@ terminal route group:
 
 The terminal route redirects `/terminal` to `/terminal/orders`. An unknown route in `apps/console/src/app/app.routes.ts` redirects to `/terminal`.
 
-The shell navigation is capability-filtered. It exposes Orders, Products,
-Product Categories, Image Gallery, Users, Settings, and (for global ADMIN)
-Workspaces as authorized. Workspace selection lives on the Workspaces page;
-changing it re-evaluates access and refreshes workspace-scoped data.
+The shell navigation is capability-filtered. It exposes Orders, Reports,
+Products, Product Categories, Image Gallery, Users, Settings, and (for global
+ADMIN) Workspaces as authorized. Workspace selection lives on the Workspaces
+page; changing it re-evaluates access and refreshes workspace-scoped data.
 
 ## Application Composition
 
@@ -138,6 +140,17 @@ data is held in `OrderStore` and delegated to `OrderRepo`/the mock database.
 Order creation is a separate routed page at `/terminal/orders/new`. It saves a
 pending order and returns to the active Orders list; payment and cancellation
 remain on that list. Route-leave and abandoned-lock flows guard unsaved drafts.
+
+### Reports
+
+`libs/console/feature/reports` provides `/terminal/reports`, a read-only,
+workspace-scoped history of completed/paid and canceled orders. ADMIN and
+OWNER can select a date, Today, This week, This month, or Last 12 months;
+CASHIER is limited to Today and their own cashier-assigned records. History
+status filters and pagination affect the displayed rows, while summary cards
+remain scoped to the selected date range and authorized actor/workspace,
+independent of status and page selection. Paid revenue and canceled amounts
+are reported separately. Payment and cancellation mutations remain on Orders.
 
 ### Products
 
@@ -444,7 +457,7 @@ checklist phase activates them:
 - unused/empty console UI libraries and the receipt library unless explicitly added to an active route or feature.
 
 `libs/console/feature/dashboard` is still only a placeholder. Phase 13 of the
-[checklist](./CHECKLIST.md) explicitly plans its activation as a role-aware
+[checklist](./checklist/README.md) explicitly plans its activation as a role-aware
 analytics page.
 
-The baseline phases are recorded in [CHECKLIST.md](./CHECKLIST.md). Future phases and the expandable implementation checklist are maintained there; this document should remain product/context documentation rather than a task tracker.
+The baseline phases are recorded in the [development checklist](./checklist/README.md). Future phases and the expandable implementation checklist are maintained there; this document should remain product/context documentation rather than a task tracker.

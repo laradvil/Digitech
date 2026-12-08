@@ -8,6 +8,7 @@ import { WorkspaceIdSchema } from './workspace';
 export const TRANSLATION_CATALOG_SCOPES = [
   'common',
   'orders',
+  'reports',
   'products',
   'categories',
   'gallery',

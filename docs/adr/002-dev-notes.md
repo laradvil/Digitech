@@ -41,5 +41,5 @@
 
 ## Agent initial prompt
 
-  `Read AGENTS.md and docs/instructions/README.md, check the current status in docs/instructions/CHECKLIST.md, then
+  `Read AGENTS.md and docs/instructions/README.md, check the current status in docs/instructions/checklist/README.md, then
   continue with the next unchecked phase. Follow CONTRACT.md and leave build, lint, and test verification to me.`

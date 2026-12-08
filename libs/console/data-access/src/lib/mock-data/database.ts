@@ -1,6 +1,9 @@
 import { InjectionToken } from '@angular/core';
 import type { ConsolePermissionInput } from '@lib/console-domain';
-import { createUserRoleAssignmentSeed } from '@lib/console-domain';
+import {
+  createUserRoleAssignmentSeed,
+  resolveTransactionReportScope,
+} from '@lib/console-domain';
 import { parseOrThrow, RepositoryError } from '@lib/shared-data-access';
 import type {
   AccessAuditEvent,
@@ -45,6 +48,8 @@ import type {
   RecordAccessAuditInput,
   Transaction,
   TransactionHistory,
+  TransactionReportQueryInput,
+  TransactionReportResult,
   UpdateOrdersStatus,
   User,
   UserPreferences,
@@ -70,11 +75,16 @@ import {
   RecordAccessAuditInputSchema,
   TransactionSchema,
   TransactionHistorySchema,
+  TransactionReportQuerySchema,
+  TransactionReportResultSchema,
   UserRoleAssignmentSchema,
   WorkspacePosIconSchema,
   UserSchema,
   WorkspaceSchema,
   parseQrisPayload,
+  summarizeTransactionReportRows,
+  toCanceledOrderReportRow,
+  toTransactionReportRow,
 } from '@lib/shared-domain';
 import { ObjectUtil } from '@lib/shared-utils';
 
@@ -337,6 +347,122 @@ export class MockDatabase {
 
   getOrderStats(query: OrderQuery, actor: User | null = null): OrderStats {
     return this.ordersCol.stats(query, actor);
+  }
+
+  getTransactionReports(
+    queryInput: TransactionReportQueryInput,
+    actorInput: User | null = null,
+  ): TransactionReportResult {
+    const actor = this.ctx.requireUser(actorInput);
+    const workspaceId = this.ctx.resolveActorWorkspaceId(actor);
+    const query = parseOrThrow(TransactionReportQuerySchema, queryInput);
+    const scope = resolveTransactionReportScope({
+      actor,
+      activeWorkspaceId: workspaceId,
+      permissions: this.ctx.evaluatePermissions(actor, workspaceId),
+    });
+
+    if (scope.kind === 'denied') {
+      throw new RepositoryError(
+        'FORBIDDEN',
+        'You do not have permission to view transaction reports.',
+      );
+    }
+
+    const now = this.ctx.nowDate();
+    const todayStart = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate(),
+      0,
+      0,
+      0,
+      0,
+    ).getTime();
+    const todayEnd = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate(),
+      23,
+      59,
+      59,
+      999,
+    ).getTime();
+    const requestedFrom = query.dateFrom ? Date.parse(query.dateFrom) : -Infinity;
+    const requestedTo = query.dateTo ? Date.parse(query.dateTo) : Infinity;
+    const dateFrom = scope.todayOnly
+      ? Math.max(requestedFrom, todayStart)
+      : requestedFrom;
+    const dateTo = scope.todayOnly
+      ? Math.min(requestedTo, todayEnd)
+      : requestedTo;
+
+    const workspaceHistories = this.transactionHistories.filter(
+      (history) => history.workspaceId === scope.workspaceId,
+    );
+    const assertCashierWorkspace = (cashierId: string): void => {
+      const cashier = this.users.find((user) => user.id === cashierId);
+      if (cashier && cashier.workspaceId !== scope.workspaceId) {
+        throw new RepositoryError(
+          'CONFLICT',
+          'A report record references a cashier outside its workspace.',
+        );
+      }
+    };
+    workspaceHistories.forEach((history) =>
+      assertCashierWorkspace(history.transaction.cashierId),
+    );
+    this.orders
+      .filter(
+        (order) =>
+          order.workspaceId === scope.workspaceId &&
+          order.status === 'CANCELED',
+      )
+      .forEach((order) => assertCashierWorkspace(order.cashierId));
+    const historyOrderIds = new Set(
+      workspaceHistories.map((history) => history.order.id),
+    );
+    const scopedRows = [
+      ...workspaceHistories.map(toTransactionReportRow),
+      ...this.orders
+        .filter(
+          (order) =>
+            order.workspaceId === scope.workspaceId &&
+            order.status === 'CANCELED' &&
+            !historyOrderIds.has(order.id),
+        )
+        .map(toCanceledOrderReportRow),
+    ]
+      .filter((row) => {
+        if (scope.kind === 'cashier' && row.cashierId !== scope.cashierId) {
+          return false;
+        }
+        const occurredAt = Date.parse(row.occurredAt);
+        return occurredAt >= dateFrom && occurredAt <= dateTo;
+      })
+      .sort((left, right) => right.occurredAt.localeCompare(left.occurredAt));
+
+    const rows = scopedRows.filter((row) => {
+      if (query.cashierId && row.cashierId !== query.cashierId) return false;
+      if (query.status && row.status !== query.status) return false;
+      return true;
+    });
+
+    const total = rows.length;
+    const lastPageIndex = Math.max(0, Math.ceil(total / query.pageSize) - 1);
+    const pageIndex = Math.min(query.pageIndex, lastPageIndex);
+    const items = rows.slice(
+      pageIndex * query.pageSize,
+      (pageIndex + 1) * query.pageSize,
+    );
+
+    return TransactionReportResultSchema.parse({
+      items,
+      pageIndex,
+      pageSize: query.pageSize,
+      total,
+      totals: summarizeTransactionReportRows(scopedRows),
+    });
   }
 
   createPendingOrder(input: CreateOrder, actor: User | null = null): Order {

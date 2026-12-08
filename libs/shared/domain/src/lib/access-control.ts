@@ -9,6 +9,7 @@ export const ACCESS_PERMISSIONS = [
   'orders:read',
   'orders:write',
   'orders:filter-any-date',
+  'reports:read',
   'catalog:manage',
   'images:read',
   'images:manage',
@@ -25,6 +26,7 @@ export type AccessPermission = z.infer<typeof AccessPermissionSchema>;
 
 export const ACCESS_RESOURCES = [
   'orders',
+  'reports',
   'catalog',
   'images',
   'settings',
@@ -60,6 +62,7 @@ export const ACCESS_PERMISSION_SPECS: Readonly<
   'orders:read': { resource: 'orders', action: 'read' },
   'orders:write': { resource: 'orders', action: 'write' },
   'orders:filter-any-date': { resource: 'orders', action: 'filter-any-date' },
+  'reports:read': { resource: 'reports', action: 'read' },
   'catalog:manage': { resource: 'catalog', action: 'manage' },
   'images:read': { resource: 'images', action: 'read' },
   'images:manage': { resource: 'images', action: 'manage' },
@@ -107,6 +110,7 @@ export const BUILT_IN_ROLE_PERMISSIONS: Readonly<
   CASHIER: [
     'orders:read',
     'orders:write',
+    'reports:read',
     'images:read',
     'settings:access',
     'widgets:active-orders:read',
@@ -115,6 +119,7 @@ export const BUILT_IN_ROLE_PERMISSIONS: Readonly<
   OWNER: [
     'orders:read',
     'orders:filter-any-date',
+    'reports:read',
     'catalog:manage',
     'images:read',
     'images:manage',
@@ -127,6 +132,7 @@ export const BUILT_IN_ROLE_PERMISSIONS: Readonly<
   ADMIN: [
     'orders:read',
     'orders:filter-any-date',
+    'reports:read',
     'catalog:manage',
     'images:read',
     'images:manage',

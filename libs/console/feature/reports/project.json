@@ -1,0 +1,9 @@
+{
+  "name": "console-feature-reports",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/console/feature/reports/src",
+  "prefix": "pos",
+  "projectType": "library",
+  "tags": ["scope:console", "type:feature", "platform:web", "surface:console"],
+  "targets": {}
+}

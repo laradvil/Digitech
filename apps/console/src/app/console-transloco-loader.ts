@@ -13,6 +13,7 @@ import { TranslocoHttpLoader } from '@lib/console-core';
 const BUNDLED_CATALOG_SCOPES: readonly TranslationCatalogScope[] = [
   'common',
   'orders',
+  'reports',
   'products',
   'categories',
   'gallery',
@@ -24,6 +25,7 @@ const BUNDLED_CATALOG_SCOPES: readonly TranslationCatalogScope[] = [
 const CONSOLE_CATALOG_SCOPES = new Set<TranslationCatalogScope>([
   'common',
   'orders',
+  'reports',
   'products',
   'categories',
   'gallery',

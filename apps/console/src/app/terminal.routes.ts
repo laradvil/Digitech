@@ -36,6 +36,14 @@ export const terminalRoutes: Routes = [
           (await import('@lib/console-feature-orders')).ordersRoutes,
       },
       {
+        path: 'reports',
+        title: (route) => `${route.title} / Reports`,
+        data: { 'transition-order': 7 },
+        canActivate: [roleGuard('reports:read')],
+        loadChildren: async () =>
+          (await import('@lib/console-feature-reports')).reportsRoutes,
+      },
+      {
         path: 'products',
         title: (route) => `${route.title} / Products`,
         data: { 'transition-order': 2 },

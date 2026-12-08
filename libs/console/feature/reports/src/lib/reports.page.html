@@ -1,0 +1,260 @@
+<div class="gap-section flex flex-col">
+  <pos-page-header
+    [title]="i18n.t('console.reports.title')"
+    [subtitle]="i18n.t('console.reports.subtitle')"
+    icon="query_stats"
+    [tag]="i18n.t('console.reports.tag')"
+    tagTone="kaya"
+  />
+
+  @if (summaryItems().length > 0) {
+    <section
+      class="gap-gap grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4"
+      [attr.aria-label]="i18n.t('console.reports.summary')"
+    >
+      <div class="col-span-full flex flex-wrap items-center justify-between gap-2 px-1">
+        <h2 class="text-on-surface font-display text-title-large">{{
+          i18n.t('console.reports.summary')
+        }}</h2>
+        <span class="text-on-surface-variant font-mono text-label-medium">
+          {{ rangeLabel() }}
+        </span>
+      </div>
+      @for (item of summaryItems(); track item.label; let index = $index) {
+        <mat-card
+          appearance="outlined"
+          posCyberSurface="raised"
+          [posTone]="item.tone"
+          [posBrackets]="true"
+          [posCascadeItem]="index"
+          [style.box-shadow]="'var(--pos-cyber-card-shadow), var(--pos-tone-glow)'"
+          class="relative overflow-hidden border!"
+        >
+          <mat-card-content class="gap-gap flex min-h-32 items-center justify-between">
+            <div class="gap-gap-sm flex min-w-0 flex-col">
+              <span class="text-on-surface-variant text-label-medium">{{ item.label }}</span>
+              <span class="text-on-surface truncate font-mono text-headline-small font-bold">{{ item.value }}</span>
+            </div>
+            <span
+              class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
+              [style.color]="'var(--pos-tone)'"
+              [style.background-color]="'color-mix(in srgb, var(--pos-tone) 16%, transparent)'"
+            >
+              <mat-icon class="scale-125">{{ item.icon }}</mat-icon>
+            </span>
+          </mat-card-content>
+        </mat-card>
+      }
+    </section>
+  }
+
+
+  <input
+    [matDatepicker]="datePicker"
+    [value]="selectedDateValue()"
+    (dateChange)="setDate($event)"
+    class="sr-only"
+    tabindex="-1"
+    aria-hidden="true"
+  />
+  <mat-datepicker #datePicker [touchUi]="true" />
+
+  <section
+    posCyberSurface="panel"
+    [posBrackets]="true"
+    [posTone]="'kaya'"
+    [style.box-shadow]="'var(--pos-cyber-card-shadow), var(--pos-tone-glow)'"
+    class="gap-gap flex flex-col md:flex-row md:items-center md:justify-between"
+    [attr.aria-label]="i18n.t('console.reports.filters')"
+  >
+    <pos-console-ui-simple-tabs
+      [ariaLabel]="i18n.t('console.reports.status')"
+      size="medium"
+      [options]="statusOptions()"
+      [active]="status()"
+      (activeChange)="setStatus($event)"
+      class="w-full md:w-auto"
+    />
+
+    <div class="gap-gap-sm flex w-full items-center md:ml-auto md:w-auto md:justify-end">
+      <button
+        type="button"
+        matButton="outlined"
+        class="bg-surface-container hover:bg-surface-container-high border-outline-variant min-w-0 flex-1 rounded-full! md:flex-initial"
+        [matMenuTriggerFor]="dateMenu"
+      >
+        <span class="text-on-surface flex items-center gap-2 truncate font-bold">
+          <mat-icon matIconPrefix>calendar_month</mat-icon>
+          <span class="truncate">{{ rangeLabel() }}</span>
+          <mat-icon matIconSuffix>expand_more</mat-icon>
+        </span>
+      </button>
+
+      <mat-menu #dateMenu="matMenu" xPosition="before">
+        <div class="border-outline-variant text-on-surface-variant border-b px-4 py-2 text-[10px] font-bold tracking-widest uppercase">
+          {{ i18n.t('console.reports.dateRange') }}
+        </div>
+        <div class="flex flex-col gap-1 px-2 py-2">
+          <button mat-menu-item (click)="setRange('today')" [class.active-menu-option]="range() === 'today'">
+            <mat-icon>today</mat-icon><span class="font-mono">{{ i18n.t('console.reports.today') }}</span>
+          </button>
+          @if (canChooseRange()) {
+            <button mat-menu-item (click)="setRange('week')" [class.active-menu-option]="range() === 'week'">
+              <mat-icon>date_range</mat-icon><span class="font-mono">{{ i18n.t('console.reports.week') }}</span>
+            </button>
+            <button mat-menu-item (click)="setRange('month')" [class.active-menu-option]="range() === 'month'">
+              <mat-icon>calendar_view_month</mat-icon><span class="font-mono">{{ i18n.t('console.reports.month') }}</span>
+            </button>
+            <button mat-menu-item (click)="setRange('year')" [class.active-menu-option]="range() === 'year'">
+              <mat-icon>history</mat-icon><span class="font-mono">{{ i18n.t('console.reports.lastYear') }}</span>
+            </button>
+          }
+        </div>
+        @if (canChooseRange()) {
+          <div class="border-outline-variant text-on-surface-variant border-t px-4 pt-3 pb-1 text-[10px] font-bold tracking-widest uppercase">
+            {{ i18n.t('console.reports.specificDate') }}
+          </div>
+          <div class="p-1">
+            <button mat-menu-item (click)="datePicker.open()" [class.active-menu-option]="range() === 'selected'">
+              <mat-icon>edit_calendar</mat-icon><span class="font-mono text-nowrap">{{ i18n.t('console.reports.chooseDate') }}</span>
+            </button>
+          </div>
+        }
+      </mat-menu>
+    </div>
+  </section>
+
+  <section
+    posCyberSurface="panel"
+    [posBrackets]="true"
+    [posTone]="'kaya'"
+    [style.box-shadow]="'var(--pos-cyber-card-shadow), var(--pos-tone-glow)'"
+    class="overflow-hidden p-0!"
+  >
+    <div class="gap-gap-sm flex flex-col p-card sm:flex-row sm:items-center sm:justify-between">
+      <h2 class="font-display text-title-large">{{
+        i18n.t('console.reports.history')
+      }}</h2>
+      @if (result(); as page) {
+        <span class="text-on-surface-variant font-mono text-label-medium">
+          {{ i18n.tPlural('console.reports.records', page.total, { count: i18n.formatNumber(page.total) ?? page.total }) }}
+        </span>
+      }
+    </div>
+
+    @if (report.isLoading()) {
+      <div class="p-card">
+        <pos-loading-state [label]="i18n.t('console.reports.loading')" />
+      </div>
+    } @else if (report.error()) {
+      <div class="p-card">
+        <pos-empty-state
+          [title]="i18n.t('console.reports.errorTitle')"
+          [description]="i18n.t('console.reports.errorDescription')"
+        />
+        <button matButton="outlined" (click)="report.reload()">
+          {{ i18n.t('console.reports.retry') }}
+        </button>
+      </div>
+    } @else if (rows().length === 0) {
+      <div class="p-card">
+        <pos-empty-state
+          [title]="i18n.t('console.reports.emptyTitle')"
+          [description]="i18n.t('console.reports.emptyDescription')"
+        />
+      </div>
+    } @else {
+      <div class="max-w-full overflow-x-auto">
+        <mat-table
+          [dataSource]="rows()"
+          [style.--mat-table-background-color]="'transparent'"
+          class="border-outline-variant min-w-240 border-t"
+        >
+          <ng-container matColumnDef="date">
+            <mat-header-cell *matHeaderCellDef class="bg-surface-container-high text-on-surface-variant font-mono text-label-small uppercase tracking-wider">
+              {{ i18n.t('console.reports.date') }}
+            </mat-header-cell>
+            <mat-cell *matCellDef="let row" class="font-mono text-label-medium">
+              {{ row.occurredAt | date: 'medium' : undefined : i18n.locale() }}
+            </mat-cell>
+          </ng-container>
+
+          <ng-container matColumnDef="order">
+            <mat-header-cell *matHeaderCellDef class="bg-surface-container-high text-on-surface-variant font-mono text-label-small uppercase tracking-wider">
+              {{ i18n.t('console.reports.order') }}
+            </mat-header-cell>
+            <mat-cell *matCellDef="let row" class="text-on-surface font-mono text-label-medium">
+              {{ row.orderId }}
+            </mat-cell>
+          </ng-container>
+
+          <ng-container matColumnDef="customer">
+            <mat-header-cell *matHeaderCellDef class="bg-surface-container-high text-on-surface-variant font-mono text-label-small uppercase tracking-wider">
+              {{ i18n.t('console.reports.customer') }}
+            </mat-header-cell>
+            <mat-cell *matCellDef="let row" class="text-on-surface-variant">
+              {{ row.customerName ?? '—' }}
+            </mat-cell>
+          </ng-container>
+
+          <ng-container matColumnDef="cashier">
+            <mat-header-cell *matHeaderCellDef class="bg-surface-container-high text-on-surface-variant font-mono text-label-small uppercase tracking-wider">
+              {{ i18n.t('console.reports.cashier') }}
+            </mat-header-cell>
+            <mat-cell *matCellDef="let row" class="text-on-surface-variant">
+              {{ row.cashierName ?? row.cashierId }}
+            </mat-cell>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <mat-header-cell *matHeaderCellDef class="bg-surface-container-high text-on-surface-variant font-mono text-label-small uppercase tracking-wider">
+              {{ i18n.t('console.reports.status') }}
+            </mat-header-cell>
+            <mat-cell *matCellDef="let row">
+              <pos-status-badge
+                [tone]="row.status === 'SUCCEEDED' ? 'yasha' : 'radiance'"
+                [label]="i18n.t(row.status === 'SUCCEEDED' ? 'console.reports.completedPaid' : 'console.reports.canceled')"
+                [pulse]="row.status === 'SUCCEEDED'"
+                size="sm"
+              />
+            </mat-cell>
+          </ng-container>
+
+          <ng-container matColumnDef="payment">
+            <mat-header-cell *matHeaderCellDef class="bg-surface-container-high text-on-surface-variant font-mono text-label-small uppercase tracking-wider">
+              {{ i18n.t('console.reports.payment') }}
+            </mat-header-cell>
+            <mat-cell *matCellDef="let row" class="text-on-surface-variant">
+              {{ row.paymentMethod ?? '—' }}
+            </mat-cell>
+          </ng-container>
+
+          <ng-container matColumnDef="amount">
+            <mat-header-cell *matHeaderCellDef class="bg-surface-container-high text-on-surface-variant justify-end! font-mono text-label-small uppercase tracking-wider">
+              {{ i18n.t('console.reports.amount') }}
+            </mat-header-cell>
+            <mat-cell *matCellDef="let row" class="text-on-surface justify-end! font-mono font-bold">
+              {{ amount(row.amount) }}
+            </mat-cell>
+          </ng-container>
+
+          <mat-header-row *matHeaderRowDef="displayedColumns" />
+          <mat-row
+            *matRowDef="let row; columns: displayedColumns"
+            class="transition-colors hover:bg-primary/5"
+          />
+        </mat-table>
+      </div>
+
+      @if (result(); as page) {
+        <mat-paginator
+          [length]="page.total"
+          [pageIndex]="page.pageIndex"
+          [pageSize]="page.pageSize"
+          [pageSizeOptions]="pageSizeOptions"
+          (page)="pageChanged($event)"
+        />
+      }
+    }
+  </section>
+</div>

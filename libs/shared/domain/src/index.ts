@@ -32,6 +32,7 @@ export * from './lib/schema-input';
 export * from './lib/transaction';
 export * from './lib/transaction-history';
 export * from './lib/transaction-history-filter';
+export * from './lib/transaction-report';
 export * from './lib/transaction-status';
 export * from './lib/translation-catalog';
 export * from './lib/user';

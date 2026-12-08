@@ -253,6 +253,12 @@ export class Shell {
       capability: 'orders:read',
     },
     {
+      path: '/terminal/reports',
+      labelKey: 'shell.nav.reports',
+      icon: 'query_stats',
+      capability: 'reports:read',
+    },
+    {
       path: '/terminal/products',
       labelKey: 'shell.nav.product-catalog',
       icon: 'inventory_2',

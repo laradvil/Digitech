@@ -4,6 +4,10 @@
     "outDir": "../../dist/out-tsc",
     "types": []
   },
-  "include": ["src/**/*.ts"],
+  "files": ["../../libs/console/feature/reports/src/index.ts"],
+  "include": [
+    "src/**/*.ts",
+    "../../libs/console/feature/reports/src/**/*.ts"
+  ],
   "exclude": ["src/**/*.spec.ts", "src/**/*.test.ts"]
 }

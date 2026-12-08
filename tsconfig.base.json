@@ -52,6 +52,9 @@
       "@lib/console-feature-settings": [
         "./libs/console/feature/settings/src/index.ts"
       ],
+      "@lib/console-feature-reports": [
+        "./libs/console/feature/reports/src/index.ts"
+      ],
       "@lib/console-feature-image-gallery": [
         "./libs/console/feature/image-gallery/src/index.ts"
       ],

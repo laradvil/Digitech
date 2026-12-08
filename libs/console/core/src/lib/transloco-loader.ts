@@ -6,6 +6,7 @@ import { forkJoin, map } from 'rxjs';
 const BUNDLED_CATALOG_SCOPES = [
   'common',
   'orders',
+  'reports',
   'products',
   'categories',
   'gallery',
@@ -17,6 +18,7 @@ const BUNDLED_CATALOG_SCOPES = [
 const CONSOLE_CATALOG_SCOPES = new Set([
   'common',
   'orders',
+  'reports',
   'products',
   'categories',
   'gallery',

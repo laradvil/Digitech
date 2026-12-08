@@ -11,7 +11,7 @@ below.
    product constraints. Follow it when planning or changing the console.
 2. [PRODUCT.md](./PRODUCT.md) describes the current console product and shipped
    behavior.
-3. [CHECKLIST.md](./CHECKLIST.md) tracks development phase status and planned
+3. [CHECKLIST](/docs/instructions/checklist/README.md) tracks development phase status and planned
    work. Use its first relevant unchecked item to identify the next task.
 
 For a focused task, read the relevant policy, guide, or flowchart linked below.
@@ -20,11 +20,11 @@ contract and checklist.
 
 ## Development planning
 
-- [CHECKLIST.md](./CHECKLIST.md) — active mock-first roadmap and completed
+- [CHECKLIST](/docs/instructions/checklist/README.md) — active mock-first roadmap and completed
   development phases.
 - [PRODUCT.md](./PRODUCT.md) — current console scope, features, and architecture
   context.
-- [CHECKLIST-PROD.md](./CHECKLIST-PROD.md) — later production integration
+- [Production checklist](./checklist/prod/checklist-prod.md) — later production integration
   roadmap. Keep this separate from mock development work.
 
 ## Policies and workflows
@@ -38,10 +38,10 @@ contract and checklist.
 
 ## Keeping context current
 
-- Update [CHECKLIST.md](./CHECKLIST.md) when phase scope or completion changes;
+- Update [CHECKLIST](/docs/instructions/checklist/README.md) when phase scope or completion changes;
   only record completion after the local developer reports passing build, lint,
   and test checks, as required by [CONTRACT.md](./CONTRACT.md).
 - Update this index when instruction files move or new policies and workflow
   guides are added.
-- Keep step-by-step procedures in `guides/`, policy in its dedicated policy
+- Keep step-by-step procedures in [Development guides](./guides/), policy in its dedicated policy
   files, and flow diagrams in `flowcharts/`.
