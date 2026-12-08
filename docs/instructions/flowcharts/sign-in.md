@@ -23,7 +23,7 @@ flowchart TD
     N --> O{Actor has effective workspace permissions?}
     O -- No --> G
     O -- Yes --> P[Clear failed-attempt counter]
-    P --> Q[Set active user and remember user ID]
+    P --> Q[Set active user and persist unlocked mock session state]
     Q --> R[Resolve capability-based landing route]
     R --> S[Open workspace]
 ```

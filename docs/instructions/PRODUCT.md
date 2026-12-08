@@ -102,10 +102,16 @@ The terminal shell owns console providers and state. It provides the mock data l
 - `ProductCategoriesStore`;
 - `ProductStore`.
 
-Mock data is configured with 250 ms latency and starts signed out
-(`initialUserId: null`); local users authenticate through `/signin`.
+Mock data is configured with 250 ms latency and, without a remembered session,
+starts signed out (`initialUserId: null`); local users authenticate through
+`/signin`.
 The development build exposes seeded QA sign-in shortcuts on `/signin`; the
 production build replaces that configuration with a disabled, empty list.
+When `persistUser` is enabled, reload restores the remembered mock user's last
+unlocked or explicitly locked state. Manual and inactivity locks stay locked
+across reloads; a reload by itself does not require another PIN. The inactivity
+window is in memory and starts fresh when the terminal shell is created after
+each reload. Older identity-only storage entries restore as unlocked.
 
 ## Feature Architecture
 
@@ -358,6 +364,7 @@ and grant administration is managed from Settings → Access.
 
 `libs/console/ui` provides console-specific form and dialog primitives used by active features:
 
+- `MetricSummary` for the shared Dashboard and Reports metric-card summary;
 - confirmation and dialog shells;
 - simple tabs, search, and filter pills;
 - product and category form controls;
@@ -464,6 +471,7 @@ The active console dependency graph is:
 - `libs/console/feature/users`;
 - `libs/console/feature/settings`;
 - `libs/console/feature/dashboard`;
+- `libs/console/ui/metric-summary`;
 - active `libs/console/ui` libraries reached by those features;
 - `libs/shared/domain`;
 - `libs/shared/data-access`;

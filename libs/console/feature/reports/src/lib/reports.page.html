@@ -7,47 +7,12 @@
     tagTone="kaya"
   />
 
-  @if (summaryItems().length > 0) {
-    <section
-      class="gap-gap grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4"
-      [attr.aria-label]="i18n.t('console.reports.summary')"
-    >
-      <div class="col-span-full flex flex-wrap items-center justify-between gap-2 px-1">
-        <h2 class="text-on-surface font-display text-title-large">{{
-          i18n.t('console.reports.summary')
-        }}</h2>
-        <span class="text-on-surface-variant font-mono text-label-medium">
-          {{ rangeLabel() }}
-        </span>
-      </div>
-      @for (item of summaryItems(); track item.label; let index = $index) {
-        <mat-card
-          appearance="outlined"
-          posCyberSurface="raised"
-          [posTone]="item.tone"
-          [posBrackets]="true"
-          [posCascadeItem]="index"
-          [style.box-shadow]="'var(--pos-cyber-card-shadow), var(--pos-tone-glow)'"
-          class="relative overflow-hidden border!"
-        >
-          <mat-card-content class="gap-gap flex min-h-32 items-center justify-between">
-            <div class="gap-gap-sm flex min-w-0 flex-col">
-              <span class="text-on-surface-variant text-label-medium">{{ item.label }}</span>
-              <span class="text-on-surface truncate font-mono text-headline-small font-bold">{{ item.value }}</span>
-            </div>
-            <span
-              class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
-              [style.color]="'var(--pos-tone)'"
-              [style.background-color]="'color-mix(in srgb, var(--pos-tone) 16%, transparent)'"
-            >
-              <mat-icon class="scale-125">{{ item.icon }}</mat-icon>
-            </span>
-          </mat-card-content>
-        </mat-card>
-      }
-    </section>
-  }
-
+  <pos-console-ui-metric-summary
+    [title]="i18n.t('console.reports.summary')"
+    [periodLabel]="rangeLabel()"
+    [metrics]="summaryItems()"
+    [columns]="4"
+  />
 
   <input
     [matDatepicker]="datePicker"

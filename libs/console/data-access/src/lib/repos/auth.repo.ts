@@ -32,7 +32,7 @@ export type SessionInvalidationReason =
 export abstract class AuthRepo {
   /** Null = signed out (guest). */
   abstract readonly currentUser: Signal<User | null>;
-  /** True when a remembered mock identity was restored but still needs PIN reauthentication. */
+  /** True when the active session is locked and needs PIN reauthentication. */
   abstract readonly requiresReauthentication: Signal<boolean>;
   /** Resolved active workspace ID (`ws-default` for global ADMIN, owning workspace otherwise, null when signed out). */
   abstract readonly activeWorkspaceId: Signal<WorkspaceId | null>;

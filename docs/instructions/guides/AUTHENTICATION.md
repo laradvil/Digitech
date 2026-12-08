@@ -15,7 +15,9 @@ Run the console with the repository's development target:
 pnpm nx serve @app/console
 ```
 
-The first console session starts signed out at `/signin`. A locked active session uses `/signin:lock`; the shell is not mounted beneath that route. After a successful sign-in, the mock auth layer remembers the user's ID until sign-out. A reload restores that user into a locked session and requires their PIN before resuming; the stored ID is not proof of authentication.
+The first console session starts signed out at `/signin`. A locked active session uses `/signin:lock`; the shell is not mounted beneath that route. With the default `persistUser` option, reload restores the remembered mock user's previous lock state: an unlocked session stays unlocked, while a session explicitly locked by the user or inactivity timeout stays locked. The stored user ID and lock state contain no PIN or PIN hash. Existing ID-only storage is treated as unlocked.
+
+The inactivity window is not persisted. Each browser reload starts a fresh timeout window when the terminal shell is created, so time spent with the page closed does not cause an immediate lock.
 
 The console's mock database is configured without persistence by default. Users provisioned during a local run may need to be created again after a page reload.
 
@@ -97,7 +99,7 @@ To invalidate codes without immediately issuing a replacement, open the user's a
 
 An in-session lock opens `/signin:lock` and keeps the signed-in user and workspace active. Enter that same user's six-digit PIN and select **Return to register** or press Enter. The sign-in screen does not offer account switching.
 
-Manual locking is available from the shell's lock control. Inactivity locking uses the current user's configured timeout. The inactivity timer does not lock a signed-out console.
+Manual locking is available from the shell's lock control. Inactivity locking uses the current user's configured timeout. Both lock states survive reload and remain locked until the same user reauthenticates. Reloading an unlocked session resets the inactivity timer to a full window. The inactivity timer does not lock a signed-out console.
 
 ## How to leave a terminal signed out
 

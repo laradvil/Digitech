@@ -1,0 +1,50 @@
+@if (metrics().length > 0) {
+  <section class="gap-gap flex flex-col" [attr.aria-label]="title()">
+    <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+      <h2 class="text-on-surface font-display">
+        {{ title() }}
+      </h2>
+      <span class="text-on-surface-variant font-mono">
+        {{ periodLabel() }}
+      </span>
+    </div>
+
+    <div
+      class="gap-gap grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[repeat(var(--metric-summary-columns),minmax(0,1fr))]"
+      [style.--metric-summary-columns]="columns()"
+    >
+      @for (metric of metrics(); track metric.label; let index = $index) {
+        <mat-card
+          appearance="outlined"
+          posCyberSurface="raised"
+          [posTone]="metric.tone"
+          [posBrackets]="true"
+          [posCascadeItem]="index"
+          [style.box-shadow]="'var(--pos-cyber-card-shadow), var(--pos-tone-glow)'"
+          class="relative overflow-hidden border!"
+        >
+          <mat-card-content class="min-h-32 p-2!">
+            <div class="gap-gap flex min-w-0 items-center justify-between">
+              <span class="text-on-surface-variant">
+                {{ metric.label }}
+              </span>
+              <span
+                aria-hidden="true"
+                [style.color]="'var(--pos-tone)'"
+                [style.background-color]="'color-mix(in srgb, var(--pos-tone) 16%, transparent)'"
+                class="absolute top-4 right-4 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
+              >
+                <mat-icon class="scale-125">{{ metric.icon }}</mat-icon>
+              </span>
+            </div>
+            <p
+              class="text-on-surface font-mono text-3xl leading-normal font-bold break-words"
+            >
+              {{ metric.value }}
+            </p>
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  </section>
+}

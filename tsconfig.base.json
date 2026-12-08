@@ -24,6 +24,9 @@
       "@lib/console-ui-simple-tabs": [
         "./libs/console/ui/simple-tabs/src/index.ts"
       ],
+      "@lib/console-ui-metric-summary": [
+        "./libs/console/ui/metric-summary/src/index.ts"
+      ],
       "@lib/console-ui-receipt": ["./libs/console/ui/receipt/src/index.ts"],
       "@lib/console-ui-lockscreen": [
         "./libs/console/ui/lockscreen/src/index.ts"

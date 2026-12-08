@@ -70,7 +70,7 @@ export type ConsoleDataConfig = {
   persistDb?: boolean;
   /** User signed in at startup (see seed.ts for ids). Default null = signed out. */
   initialUserId?: string | null;
-  /** Remember the signed-in mock identity across reloads; restored sessions require PIN reauthentication. Default true. */
+  /** Remember mock identity and lock state across reloads. Default true. */
   persistUser?: boolean;
 };
 

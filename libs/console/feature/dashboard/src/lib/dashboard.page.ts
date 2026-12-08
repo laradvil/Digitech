@@ -1,11 +1,14 @@
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatDatepickerInputEvent, MatDatepickerModule } from '@angular/material/datepicker';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTableModule } from '@angular/material/table';
 import { LocalizationService } from '@lib/console-core';
+import {
+  MetricSummary,
+  type MetricSummaryItem,
+} from '@lib/console-ui-metric-summary';
 import { AuthRepo, RoleAccessService, TransactionReportRepo } from '@lib/console-data-access';
 import {
   localCalendarDate,
@@ -20,18 +23,9 @@ import {
   EmptyState,
   LoadingState,
   PageHeader,
-  PosCascadeItemDirective,
   PosCyberSurfaceDirective,
   PosToneDirective,
 } from '@lib/shared-ui';
-import type { PosTone } from '@lib/shared-ui';
-
-interface DashboardMetric {
-  readonly label: string;
-  readonly value: string;
-  readonly icon: string;
-  readonly tone: PosTone;
-}
 
 const RANGE_LABELS: Record<TransactionReportDateWindow, string> = {
   selected: 'dashboard.selectedDate',
@@ -77,13 +71,12 @@ const RANGE_LABELS: Record<TransactionReportDateWindow, string> = {
     EmptyState,
     LoadingState,
     MatButtonModule,
-    MatCardModule,
     MatDatepickerModule,
     MatIconModule,
     MatMenuModule,
     MatTableModule,
+    MetricSummary,
     PageHeader,
-    PosCascadeItemDirective,
     PosCyberSurfaceDirective,
     PosToneDirective,
   ],
@@ -144,7 +137,7 @@ export class DashboardPage {
       ? this.report.value().totals
       : null,
   );
-  readonly summaryMetrics = computed<readonly DashboardMetric[]>(() => {
+  readonly summaryMetrics = computed<readonly MetricSummaryItem[]>(() => {
     const totals = this.totals();
     if (!totals) return [];
     const averageTicket = this.averageTicket(totals);
@@ -171,16 +164,16 @@ export class DashboardPage {
         tone: 'kaya',
       },
       {
-        label: this.i18n.t('dashboard.canceledAmount'),
-        value: this.i18n.formatCurrency(totals.canceledAmount) ?? '',
-        icon: 'money_off',
-        tone: 'radiance',
-      },
-      {
         label: this.i18n.t('dashboard.canceledCount'),
         value: this.i18n.formatNumber(totals.canceledCount) ?? String(totals.canceledCount),
         icon: 'block',
         tone: 'sange',
+      },
+      {
+        label: this.i18n.t('dashboard.canceledAmount'),
+        value: this.i18n.formatCurrency(totals.canceledAmount) ?? '',
+        icon: 'money_off',
+        tone: 'radiance',
       },
       {
         label: this.i18n.t('dashboard.canceledShare'),

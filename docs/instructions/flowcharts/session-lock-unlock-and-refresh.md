@@ -1,30 +1,39 @@
 # Session lock, unlock, and refresh
 
-Scope: manual or inactivity lock, PIN reauthentication, and remembered identity after a page reload.
+Scope: manual or inactivity lock, PIN reauthentication, and persisted mock
+session state after a page reload.
 
 ```mermaid
 flowchart TD
     A[Active user in workspace] --> B{Lock trigger?}
-    B -- Manual --> C[Open `/signin:lock`]
+    B -- Manual --> C[Persist locked state]
     B -- Personal inactivity timeout --> C
-    B -- Browser refresh --> D[Read remembered user ID]
-    D --> E{Account active and still authorized?}
-    E -- No --> F[Clear remembered identity and open `/signin`]
-    E -- Yes --> G[Restore user and workspace as locked session]
-    G --> C
-    C --> H[Keep authorized lock-screen widgets visible]
-    C --> I[Enter same user's 6-digit PIN]
-    I --> J[Revalidate account, workspace, and permissions]
-    J --> K{Session still valid?}
-    K -- No --> F
-    K -- Yes --> L{Cooldown active?}
-    L -- Yes --> M[Show cooldown feedback]
-    M --> I
-    L -- No --> N[Verify PIN hash]
-    N -- No --> O[Record failure and possibly start cooldown]
-    O --> I
-    N -- Yes --> P[Clear failure counter and lock requirement]
-    P --> Q[Resume same user, workspace, and route]
+    C --> D[Open `/signin:lock`]
+    A -- Browser refresh --> E[Read remembered user ID and lock state]
+    E --> F{Account active and still authorized?}
+    F -- No --> G[Clear remembered session and open `/signin`]
+    F -- Yes --> H{Persisted lock state?}
+    H -- Unlocked --> I[Restore user, resolve workspace, and open terminal]
+    I --> J[Start a fresh inactivity window]
+    H -- Locked --> D
+    D --> K[Keep authorized lock-screen widgets visible]
+    D --> L[Enter same user's 6-digit PIN]
+    L --> M[Revalidate account, workspace, and permissions]
+    M --> N{Session still valid?}
+    N -- No --> G
+    N -- Yes --> O{Cooldown active?}
+    O -- Yes --> P[Show cooldown feedback]
+    P --> L
+    O -- No --> Q[Verify PIN hash]
+    Q -- No --> R[Record failure and possibly start cooldown]
+    R --> L
+    Q -- Yes --> S[Clear failure counter and persist unlocked state]
+    S --> I
 ```
 
-The local-storage value contains only the mock user's ID, not a PIN or credential hash. It restores a locked session and is cleared by sign-out or session invalidation. Signed-out `/signin` sessions hide user/workspace widgets and use guest display defaults.
+Local storage keeps the mock user ID and explicit lock state in separate keys;
+neither contains a PIN or PIN hash. Legacy entries containing only an ID
+restore unlocked. Manual and timeout locks persist until PIN reauthentication.
+The inactivity timestamp stays in memory, so each reload starts a new full
+timeout window. Sign-out and session invalidation clear both keys. Signed-out
+`/signin` sessions hide user/workspace widgets and use guest display defaults.

@@ -4,7 +4,7 @@
 
 ### Status
 
-Active [baseline](./archives/01-base.md) with Phase 15 in progress.
+Active [baseline](./archives/01-base.md); all currently scoped development phases are archived.
 
 ### Scope
 
@@ -41,7 +41,9 @@ Archives are not meant to be read, unless specified later in some unfinished pha
 - [Phase 12: Transaction History and Reports](./archives/09-phase-12.md)
 - [Phase 13: Role-Aware Dashboard Analysis](./archives/10-phase-13.md)
 - [Phase 14: Sign-in and Lock Routes](./archives/11-phase-14.md)
+- [Phase 15: Reusable Console Metrics Summary](./archives/12-phase-15.md)
+- [Phase 16: Persist Unlocked Sessions and Reset Lock Timeout on Reload](./archives/13-phase-16.md)
 
 ## ONGOING CHECKLIST
 
-- [Phase 15: Reusable Console Metrics Summary](./phase-15.md)
+_No active development phase is currently listed._

@@ -20,6 +20,7 @@ import {
   WorkspaceId,
 } from '@lib/shared-domain';
 import { ObjectUtil } from '@lib/shared-utils';
+import { z } from 'zod';
 
 import {
   AuthRepo,
@@ -37,6 +38,8 @@ import { MOCK_OPTIONS } from '../mock-options';
 
 const PBKDF2_ITERATIONS = 100_000;
 const STORAGE_KEY = 'console.mockUser';
+const LOCK_STATE_STORAGE_KEY = 'console.mockUser.lockState.v1';
+const StoredLockStateSchema = z.enum(['locked', 'unlocked']);
 const GENERIC_AUTH_FAILURE = 'Invalid credentials or inactive account.';
 const GENERIC_ACTIVATION_FAILURE =
   'Invalid activation code or account is not eligible for activation.';
@@ -64,10 +67,10 @@ export class MockAuthRepo extends AuthRepo {
 
   constructor() {
     super();
-    // A remembered identity restores only a locked session. PIN verification
-    // is still required before the workspace becomes interactive.
+    // Restore the mock session's last screen-lock state. Older ID-only
+    // records have no lock-state key and migrate as unlocked.
     const storedId = this.readStored();
-    const startId = storedId || this.options.initialUserId;
+    const startId = storedId ?? this.options.initialUserId;
     if (startId) {
       try {
         const candidate = this.db.getUser(startId);
@@ -83,12 +86,14 @@ export class MockAuthRepo extends AuthRepo {
           ).size > 0;
         if (candidate.status === 'ACTIVE' && hasPermissions) {
           this.user.set(candidate);
-          this.reauthenticationRequired.set(storedId !== null);
+          this.reauthenticationRequired.set(
+            storedId !== null && this.readStoredLockState() === 'locked',
+          );
         } else {
-          this.persist('');
+          this.persist('', false);
         }
       } catch {
-        this.persist(''); // the stored id no longer exists in the seed
+        this.persist('', false); // the stored id no longer exists in the seed
       }
     }
   }
@@ -97,7 +102,7 @@ export class MockAuthRepo extends AuthRepo {
     this.user.set(null);
     this.reauthenticationRequired.set(false);
     this.revision.update((value) => value + 1);
-    this.persist('');
+    this.persist('', false);
   }
 
   async selectWorkspace(workspaceId: WorkspaceId): Promise<void> {
@@ -290,13 +295,16 @@ export class MockAuthRepo extends AuthRepo {
 
     this.resetPinAttempts(active.id);
     this.reauthenticationRequired.set(false);
+    this.persist(active.id, false);
     this.refresh();
   }
 
   requireReauthentication(): void {
-    if (!this.user()) return;
+    const active = this.user();
+    if (!active) return;
     this.reauthenticationRequired.set(true);
     this.revision.update((value) => value + 1);
+    this.persist(active.id, true);
   }
 
   async enrollPin(pin: PinInput): Promise<void> {
@@ -371,7 +379,7 @@ export class MockAuthRepo extends AuthRepo {
     this.user.set(null);
     this.reauthenticationRequired.set(false);
     this.revision.update((value) => value + 1);
-    this.persist('');
+    this.persist('', false);
   }
 
   async revalidateSession(): Promise<User | null> {
@@ -422,22 +430,41 @@ export class MockAuthRepo extends AuthRepo {
     }
     this.reauthenticationRequired.set(false);
     this.revision.update((value) => value + 1);
-    this.persist(userId);
+    this.persist(userId, false);
   }
 
   private readStored(): string | null {
     if (!this.options.persistUser) return null;
     try {
-      return globalThis.localStorage?.getItem(STORAGE_KEY) || null;
+      return globalThis.localStorage?.getItem(STORAGE_KEY) ?? null;
     } catch {
       return null;
     }
   }
 
-  private persist(value: string): void {
+  private readStoredLockState(): z.infer<typeof StoredLockStateSchema> {
+    if (!this.options.persistUser) return 'unlocked';
+    try {
+      const value = globalThis.localStorage?.getItem(LOCK_STATE_STORAGE_KEY);
+      const parsed = StoredLockStateSchema.safeParse(value);
+      return parsed.success ? parsed.data : 'unlocked';
+    } catch {
+      return 'unlocked';
+    }
+  }
+
+  private persist(value: string, locked: boolean): void {
     if (!this.options.persistUser) return;
     try {
       globalThis.localStorage?.setItem(STORAGE_KEY, value);
+      if (value) {
+        globalThis.localStorage?.setItem(
+          LOCK_STATE_STORAGE_KEY,
+          locked ? 'locked' : 'unlocked',
+        );
+      } else {
+        globalThis.localStorage?.removeItem(LOCK_STATE_STORAGE_KEY);
+      }
     } catch {
       // Keep the in-memory session usable when browser storage is unavailable.
     }

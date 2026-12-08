@@ -10,6 +10,20 @@ describe('MockAuthRepo session transitions', () => {
     TestBed.resetTestingModule();
   });
 
+  function configureAuth(): MockAuthRepo {
+    TestBed.configureTestingModule({
+      providers: [
+        provideConsoleData({
+          mode: 'mock',
+          latencyMs: 0,
+          persistUser: true,
+          initialUserId: null,
+        }),
+      ],
+    });
+    return TestBed.inject(MockAuthRepo);
+  }
+
   it('switches the current user and persists sign-out as a guest session', async () => {
     TestBed.configureTestingModule({
       providers: [
@@ -24,13 +38,17 @@ describe('MockAuthRepo session transitions', () => {
 
     expect(auth.currentUser()?.id).toBe('u-owner-1');
 
-    await auth.signIn('u-cashier-1');
+    await auth.signInWithPin({
+      identifier: 'pulse-judge',
+      pin: '123456',
+    });
     expect(auth.currentUser()?.id).toBe('u-cashier-1');
     expect(localStorage.getItem('console.mockUser')).toBe('u-cashier-1');
 
     await auth.signOut();
     expect(auth.currentUser()).toBeNull();
     expect(localStorage.getItem('console.mockUser')).toBe('');
+    expect(localStorage.getItem('console.mockUser.lockState.v1')).toBeNull();
   });
 
   it('keeps an explicitly signed-out session across initialization', () => {
@@ -46,6 +64,64 @@ describe('MockAuthRepo session transitions', () => {
     });
 
     expect(TestBed.inject(MockAuthRepo).currentUser()).toBeNull();
+  });
+
+  it('restores an unlocked mock session as unlocked after reload', async () => {
+    const auth = configureAuth();
+    await auth.signInWithPin({
+      identifier: 'watchmankeeper',
+      pin: '111111',
+    });
+
+    expect(auth.currentUser()?.id).toBe('u-owner-1');
+    expect(auth.requiresReauthentication()).toBe(false);
+    expect(localStorage.getItem('console.mockUser.lockState.v1')).toBe(
+      'unlocked',
+    );
+
+    TestBed.resetTestingModule();
+    const restored = configureAuth();
+
+    expect(restored.currentUser()?.id).toBe('u-owner-1');
+    expect(restored.requiresReauthentication()).toBe(false);
+  });
+
+  it('restores an explicitly locked mock session and persists a successful unlock', async () => {
+    const auth = configureAuth();
+    await auth.signInWithPin({
+      identifier: 'watchmankeeper',
+      pin: '111111',
+    });
+    auth.requireReauthentication();
+
+    expect(localStorage.getItem('console.mockUser.lockState.v1')).toBe(
+      'locked',
+    );
+
+    TestBed.resetTestingModule();
+    const restoredLocked = configureAuth();
+    expect(restoredLocked.currentUser()?.id).toBe('u-owner-1');
+    expect(restoredLocked.requiresReauthentication()).toBe(true);
+
+    await restoredLocked.reauthenticateWithPin({ pin: '111111' });
+    expect(restoredLocked.requiresReauthentication()).toBe(false);
+    expect(localStorage.getItem('console.mockUser.lockState.v1')).toBe(
+      'unlocked',
+    );
+
+    TestBed.resetTestingModule();
+    const restoredUnlocked = configureAuth();
+    expect(restoredUnlocked.currentUser()?.id).toBe('u-owner-1');
+    expect(restoredUnlocked.requiresReauthentication()).toBe(false);
+  });
+
+  it('restores legacy remembered IDs as unlocked when no lock state exists', () => {
+    localStorage.setItem('console.mockUser', 'u-owner-1');
+
+    const auth = configureAuth();
+
+    expect(auth.currentUser()?.id).toBe('u-owner-1');
+    expect(auth.requiresReauthentication()).toBe(false);
   });
 
   it('creates a cashier signup, persists it, and rejects duplicate handles', async () => {

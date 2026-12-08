@@ -1,7 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatDatepickerInputEvent, MatDatepickerModule } from '@angular/material/datepicker';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
@@ -13,6 +12,10 @@ import {
   TransactionReportRepo,
 } from '@lib/console-data-access';
 import {
+  MetricSummary,
+  type MetricSummaryItem,
+} from '@lib/console-ui-metric-summary';
+import {
   localCalendarDate,
   transactionReportDateBounds,
 } from '@lib/console-domain';
@@ -23,21 +26,12 @@ import {
   EmptyState,
   LoadingState,
   PageHeader,
-  PosCascadeItemDirective,
   PosCyberSurfaceDirective,
   PosToneDirective,
   StatusBadge,
 } from '@lib/shared-ui';
-import type { PosTone } from '@lib/shared-ui';
 
 type StatusFilter = 'ALL' | 'CANCELED' | 'SUCCEEDED';
-interface ReportMetric {
-  readonly label: string;
-  readonly value: string;
-  readonly icon: string;
-  readonly tone: PosTone;
-}
-
 const PAGE_SIZES = [10, 25, 50, 100] as const;
 type ReportPageSize = (typeof PAGE_SIZES)[number];
 const RANGE_LABELS: Record<TransactionReportDateWindow, string> = {
@@ -86,14 +80,13 @@ mat-table .mat-mdc-row:hover {
     EmptyState,
     LoadingState,
     MatButtonModule,
-    MatCardModule,
     MatDatepickerModule,
     MatIconModule,
     MatMenuModule,
     MatPaginatorModule,
     MatTableModule,
+    MetricSummary,
     PageHeader,
-    PosCascadeItemDirective,
     PosCyberSurfaceDirective,
     PosToneDirective,
     SimpleTabs,
@@ -133,7 +126,7 @@ export class ReportsPage {
   readonly result = computed(() => this.report.hasValue() ? this.report.value() : null);
   readonly rows = computed<readonly TransactionReportRow[]>(() => this.report.hasValue() ? this.report.value().items : []);
   readonly totals = computed(() => this.report.hasValue() ? this.report.value().totals : null);
-  readonly summaryItems = computed<readonly ReportMetric[]>(() => {
+  readonly summaryItems = computed<readonly MetricSummaryItem[]>(() => {
     const summary = this.totals();
     if (!summary) return [];
     return [

@@ -1,9 +1,11 @@
+import { DOCUMENT } from '@angular/common';
 import {
   Component,
   computed,
+  DestroyRef,
   effect,
-  HostListener,
   inject,
+  NgZone,
   viewChild,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -59,6 +61,15 @@ interface NavItem {
   readonly adminOnly?: boolean;
 }
 
+const ACTIVITY_EVENT_TYPES = [
+  'pointerdown',
+  'keydown',
+  'input',
+  'change',
+  'focusin',
+  'wheel',
+] as const;
+
 @Component({
   selector: 'pos-console-feature-shell',
   styleUrl: './shell.css',
@@ -103,9 +114,14 @@ export class Shell {
   readonly loaders = inject(ShellLoaderService);
   private readonly router = inject(Router);
   private readonly sessionReturnRoute = inject(SessionReturnRouteService);
+  private readonly document = inject(DOCUMENT);
+  private readonly zone = inject(NgZone);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly sidenav = viewChild.required(MatSidenav);
 
+  // In-memory by design: constructing a new shell after reload starts a fresh
+  // inactivity window instead of carrying time spent in the closed browser.
   private lastActivityAt = Date.now();
   private preferenceLoadVersion = 0;
   private readonly inactivityTimer = globalThis.setInterval(() => {
@@ -114,23 +130,26 @@ export class Shell {
     void this.preferences
       .getForCurrentUser()
       .then((preferences) => {
-        if (this.auth.currentUser()?.id !== userId) return;
+        if (
+          this.auth.currentUser()?.id !== userId ||
+          this.auth.requiresReauthentication()
+        ) {
+          return;
+        }
         const timeoutMinutes =
           preferences?.general.inactivityTimeoutMinutes ?? 15;
         if (Date.now() - this.lastActivityAt >= timeoutMinutes * 60_000) {
-          this.auth.requireReauthentication();
-          this.sessionReturnRoute.remember(this.router.url);
-          this.lastActivityAt = Date.now();
-          void this.router.navigateByUrl('/signin:lock');
+          this.lockCurrentSession();
         }
       })
       .catch(() => undefined);
   }, 30_000);
 
   constructor() {
-    globalThis.addEventListener?.('beforeunload', () => {
+    this.destroyRef.onDestroy(() => {
       globalThis.clearInterval(this.inactivityTimer);
     });
+    this.installActivityListeners();
 
     effect(() => {
       const user = this.auth.currentUser();
@@ -172,8 +191,6 @@ export class Shell {
         return;
       }
       if (this.auth.requiresReauthentication()) {
-        this.sessionReturnRoute.remember(this.router.url);
-        void this.router.navigateByUrl('/signin:lock');
         return;
       }
       const currentUrl = this.router.url;
@@ -243,10 +260,24 @@ export class Shell {
     this.lockscreenPreferences.applyPreferences(preferences.widgets);
   }
 
-  @HostListener('document:pointerdown')
-  @HostListener('document:keydown')
-  protected recordActivity(): void {
+  private recordActivity(): void {
     this.lastActivityAt = Date.now();
+  }
+
+  private installActivityListeners(): void {
+    const listener: EventListener = () => this.recordActivity();
+    const options = { capture: true, passive: true };
+    const removeListeners = this.zone.runOutsideAngular(() => {
+      for (const eventType of ACTIVITY_EVENT_TYPES) {
+        this.document.addEventListener(eventType, listener, options);
+      }
+      return () => {
+        for (const eventType of ACTIVITY_EVENT_TYPES) {
+          this.document.removeEventListener(eventType, listener, options);
+        }
+      };
+    });
+    this.destroyRef.onDestroy(removeListeners);
   }
 
   private readonly allNavItems: readonly NavItem[] = [
@@ -322,6 +353,11 @@ export class Shell {
   }
 
   protected lockScreen(): void {
+    this.lockCurrentSession();
+  }
+
+  private lockCurrentSession(): void {
+    if (this.auth.requiresReauthentication()) return;
     this.sessionReturnRoute.remember(this.router.url);
     this.auth.requireReauthentication();
     void this.router.navigateByUrl('/signin:lock');
