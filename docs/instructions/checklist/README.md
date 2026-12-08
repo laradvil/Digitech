@@ -4,9 +4,9 @@
 
 ### Status
 
-Active [Phase 20: Dashboard and Reports Consistency](./17-phase-20.md).
-Phases 17–19 are archived; remaining implementation work is split into
-Phases 20–21.
+Active [Phase 21: Administration and Settings Screen Consistency](./18-phase-21.md).
+Phases 17–20 are archived; remaining implementation work is split into
+Phases 21–22.
 
 ### Scope
 
@@ -48,8 +48,9 @@ Archives are not meant to be read, unless specified later in some unfinished pha
 - [Phase 17: Console Layout and Design-System Consistency Audit](./archives/14-phase-17.md)
 - [Phase 18: Shared Console Frame and UI Foundations](./archives/15-phase-18.md)
 - [Phase 19: Commerce Screen Consistency](./archives/16-phase-19.md)
+- [Phase 20: Dashboard and Reports Consistency](./archives/17-phase-20.md)
 
 ## ONGOING CHECKLIST
 
-- [Phase 20: Dashboard and Reports Consistency](./17-phase-20.md)
-- Planned: [Phase 21: Administration and Settings Screens](./18-phase-21.md)
+- [Phase 21: Administration and Settings Screen Consistency](./18-phase-21.md)
+- Planned: [Phase 22: Glass View for the Shell Top Bar](./19-phase-22.md)

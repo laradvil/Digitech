@@ -94,35 +94,43 @@
           "
           (click)="toggleSidebar()"
         >
-          <mat-icon>{{
-            isSidebarCollapsed() ? 'chevron_right' : 'chevron_left'
-          }}</mat-icon>
+          <mat-icon
+            class="transition-transform duration-200 motion-reduce:transition-none"
+            [class.rotate-180]="isSidebarCollapsed()"
+          >
+            chevron_left
+          </mat-icon>
         </button>
       </div>
 
       @if (tagFormOpen()) {
         <form class="gallery-tag-form" (submit)="createTag($event)">
-          <label for="gallery-tag-name">{{
-            i18n.t('console.gallery.newTag')
-          }}</label>
+          <mat-form-field
+            appearance="outline"
+            subscriptSizing="dynamic"
+            class="pos-form-field w-full"
+          >
+            <mat-label>{{ i18n.t('console.gallery.newTag') }}</mat-label>
+            <input
+              matInput
+              id="gallery-tag-name"
+              type="text"
+              maxlength="64"
+              autocomplete="off"
+              autofocus
+              [placeholder]="i18n.t('console.gallery.tagNamePlaceholder')"
+              [value]="newTagName()"
+              [disabled]="isCreatingTag()"
+              (input)="setNewTagName($event)"
+            />
+          </mat-form-field>
+          <label for="gallery-tag-color">
+            {{ i18n.t('console.gallery.tagColor') }}
+          </label>
           <input
-            id="gallery-tag-name"
-            type="text"
-            maxlength="64"
-            autocomplete="off"
-            autofocus
-            [placeholder]="i18n.t('console.gallery.tagNamePlaceholder')"
-            [value]="newTagName()"
-            [disabled]="isCreatingTag()"
-            (input)="setNewTagName($event)"
-          />
-          <label for="gallery-tag-color">{{
-            i18n.t('console.gallery.tagColor')
-          }}</label>
-          <input
+            type="color"
             id="gallery-tag-color"
             class="gallery-tag-form__color-input"
-            type="color"
             [value]="newTagColor()"
             [disabled]="isCreatingTag()"
             (input)="setNewTagColor($event)"
@@ -311,25 +319,15 @@
           </span>
         </div>
 
-        <label class="gallery-search">
-          <mat-icon>search</mat-icon>
-          <input
-            type="search"
+        <div class="w-full md:w-[25rem]">
+          <pos-console-ui-simple-search
+            class="w-full"
             [placeholder]="i18n.t('console.gallery.searchPlaceholder')"
-            [attr.aria-label]="i18n.t('console.gallery.searchPlaceholder')"
-            [value]="search()"
-            (input)="setSearch($event)"
+            [searchQuery]="search()"
+            (searchQueryChange)="search.set($event)"
+            (clear)="search.set('')"
           />
-          @if (search()) {
-            <button
-              type="button"
-              [attr.aria-label]="i18n.t('console.gallery.clearSearch')"
-              (click)="search.set('')"
-            >
-              <mat-icon>close</mat-icon>
-            </button>
-          }
-        </label>
+        </div>
       </section>
 
       @if (store.resource.isLoading() && !store.resource.hasValue()) {
@@ -375,10 +373,12 @@
           [class.gallery-items--list]="layout() === 'compact'"
           [attr.aria-label]="i18n.t('console.gallery.galleryImages')"
         >
-          @for (image of images(); track image.id) {
+          @for (image of images(); track image.id; let index = $index) {
             <article
+              posInteractiveCard
+              [selected]="selectedImage().id === image.id"
+              [posCascadeItem]="index"
               class="gallery-item"
-              [class.gallery-item--selected]="selectedImage().id === image.id"
             >
               <button
                 type="button"
@@ -409,7 +409,10 @@
                     i18n.t('console.gallery.image')
                   }}</span>
                   @if (selectedImage().id === image.id) {
-                    <span class="gallery-item__selected-mark">
+                    <span
+                      class="gallery-item__selected-mark"
+                      [posCascadeItem]="0"
+                    >
                       <mat-icon>check</mat-icon>
                     </span>
                   }
@@ -477,21 +480,23 @@
               <mat-icon>tune</mat-icon>
             }
           </div>
-          <div class="gallery-inspector__preview">
-            @if (!imageErrors().has(image.id)) {
-              <img
-                [src]="image.url"
-                [alt]="imageName(image)"
-                (error)="onImageError(image.id)"
-              />
-            } @else {
-              <mat-icon>broken_image</mat-icon>
-            }
-            <span class="gallery-inspector__badge">
-              <mat-icon>check_circle</mat-icon>
-              {{ i18n.t('console.gallery.activePreview') }}
-            </span>
-          </div>
+          @for (preview of selectedPreview(); track preview.id) {
+            <div class="gallery-inspector__preview" [posCascadeItem]="0">
+              @if (!imageErrors().has(preview.id)) {
+                <img
+                  [src]="preview.url"
+                  [alt]="imageName(preview)"
+                  (error)="onImageError(preview.id)"
+                />
+              } @else {
+                <mat-icon>broken_image</mat-icon>
+              }
+              <span class="gallery-inspector__badge">
+                <mat-icon>check_circle</mat-icon>
+                {{ i18n.t('console.gallery.activePreview') }}
+              </span>
+            </div>
+          }
           <div class="gallery-inspector__details">
             <span class="gallery-inspector__kind">
               <mat-icon>{{
@@ -543,27 +548,36 @@
                 }
               </div>
               <div class="gallery-tag-assignment">
-                <select
-                  [attr.aria-label]="i18n.t('console.gallery.selectTagToAdd')"
-                  [value]="tagToAdd()"
-                  [disabled]="
-                    availableTags(image).length === 0 || isUpdatingImageTags()
-                  "
-                  (change)="setTagToAdd($event)"
+                <mat-form-field
+                  appearance="outline"
+                  subscriptSizing="dynamic"
+                  class="pos-form-field min-w-0 flex-1"
                 >
-                  <option value="">
-                    {{
-                      availableTags(image).length > 0
-                        ? i18n.t('console.gallery.chooseTag')
-                        : tags().length > 0
-                          ? i18n.t('console.gallery.allTagsAssigned')
-                          : i18n.t('console.gallery.createTagFirst')
-                    }}
-                  </option>
-                  @for (tag of availableTags(image); track tag.id) {
-                    <option [value]="tag.id">{{ tag.name }}</option>
-                  }
-                </select>
+                  <mat-label>
+                    {{ i18n.t('console.gallery.selectTagToAdd') }}
+                  </mat-label>
+                  <mat-select
+                    panelClass="pos-select-panel"
+                    [value]="tagToAdd()"
+                    [disabled]="
+                      availableTags(image).length === 0 || isUpdatingImageTags()
+                    "
+                    (selectionChange)="setTagToAdd($event.value)"
+                  >
+                    <mat-option value="">
+                      {{
+                        availableTags(image).length > 0
+                          ? i18n.t('console.gallery.chooseTag')
+                          : tags().length > 0
+                            ? i18n.t('console.gallery.allTagsAssigned')
+                            : i18n.t('console.gallery.createTagFirst')
+                      }}
+                    </mat-option>
+                    @for (tag of availableTags(image); track tag.id) {
+                      <mat-option [value]="tag.id">{{ tag.name }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
                 <button
                   type="button"
                   matIconButton
@@ -663,8 +677,8 @@
 
     @if (!queueCollapsed()) {
       <div class="gallery-upload-queue__items">
-        @for (task of uploads(); track task.id) {
-          <article class="gallery-upload-task">
+        @for (task of uploads(); track task.id; let index = $index) {
+          <article class="gallery-upload-task" [posCascadeItem]="index">
             <div class="gallery-upload-task__icon">
               @switch (task.status) {
                 @case ('complete') {

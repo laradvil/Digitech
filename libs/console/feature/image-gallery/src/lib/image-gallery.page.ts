@@ -13,8 +13,11 @@ import {
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import {
   BreakpointService,
@@ -30,6 +33,7 @@ import {
   ProductRepo,
 } from '@lib/console-data-access';
 import type { ConfirmDialogData } from '@lib/console-ui-confirmation-dialog';
+import { SimpleSearch } from '@lib/console-ui-simple-search';
 import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
 import {
   DEFAULT_IMAGE_EDITOR_CONFIG,
@@ -49,7 +53,9 @@ import {
   EmptyState,
   LoadingState,
   PageHeader,
+  PosCascadeItemDirective,
   PosCyberSurfaceDirective,
+  PosInteractiveCardDirective,
 } from '@lib/shared-ui';
 import {
   ImageCropperDialogService,
@@ -99,12 +105,18 @@ const REFERENCE_PAGE_SIZE = 100;
     EmptyState,
     LoadingState,
     MatButtonModule,
+    MatFormFieldModule,
     MatIconModule,
+    MatInputModule,
     MatProgressBarModule,
+    MatSelectModule,
     MatTooltipModule,
     NgTemplateOutlet,
     PageHeader,
+    PosCascadeItemDirective,
     PosCyberSurfaceDirective,
+    PosInteractiveCardDirective,
+    SimpleSearch,
     SimpleTabs,
   ],
 })
@@ -214,6 +226,10 @@ export class ImageGalleryPage {
       this.images()[0] ??
       null,
   );
+  readonly selectedPreview = computed(() => {
+    const image = this.selectedImage();
+    return image ? [image] : [];
+  });
   readonly totalImages = computed(
     () =>
       this.store.items().filter((image) => Boolean(image.url?.trim())).length,
@@ -422,9 +438,8 @@ export class ImageGalleryPage {
     return this.tags().filter((tag) => !assignedIds.has(tag.id));
   }
 
-  setTagToAdd(event: Event): void {
-    const target = event.target;
-    if (target instanceof HTMLSelectElement) this.tagToAdd.set(target.value);
+  setTagToAdd(tagId: string): void {
+    this.tagToAdd.set(tagId);
   }
 
   async addTagToImage(image: ImagePreset): Promise<void> {
@@ -444,11 +459,6 @@ export class ImageGalleryPage {
       image,
       (image.tagIds ?? []).filter((id) => id !== tagId),
     );
-  }
-
-  setSearch(event: Event): void {
-    const target = event.target;
-    if (target instanceof HTMLInputElement) this.search.set(target.value);
   }
 
   openFilePicker(): void {

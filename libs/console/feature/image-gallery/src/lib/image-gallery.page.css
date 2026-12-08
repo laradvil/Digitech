@@ -35,11 +35,23 @@
 }
 
 .gallery-sidebar--collapsed .gallery-sidebar__heading > span,
-.gallery-sidebar--collapsed nav .gallery-tag-filter > span,
 .gallery-sidebar--collapsed .gallery-tag-form,
 .gallery-sidebar--collapsed .gallery-tag-color-picker,
 .gallery-sidebar--collapsed .gallery-storage-note {
   display: none;
+}
+
+.gallery-sidebar--collapsed nav .gallery-tag-filter > span {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-0.35rem);
+}
+
+.gallery-tag-filter > span {
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
 }
 
 .gallery-sidebar--collapsed .gallery-sidebar__toggle {
@@ -102,6 +114,7 @@
 }
 
 .gallery-tag-filter {
+  position: relative;
   display: grid;
   min-height: 2.75rem;
   grid-template-columns: 1.25rem minmax(0, 1fr) auto;
@@ -229,21 +242,6 @@
   text-transform: uppercase;
 }
 
-.gallery-tag-form > input {
-  width: 100%;
-  min-width: 0;
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: 0.6rem;
-  padding: 0.6rem;
-  color: var(--mat-sys-on-surface);
-  background: var(--mat-sys-surface-container-low);
-}
-
-.gallery-tag-form > input:focus-visible {
-  outline: 2px solid var(--pos-sys-primary);
-  outline-offset: 2px;
-}
-
 .gallery-tag-form > .gallery-tag-form__color-input {
   width: 3rem;
   height: 2rem;
@@ -334,17 +332,6 @@
   gap: 0.45rem;
 }
 
-.gallery-tag-assignment select {
-  min-width: 0;
-  flex: 1;
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: 0.6rem;
-  padding: 0.5rem;
-  color: var(--mat-sys-on-surface);
-  background: var(--mat-sys-surface-container-low);
-}
-
-.gallery-tag-assignment select:focus-visible,
 .gallery-image-tag:focus-visible {
   outline: 2px solid var(--pos-sys-primary);
   outline-offset: 2px;
@@ -465,59 +452,6 @@
   font-size: 0.72rem;
 }
 
-.gallery-search {
-  display: flex;
-  width: min(100%, 18rem);
-  min-width: 10rem;
-  align-items: center;
-  gap: 0.45rem;
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: 0.7rem;
-  padding: 0.45rem 0.55rem;
-  color: var(--mat-sys-on-surface-variant);
-  background: var(--mat-sys-surface-container-low);
-}
-
-.gallery-search > mat-icon {
-  width: 1.15rem;
-  height: 1.15rem;
-  font-size: 1.15rem;
-}
-
-.gallery-search input {
-  width: 100%;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  color: var(--mat-sys-on-surface);
-  background: transparent;
-  font: inherit;
-  font-size: 0.78rem;
-}
-
-.gallery-search input::placeholder {
-  color: var(--mat-sys-on-surface-variant);
-}
-
-.gallery-search button {
-  display: grid;
-  width: 1.5rem;
-  height: 1.5rem;
-  flex: 0 0 1.5rem;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  color: inherit;
-  background: transparent;
-  cursor: pointer;
-}
-
-.gallery-search button mat-icon {
-  width: 1rem;
-  height: 1rem;
-  font-size: 1rem;
-}
-
 .gallery-items {
   display: grid;
   min-width: 0;
@@ -539,23 +473,6 @@
   border: 1px solid var(--mat-sys-outline-variant);
   border-radius: 0.9rem;
   background: var(--mat-sys-surface-container-low);
-  transition:
-    border-color 160ms ease,
-    box-shadow 160ms ease,
-    transform 160ms ease;
-}
-
-.gallery-item:hover {
-  border-color: color-mix(in srgb, var(--pos-sys-primary) 48%, transparent);
-  box-shadow: var(--pos-cyber-glow);
-  transform: translateY(-2px);
-}
-
-.gallery-item--selected {
-  border-color: var(--pos-sys-primary);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--pos-sys-primary) 38%, transparent),
-    0 0 22px color-mix(in srgb, var(--pos-sys-primary) 18%, transparent);
 }
 
 .gallery-item__select {
@@ -1063,7 +980,6 @@
 }
 
 .gallery-tag-filter:focus-visible,
-.gallery-search button:focus-visible,
 .gallery-item__select:focus-visible,
 .gallery-upload-queue__title:focus-visible {
   outline: 2px solid var(--pos-sys-primary);
@@ -1146,10 +1062,6 @@
     flex-direction: column;
   }
 
-  .gallery-search {
-    width: 100%;
-  }
-
   .gallery-items--grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.55rem;
@@ -1178,6 +1090,7 @@
   .gallery-item__thumb img,
   .gallery-dropzone,
   .gallery-tag-filter,
+  .gallery-tag-filter > span,
   .gallery-upload-task__icon .is-active {
     animation: none;
     transition: none;

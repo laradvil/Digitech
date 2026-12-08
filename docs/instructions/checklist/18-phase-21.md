@@ -1,4 +1,4 @@
-# Planned Phase 21 — Administration and Settings Screen Consistency
+# Phase 21 — Administration and Settings Screen Consistency
 
 Align the remaining authenticated management experiences using the Phase 17
 findings and shared foundations. Candidate routes are Users, Image Gallery,
@@ -6,11 +6,12 @@ Workspaces, and Settings, including their nested administration views.
 
 ## Candidate Tasks
 
-- [ ] Reuse the shared `MetricSummary` in Users for localized account-status
+- [x] Reuse the shared `MetricSummary` in Users for localized account-status
   counts, retaining the workspace-scoped totals and semantic status tones.
-- [ ] Replace the Users status filter toggle group with the shared `SimpleTabs`
+- [x] Replace the Users status filter toggle group with the shared `SimpleTabs`
   component, preserving all four status values and localized labels.
-- [ ] Animate and visually polish the Image Gallery page: add deliberate
+- [x] Animate and visually polish the Image Gallery page, including the
+  desktop sidebar collapse/expand rail: add deliberate
   feedback for gallery item entry/selection, inspector changes, and upload-queue
   updates where useful; build on its existing transitions and upload pulse,
   reuse shared cascade motion where it fits, and preserve reduced-motion
