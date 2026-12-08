@@ -8,7 +8,15 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
 import { LocalizationService } from '@lib/console-core';
-import { AuthRepo, TransactionReportRepo } from '@lib/console-data-access';
+import {
+  RoleAccessService,
+  TransactionReportRepo,
+} from '@lib/console-data-access';
+import {
+  localCalendarDate,
+  transactionReportDateBounds,
+} from '@lib/console-domain';
+import type { TransactionReportDateWindow } from '@lib/console-domain';
 import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
 import type { TransactionReportQueryInput, TransactionReportRow } from '@lib/shared-domain';
 import {
@@ -22,7 +30,6 @@ import {
 } from '@lib/shared-ui';
 import type { PosTone } from '@lib/shared-ui';
 
-type Range = 'selected' | 'today' | 'week' | 'month' | 'year';
 type StatusFilter = 'ALL' | 'CANCELED' | 'SUCCEEDED';
 interface ReportMetric {
   readonly label: string;
@@ -33,34 +40,13 @@ interface ReportMetric {
 
 const PAGE_SIZES = [10, 25, 50, 100] as const;
 type ReportPageSize = (typeof PAGE_SIZES)[number];
-const RANGE_LABELS: Record<Range, string> = {
+const RANGE_LABELS: Record<TransactionReportDateWindow, string> = {
   selected: 'console.reports.selectedDate',
   today: 'console.reports.today',
   week: 'console.reports.week',
   month: 'console.reports.month',
   year: 'console.reports.lastYear',
 };
-
-function localDay(date: Date, end = false): string {
-  const value = new Date(date.getFullYear(), date.getMonth(), date.getDate(), end ? 23 : 0, end ? 59 : 0, end ? 59 : 0, end ? 999 : 0);
-  return value.toISOString();
-}
-
-function rangeBounds(range: Range, selectedDate: string): { dateFrom: string; dateTo: string } {
-  const now = new Date();
-  if (range === 'selected') {
-    const day = selectedDate ? new Date(`${selectedDate}T00:00:00`) : now;
-    return { dateFrom: localDay(day), dateTo: localDay(day, true) };
-  }
-  if (range === 'today') return { dateFrom: localDay(now), dateTo: localDay(now, true) };
-  if (range === 'week') {
-    const mondayOffset = (now.getDay() + 6) % 7;
-    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - mondayOffset);
-    return { dateFrom: localDay(monday), dateTo: localDay(now, true) };
-  }
-  if (range === 'month') return { dateFrom: localDay(new Date(now.getFullYear(), now.getMonth(), 1)), dateTo: localDay(now, true) };
-  return { dateFrom: localDay(new Date(now.getFullYear(), now.getMonth() - 11, 1)), dateTo: localDay(now, true) };
-}
 
 @Component({
   selector: 'pos-console-feature-reports',
@@ -117,9 +103,9 @@ mat-table .mat-mdc-row:hover {
 export class ReportsPage {
   readonly i18n = inject(LocalizationService);
   private readonly repo = inject(TransactionReportRepo);
-  readonly auth = inject(AuthRepo);
-  readonly range = signal<Range>('today');
-  readonly selectedDate = signal(new Date().toISOString().slice(0, 10));
+  private readonly access = inject(RoleAccessService);
+  readonly range = signal<TransactionReportDateWindow>('today');
+  readonly selectedDate = signal(localCalendarDate(new Date()));
   readonly selectedDateValue = computed(() => new Date(`${this.selectedDate()}T00:00:00`));
   readonly rangeLabel = computed(() => this.range() === 'selected'
     ? this.i18n.formatDate(this.selectedDateValue(), 'mediumDate')
@@ -132,9 +118,14 @@ export class ReportsPage {
   ]);
   readonly pageIndex = signal(0);
   readonly pageSize = signal<ReportPageSize>(10);
-  readonly canChooseRange = computed(() => this.auth.currentUser()?.role !== 'CASHIER');
+  readonly canChooseRange = computed(() =>
+    this.access.can('orders:filter-any-date'),
+  );
   readonly query = computed<TransactionReportQueryInput>(() => ({
-    ...rangeBounds(this.canChooseRange() ? this.range() : 'today', this.selectedDate()),
+    ...transactionReportDateBounds(
+      this.canChooseRange() ? this.range() : 'today',
+      this.selectedDate(),
+    ),
     status: this.status() === 'ALL' ? undefined : this.status() === 'SUCCEEDED' ? 'SUCCEEDED' : 'CANCELED',
     pageIndex: this.pageIndex(), pageSize: this.pageSize(),
   }));
@@ -155,7 +146,7 @@ export class ReportsPage {
   readonly pageSizeOptions = [...PAGE_SIZES];
   readonly displayedColumns = ['date', 'order', 'customer', 'cashier', 'status', 'payment', 'amount'];
 
-  setRange(range: Range): void { this.range.set(range); this.pageIndex.set(0); }
+  setRange(range: TransactionReportDateWindow): void { this.range.set(range); this.pageIndex.set(0); }
   setDate(event: MatDatepickerInputEvent<Date>): void {
     const value = event.value;
     if (!value) return;

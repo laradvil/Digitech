@@ -21,7 +21,7 @@ import type { User } from '@lib/shared-domain';
 
 import { UserProfileDialog } from './user-profile-dialog';
 
-const BRAND_LABEL = '🔸 P o s i s u 🔸';
+const BRAND_LABEL = '✦ P o s i s u';
 
 @Component({
   selector: 'pos-console-feature-shell-top-bar',

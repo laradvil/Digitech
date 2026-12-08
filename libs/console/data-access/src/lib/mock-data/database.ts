@@ -83,6 +83,7 @@ import {
   WorkspaceSchema,
   parseQrisPayload,
   summarizeTransactionReportRows,
+  summarizeTransactionReportRowsByCashier,
   toCanceledOrderReportRow,
   toTransactionReportRow,
 } from '@lib/shared-domain';
@@ -462,6 +463,9 @@ export class MockDatabase {
       pageSize: query.pageSize,
       total,
       totals: summarizeTransactionReportRows(scopedRows),
+      cashierSummaries: query.includeCashierSummaries
+        ? summarizeTransactionReportRowsByCashier(scopedRows)
+        : [],
     });
   }
 

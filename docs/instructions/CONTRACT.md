@@ -25,7 +25,8 @@
 - Keep components focused, lazy where established by the feature architecture, and provider-neutral at repository boundaries.
 - Reuse existing feature, UI, domain, and data-access abstractions before introducing new ones.
 - Preserve mobile-first responsive behavior, keyboard navigation, visible focus, accessibility announcements, and reduced-motion support.
-- Use Angular Material for interactive controls, form fields, menus, dialogs, overlays, navigation, and loading states. Every standalone screen must import the Material modules it uses. Keep Material labels, validation, keyboard behavior, screen-reader behavior, focus, hover, ripple, and disabled behavior intact.
+- Use Angular Material for interactive controls, form fields, menus, dialogs, overlays, navigation, tables, and loading states.
+- Every standalone screen must import the Material modules it uses. Keep Material labels, validation, keyboard behavior, screen-reader behavior, focus, hover, ripple, and disabled behavior intact.
 - Use `matFormField`/`matInput` for text, number, search, and quantity fields; `mat-checkbox` for binary attestations; `mat-select` or `mat-radio-button` for selection; and `matButton`/`matIconButton` for actions. Use `MatDialog` for dialogs and overlays; use Angular routes for pages.
 - Use signal forms or reactive forms for validation state. Loading states use Material progress indicators or established shared loading primitives.
 - Native controls are allowed only for browser primitives Material cannot express cleanly, or inside an existing Material control. Do not build standalone native equivalents.
@@ -63,11 +64,11 @@
 - Build a deliberate visual hierarchy with Tailwind v4 utilities.
 - Use existing `--pos-*` and `--mat-sys-*` tokens and semantic accent roles (`kaya`, `sange`, `yasha`, `radiance`, `dagon`) via Tailwind/tokens before adding values.
 - Do not scatter raw brand/status colors or duplicate token values
-- Do not introduce custom class names on pages or features.
 - Preserve the Steam Big Picture and cyberpunk vibe direction.
 - Support both Loose|Compact density as user's preference.
 - Do not replace the established visual language with default browser styling or a generic admin template.
-- Keep custom CSS and named classes scoped strictly to reusable shared UI components or genuine selectors, pseudo-elements, animations, or integrations that utilities cannot express.
+- Do not introduce new custom class names on pages or features. Use any available global class names and css tokens, then fallback to tailwind.
+- Keep new custom CSS and new named classes scoped strictly to reusable shared UI components or genuine selectors, pseudo-elements, animations, or integrations that utilities cannot express.
 
 ## Access Control Contract
 

@@ -1,1 +1,1 @@
-export * from './lib/terminal-feature-dashboard';
+export * from './lib/dashboard.routes';

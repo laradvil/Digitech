@@ -44,6 +44,14 @@ export const terminalRoutes: Routes = [
           (await import('@lib/console-feature-reports')).reportsRoutes,
       },
       {
+        path: 'dashboard',
+        title: (route) => `${route.title} / Dashboard`,
+        data: { 'transition-order': 8 },
+        canActivate: [roleGuard('reports:read')],
+        loadChildren: async () =>
+          (await import('@lib/console-feature-dashboard')).dashboardRoutes,
+      },
+      {
         path: 'products',
         title: (route) => `${route.title} / Products`,
         data: { 'transition-order': 2 },

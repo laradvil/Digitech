@@ -4,10 +4,14 @@
     "outDir": "../../dist/out-tsc",
     "types": []
   },
-  "files": ["../../libs/console/feature/reports/src/index.ts"],
+  "files": [
+    "../../libs/console/feature/reports/src/index.ts",
+    "../../libs/console/feature/dashboard/src/index.ts"
+  ],
   "include": [
     "src/**/*.ts",
-    "../../libs/console/feature/reports/src/**/*.ts"
+    "../../libs/console/feature/reports/src/**/*.ts",
+    "../../libs/console/feature/dashboard/src/**/*.ts"
   ],
   "exclude": ["src/**/*.spec.ts", "src/**/*.test.ts"]
 }

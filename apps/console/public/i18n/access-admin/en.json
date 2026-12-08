@@ -59,6 +59,7 @@
     "images_manage": "Manage the image gallery",
     "settings_access": "Access personal settings",
     "users_manage": "Manage workspace users",
+    "reports_read": "Read reports",
     "access_manage": "Manage workspace roles and grants",
     "translations_manage": "Manage translation catalogs",
     "widgets_active-orders_read": "View the active-orders widget",

@@ -1,0 +1,316 @@
+<div class="gap-section flex flex-col">
+  <pos-page-header
+    [title]="i18n.t('dashboard.title')"
+    [subtitle]="i18n.t('dashboard.subtitle')"
+    [tag]="i18n.t('dashboard.tag')"
+    tagTone="kaya"
+    icon="dashboard"
+  />
+
+  @if (summaryMetrics().length > 0) {
+    <section
+      class="gap-gap grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3"
+      [attr.aria-label]="i18n.t('dashboard.summary')"
+    >
+      <div
+        class="col-span-full flex flex-wrap items-center justify-between gap-2 px-1"
+      >
+        <h2 class="text-on-surface font-display">
+          {{ i18n.t('dashboard.summary') }}
+        </h2>
+        <span class="text-on-surface-variant font-mono">
+          {{ dateWindowLabel() }}
+        </span>
+      </div>
+      @for (
+        metric of summaryMetrics();
+        track metric.label;
+        let index = $index
+      ) {
+        <mat-card
+          appearance="outlined"
+          posCyberSurface="raised"
+          [posTone]="metric.tone"
+          [posBrackets]="true"
+          [posCascadeItem]="index"
+          [style.box-shadow]="'var(--pos-cyber-card-shadow), var(--pos-tone-glow)'"
+          class="relative overflow-hidden border!"
+        >
+          <mat-card-content
+            class="gap-gap flex! min-h-32 items-start justify-between"
+          >
+            <div class="gap-gap-sm flex min-w-0 flex-col">
+              <p class="text-primary">{{ metric.label }}</p>
+              <p class="truncate font-mono text-3xl leading-normal font-bold">
+                {{ metric.value }}
+              </p>
+            </div>
+            <span
+              class="flex h-12 w-12 shrink-0 scale-150 items-center justify-center rounded-2xl"
+              [style.background-color]="'color-mix(in srgb, var(--pos-tone) 16%, transparent)'"
+              [style.color]="'var(--pos-tone)'"
+            >
+              <mat-icon>{{ metric.icon }}</mat-icon>
+            </span>
+          </mat-card-content>
+        </mat-card>
+      }
+    </section>
+  }
+
+  <input
+    [matDatepicker]="datePicker"
+    [value]="selectedDateValue()"
+    (dateChange)="setSelectedDate($event)"
+    class="sr-only"
+    tabindex="-1"
+    aria-hidden="true"
+  />
+  <mat-datepicker #datePicker [touchUi]="true" />
+
+  <section
+    posCyberSurface="panel"
+    [posTone]="'kaya'"
+    [posBrackets]="true"
+    [style.box-shadow]="'var(--pos-cyber-card-shadow), var(--pos-tone-glow)'"
+    class="gap-gap flex flex-col md:flex-row md:items-center md:justify-between"
+    [attr.aria-label]="i18n.t('dashboard.filters')"
+  >
+    <div class="gap-gap-sm flex min-w-0 items-center">
+      <button
+        type="button"
+        matButton="outlined"
+        class="bg-surface-container hover:bg-surface-container-high border-outline-variant min-w-0 flex-1 rounded-full! md:flex-initial"
+        [matMenuTriggerFor]="dateMenu"
+      >
+        <span
+          class="text-on-surface flex items-center gap-2 truncate font-bold"
+        >
+          <mat-icon matIconPrefix>calendar_month</mat-icon>
+          <span class="truncate">{{ dateWindowLabel() }}</span>
+          <mat-icon matIconSuffix>expand_more</mat-icon>
+        </span>
+      </button>
+      <mat-menu #dateMenu="matMenu" xPosition="before">
+        <div
+          class="border-outline-variant text-on-surface-variant border-b px-4 py-2 text-[10px] font-bold tracking-widest uppercase"
+        >
+          {{ i18n.t('dashboard.dateRange') }}
+        </div>
+        <div class="flex flex-col gap-1 px-2 py-2">
+          <button
+            mat-menu-item
+            (click)="setDateWindow('today')"
+            [attr.aria-pressed]="effectiveDateWindow() === 'today'"
+            [class.bg-surface-container-high]="
+              effectiveDateWindow() === 'today'
+            "
+            [class.text-primary]="effectiveDateWindow() === 'today'"
+          >
+            <mat-icon>today</mat-icon
+            ><span class="font-mono">{{ i18n.t('dashboard.today') }}</span>
+          </button>
+          @if (canChooseDateWindow()) {
+            <button
+              mat-menu-item
+              (click)="setDateWindow('week')"
+              [attr.aria-pressed]="effectiveDateWindow() === 'week'"
+              [class.bg-surface-container-high]="
+                effectiveDateWindow() === 'week'
+              "
+              [class.text-primary]="effectiveDateWindow() === 'week'"
+            >
+              <mat-icon>date_range</mat-icon
+              ><span class="font-mono">{{ i18n.t('dashboard.week') }}</span>
+            </button>
+            <button
+              mat-menu-item
+              (click)="setDateWindow('month')"
+              [attr.aria-pressed]="effectiveDateWindow() === 'month'"
+              [class.bg-surface-container-high]="
+                effectiveDateWindow() === 'month'
+              "
+              [class.text-primary]="effectiveDateWindow() === 'month'"
+            >
+              <mat-icon>calendar_view_month</mat-icon
+              ><span class="font-mono">{{ i18n.t('dashboard.month') }}</span>
+            </button>
+            <button
+              mat-menu-item
+              (click)="setDateWindow('year')"
+              [attr.aria-pressed]="effectiveDateWindow() === 'year'"
+              [class.bg-surface-container-high]="
+                effectiveDateWindow() === 'year'
+              "
+              [class.text-primary]="effectiveDateWindow() === 'year'"
+            >
+              <mat-icon>history</mat-icon
+              ><span class="font-mono">{{ i18n.t('dashboard.lastYear') }}</span>
+            </button>
+            <div
+              class="border-outline-variant text-on-surface-variant border-t px-4 pt-3 pb-1 text-[10px] font-bold tracking-widest uppercase"
+            >
+              {{ i18n.t('dashboard.specificDate') }}
+            </div>
+            <div class="p-1">
+              <button
+                mat-menu-item
+                (click)="datePicker.open()"
+                [attr.aria-pressed]="effectiveDateWindow() === 'selected'"
+                [class.bg-surface-container-high]="
+                  effectiveDateWindow() === 'selected'
+                "
+                [class.text-primary]="effectiveDateWindow() === 'selected'"
+              >
+                <mat-icon>edit_calendar</mat-icon
+                ><span class="font-mono text-nowrap">{{
+                  i18n.t('dashboard.chooseDate')
+                }}</span>
+              </button>
+            </div>
+          }
+        </div>
+      </mat-menu>
+    </div>
+    <span class="text-on-surface-variant font-mono">
+      {{ i18n.t('dashboard.currencyNote', { currency: i18n.currencyCode() }) }}
+    </span>
+  </section>
+
+  @if (!canReadReports()) {
+    <pos-empty-state
+      [title]="i18n.t('dashboard.accessDenied')"
+      [description]="i18n.t('dashboard.accessDeniedDescription')"
+      icon="lock"
+      tone="dagon"
+      [tag]="i18n.t('dashboard.accessDeniedTag')"
+    />
+  } @else if (report.isLoading()) {
+    <pos-loading-state [label]="i18n.t('dashboard.loading')" />
+  } @else if (report.error()) {
+    <pos-empty-state
+      [title]="i18n.t('dashboard.errorTitle')"
+      [description]="i18n.t('dashboard.errorDescription')"
+      icon="error_outline"
+      tone="dagon"
+      [tag]="i18n.t('dashboard.errorTag')"
+    />
+    <button matButton="outlined" (click)="report.reload()">
+      {{ i18n.t('dashboard.retry') }}
+    </button>
+  } @else if (canViewWorkspace()) {
+    <section
+      posCyberSurface="panel"
+      [posTone]="'sange'"
+      [posBrackets]="true"
+      [style.box-shadow]="'var(--pos-cyber-card-shadow), var(--pos-tone-glow)'"
+      class="overflow-hidden p-0!"
+    >
+      <div
+        class="gap-gap-sm p-card flex flex-col sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div>
+          <h2 class="text-on-surface font-display">
+            {{ i18n.t('dashboard.cashierComparison') }}
+          </h2>
+          <p class="text-on-surface-variant text-body-medium">
+            {{ i18n.t('dashboard.cashierComparisonDescription') }}
+          </p>
+        </div>
+        @if (cashierSummaries().length > 0) {
+          <span
+            class="bg-surface-container-high text-on-surface rounded-full px-3 py-1 font-mono"
+          >
+            {{
+              i18n.t('dashboard.cashierCount', {
+                count: cashierSummaries().length,
+              })
+            }}
+          </span>
+        }
+      </div>
+      @if (cashierSummaries().length > 0) {
+        <div class="max-w-full overflow-x-auto">
+          <mat-table
+            [dataSource]="cashierSummaries()"
+            class="border-outline-variant min-w-220 border-t"
+          >
+            <ng-container matColumnDef="cashier">
+              <mat-header-cell
+                *matHeaderCellDef
+                class="text-on-surface-variant font-mono tracking-wider uppercase"
+                >{{ i18n.t('dashboard.cashier') }}</mat-header-cell
+              >
+              <mat-cell
+                *matCellDef="let cashier"
+                class="text-on-surface font-medium"
+                >{{ cashier.cashierName ?? cashier.cashierId }}</mat-cell
+              >
+            </ng-container>
+            <ng-container matColumnDef="completed">
+              <mat-header-cell
+                *matHeaderCellDef
+                class="text-on-surface-variant font-mono tracking-wider uppercase"
+                >{{ i18n.t('dashboard.completedCount') }}</mat-header-cell
+              >
+              <mat-cell *matCellDef="let cashier" class="font-mono">{{
+                i18n.formatNumber(cashier.totals.completedCount)
+              }}</mat-cell>
+            </ng-container>
+            <ng-container matColumnDef="canceled">
+              <mat-header-cell
+                *matHeaderCellDef
+                class="text-on-surface-variant font-mono tracking-wider uppercase"
+                >{{ i18n.t('dashboard.canceledCount') }}</mat-header-cell
+              >
+              <mat-cell *matCellDef="let cashier" class="font-mono">{{
+                i18n.formatNumber(cashier.totals.canceledCount)
+              }}</mat-cell>
+            </ng-container>
+            <ng-container matColumnDef="paidRevenue">
+              <mat-header-cell
+                *matHeaderCellDef
+                class="text-on-surface-variant font-mono tracking-wider uppercase"
+                >{{ i18n.t('dashboard.paidRevenue') }}</mat-header-cell
+              >
+              <mat-cell
+                *matCellDef="let cashier"
+                class="text-on-surface font-mono font-bold"
+                >{{ i18n.formatCurrency(cashier.totals.paidRevenue) }}</mat-cell
+              >
+            </ng-container>
+            <ng-container matColumnDef="averageTicket">
+              <mat-header-cell
+                *matHeaderCellDef
+                class="text-on-surface-variant justify-end! font-mono tracking-wider uppercase"
+                >{{ i18n.t('dashboard.averageTicket') }}</mat-header-cell
+              >
+              <mat-cell
+                *matCellDef="let cashier"
+                class="text-on-surface justify-end! font-mono font-bold"
+                >{{
+                  i18n.formatCurrency(averageTicket(cashier.totals))
+                }}</mat-cell
+              >
+            </ng-container>
+            <mat-header-row *matHeaderRowDef="cashierColumns" />
+            <mat-row
+              *matRowDef="let row; columns: cashierColumns"
+              class="hover:bg-primary/5 transition-colors"
+            />
+          </mat-table>
+        </div>
+      } @else {
+        <div class="p-card">
+          <pos-empty-state
+            [title]="i18n.t('dashboard.emptyCashiers')"
+            [description]="i18n.t('dashboard.emptyCashiersDescription')"
+            icon="person_off"
+            tone="kaya"
+            [tag]="i18n.t('dashboard.tag')"
+          />
+        </div>
+      }
+    </section>
+  }
+</div>

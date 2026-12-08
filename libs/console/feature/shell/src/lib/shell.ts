@@ -247,16 +247,16 @@ export class Shell {
 
   private readonly allNavItems: readonly NavItem[] = [
     {
+      path: '/terminal/dashboard',
+      labelKey: 'shell.nav.dashboard',
+      icon: 'dashboard',
+      capability: 'reports:read',
+    },
+    {
       path: '/terminal/orders',
       labelKey: 'shell.nav.orders',
       icon: 'point_of_sale',
       capability: 'orders:read',
-    },
-    {
-      path: '/terminal/reports',
-      labelKey: 'shell.nav.reports',
-      icon: 'query_stats',
-      capability: 'reports:read',
     },
     {
       path: '/terminal/products',
@@ -269,6 +269,12 @@ export class Shell {
       labelKey: 'shell.nav.product-categories',
       icon: 'category',
       capability: 'catalog:manage',
+    },
+    {
+      path: '/terminal/reports',
+      labelKey: 'shell.nav.reports',
+      icon: 'query_stats',
+      capability: 'reports:read',
     },
     {
       path: '/terminal/image-gallery',

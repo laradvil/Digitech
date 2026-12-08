@@ -8,6 +8,7 @@ export * from './lib/access-evaluator';
 export * from './lib/access-migration';
 export * from './lib/access-policy';
 export * from './lib/transaction-report-scope';
+export * from './lib/transaction-report-date-window';
 
 export interface ProductDetailDialogData {
   readonly product?: Product;

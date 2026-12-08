@@ -105,6 +105,8 @@ On an in-session lock screen, select **Sign out `<user>`**. Signing out does not
 
 If an unsaved New Order draft is open, the route's discard confirmation runs first. Confirming the discard signs out and clears the current draft; canceling the confirmation keeps the user signed in and the session locked. After sign-out, the next user must sign in with their own identifier and PIN.
 
+The shell account-menu **Sign out** action currently clears the session before the route's discard confirmation. If you choose **Keep draft**, navigation is canceled but the session is already signed out, and the lock screen covers the still-open route. See the [sign-out flowchart](../flowcharts/sign-out.md) for both paths.
+
 ## PIN cooldown and account status
 
 - Five consecutive incorrect PIN attempts trigger a five-minute cooldown. This does not permanently suspend the account.

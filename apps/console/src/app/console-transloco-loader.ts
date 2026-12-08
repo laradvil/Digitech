@@ -14,6 +14,7 @@ const BUNDLED_CATALOG_SCOPES: readonly TranslationCatalogScope[] = [
   'common',
   'orders',
   'reports',
+  'dashboard',
   'products',
   'categories',
   'gallery',

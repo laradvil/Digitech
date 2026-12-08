@@ -2,7 +2,7 @@
 
 **Status:** Deferred production integration roadmap
 **Scope:** `@app/console`, active `libs/console/*`, and active `libs/shared/*` dependencies  
-**Out of scope:** Landing app, landing libraries, and the Dashboard, Inventory, New Order, and User Profile placeholders unless explicitly activated
+**Out of scope:** Landing app, landing libraries, Inventory, and User Profile placeholders unless explicitly activated
 
 The checklist is additive: completed items stay for auditability, and new work should be inserted into the earliest phase it affects rather than appended blindly.
 

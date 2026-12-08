@@ -15,6 +15,9 @@ For the instruction map and contributor workflows, see
 catalog procedures are documented in the
 [Workspace Onboarding Guide](./guides/WORKSPACE-ONBOARDING.md) and
 [Translation Catalog Guide](./guides/TRANSLATION-CATALOGS.md).
+Authentication and sign-out behavior are documented in the
+[Authentication Guide](./guides/AUTHENTICATION.md) and
+[sign-out flowchart](./flowcharts/sign-out.md).
 
 ### Planning Rules
 
@@ -31,6 +34,7 @@ Project Posisu is an Angular POS and retail-operations console presented as a cy
 - a product catalog with grid and compact table views;
 - product-category management;
 - workspace-scoped transaction history and date-filtered report summaries;
+- role-aware workspace analytics and cashier comparisons;
 - routed new-order creation, image gallery, and workspace user administration;
 - global ADMIN workspace management and selection;
 - workspace-scoped roles, grants, audit history, and translation catalogs;
@@ -54,6 +58,7 @@ terminal route group:
 | `/terminal/orders`             | Workspace-scoped order queue, filters, status changes, and details                        | `libs/console/feature/orders`             |
 | `/terminal/orders/new`         | Routed cashier workflow for creating a pending order                                      | `libs/console/feature/orders`             |
 | `/terminal/reports`            | Workspace-scoped completed and canceled history with date-scoped summaries                | `libs/console/feature/reports`            |
+| `/terminal/dashboard`          | Role-aware date-scoped operations metrics and authorized cashier comparisons               | `libs/console/feature/dashboard`          |
 | `/terminal/products`           | Workspace-scoped product catalog and editing                                             | `libs/console/feature/products`           |
 | `/terminal/product-categories` | Workspace-scoped category browsing and create/edit/delete                                | `libs/console/feature/product-categories` |
 | `/terminal/image-gallery`      | Image gallery management                                                                 | `libs/console/feature/image-gallery`      |
@@ -64,9 +69,10 @@ terminal route group:
 The terminal route redirects `/terminal` to `/terminal/orders`. An unknown route in `apps/console/src/app/app.routes.ts` redirects to `/terminal`.
 
 The shell navigation is capability-filtered. It exposes Orders, Reports,
-Products, Product Categories, Image Gallery, Users, Settings, and (for global
-ADMIN) Workspaces as authorized. Workspace selection lives on the Workspaces
-page; changing it re-evaluates access and refreshes workspace-scoped data.
+Dashboard, Products, Product Categories, Image Gallery, Users, Settings, and
+(for global ADMIN) Workspaces as authorized. Workspace selection lives on the
+Workspaces page; changing it re-evaluates access and refreshes workspace-scoped
+data.
 
 ## Application Composition
 
@@ -146,11 +152,27 @@ remain on that list. Route-leave and abandoned-lock flows guard unsaved drafts.
 `libs/console/feature/reports` provides `/terminal/reports`, a read-only,
 workspace-scoped history of completed/paid and canceled orders. ADMIN and
 OWNER can select a date, Today, This week, This month, or Last 12 months;
-CASHIER is limited to Today and their own cashier-assigned records. History
-status filters and pagination affect the displayed rows, while summary cards
-remain scoped to the selected date range and authorized actor/workspace,
-independent of status and page selection. Paid revenue and canceled amounts
-are reported separately. Payment and cancellation mutations remain on Orders.
+CASHIER and custom roles without `orders:filter-any-date` are limited to Today
+and their own cashier-assigned records. History status filters and pagination
+affect the displayed rows, while summary cards remain scoped to the selected
+date range and authorized actor/workspace, independent of status and page
+selection. Paid revenue and canceled amounts are reported separately. Payment
+and cancellation mutations remain on Orders.
+
+### Dashboard
+
+`libs/console/feature/dashboard` provides `/terminal/dashboard`, gated by
+`reports:read` and backed by the trusted transaction report repository.
+Dashboard totals use the same one-row-per-order aggregation and local date
+windows as Reports. Metrics include completed and canceled counts, paid
+revenue, canceled amount, average paid ticket, and canceled share. The selected
+date window is interpreted in the browser's local time zone. CASHIER and roles
+without `orders:filter-any-date` receive only their own Today scope; workspace
+wide viewers see per-cashier comparisons in the active workspace. Monetary
+values keep their stored amount and use the user's configured currency and
+locale for display without conversion. Custom roles granted
+`orders:filter-any-date` see workspace comparisons. Global ADMIN metrics follow
+the selected active workspace.
 
 ### Products
 
@@ -258,7 +280,8 @@ The active data architecture has four layers:
 - image presets;
 - color/icon presets;
 - image handling;
-- workspace-scoped translation catalogs.
+- workspace-scoped translation catalogs;
+- workspace-scoped transaction reports and cashier summaries.
 
 The mock configuration is selected through `provideConsoleData({ mode: 'mock', ... })`. This provider swaps abstract repository contracts for mock implementations and is intended to remain the only application-level switch needed if another backend is added later.
 
@@ -410,7 +433,8 @@ Supported language values are English (`en`, `en-US`) and Indonesian (`id`, `id-
 Existing JSON resources remain in `apps/console/public/i18n`:
 
 - feature-area catalogs for common, shell, orders, products, categories,
-  gallery, users, settings, and access administration in English and Indonesian.
+  reports, dashboard, gallery, users, settings, and access administration in
+  English and Indonesian.
 
 Workspace translation overrides merge over bundled defaults at runtime.
 Authorized global ADMIN users manage drafts, publishing, reset, and history in
@@ -437,6 +461,7 @@ The active console dependency graph is:
 - `libs/console/feature/product-categories`;
 - `libs/console/feature/users`;
 - `libs/console/feature/settings`;
+- `libs/console/feature/dashboard`;
 - active `libs/console/ui` libraries reached by those features;
 - `libs/shared/domain`;
 - `libs/shared/data-access`;
@@ -456,8 +481,6 @@ checklist phase activates them:
 - `libs/console/feature/user-profile`;
 - unused/empty console UI libraries and the receipt library unless explicitly added to an active route or feature.
 
-`libs/console/feature/dashboard` is still only a placeholder. Phase 13 of the
-[checklist](./checklist/README.md) explicitly plans its activation as a role-aware
-analytics page.
+Dashboard activation and verification are recorded in [Phase 13](./checklist/archives/10-phase-13.md).
 
 The baseline phases are recorded in the [development checklist](./checklist/README.md). Future phases and the expandable implementation checklist are maintained there; this document should remain product/context documentation rather than a task tracker.

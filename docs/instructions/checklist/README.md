@@ -16,7 +16,6 @@ Active [baseline](./archives/01-base.md) with an ordered future roadmap
 
 - Landing app,
 - landing libraries and User Profile placeholders.
-- Dashboard analysis is activated for Phase 13 but is not yet a shipped route.
 
 ---
 
@@ -40,6 +39,7 @@ Archives are not meant to be read, unless specified later in some unfinished pha
 - [Phase 10: User Onboarding, Settings, and Dynamic Access](./archives/07-phase-10.md)
 - [Phase 11: Workspace-Owned Data Isolation Remediation](./archives/08-phase-11.md)
 - [Phase 12: Transaction History and Reports](./archives/09-phase-12.md)
+- [Phase 13: Role-Aware Dashboard Analysis](./archives/10-phase-13.md)
 
 ## ON-GOING CHECKLIST
 
@@ -49,5 +49,4 @@ Then after all tasks finished, files must be moved into [archives](./archives/),
 and adjust filenames accordingly and move each of these list item above to ARCHIVES,
 So that we keep unfinished phases to be here only.
 
-- [Phase 13: Role-Aware Dashboard Analysis](./phase-13.md)
 - [Phase 14: Optional UX, Documentation, and Extended Hardening](./phase-14.md)

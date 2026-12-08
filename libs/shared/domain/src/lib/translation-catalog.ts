@@ -9,6 +9,7 @@ export const TRANSLATION_CATALOG_SCOPES = [
   'common',
   'orders',
   'reports',
+  'dashboard',
   'products',
   'categories',
   'gallery',

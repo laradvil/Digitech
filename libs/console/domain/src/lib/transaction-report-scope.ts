@@ -10,7 +10,7 @@ export type TransactionReportScope =
       readonly kind: 'cashier';
       readonly workspaceId: WorkspaceId;
       readonly cashierId: string;
-      readonly todayOnly: boolean;
+      readonly todayOnly: true;
     }
   | {
       readonly kind: 'workspace';
@@ -49,10 +49,11 @@ export function resolveTransactionReportScope(params: {
     return { kind: 'workspace', workspaceId: activeWorkspaceId, todayOnly: false };
   }
 
+  // Without an explicit workspace-wide date grant, reads stay self-scoped and Today-only.
   return {
     kind: 'cashier',
     workspaceId: activeWorkspaceId,
     cashierId: actor.id,
-    todayOnly: actor.role === 'CASHIER',
+    todayOnly: true,
   };
 }

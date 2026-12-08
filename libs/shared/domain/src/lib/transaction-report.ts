@@ -145,12 +145,22 @@ export type TransactionReportTotals = z.infer<
   typeof TransactionReportTotalsSchema
 >;
 
+export const TransactionReportCashierSummarySchema = z.object({
+  cashierId: IdSchema,
+  cashierName: z.string().trim().min(1).optional(),
+  totals: TransactionReportTotalsSchema,
+});
+export type TransactionReportCashierSummary = z.infer<
+  typeof TransactionReportCashierSummarySchema
+>;
+
 export const TransactionReportQuerySchema = z
   .object({
     status: TransactionStatusSchema.optional(),
     cashierId: IdSchema.optional(),
     dateFrom: ISODateSchema.optional(),
     dateTo: ISODateSchema.optional(),
+    includeCashierSummaries: z.boolean().default(false),
     pageIndex: z.int().nonnegative().default(0),
     pageSize: z
       .union([
@@ -188,6 +198,7 @@ export const TransactionReportResultSchema = z.object({
   pageSize: z.int().positive(),
   total: z.int().nonnegative(),
   totals: TransactionReportTotalsSchema,
+  cashierSummaries: z.array(TransactionReportCashierSummarySchema).default([]),
 });
 
 export type TransactionReportResult = z.infer<
@@ -224,4 +235,61 @@ export function summarizeTransactionReportRows(
     paidRevenue: validatedRows.reduce((sum, row) => sum + row.paidRevenue, 0),
     canceledAmount: validatedRows.reduce((sum, row) => sum + row.canceledAmount, 0),
   });
+}
+
+/** Aggregate the already authorized, date-scoped report rows per cashier. */
+export function summarizeTransactionReportRowsByCashier(
+  rows: readonly TransactionReportRow[],
+): TransactionReportCashierSummary[] {
+  const validatedRows = TransactionReportRowsSchema.parse([...rows]);
+  const summaries = new Map<
+    string,
+    {
+      cashierId: string;
+      cashierName?: string;
+      rowCount: number;
+      completedCount: number;
+      canceledCount: number;
+      paidRevenue: number;
+      canceledAmount: number;
+    }
+  >();
+
+  for (const row of validatedRows) {
+    const summary = summaries.get(row.cashierId) ?? {
+      cashierId: row.cashierId,
+      cashierName: row.cashierName,
+      rowCount: 0,
+      completedCount: 0,
+      canceledCount: 0,
+      paidRevenue: 0,
+      canceledAmount: 0,
+    };
+    if (!summary.cashierName && row.cashierName) {
+      summary.cashierName = row.cashierName;
+    }
+    summary.rowCount += 1;
+    summary.completedCount += Number(row.status === 'SUCCEEDED');
+    summary.canceledCount += Number(row.status === 'CANCELED');
+    summary.paidRevenue += row.paidRevenue;
+    summary.canceledAmount += row.canceledAmount;
+    summaries.set(row.cashierId, summary);
+  }
+
+  return [...summaries.values()]
+    .map((summary) =>
+      TransactionReportCashierSummarySchema.parse({
+        cashierId: summary.cashierId,
+        cashierName: summary.cashierName,
+        totals: summary,
+      }),
+    )
+    .sort(
+      (left, right) =>
+        right.totals.paidRevenue - left.totals.paidRevenue ||
+        right.totals.rowCount - left.totals.rowCount ||
+        (left.cashierName ?? left.cashierId).localeCompare(
+          right.cashierName ?? right.cashierId,
+        ),
+    );
 }
