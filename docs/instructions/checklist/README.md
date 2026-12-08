@@ -4,7 +4,9 @@
 
 ### Status
 
-Active [baseline](./archives/01-base.md); all currently scoped development phases are archived.
+Active [Phase 17: Console Layout and Design-System Consistency Audit](./14-phase-17.md).
+The implementation work is split into Phases 18–21 below and will be refined
+from the audit findings before each phase begins.
 
 ### Scope
 
@@ -46,4 +48,8 @@ Archives are not meant to be read, unless specified later in some unfinished pha
 
 ## ONGOING CHECKLIST
 
-_No active development phase is currently listed._
+- [Phase 17: Console Layout and Design-System Consistency Audit](./14-phase-17.md)
+- Planned: [Phase 18: Shared Console Frame and UI Foundations](./15-phase-18.md)
+- Planned: [Phase 19: Commerce Screens](./16-phase-19.md)
+- Planned: [Phase 20: Dashboard and Reports](./17-phase-20.md)
+- Planned: [Phase 21: Administration and Settings Screens](./18-phase-21.md)
