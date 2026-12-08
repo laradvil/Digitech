@@ -914,23 +914,30 @@ export class MockDatabase {
       }
 
       if (request.method === 'QRIS') {
-        const qris = parseQrisPayload(request.qrPayload);
-        if (!qris.success) {
-          throw new RepositoryError('VALIDATION', qris.error);
-        }
-        if (
-          qris.data.amount !== undefined &&
-          qris.data.amount !== order.total
-        ) {
+        if ('qrPayload' in request) {
+          const qris = parseQrisPayload(request.qrPayload);
+          if (!qris.success) {
+            throw new RepositoryError('VALIDATION', qris.error);
+          }
+          if (
+            qris.data.amount !== undefined &&
+            qris.data.amount !== order.total
+          ) {
+            throw new RepositoryError(
+              'VALIDATION',
+              'The QRIS amount does not match the order total.',
+            );
+          }
+          if (qris.data.amount === undefined && !request.staticQrAttested) {
+            throw new RepositoryError(
+              'VALIDATION',
+              'Cashier attestation is required for a static QRIS code without an amount.',
+            );
+          }
+        } else if (!request.offlinePaymentVerified) {
           throw new RepositoryError(
             'VALIDATION',
-            'The QRIS amount does not match the order total.',
-          );
-        }
-        if (qris.data.amount === undefined && !request.staticQrAttested) {
-          throw new RepositoryError(
-            'VALIDATION',
-            'Cashier attestation is required for a static QRIS code without an amount.',
+            'Cashier verification is required for a QRIS payment.',
           );
         }
       }

@@ -9,7 +9,19 @@ const PaymentRequestBaseSchema = z.object({
   amountTendered: MoneySchema,
 });
 
-export const PaymentRequestSchema = z.discriminatedUnion('method', [
+const QrisPaymentRequestSchema = z.union([
+  PaymentRequestBaseSchema.extend({
+    method: z.literal('QRIS'),
+    offlinePaymentVerified: z.literal(true),
+  }),
+  PaymentRequestBaseSchema.extend({
+    method: z.literal('QRIS'),
+    qrPayload: z.string().trim().min(1).max(2048),
+    staticQrAttested: z.boolean(),
+  }),
+]);
+
+export const PaymentRequestSchema = z.union([
   PaymentRequestBaseSchema.extend({
     method: z.literal('CASH'),
   }),
@@ -19,11 +31,7 @@ export const PaymentRequestSchema = z.discriminatedUnion('method', [
   PaymentRequestBaseSchema.extend({
     method: z.literal('E_WALLET'),
   }),
-  PaymentRequestBaseSchema.extend({
-    method: z.literal('QRIS'),
-    qrPayload: z.string().trim().min(1).max(2048),
-    staticQrAttested: z.boolean(),
-  }),
+  QrisPaymentRequestSchema,
 ]);
 
 export type PaymentRequest = z.infer<typeof PaymentRequestSchema>;

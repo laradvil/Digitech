@@ -343,6 +343,35 @@ export class NewOrderPage {
       return;
     }
 
+    this.confirmationPending.set(true);
+    this.submitError.set('');
+    let confirmed: boolean;
+    try {
+      const { ConfirmationDialog } =
+        await import('@lib/console-ui-confirmation-dialog');
+      const confirmationRef = this.dialog.open<
+        ConfirmationDialog,
+        ConfirmDialogData,
+        boolean
+      >(ConfirmationDialog, {
+        width: '480px',
+        maxWidth: '96vw',
+        panelClass: 'pos-cyber-dialog',
+        backdropClass: 'pos-dialog-backdrop-blur',
+        data: this.savePendingConfirmationData(),
+        viewContainerRef: this.viewContainerRef,
+      });
+      confirmed = (await firstValueFrom(confirmationRef.afterClosed())) === true;
+    } catch {
+      this.submitError.set(
+        this.i18n.t('console.orders.saveConfirmationFailed'),
+      );
+      this.confirmationPending.set(false);
+      return;
+    }
+    this.confirmationPending.set(false);
+    if (!confirmed) return;
+
     this.submitting.set(true);
     this.submitError.set('');
     let order: Order;
@@ -430,6 +459,18 @@ export class NewOrderPage {
       cancelText: this.i18n.t('console.orders.keepDraft'),
       icon: 'warning',
       tone: 'danger',
+    };
+  }
+
+  private savePendingConfirmationData(): ConfirmDialogData {
+    return {
+      title: this.i18n.t('console.orders.savePendingConfirmationTitle'),
+      subtitle: this.i18n.t('console.orders.savePendingConfirmationSubtitle'),
+      message: this.i18n.t('console.orders.savePendingConfirmationMessage'),
+      confirmText: this.i18n.t('console.orders.saveAsPending'),
+      cancelText: this.i18n.t('console.orders.keepDraft'),
+      icon: 'save',
+      tone: 'info',
     };
   }
 

@@ -3,7 +3,6 @@ import {
   Component,
   computed,
   inject,
-  OnDestroy,
   signal,
   ViewContainerRef,
 } from '@angular/core';
@@ -36,23 +35,16 @@ import type {
   PaymentCompletion,
   PaymentMethod,
   PaymentRequest,
-  QrisPayloadSummary,
 } from '@lib/shared-domain';
-import { parseQrisPayload } from '@lib/shared-domain';
 import { PosCyberSurfaceDirective, PosToneDirective } from '@lib/shared-ui';
 import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
 import { firstValueFrom } from 'rxjs';
 
-import { decodeQrisImage } from '../qris-image-decoder';
-
 interface PaymentFormModel {
   method: PaymentMethod;
   amountTendered: number;
-  staticQrAttested: boolean;
   offlinePaymentVerified: boolean;
 }
-
-type QrisScanState = 'idle' | 'decoding' | 'valid' | 'invalid';
 
 @Component({
   selector: 'pos-console-feature-order-payment-dialog',
@@ -80,7 +72,7 @@ type QrisScanState = 'idle' | 'decoding' | 'valid' | 'invalid';
     PosToneDirective,
   ],
 })
-export class OrderPaymentDialog implements OnDestroy {
+export class OrderPaymentDialog {
   private readonly data = inject<Order>(MAT_DIALOG_DATA);
   private readonly dialogRef =
     inject<MatDialogRef<OrderPaymentDialog>>(MatDialogRef);
@@ -96,7 +88,6 @@ export class OrderPaymentDialog implements OnDestroy {
   protected readonly formModel = signal<PaymentFormModel>({
     method: 'CASH',
     amountTendered: this.order.total,
-    staticQrAttested: false,
     offlinePaymentVerified: false,
   });
   protected readonly form = form(this.formModel, (schema) => {
@@ -105,22 +96,12 @@ export class OrderPaymentDialog implements OnDestroy {
       when: ({ valueOf }) => valueOf(schema.method) === 'CASH',
     });
   });
-  protected readonly scanState = signal<QrisScanState>('idle');
-  protected readonly scanError = signal('');
-  protected readonly scannedPayload = signal<QrisPayloadSummary | undefined>(
-    undefined,
-  );
-  protected readonly previewUrl = signal('');
   protected readonly submitting = signal(false);
   protected readonly submitError = signal('');
   protected readonly completion = signal<PaymentCompletion | undefined>(
     undefined,
   );
 
-  protected readonly qrisAmountMatches = computed(() => {
-    const scan = this.scannedPayload();
-    return scan?.amount === undefined || scan.amount === this.order.total;
-  });
   protected readonly cashChange = computed(() =>
     Math.max(0, this.formModel().amountTendered - this.order.total),
   );
@@ -147,58 +128,14 @@ export class OrderPaymentDialog implements OnDestroy {
       return model.offlinePaymentVerified;
     }
 
-    const scan = this.scannedPayload();
-    if (!scan || !this.qrisAmountMatches()) return false;
-    return scan.amount !== undefined || model.staticQrAttested;
+    return model.offlinePaymentVerified;
   });
 
   private readonly requestId = crypto.randomUUID();
   protected readonly confirmationPending = signal(false);
 
   protected resetPaymentAttestations(): void {
-    this.form.staticQrAttested().value.set(false);
     this.form.offlinePaymentVerified().value.set(false);
-  }
-
-  protected async selectQrImage(event: Event): Promise<void> {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
-    if (!file || this.scanState() === 'decoding' || this.submitting()) return;
-
-    this.clearPreview();
-    this.scanError.set('');
-    this.scannedPayload.set(undefined);
-    this.scanState.set('decoding');
-    this.form.staticQrAttested().value.set(false);
-    this.previewUrl.set(URL.createObjectURL(file));
-
-    try {
-      const payload = await decodeQrisImage(file, (key) =>
-        this.i18n.t(`console.payment.${key}`),
-      );
-      const parsed = parseQrisPayload(payload);
-      if (!parsed.success) {
-        throw new Error(this.i18n.t('console.payment.invalidQrisData'));
-      }
-      this.scannedPayload.set(parsed.data);
-      this.scanState.set('valid');
-    } catch (error) {
-      this.scanError.set(
-        error instanceof Error
-          ? error.message
-          : this.i18n.t('console.payment.unableToScan'),
-      );
-      this.scanState.set('invalid');
-    }
-  }
-
-  protected clearQrImage(): void {
-    this.clearPreview();
-    this.scannedPayload.set(undefined);
-    this.scanError.set('');
-    this.scanState.set('idle');
-    this.form.staticQrAttested().value.set(false);
   }
 
   protected async confirmPayment(event: Event): Promise<void> {
@@ -256,13 +193,11 @@ export class OrderPaymentDialog implements OnDestroy {
 
     let request: PaymentRequest;
     if (model.method === 'QRIS') {
-      const scan = this.scannedPayload();
-      if (!scan) return;
+      if (!model.offlinePaymentVerified) return;
       request = {
         ...requestBase,
         method: 'QRIS',
-        qrPayload: scan.rawPayload,
-        staticQrAttested: scan.amount === undefined && model.staticQrAttested,
+        offlinePaymentVerified: true,
       };
     } else {
       request = { ...requestBase, method: model.method };
@@ -506,13 +441,4 @@ export class OrderPaymentDialog implements OnDestroy {
     parent.append(row);
   }
 
-  private clearPreview(): void {
-    const url = this.previewUrl();
-    if (url) URL.revokeObjectURL(url);
-    this.previewUrl.set('');
-  }
-
-  ngOnDestroy(): void {
-    this.clearPreview();
-  }
 }
