@@ -85,6 +85,8 @@
       "addProduct": "Tambahkan {{name}} seharga {{price}} ke pesanan",
       "cart": "Keranjang pesanan",
       "cartItems": "Item-item keranjang",
+      "confirmationItemDetail": "{{quantity}} × {{unitPrice}} per item",
+      "confirmationItemNote": "Catatan: {{note}}",
       "cartLines": {
         "one": "{{count}} baris",
         "other": "{{count}} baris"

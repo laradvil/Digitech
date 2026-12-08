@@ -4,9 +4,9 @@
 
 ### Status
 
-Phases 21 and 22 are complete; no implementation phase is currently active.
-Phases 17–20 are archived, and follow-up implementation history is tracked in
-Phases 21–22.
+Phases 21 and 22 are complete. Phases 23 and 24 are drafts and are not active;
+no implementation phase is currently active. Phases 17–20 are archived, and
+follow-up implementation history is tracked in Phases 21–24.
 
 ### Scope
 
@@ -54,3 +54,5 @@ Archives are not meant to be read, unless specified later in some unfinished pha
 
 - [Phase 21: Administration and Settings Screen Consistency](./18-phase-21.md) — complete
 - [Phase 22: Glass View for the Shell Top Bar](./19-phase-22.md) — complete
+- [Phase 23: Cashier Order Handoff](./20-phase-23.md) — draft, inactive
+- [Phase 24: Business-Day Sessions and Order Carryover](./21-phase-24.md) — draft, inactive

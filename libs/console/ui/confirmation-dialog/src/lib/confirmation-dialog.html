@@ -13,6 +13,73 @@
       {{ data.message }}
     </div>
   }
+  @if (data.review; as review) {
+    <mat-expansion-panel
+      class="rounded-panel border-outline-variant mt-3 border"
+      [expanded]="true"
+    >
+      <mat-expansion-panel-header>
+        <mat-panel-title class="min-w-0 truncate font-semibold">
+          {{ review.heading }}
+        </mat-panel-title>
+        <mat-panel-description class="justify-end!">
+          <span class="text-primary font-mono text-xs font-bold">
+            {{ review.itemCount }}
+          </span>
+        </mat-panel-description>
+      </mat-expansion-panel-header>
+      <div class="gap-panel flex min-w-0 flex-col">
+        <ul
+          class="divide-outline-variant m-0 max-h-56 list-none divide-y overflow-y-auto overscroll-contain p-0"
+        >
+          @for (item of review.items; track $index) {
+            <li class="gap-gap flex min-w-0 justify-between py-3 text-sm">
+              <div class="min-w-0">
+                <p class="text-on-surface m-0 break-words font-semibold">
+                  {{ item.title }}
+                </p>
+                @if (item.detail) {
+                  <p class="text-on-surface-variant mt-1 mb-0 text-xs">
+                    {{ item.detail }}
+                  </p>
+                }
+                @if (item.note) {
+                  <p class="text-on-surface-variant mt-1 mb-0 break-words text-xs">
+                    {{ item.note }}
+                  </p>
+                }
+              </div>
+              @if (item.amount) {
+                <span class="text-on-surface shrink-0 text-right font-mono text-xs font-semibold">
+                  {{ item.amount }}
+                </span>
+              }
+            </li>
+          }
+        </ul>
+        <dl class="gap-gap-sm m-0 flex flex-col border-t border-outline-variant pt-3">
+          @for (row of review.summary; track row.label) {
+            <div class="flex justify-between gap-3 text-sm">
+              <dt
+                class="text-on-surface-variant"
+                [class.text-on-surface]="row.emphasize"
+                [class.font-bold]="row.emphasize"
+              >
+                {{ row.label }}
+              </dt>
+              <dd
+                class="m-0 text-right font-mono"
+                [class.text-primary]="row.emphasize"
+                [class.font-extrabold]="row.emphasize"
+              >
+                {{ row.value }}
+              </dd>
+            </div>
+          }
+        </dl>
+      </div>
+    </mat-expansion-panel>
+  }
   <div
     class="gap-gap-sm mt-4 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end"
   >

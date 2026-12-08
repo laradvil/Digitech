@@ -85,6 +85,8 @@
       "addProduct": "Add {{name}} for {{price}} to the order",
       "cart": "Order cart",
       "cartItems": "Cart items",
+      "confirmationItemDetail": "{{quantity}} × {{unitPrice}} each",
+      "confirmationItemNote": "Note: {{note}}",
       "cartLines": {
         "one": "{{count}} line",
         "other": "{{count}} lines"

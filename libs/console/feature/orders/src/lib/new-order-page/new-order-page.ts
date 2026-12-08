@@ -43,7 +43,12 @@ import type {
   ConfirmDialogData,
 } from '@lib/console-ui-confirmation-dialog';
 import { RepositoryError } from '@lib/shared-data-access';
-import type { Order, Product, ProductCategory } from '@lib/shared-domain';
+import type {
+  CreateOrder,
+  Order,
+  Product,
+  ProductCategory,
+} from '@lib/shared-domain';
 import {
   PageHeader,
   PosCascadeItemDirective,
@@ -358,7 +363,7 @@ export class NewOrderPage {
         maxWidth: '96vw',
         panelClass: 'pos-cyber-dialog',
         backdropClass: 'pos-dialog-backdrop-blur',
-        data: this.savePendingConfirmationData(),
+        data: this.savePendingConfirmationData(result.data),
         viewContainerRef: this.viewContainerRef,
       });
       confirmed = (await firstValueFrom(confirmationRef.afterClosed())) === true;
@@ -462,7 +467,12 @@ export class NewOrderPage {
     };
   }
 
-  private savePendingConfirmationData(): ConfirmDialogData {
+  private savePendingConfirmationData(draft: CreateOrder): ConfirmDialogData {
+    const totals = this.totals();
+    const itemCount = draft.items.reduce(
+      (count, item) => count + item.quantity,
+      0,
+    );
     return {
       title: this.i18n.t('console.orders.savePendingConfirmationTitle'),
       subtitle: this.i18n.t('console.orders.savePendingConfirmationSubtitle'),
@@ -471,6 +481,59 @@ export class NewOrderPage {
       cancelText: this.i18n.t('console.orders.keepDraft'),
       icon: 'save',
       tone: 'info',
+      review: {
+        heading: this.i18n.t('console.orders.cartItems'),
+        itemCount: this.i18n.tPlural(
+          'console.orders.cartItemCount',
+          itemCount,
+          { count: this.i18n.formatNumber(itemCount) ?? itemCount },
+        ),
+        items: draft.items.map((item) => ({
+          title: item.name,
+          detail: this.i18n.t('console.orders.confirmationItemDetail', {
+            quantity: this.i18n.formatNumber(item.quantity) ?? item.quantity,
+            unitPrice:
+              this.i18n.formatCurrency(item.unitPrice) ?? item.unitPrice,
+          }),
+          note: item.note
+            ? this.i18n.t('console.orders.confirmationItemNote', {
+                note: item.note,
+              })
+            : undefined,
+          amount:
+            this.i18n.formatCurrency(item.subtotal) ?? String(item.subtotal),
+        })),
+        summary: [
+          {
+            label: this.i18n.t('console.orders.customerName'),
+            value:
+              draft.customerName || this.i18n.t('console.orders.guest'),
+          },
+          {
+            label: this.i18n.t('console.orders.subtotal'),
+            value:
+              this.i18n.formatCurrency(totals.subtotal) ??
+              String(totals.subtotal),
+          },
+          {
+            label: this.i18n.t('console.orders.discount'),
+            value:
+              this.i18n.formatCurrency(totals.discount) ??
+              String(totals.discount),
+          },
+          {
+            label: this.i18n.t('console.orders.tax'),
+            value:
+              this.i18n.formatCurrency(totals.tax) ?? String(totals.tax),
+          },
+          {
+            label: this.i18n.t('console.orders.total'),
+            value:
+              this.i18n.formatCurrency(totals.total) ?? String(totals.total),
+            emphasize: true,
+          },
+        ],
+      },
     };
   }
 

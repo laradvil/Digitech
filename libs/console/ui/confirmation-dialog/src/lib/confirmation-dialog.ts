@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatExpansionModule } from '@angular/material/expansion';
 import {
   MAT_DIALOG_DATA,
   MatDialogModule,
@@ -19,6 +20,23 @@ export interface ConfirmDialogData {
   icon?: string;
   tone?: 'danger' | 'warning' | 'info';
   telemetryCode?: string;
+  review?: ConfirmationReviewData;
+}
+
+export interface ConfirmationReviewData {
+  heading: string;
+  itemCount: string;
+  items: readonly {
+    title: string;
+    detail?: string;
+    note?: string;
+    amount?: string;
+  }[];
+  summary: readonly {
+    label: string;
+    value: string;
+    emphasize?: boolean;
+  }[];
 }
 
 @Component({
@@ -28,6 +46,7 @@ export interface ConfirmDialogData {
   imports: [
     MatDialogModule,
     MatButtonModule,
+    MatExpansionModule,
     MatIcon,
     DialogShell,
     PosToneDirective,
