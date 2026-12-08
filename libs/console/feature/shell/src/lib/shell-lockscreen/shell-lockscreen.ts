@@ -24,6 +24,7 @@ import {
   AuthRepo,
   LockScreenWidgetRepo,
   RoleAccessService,
+  SessionReturnRouteService,
 } from '@lib/console-data-access';
 import type { LockScreenWidgetData } from '@lib/console-data-access';
 import { Lockscreen, LockscreenConfig } from '@lib/console-ui-lockscreen';
@@ -91,6 +92,7 @@ export class ShellLockscreen {
     WorkspaceTranslationCatalogService,
   );
   private readonly router = inject(Router);
+  private readonly returnRoute = inject(SessionReturnRouteService);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly identifier = signal('');
   protected readonly pin = signal('');
@@ -284,7 +286,7 @@ export class ShellLockscreen {
     if (this.unlocking()) return;
 
     const resumingSession = this.auth.currentUser() !== null;
-    const resumeRoute = this.router.url;
+    const resumeRoute = resumingSession ? this.returnRoute.peek() : null;
     this.unlockError.set(null);
     this.cooldownMessage.set(null);
     this.unlocking.set(true);
@@ -306,6 +308,7 @@ export class ShellLockscreen {
       if (!this.auth.currentUser()) {
         throw new Error('Authentication did not provide an active user.');
       }
+      if (resumingSession) this.returnRoute.take();
 
       const animated = await this.playUnlockAnimation();
       if (animated) {
@@ -313,7 +316,8 @@ export class ShellLockscreen {
         await new Promise<void>((resolve) => setTimeout(resolve, 800));
       }
 
-      const route = resumingSession ? resumeRoute : this.access.landingRoute();
+      const route =
+        resumingSession && resumeRoute ? resumeRoute : this.access.landingRoute();
       await navigateToWorkspace(this.router, route);
       if (!this.destroyRef.destroyed) this.unlockedDone.emit();
     } catch {
@@ -389,14 +393,10 @@ export class ShellLockscreen {
   protected async signOut(): Promise<void> {
     // Only visit the pending-orders route when the New Order route guard needs
     // to confirm whether an unsaved draft should be discarded.
-    if (this.router.url.startsWith('/terminal/orders/new')) {
-      const mayLeave = await this.router.navigateByUrl('/terminal/orders');
-      if (!mayLeave) return;
-    }
     await this.auth.signOut();
     this.unlockError.set(null);
     this.cooldownMessage.set(null);
-    await this.router.navigateByUrl('/lock');
+    await this.router.navigateByUrl('/signin');
   }
 
   protected canUnlock(): boolean {

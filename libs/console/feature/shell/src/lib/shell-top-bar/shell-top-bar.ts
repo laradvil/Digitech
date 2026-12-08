@@ -92,7 +92,7 @@ export class ShellTopBar {
 
   protected async signOut(): Promise<void> {
     await this.auth.signOut();
-    await this.router.navigateByUrl('/lock');
+    await this.router.navigateByUrl('/signin');
   }
 
   protected readonly themeToggler = computed(() => {

@@ -34,6 +34,7 @@ import {
   ProductCategoriesStore,
   ProductStore,
   RoleAccessService,
+  SessionReturnRouteService,
   UserPreferencesRepo,
 } from '@lib/console-data-access';
 import {
@@ -44,8 +45,6 @@ import {
 import { ShellLoader, ShellLoaderService } from '@lib/shared-ui';
 
 import { ScrollRuler } from './scroll-ruler/scroll-ruler';
-import { createShellLockState } from './shell-lock-state';
-import { ShellLockscreen } from './shell-lockscreen/shell-lockscreen';
 import { ShellTopBar } from './shell-top-bar/shell-top-bar';
 import { SmoothScroll } from './smooth-scroll';
 import { workspaceDataScopeTransition } from './workspace-data-scope';
@@ -77,7 +76,6 @@ interface NavItem {
     MatIconModule,
     TranslocoDirective,
     ShellTopBar,
-    ShellLockscreen,
     ScrollRuler,
     SmoothScroll,
     ShellLoader,
@@ -104,18 +102,15 @@ export class Shell {
   readonly breakpoint = inject(BreakpointService);
   readonly loaders = inject(ShellLoaderService);
   private readonly router = inject(Router);
+  private readonly sessionReturnRoute = inject(SessionReturnRouteService);
 
-  readonly lockState = createShellLockState(
-    this.auth.currentUser,
-    this.auth.requiresReauthentication,
-  );
   readonly sidenav = viewChild.required(MatSidenav);
 
   private lastActivityAt = Date.now();
   private preferenceLoadVersion = 0;
   private readonly inactivityTimer = globalThis.setInterval(() => {
     const userId = this.auth.currentUser()?.id;
-    if (!userId || this.lockState.isLocked()) return;
+    if (!userId || this.auth.requiresReauthentication()) return;
     void this.preferences
       .getForCurrentUser()
       .then((preferences) => {
@@ -123,8 +118,10 @@ export class Shell {
         const timeoutMinutes =
           preferences?.general.inactivityTimeoutMinutes ?? 15;
         if (Date.now() - this.lastActivityAt >= timeoutMinutes * 60_000) {
-          this.lockState.lock();
+          this.auth.requireReauthentication();
+          this.sessionReturnRoute.remember(this.router.url);
           this.lastActivityAt = Date.now();
+          void this.router.navigateByUrl('/signin:lock');
         }
       })
       .catch(() => undefined);
@@ -169,7 +166,14 @@ export class Shell {
       this.auth.sessionRevision?.();
       const user = this.auth.currentUser();
       if (!user || user.status !== 'ACTIVE') {
-        void this.router.navigateByUrl('/lock');
+        if (!this.router.url.startsWith('/signin')) {
+          void this.router.navigateByUrl('/signin');
+        }
+        return;
+      }
+      if (this.auth.requiresReauthentication()) {
+        this.sessionReturnRoute.remember(this.router.url);
+        void this.router.navigateByUrl('/signin:lock');
         return;
       }
       const currentUrl = this.router.url;
@@ -318,10 +322,8 @@ export class Shell {
   }
 
   protected lockScreen(): void {
-    this.lockState.lock();
-  }
-
-  protected unlockScreen(): void {
-    this.lockState.unlock();
+    this.sessionReturnRoute.remember(this.router.url);
+    this.auth.requireReauthentication();
+    void this.router.navigateByUrl('/signin:lock');
   }
 }

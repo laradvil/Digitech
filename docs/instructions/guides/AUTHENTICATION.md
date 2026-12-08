@@ -15,13 +15,13 @@ Run the console with the repository's development target:
 pnpm nx serve @app/console
 ```
 
-The first console session starts signed out and opens the lock screen. After a successful sign-in, the mock auth layer remembers the user's ID until sign-out. A reload restores that user into a locked session and requires their PIN before resuming; the stored ID is not proof of authentication.
+The first console session starts signed out at `/signin`. A locked active session uses `/signin:lock`; the shell is not mounted beneath that route. After a successful sign-in, the mock auth layer remembers the user's ID until sign-out. A reload restores that user into a locked session and requires their PIN before resuming; the stored ID is not proof of authentication.
 
 The console's mock database is configured without persistence by default. Users provisioned during a local run may need to be created again after a page reload.
 
 ## Development accounts
 
-Use these seeded accounts for local verification. Enter either the handle or email with the listed PIN on the lock screen.
+Use these seeded accounts for local verification. Enter either the handle or email with the listed PIN on the sign-in screen.
 
 | Workspace | State | Role | Handle | Email | Dev PIN |
 | --- | --- | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ Use these seeded accounts for local verification. Enter either the handle or ema
 
 The pending fixture's activation code expires at the end of 2027-12-31 UTC. It can be consumed once. To repeat activation testing after consuming it, provision a new pending user from the Users page or restore the mock seed.
 
-The development `/lock` page also provides a **Development QA accounts** menu
+The development `/signin` route also provides a **Development QA accounts** menu
 for the active fixtures above. Selecting one fills the normal sign-in fields;
 PIN verification and cooldown rules still apply. The buttons and seeded PINs
 are excluded from production builds.
@@ -56,7 +56,7 @@ Global `ADMIN` users use the seeded default workspace (`ws-default`). Other user
 
 An authorized `ADMIN` or `OWNER` first provisions the account and gives its one-time activation code to the user.
 
-1. On the lock screen, choose **Activate account**.
+1. On the sign-in screen, choose **Activate account**.
 2. Enter the pending user's handle or email.
 3. Enter the activation code received from the administrator.
 4. Enter a new six-digit numeric PIN.
@@ -85,7 +85,7 @@ An authorized `ADMIN` or `OWNER` initiates resets from **Users**. They cannot vi
 5. Copy and deliver the new activation code from the one-time dialog.
 6. The user follows [How to activate a pending account](#how-to-activate-a-pending-account) to enroll a replacement PIN.
 
-This reset flow also applies to an active account whose user has forgotten their PIN. There is no self-service PIN recovery form on the lock screen.
+This reset flow also applies to an active account whose user has forgotten their PIN. There is no self-service PIN recovery form on the sign-in screen.
 
 ## How to reissue or revoke an activation code
 
@@ -95,17 +95,17 @@ To invalidate codes without immediately issuing a replacement, open the user's a
 
 ## How to unlock a locked session
 
-An in-session lock keeps the signed-in user and workspace active. Enter that same user's six-digit PIN and select **Return to register** or press Enter. The lock screen does not offer account switching.
+An in-session lock opens `/signin:lock` and keeps the signed-in user and workspace active. Enter that same user's six-digit PIN and select **Return to register** or press Enter. The sign-in screen does not offer account switching.
 
 Manual locking is available from the shell's lock control. Inactivity locking uses the current user's configured timeout. The inactivity timer does not lock a signed-out console.
 
 ## How to leave a terminal signed out
 
-On an in-session lock screen, select **Sign out `<user>`**. Signing out does not require the user's PIN. This is useful when handing an unattended terminal to another person.
+On `/signin:lock`, select **Sign out `<user>`**. Signing out does not require the user's PIN. This is useful when handing an unattended terminal to another person.
 
 If an unsaved New Order draft is open, the route's discard confirmation runs first. Confirming the discard signs out and clears the current draft; canceling the confirmation keeps the user signed in and the session locked. After sign-out, the next user must sign in with their own identifier and PIN.
 
-The shell account-menu **Sign out** action currently clears the session before the route's discard confirmation. If you choose **Keep draft**, navigation is canceled but the session is already signed out, and the lock screen covers the still-open route. See the [sign-out flowchart](../flowcharts/sign-out.md) for both paths.
+The shell account-menu **Sign out** action currently clears the session before the route's discard confirmation. If you choose **Keep draft**, navigation is canceled but the session is already signed out, and the current terminal route remains open. The single sign-in screen is rendered only at `/signin` or `/signin:lock`. See the [sign-out flowchart](../flowcharts/sign-out.md) for both paths.
 
 ## PIN cooldown and account status
 
@@ -118,9 +118,9 @@ The shell account-menu **Sign out** action currently clears the session before t
 
 | Task | Where to start | Result |
 | --- | --- | --- |
-| Sign in | Public lock screen | PIN-authenticated session in the user's workspace |
-| Activate a new user | Lock screen → **Activate account** | PIN enrollment and active session |
+| Sign in | `/signin` | PIN-authenticated session in the user's workspace |
+| Activate a new user | `/signin` → **Activate account** | PIN enrollment and active session |
 | Create a user | **Users** → **Create User** | Pending account and one-time activation code |
 | Reset a forgotten PIN | **Users** → user actions → **Initiate PIN reset** | Pending account and replacement activation code |
-| Resume a locked session | In-session lock screen | Same user and workspace resumed with PIN |
+| Resume a locked session | `/signin:lock` | Same user and workspace resumed with PIN |
 | Switch users | **Sign out `<user>`**, then sign in | Previous session ends before the next user's session begins |

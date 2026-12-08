@@ -49,6 +49,7 @@ export abstract class AuthRepo {
     input: ActivateAccountInput,
   ): Promise<AuthSessionResult>;
   abstract reauthenticateWithPin(input: UnlockSessionInput): Promise<void>;
+  abstract requireReauthentication(): void;
   abstract enrollPin(pin: PinInput): Promise<void>;
   abstract getPinCooldownState(
     identifier?: AccountIdentifier,

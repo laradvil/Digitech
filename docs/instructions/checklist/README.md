@@ -4,7 +4,7 @@
 
 ### Status
 
-Active [baseline](./archives/01-base.md) with an ordered future roadmap
+Active [baseline](./archives/01-base.md) with Phase 15 in progress.
 
 ### Scope
 
@@ -40,13 +40,8 @@ Archives are not meant to be read, unless specified later in some unfinished pha
 - [Phase 11: Workspace-Owned Data Isolation Remediation](./archives/08-phase-11.md)
 - [Phase 12: Transaction History and Reports](./archives/09-phase-12.md)
 - [Phase 13: Role-Aware Dashboard Analysis](./archives/10-phase-13.md)
+- [Phase 14: Sign-in and Lock Routes](./archives/11-phase-14.md)
 
-## ON-GOING CHECKLIST
+## ONGOING CHECKLIST
 
-**NOTE:**
-Start NEXT DEVELOPMENT from **HERE**.
-Then after all tasks finished, files must be moved into [archives](./archives/),
-and adjust filenames accordingly and move each of these list item above to ARCHIVES,
-So that we keep unfinished phases to be here only.
-
-- [Phase 14: Optional UX, Documentation, and Extended Hardening](./phase-14.md)
+- [Phase 15: Reusable Console Metrics Summary](./phase-15.md)

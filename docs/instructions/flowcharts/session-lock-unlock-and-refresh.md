@@ -5,11 +5,11 @@ Scope: manual or inactivity lock, PIN reauthentication, and remembered identity 
 ```mermaid
 flowchart TD
     A[Active user in workspace] --> B{Lock trigger?}
-    B -- Manual --> C[Show in-session lock screen]
+    B -- Manual --> C[Open `/signin:lock`]
     B -- Personal inactivity timeout --> C
     B -- Browser refresh --> D[Read remembered user ID]
     D --> E{Account active and still authorized?}
-    E -- No --> F[Clear remembered identity and show public sign-in]
+    E -- No --> F[Clear remembered identity and open `/signin`]
     E -- Yes --> G[Restore user and workspace as locked session]
     G --> C
     C --> H[Keep authorized lock-screen widgets visible]
@@ -27,4 +27,4 @@ flowchart TD
     P --> Q[Resume same user, workspace, and route]
 ```
 
-The local-storage value contains only the mock user's ID, not a PIN or credential hash. It restores a locked session and is cleared by sign-out or session invalidation. Guest lock screens hide user/workspace widgets and use guest display defaults.
+The local-storage value contains only the mock user's ID, not a PIN or credential hash. It restores a locked session and is cleared by sign-out or session invalidation. Signed-out `/signin` sessions hide user/workspace widgets and use guest display defaults.

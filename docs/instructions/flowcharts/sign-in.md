@@ -1,10 +1,10 @@
 # PIN sign-in
 
-Scope: public sign-in using a handle or email and a six-digit PIN.
+Scope: `/signin` using a handle or email and a six-digit PIN.
 
 ```mermaid
 flowchart TD
-    A[Open lock screen] --> B[Enter handle or email and 6-digit PIN]
+    A[Open `/signin`] --> B[Enter handle or email and 6-digit PIN]
     B --> C{Input schema valid?}
     C -- No --> D[Show localized field validation]
     D --> B

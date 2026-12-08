@@ -25,4 +25,5 @@ export * from './lib/store';
 export * from './lib/options';
 export * from './lib/pos-access-for.directive';
 export * from './lib/role.guard';
+export * from './lib/session-return-route.service';
 export * from './lib/role-access.service';

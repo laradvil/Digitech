@@ -13,7 +13,7 @@ import {
   OrderStore,
   ProductCategoriesStore,
   ProductStore,
-  guestOnlyGuard,
+  signedOutOnlyGuard,
   provideConsoleData,
   roleGuard,
 } from '@lib/console-data-access';
@@ -105,6 +105,7 @@ describe('roleGuard', () => {
           provide: AuthRepo,
           useValue: {
             currentUser: signal(user),
+            requiresReauthentication: signal(false),
             signIn: async () => undefined,
             signOut: async () => undefined,
           },
@@ -187,7 +188,7 @@ describe('roleGuard', () => {
     expect(runConfiguredGuard('ADMIN', guard)).toBe(true);
     expect(runConfiguredGuard('OWNER', guard)).toBe(true);
     expect(runConfiguredGuard('CASHIER', guard)).not.toBe(true);
-    expect(serializedUrl(runConfiguredGuard(null, guard))).toBe('/lock');
+    expect(serializedUrl(runConfiguredGuard(null, guard))).toBe('/signin');
   });
 
   it('allows admins and owners into management routes', () => {
@@ -196,7 +197,7 @@ describe('roleGuard', () => {
   });
 
   it('sends guest deep links to the public lock screen', () => {
-    expect(serializedUrl(runGuard(null, 'orders.read'))).toBe('/lock');
+    expect(serializedUrl(runGuard(null, 'orders.read'))).toBe('/signin');
   });
 
   it('allows guests on the lock route and sends signed-in users to their workspace', () => {
@@ -212,6 +213,7 @@ describe('roleGuard', () => {
           provide: AuthRepo,
           useValue: {
             currentUser: signal(null),
+            requiresReauthentication: signal(false),
             signIn: async () => undefined,
             signOut: async () => undefined,
           },
@@ -221,7 +223,7 @@ describe('roleGuard', () => {
           useValue: {
             permissionsFor: () => new Set(),
             can: () => false,
-            landingRouteFor: () => '/lock',
+            landingRouteFor: () => '/signin',
           },
         },
       ],
@@ -229,9 +231,9 @@ describe('roleGuard', () => {
 
     expect(
       TestBed.runInInjectionContext(() =>
-        guestOnlyGuard(
-          {} as Parameters<typeof guestOnlyGuard>[0],
-          {} as Parameters<typeof guestOnlyGuard>[1],
+        signedOutOnlyGuard(
+          {} as Parameters<typeof signedOutOnlyGuard>[0],
+          {} as Parameters<typeof signedOutOnlyGuard>[1],
         ),
       ),
     ).toBe(true);
@@ -269,6 +271,7 @@ describe('roleGuard', () => {
           provide: AuthRepo,
           useValue: {
             currentUser: signal(cashierUser),
+            requiresReauthentication: signal(false),
             signIn: async () => undefined,
             signOut: async () => undefined,
           },
@@ -290,9 +293,9 @@ describe('roleGuard', () => {
     });
 
     const result = TestBed.runInInjectionContext(() =>
-      guestOnlyGuard(
-        {} as Parameters<typeof guestOnlyGuard>[0],
-        {} as Parameters<typeof guestOnlyGuard>[1],
+      signedOutOnlyGuard(
+        {} as Parameters<typeof signedOutOnlyGuard>[0],
+        {} as Parameters<typeof signedOutOnlyGuard>[1],
       ),
     );
     expect(serializedUrl(result)).toBe('/terminal/orders');

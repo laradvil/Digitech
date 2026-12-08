@@ -9,8 +9,8 @@ P1 reports, and P2 dashboard work unless explicitly reprioritized.
 - [ ] Verify: Enhance `Settings -> Access` with audit log filtering, JSON/CSV audit export, role cloning, and a pre-save grant-diff preview for destructive permission changes
 - [ ] Verify: Enhance `Users` onboarding with bulk user provisioning/import and QR-code activation-link rendering for cashier handhelds/tablets
 - [ ] Verify: Enhance `Settings -> Translation` with side-by-side `en`/`id` diffing, missing-key coverage checks, and JSON override import/export
-- [ ] Verify: dev/config-gated quick-switch or seeded-PIN helper on `/lock` for local QA ergonomics without weakening non-dev/production authentication
-- [ ] Verify: the existing New Order **Keep draft / Discard draft** confirmation covers sign-out from an abandoned lock screen;
+- [ ] Verify: dev/config-gated quick-switch or seeded-PIN helper on `/signin` for local QA ergonomics without weakening non-dev/production authentication
+- [x] Verify: the existing New Order **Keep draft / Discard draft** confirmation covers sign-out from an abandoned lock screen (Phase 14; local E2E passed).
 - [ ] Consolidate and close any remaining unchecked verification items from Phases 7, 8, and 9B in the shared E2E console suite
 
 **Exit criteria:** documentation reflects shipped behavior, dev-only helpers

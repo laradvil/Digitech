@@ -293,6 +293,12 @@ export class MockAuthRepo extends AuthRepo {
     this.refresh();
   }
 
+  requireReauthentication(): void {
+    if (!this.user()) return;
+    this.reauthenticationRequired.set(true);
+    this.revision.update((value) => value + 1);
+  }
+
   async enrollPin(pin: PinInput): Promise<void> {
     const validatedPin = parseOrThrow(PinInputSchema, pin);
     const active = await this.revalidateSession();

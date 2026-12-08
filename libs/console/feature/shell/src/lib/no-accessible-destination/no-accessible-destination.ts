@@ -23,6 +23,6 @@ export class NoAccessibleDestination {
 
   protected async signOut(): Promise<void> {
     await this.auth.signOut();
-    await this.router.navigateByUrl('/lock');
+    await this.router.navigateByUrl('/signin');
   }
 }

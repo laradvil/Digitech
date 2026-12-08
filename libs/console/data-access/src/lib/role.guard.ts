@@ -12,6 +12,7 @@ import { DEFAULT_WORKSPACE_ID } from '@lib/shared-domain';
 import { AccessEvaluator } from './access-evaluator.service';
 import { RoleAccessService } from './role-access.service';
 import { AuthRepo } from './repos/auth.repo';
+import { SessionReturnRouteService } from './session-return-route.service';
 
 export function roleGuard(permission: ConsolePermissionInput): CanActivateFn {
   return (
@@ -21,10 +22,15 @@ export function roleGuard(permission: ConsolePermissionInput): CanActivateFn {
     const auth = inject(AuthRepo);
     const evaluator = inject(AccessEvaluator);
     const router = inject(Router);
+    const returnRoute = inject(SessionReturnRouteService);
     const user = auth.currentUser();
 
     if (!user || user.status !== 'ACTIVE') {
-      return router.parseUrl('/lock');
+      return router.parseUrl('/signin');
+    }
+    if (auth.requiresReauthentication()) {
+      returnRoute.remember(_state.url);
+      return router.parseUrl('/signin:lock');
     }
 
     const workspaceId =
@@ -38,37 +44,77 @@ export function roleGuard(permission: ConsolePermissionInput): CanActivateFn {
   };
 }
 
-export const anyAccessGuard: CanActivateFn = (): boolean | UrlTree => {
+export const anyAccessGuard: CanActivateFn = (
+  _route,
+  state,
+): boolean | UrlTree => {
   const auth = inject(AuthRepo);
   const access = inject(RoleAccessService);
   const router = inject(Router);
+  const returnRoute = inject(SessionReturnRouteService);
   const user = auth.currentUser();
 
-  if (user?.status === 'ACTIVE' && access.permissions().size > 0) {
+  if (
+    user?.status === 'ACTIVE' &&
+    !auth.requiresReauthentication() &&
+    access.permissions().size > 0
+  ) {
     return true;
   }
 
-  return router.parseUrl('/lock');
+  if (user?.status === 'ACTIVE' && auth.requiresReauthentication()) {
+    returnRoute.remember(state.url);
+  }
+
+  return router.parseUrl(
+    user?.status === 'ACTIVE' && auth.requiresReauthentication()
+      ? '/signin:lock'
+      : '/signin',
+  );
 };
 
-export const guestOnlyGuard: CanActivateFn = (): boolean | UrlTree => {
+export const signedOutOnlyGuard: CanActivateFn = (): boolean | UrlTree => {
   const auth = inject(AuthRepo);
   const evaluator = inject(AccessEvaluator);
   const router = inject(Router);
   const user = auth.currentUser();
 
-  if (!user || user.status !== 'ACTIVE') {
-    return true;
-  }
+  if (!user) return true;
+  if (auth.requiresReauthentication()) return router.parseUrl('/signin:lock');
+  if (user.status !== 'ACTIVE') return router.parseUrl('/signin');
 
   const workspaceId =
     auth.activeWorkspaceId?.() ?? user.workspaceId ?? DEFAULT_WORKSPACE_ID;
   return router.parseUrl(evaluator.landingRouteFor(user, workspaceId));
 };
 
-export const globalAdminGuard: CanActivateFn = (): boolean | UrlTree => {
+export const lockedSessionGuard: CanActivateFn = (): boolean | UrlTree => {
+  const auth = inject(AuthRepo);
+  const evaluator = inject(AccessEvaluator);
+  const router = inject(Router);
+  const user = auth.currentUser();
+  if (!user) return router.parseUrl('/signin');
+  if (user.status !== 'ACTIVE') return router.parseUrl('/signin');
+  if (auth.requiresReauthentication()) return true;
+  const workspaceId =
+    auth.activeWorkspaceId?.() ?? user.workspaceId ?? DEFAULT_WORKSPACE_ID;
+  return router.parseUrl(evaluator.landingRouteFor(user, workspaceId));
+};
+
+export const globalAdminGuard: CanActivateFn = (
+  _route,
+  state,
+): boolean | UrlTree => {
   const auth = inject(AuthRepo);
   const router = inject(Router);
-  if (auth.currentUser()?.role === 'ADMIN') return true;
-  return router.parseUrl(auth.currentUser() ? '/terminal/orders' : '/lock');
+  const returnRoute = inject(SessionReturnRouteService);
+  const user = auth.currentUser();
+  if (!user) return router.parseUrl('/signin');
+  if (user.status !== 'ACTIVE') return router.parseUrl('/signin');
+  if (auth.requiresReauthentication()) {
+    returnRoute.remember(state.url);
+    return router.parseUrl('/signin:lock');
+  }
+  if (user.role === 'ADMIN') return true;
+  return router.parseUrl('/terminal/orders');
 };

@@ -12,17 +12,13 @@
   [message]="loaders.topLineMessage()"
 />
 
-@let isLocked = lockState.isLocked;
-
 <pos-console-feature-shell-top-bar
-  [attr.inert]="isLocked() ? '' : null"
   (drawerToggle)="sidenav().toggle()"
   (lockScreen)="lockScreen()"
 />
 
 <div
   *transloco="let t; scope: 'shell'"
-  [attr.inert]="isLocked() ? '' : null"
   class="fixed inset-x-0 top-(--topbar-h) bottom-0"
 >
   <mat-sidenav-container class="h-full">
@@ -64,13 +60,3 @@
 
   <pos-console-feature-shell-scroll-ruler />
 </div>
-
-@if (isLocked()) {
-  <div>
-    @defer (when isLocked()) {
-      <pos-console-feature-shell-lockscreen (unlockedDone)="unlockScreen()" />
-    } @placeholder {
-      <div class="bg-surface-container fixed inset-0 z-100"></div>
-    }
-  </div>
-}

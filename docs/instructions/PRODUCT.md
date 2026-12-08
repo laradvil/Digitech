@@ -53,7 +53,9 @@ terminal route group:
 
 | Route                          | Purpose                                                                                  | Main implementation                       |
 | ------------------------------ | ---------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `/lock`                        | PIN sign-in, activation, and in-session unlock                                            | `libs/console/feature/shell`              |
+| `/signin`                      | Signed-out PIN sign-in and account activation                                            | `libs/console/feature/shell`              |
+| `/signin:lock`                 | Same-user PIN reauthentication for a locked session                                      | `libs/console/feature/shell`              |
+| `/lock`                        | Redirects according to signed-out, locked, or unlocked session state                     | `apps/console/src/app/app.routes.ts`      |
 | `/terminal`                    | Authenticated POS console shell                                                          | `apps/console/src/app/terminal.routes.ts` |
 | `/terminal/orders`             | Workspace-scoped order queue, filters, status changes, and details                        | `libs/console/feature/orders`             |
 | `/terminal/orders/new`         | Routed cashier workflow for creating a pending order                                      | `libs/console/feature/orders`             |
@@ -101,8 +103,8 @@ The terminal shell owns console providers and state. It provides the mock data l
 - `ProductStore`.
 
 Mock data is configured with 250 ms latency and starts signed out
-(`initialUserId: null`); local users authenticate through `/lock`.
-The development build exposes seeded QA sign-in shortcuts on `/lock`; the
+(`initialUserId: null`); local users authenticate through `/signin`.
+The development build exposes seeded QA sign-in shortcuts on `/signin`; the
 production build replaces that configuration with a disabled, empty list.
 
 ## Feature Architecture
@@ -227,7 +229,7 @@ Settings is organized into five categories:
 
 General, UI/UX, and Widgets preferences are stored per user. The active
 workspace scopes role/access data, widget eligibility, and translation
-overrides. When signed out, `/lock` uses fixed guest/device defaults and hides
+overrides. When signed out, `/signin` uses fixed guest/device defaults and hides
 user/workspace widgets.
 
 ### Identity, Workspaces, and Authorization

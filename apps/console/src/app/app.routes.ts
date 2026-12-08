@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { guestOnlyGuard } from '@lib/console-data-access';
+import { lockedSessionGuard, signedOutOnlyGuard } from '@lib/console-data-access';
 
 const fallbackRoute = 'terminal';
 
@@ -8,12 +8,20 @@ export const routes: Routes = [
     path: '',
     children: [
       {
-        path: 'lock',
-        title: 'Locked session',
-        canActivate: [guestOnlyGuard],
+        path: 'signin',
+        title: 'Sign in',
+        canActivate: [signedOutOnlyGuard],
         loadComponent: async () =>
           (await import('@lib/console-feature-shell')).ShellLockscreen,
       },
+      {
+        path: 'signin:lock',
+        title: 'Locked session',
+        canActivate: [lockedSessionGuard],
+        loadComponent: async () =>
+          (await import('@lib/console-feature-shell')).ShellLockscreen,
+      },
+      { path: 'lock', pathMatch: 'full', redirectTo: 'signin' },
       {
         path: 'terminal',
         title: 'Terminal',
