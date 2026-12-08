@@ -60,17 +60,41 @@
           {{ i18n.t('console.reports.dateRange') }}
         </div>
         <div class="flex flex-col gap-1 px-2 py-2">
-          <button mat-menu-item (click)="setRange('today')" [class.active-menu-option]="range() === 'today'">
+          <button
+            mat-menu-item
+            (click)="setRange('today')"
+            [attr.aria-pressed]="range() === 'today'"
+            [class.bg-surface-container-high]="range() === 'today'"
+            [class.text-primary]="range() === 'today'"
+          >
             <mat-icon>today</mat-icon><span class="font-mono">{{ i18n.t('console.reports.today') }}</span>
           </button>
           @if (canChooseRange()) {
-            <button mat-menu-item (click)="setRange('week')" [class.active-menu-option]="range() === 'week'">
+            <button
+              mat-menu-item
+              (click)="setRange('week')"
+              [attr.aria-pressed]="range() === 'week'"
+              [class.bg-surface-container-high]="range() === 'week'"
+              [class.text-primary]="range() === 'week'"
+            >
               <mat-icon>date_range</mat-icon><span class="font-mono">{{ i18n.t('console.reports.week') }}</span>
             </button>
-            <button mat-menu-item (click)="setRange('month')" [class.active-menu-option]="range() === 'month'">
+            <button
+              mat-menu-item
+              (click)="setRange('month')"
+              [attr.aria-pressed]="range() === 'month'"
+              [class.bg-surface-container-high]="range() === 'month'"
+              [class.text-primary]="range() === 'month'"
+            >
               <mat-icon>calendar_view_month</mat-icon><span class="font-mono">{{ i18n.t('console.reports.month') }}</span>
             </button>
-            <button mat-menu-item (click)="setRange('year')" [class.active-menu-option]="range() === 'year'">
+            <button
+              mat-menu-item
+              (click)="setRange('year')"
+              [attr.aria-pressed]="range() === 'year'"
+              [class.bg-surface-container-high]="range() === 'year'"
+              [class.text-primary]="range() === 'year'"
+            >
               <mat-icon>history</mat-icon><span class="font-mono">{{ i18n.t('console.reports.lastYear') }}</span>
             </button>
           }
@@ -80,7 +104,13 @@
             {{ i18n.t('console.reports.specificDate') }}
           </div>
           <div class="p-1">
-            <button mat-menu-item (click)="datePicker.open()" [class.active-menu-option]="range() === 'selected'">
+            <button
+              mat-menu-item
+              (click)="datePicker.open()"
+              [attr.aria-pressed]="range() === 'selected'"
+              [class.bg-surface-container-high]="range() === 'selected'"
+              [class.text-primary]="range() === 'selected'"
+            >
               <mat-icon>edit_calendar</mat-icon><span class="font-mono text-nowrap">{{ i18n.t('console.reports.chooseDate') }}</span>
             </button>
           </div>
