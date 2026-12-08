@@ -6,6 +6,10 @@ Workspaces, and Settings, including their nested administration views.
 
 ## Candidate Tasks
 
+- [ ] Reuse the shared `MetricSummary` in Users for localized account-status
+  counts, retaining the workspace-scoped totals and semantic status tones.
+- [ ] Replace the Users status filter toggle group with the shared `SimpleTabs`
+  component, preserving all four status values and localized labels.
 - [ ] Animate and visually polish the Image Gallery page: add deliberate
   feedback for gallery item entry/selection, inspector changes, and upload-queue
   updates where useful; build on its existing transitions and upload pulse,

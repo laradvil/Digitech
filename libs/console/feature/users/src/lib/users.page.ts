@@ -7,13 +7,16 @@ import {
   ViewContainerRef,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltip } from '@angular/material/tooltip';
 import { provideTranslocoScope } from '@jsverse/transloco';
-import { LocalizationService, NotificationService } from '@lib/console-core';
+import {
+  BreakpointService,
+  LocalizationService,
+  NotificationService,
+} from '@lib/console-core';
 import {
   AccessAuditRepo,
   AccessControlRepo,
@@ -26,7 +29,12 @@ import {
   ConfirmationDialog,
   type ConfirmDialogData,
 } from '@lib/console-ui-confirmation-dialog';
+import {
+  MetricSummary,
+  type MetricSummaryItem,
+} from '@lib/console-ui-metric-summary';
 import { SimpleSearch } from '@lib/console-ui-simple-search';
+import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
 import {
   type AccessAuditEvent,
   type AccessPermission,
@@ -42,7 +50,6 @@ import {
   PageHeader,
   PosCyberSurfaceDirective,
   PosTone,
-  PosToneDirective,
   StatusBadge,
 } from '@lib/shared-ui';
 import { firstValueFrom } from 'rxjs';
@@ -66,24 +73,24 @@ type StatusFilter = 'ALL' | UserStatus;
 @Component({
   selector: 'pos-console-feature-users',
   templateUrl: './users.page.html',
-  styleUrl: './users.page.css',
   providers: [provideTranslocoScope('users')],
   imports: [
     EmptyState,
     LoadingState,
     MatButtonModule,
-    MatButtonToggleModule,
     MatIcon,
     MatMenuModule,
     MatTooltip,
+    MetricSummary,
     PageHeader,
     PosCyberSurfaceDirective,
-    PosToneDirective,
     SimpleSearch,
+    SimpleTabs,
     StatusBadge,
   ],
 })
 export class UsersPage implements OnInit {
+  protected readonly breakpoint = inject(BreakpointService);
   private readonly auth = inject(AuthRepo);
   private readonly access = inject(RoleAccessService);
   private readonly usersRepo = inject(UserManagementRepo);
@@ -111,6 +118,24 @@ export class UsersPage implements OnInit {
 
   protected readonly searchQuery = signal('');
   protected readonly statusFilter = signal<StatusFilter>('ALL');
+  protected readonly statusOptions = computed<TabOptions<StatusFilter>>(() => [
+    { label: this.i18n.t('users.all'), value: 'ALL', icon: 'list' },
+    {
+      label: this.i18n.t('users.active'),
+      value: 'ACTIVE',
+      icon: 'person_check',
+    },
+    {
+      label: this.i18n.t('users.pending'),
+      value: 'PENDING_ACTIVATION',
+      icon: 'pending_actions',
+    },
+    {
+      label: this.i18n.t('users.suspended'),
+      value: 'SUSPENDED',
+      icon: 'block',
+    },
+  ]);
 
   protected readonly activeWorkspaceId = computed(
     () => this.auth.activeWorkspaceId() ?? DEFAULT_WORKSPACE_ID,
@@ -129,6 +154,41 @@ export class UsersPage implements OnInit {
       suspended: all.filter((u) => u.status === 'SUSPENDED').length,
     };
   });
+
+  protected readonly summaryMetrics = computed<readonly MetricSummaryItem[]>(
+    () => {
+      const stats = this.summary();
+      const formatCount = (count: number): string =>
+        this.i18n.formatNumber(count) ?? String(count);
+
+      return [
+        {
+          label: this.i18n.t('users.workspaceUsers'),
+          value: formatCount(stats.total),
+          icon: 'group',
+          tone: 'kaya',
+        },
+        {
+          label: this.i18n.t('users.active'),
+          value: formatCount(stats.active),
+          icon: 'person_check',
+          tone: 'yasha',
+        },
+        {
+          label: this.i18n.t('users.pendingActivation'),
+          value: formatCount(stats.pending),
+          icon: 'pending_actions',
+          tone: 'radiance',
+        },
+        {
+          label: this.i18n.t('users.suspended'),
+          value: formatCount(stats.suspended),
+          icon: 'block',
+          tone: 'dagon',
+        },
+      ];
+    },
+  );
 
   protected readonly filteredUsers = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();

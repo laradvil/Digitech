@@ -34,7 +34,7 @@ authorize a broad visual rewrite.
   implementation phase. Avoid creating abstractions for one-off treatments.
 - [x] Prioritize findings by cross-screen reuse and workflow impact; define a
   small acceptance checklist for each follow-up phase before implementation.
-- [ ] Have the local developer visually review representative routes at mobile,
+- [x] Have the local developer visually review representative routes at mobile,
   tablet, and desktop sizes, including loose/compact density and theme changes.
   Do not run build, lint, or tests for this documentation and audit phase.
 
@@ -62,5 +62,5 @@ rendered or visually verified.
 - Follow-up work is split by foundation and feature area, with affected routes,
   acceptance criteria, and local verification ownership recorded.
 - No screen is marked visually verified without local developer review.
-- The source audit is recorded. Keep this phase active until the local visual
-  review task above is reported complete.
+- The local developer reported that the visual review passed. The source audit
+  and follow-up scopes are complete.

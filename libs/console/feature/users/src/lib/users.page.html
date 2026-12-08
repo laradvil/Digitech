@@ -1,4 +1,4 @@
-<div class="users-page gap-section flex flex-col">
+<div class="flex flex-col gap-section">
   <pos-page-header
     [title]="i18n.t('users.title')"
     [subtitle]="i18n.t('users.subtitle')"
@@ -28,29 +28,12 @@
     </div>
   </pos-page-header>
 
-  @let stats = summary();
-  <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-    <div posCyberSurface="card" class="flex flex-col gap-1 p-4">
-      <span class="type-label text-on-surface-variant">{{ i18n.t('users.workspaceUsers') }}</span>
-      <span class="type-title font-mono">{{ stats.total }}</span>
-    </div>
-    <div posCyberSurface="card" class="flex flex-col gap-1 p-4">
-      <span class="type-label text-on-surface-variant">{{ i18n.t('users.active') }}</span>
-      <span class="type-title font-mono" posTone="yasha">{{ stats.active }}</span>
-    </div>
-    <div posCyberSurface="card" class="flex flex-col gap-1 p-4">
-      <span class="type-label text-on-surface-variant">{{ i18n.t('users.pendingActivation') }}</span>
-      <span class="type-title font-mono" posTone="radiance">
-        {{ stats.pending }}
-      </span>
-    </div>
-    <div posCyberSurface="card" class="flex flex-col gap-1 p-4">
-      <span class="type-label text-on-surface-variant">{{ i18n.t('users.suspended') }}</span>
-      <span class="type-title font-mono" posTone="dagon">
-        {{ stats.suspended }}
-      </span>
-    </div>
-  </section>
+  <pos-console-ui-metric-summary
+    [title]="i18n.t('users.summary')"
+    [periodLabel]="i18n.t('users.directoryScope')"
+    [metrics]="summaryMetrics()"
+    [columns]="4"
+  />
 
   <section posCyberSurface="card" class="flex flex-col gap-4 p-4">
     <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -60,17 +43,14 @@
         [placeholder]="i18n.t('users.searchPlaceholder')"
       />
 
-      <mat-button-toggle-group
-        class="responsive-status-filter"
-        [attr.aria-label]="i18n.t('users.filterUsersLabel')"
-        [value]="statusFilter()"
-        (change)="statusFilter.set($event.value)"
-      >
-        <mat-button-toggle value="ALL">{{ i18n.t('users.all') }}</mat-button-toggle>
-        <mat-button-toggle value="ACTIVE">{{ i18n.t('users.active') }}</mat-button-toggle>
-        <mat-button-toggle value="PENDING_ACTIVATION">{{ i18n.t('users.pending') }}</mat-button-toggle>
-        <mat-button-toggle value="SUSPENDED">{{ i18n.t('users.suspended') }}</mat-button-toggle>
-      </mat-button-toggle-group>
+      <pos-console-ui-simple-tabs
+        [ariaLabel]="i18n.t('users.filterUsersLabel')"
+        size="medium"
+        [options]="statusOptions()"
+        [active]="statusFilter()"
+        [iconOnly]="!breakpoint.md()"
+        (activeChange)="statusFilter.set($event)"
+      />
     </div>
 
     @if (loading()) {

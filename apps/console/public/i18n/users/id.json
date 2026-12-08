@@ -4,6 +4,8 @@
   "tag": "AKSES",
   "refresh": "Muat ulang",
   "createUser": "Buat pengguna",
+  "summary": "Ringkasan Akun",
+  "directoryScope": "Direktori Workspace",
   "workspaceUsers": "Pengguna workspace",
   "active": "Aktif",
   "pendingActivation": "Menunggu aktivasi",

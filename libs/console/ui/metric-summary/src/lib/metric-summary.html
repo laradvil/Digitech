@@ -23,7 +23,7 @@
           [style.box-shadow]="'var(--pos-cyber-card-shadow), var(--pos-tone-glow)'"
           class="relative overflow-hidden border!"
         >
-          <mat-card-content class="min-h-32 p-2!">
+          <mat-card-content class="p-2!">
             <div class="gap-gap flex min-w-0 items-center justify-between">
               <span class="text-on-surface-variant">
                 {{ metric.label }}
@@ -38,7 +38,7 @@
               </span>
             </div>
             <p
-              class="text-on-surface font-mono text-3xl leading-normal font-bold break-words"
+              class="text-on-surface wrap-break-words font-mono text-3xl leading-normal font-bold"
             >
               {{ metric.value }}
             </p>

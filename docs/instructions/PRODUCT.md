@@ -364,7 +364,7 @@ and grant administration is managed from Settings → Access.
 
 `libs/console/ui` provides console-specific form and dialog primitives used by active features:
 
-- `MetricSummary` for the shared Dashboard and Reports metric-card summary;
+- `MetricSummary` for Dashboard, Reports, and Users metric summaries;
 - confirmation and dialog shells;
 - simple tabs, search, and filter pills;
 - product and category form controls;

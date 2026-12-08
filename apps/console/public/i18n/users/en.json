@@ -4,6 +4,8 @@
   "tag": "ACCESS",
   "refresh": "Refresh",
   "createUser": "Create User",
+  "summary": "Account Summary",
+  "directoryScope": "Workspace Directory",
   "workspaceUsers": "Workspace Users",
   "active": "Active",
   "pendingActivation": "Pending Activation",
