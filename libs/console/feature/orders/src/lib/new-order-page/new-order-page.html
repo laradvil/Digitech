@@ -6,10 +6,14 @@
     tagTone="kaya"
     icon="add_shopping_cart"
   >
-    <div posPageActions class="flex flex-wrap items-center justify-end gap-2">
+    <div
+      posPageActions
+      class="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center"
+    >
       <button
         type="button"
         matButton="text"
+        class="w-full sm:w-auto"
         [disabled]="submitting() || confirmationPending()"
         (click)="returnToOrders()"
       >
@@ -18,6 +22,7 @@
       <button
         type="button"
         matButton="filled"
+        class="w-full sm:w-auto"
         [disabled]="!savedOrder() && !canSave()"
         (click)="saveAsPending()"
       >

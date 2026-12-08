@@ -8,7 +8,7 @@
     tagTone="kaya"
     icon="inventory_2"
   >
-    <div posPageActions class="gap-gap-sm flex items-center">
+    <div posPageActions class="gap-gap-sm flex w-full items-center">
       <pos-console-ui-simple-tabs
         [ariaLabel]="i18n.t('console.products.viewMode')"
         size="medium"
@@ -17,47 +17,39 @@
         [active]="viewLayout()"
         (activeChange)="toggleLayout()"
       />
-
-      @if (bp.sm()) {
-        <button
-          type="button"
-          matButton="filled"
-          [matTooltip]="i18n.t('console.products.addNew')"
-          (click)="openProductForm()"
-        >
-          <mat-icon>add</mat-icon>
-          <span class="text-nowrap">{{ i18n.t('console.products.add') }}</span>
-        </button>
-      } @else {
-        <button
-          matMiniFab
-          type="button"
-          [attr.aria-label]="i18n.t('console.products.addNew')"
-          (click)="openProductForm()"
-        >
-          <mat-icon>add</mat-icon>
-        </button>
-      }
+      <button
+        type="button"
+        matButton="filled"
+        [matTooltip]="i18n.t('console.products.addNew')"
+        (click)="openProductForm()"
+        class="ml-auto!"
+      >
+        <mat-icon>add</mat-icon>
+        <span class="text-nowrap">{{ i18n.t('console.products.add') }}</span>
+      </button>
     </div>
   </pos-page-header>
 
   <section posCyberSurface="panel" class="gap-gap flex flex-col">
-    <pos-console-ui-simple-search
-      iconName="search"
-      [placeholder]="i18n.t('console.products.searchPlaceholder')"
-      (clear)="store.patchQuery({ search: '' })"
-      (searchQueryChange)="store.patchQuery({ search: $event })"
-      [searchQuery]="q.search"
-    />
+    <div class="gap-gap flex flex-col lg:flex-row lg:items-center">
+      <pos-console-ui-simple-search
+        iconName="search"
+        class="w-full lg:flex-1"
+        [placeholder]="i18n.t('console.products.searchPlaceholder')"
+        (clear)="store.patchQuery({ search: '' })"
+        (searchQueryChange)="store.patchQuery({ search: $event })"
+        [searchQuery]="q.search"
+      />
 
-    <pos-console-ui-filter-pill
-      class="w-full"
-      [inputLabel]="i18n.t('console.products.visibility')"
-      [active]="q.visibility"
-      (activeChange)="store.patchQuery({ visibility: $any($event) })"
-      [displayStyle]="bp.md() ? 'capsule' : 'dropdown'"
-      [options]="visibilityOptions()"
-    />
+      <pos-console-ui-filter-pill
+        class="w-full lg:w-auto lg:flex-none"
+        [inputLabel]="i18n.t('console.products.visibility')"
+        [active]="q.visibility"
+        (activeChange)="store.patchQuery({ visibility: $any($event) })"
+        [displayStyle]="bp.md() ? 'capsule' : 'dropdown'"
+        [options]="visibilityOptions()"
+      />
+    </div>
 
     <div class="gap-gap-sm flex w-full items-center">
       <div class="hidden md:block">

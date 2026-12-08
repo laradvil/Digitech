@@ -4,9 +4,9 @@
 
 ### Status
 
-Active [Phase 18: Shared Console Frame and UI Foundations](./15-phase-18.md).
-Phase 17's source and visual audit is archived; implementation work is split
-into Phases 18–21.
+Active [Phase 19: Commerce Screen Consistency](./16-phase-19.md).
+Phases 17 and 18 are archived; remaining implementation work is split into
+Phases 19–21.
 
 ### Scope
 
@@ -46,10 +46,10 @@ Archives are not meant to be read, unless specified later in some unfinished pha
 - [Phase 15: Reusable Console Metrics Summary](./archives/12-phase-15.md)
 - [Phase 16: Persist Unlocked Sessions and Reset Lock Timeout on Reload](./archives/13-phase-16.md)
 - [Phase 17: Console Layout and Design-System Consistency Audit](./archives/14-phase-17.md)
+- [Phase 18: Shared Console Frame and UI Foundations](./archives/15-phase-18.md)
 
 ## ONGOING CHECKLIST
 
-- [Phase 18: Shared Console Frame and UI Foundations](./15-phase-18.md)
-- Planned: [Phase 19: Commerce Screens](./16-phase-19.md)
+- [Phase 19: Commerce Screen Consistency](./16-phase-19.md)
 - Planned: [Phase 20: Dashboard and Reports](./17-phase-20.md)
 - Planned: [Phase 21: Administration and Settings Screens](./18-phase-21.md)

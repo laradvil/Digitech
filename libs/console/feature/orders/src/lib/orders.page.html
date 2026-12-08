@@ -31,7 +31,6 @@
           [title]="i18n.t('console.orders.refresh')"
           [attr.aria-label]="i18n.t('console.orders.refresh')"
           [disabled]="queueLoading()"
-          class="bg-primary! text-on-primary!"
           (click)="refreshOrders()"
         >
           <mat-icon>sync</mat-icon>
@@ -52,19 +51,32 @@
         </button>
       }
 
-      <button
-        *posAccessFor="'orders:write'"
-        type="button"
-        matButton="filled"
-        [attr.aria-label]="i18n.t('console.orders.newOrder')"
-        class="ml-auto md:ml-0"
-        (click)="openNewOrder()"
-      >
-        <mat-icon>add</mat-icon>
-        <span class="font-mono text-nowrap">
-          {{ i18n.t('console.orders.newOrder') }}
-        </span>
-      </button>
+      @if (bp.sm()) {
+        <button
+          *posAccessFor="'orders:write'"
+          type="button"
+          matButton="filled"
+          [attr.aria-label]="i18n.t('console.orders.newOrder')"
+          class="ml-auto md:ml-0"
+          (click)="openNewOrder()"
+        >
+          <mat-icon>add</mat-icon>
+          <span class="font-mono text-nowrap">
+            {{ i18n.t('console.orders.newOrder') }}
+          </span>
+        </button>
+      } @else {
+        <button
+          *posAccessFor="'orders:write'"
+          type="button"
+          matMiniFab
+          class="ml-auto"
+          [attr.aria-label]="i18n.t('console.orders.newOrder')"
+          (click)="openNewOrder()"
+        >
+          <mat-icon>add</mat-icon>
+        </button>
+      }
     </div>
   </pos-page-header>
 
