@@ -218,3 +218,7 @@
     transition: none;
   }
 }
+
+:host(.pos-ruler--fixed) {
+  position: fixed;
+}

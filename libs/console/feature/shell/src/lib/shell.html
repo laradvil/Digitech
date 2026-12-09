@@ -58,5 +58,9 @@
     </mat-sidenav-content>
   </mat-sidenav-container>
 
-  <pos-console-feature-shell-scroll-ruler />
+  <pos-shared-ui-scroll-ruler
+    [controller]="scrollRulerController"
+    [label]="t('scrollRuler')"
+    controlsId="pos-shell-content"
+  />
 </div>

@@ -21,3 +21,11 @@ body {
   background-color: var(--pos-landing-canvas);
   color: #ffffff;
 }
+
+html {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}

@@ -46,10 +46,11 @@ import {
   type UserPreferences,
 } from '@lib/shared-domain';
 import { ShellLoader, ShellLoaderService } from '@lib/shared-ui-common';
+import { ScrollRuler, type ScrollRulerController } from '@lib/shared-ui-scroll-ruler';
 
-import { ScrollRuler } from './scroll-ruler/scroll-ruler';
 import { ShellTopBar } from './shell-top-bar/shell-top-bar';
 import { SmoothScroll } from './smooth-scroll';
+import { ScrollViewport } from './scroll-viewport';
 import { workspaceDataScopeTransition } from './workspace-data-scope';
 import { WorkspaceTranslationCatalogService } from './workspace-translation-catalog.service';
 
@@ -115,6 +116,16 @@ export class Shell {
   readonly breakpoint = inject(BreakpointService);
   readonly loaders = inject(ShellLoaderService);
   private readonly router = inject(Router);
+  private readonly scrollViewport = inject(ScrollViewport);
+  readonly scrollRulerController: ScrollRulerController = {
+    element: () => this.scrollViewport.element(),
+    scrollTo: (top, immediate) =>
+      this.scrollViewport.scrollTo(
+        top,
+        immediate ? { immediate: true } : { duration: 0.8 },
+      ),
+    scrollBy: (delta) => this.scrollViewport.scrollBy(delta),
+  };
   private readonly sessionReturnRoute = inject(SessionReturnRouteService);
   private readonly document = inject(DOCUMENT);
   private readonly zone = inject(NgZone);
