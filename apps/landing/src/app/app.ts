@@ -2,7 +2,6 @@ import { DOCUMENT } from '@angular/common';
 import { afterNextRender, Component, inject } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { LandingContentStore } from '@lib/landing-domain';
-import { ScrollRuler } from '@lib/shared-ui-scroll-ruler';
 import {
   LandingBuddyCursors,
   LandingFooter,
@@ -10,6 +9,7 @@ import {
   LandingPillNavbar,
   LandingSmoothScrollService,
 } from '@lib/landing-ui/shell';
+import { ScrollRuler } from '@lib/shared-ui-scroll-ruler';
 
 @Component({
   selector: 'pos-root',
@@ -44,13 +44,15 @@ import {
       <router-outlet />
     </main>
     <pos-shared-ui-scroll-ruler
-      [fixed]="true"
       controlsId="main-content"
-      [label]="
-        store.locale() === 'id' ? 'Posisi gulir halaman' : 'Page scroll position'
-      "
-      width="3.5rem"
       padding="1.5rem"
+      width="3.5rem"
+      [fixed]="true"
+      [label]="
+        store.locale() === 'id'
+          ? 'Posisi gulir halaman'
+          : 'Page scroll position'
+      "
     />
     <pos-landing-footer
       [footer]="store.footer()"

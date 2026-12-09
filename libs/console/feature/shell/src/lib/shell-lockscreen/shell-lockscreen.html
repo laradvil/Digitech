@@ -5,7 +5,9 @@
   >
     @if (auth.currentUser(); as user) {
       <p class="text-on-surface text-sm">
-        {{ t('shell.auth.unlockAs', { name: user.displayName || user.handle }) }}
+        {{
+          t('shell.auth.unlockAs', { name: user.displayName || user.handle })
+        }}
       </p>
       <mat-form-field
         appearance="outline"
@@ -34,7 +36,9 @@
         [disabled]="unlocking()"
         (click)="signOut()"
       >
-        {{ t('shell.auth.signOutAs', { name: user.displayName || user.handle }) }}
+        {{
+          t('shell.auth.signOutAs', { name: user.displayName || user.handle })
+        }}
       </button>
     } @else {
       @if (authMode() === 'sign-in') {
@@ -146,7 +150,9 @@
             maxlength="64"
             [value]="activationCode()"
             [disabled]="unlocking()"
-            (input)="activationCode.set($any($event.target).value); clearError()"
+            (input)="
+              activationCode.set($any($event.target).value); clearError()
+            "
           />
           @if (hasActivationCodeError()) {
             <mat-error>{{ t('shell.auth.activationCodeError') }}</mat-error>
@@ -191,27 +197,31 @@
     }
   </section>
 
-  <pos-console-ui-lockscreen
-    [config]="lockscreenConfig()"
-    [busy]="unlocking()"
-    [fading]="unlockFading()"
-    [widgetsFading]="unlockWidgetsFading()"
-    [canUnlock]="canUnlock()"
-    (unlockRequested)="unlockScreen()"
-  >
-    @if (auth.currentUser() ? lockscreenPrefs.showGrid() : true) {
-      <pos-shared-ui-cyber-grid-bg
-        lockscreen-background-layer
-        [config]="gridConfig()"
-      />
-    }
-    @if (auth.currentUser() ? lockscreenPrefs.showGlobe() : true) {
-      <pos-shared-ui-cyber-globe
-        lockscreen-background
-        [config]="globeConfig()"
-        [active]="true"
-        (unlockWidgetsFadeStarted)="beginUnlockWidgetsFade()"
-      />
-    }
-  </pos-console-ui-lockscreen>
+  @defer (on idle) {
+    <pos-console-ui-lockscreen
+      [config]="lockscreenConfig()"
+      [busy]="unlocking()"
+      [fading]="unlockFading()"
+      [widgetsFading]="unlockWidgetsFading()"
+      [canUnlock]="canUnlock()"
+      (unlockRequested)="unlockScreen()"
+    >
+      @if (auth.currentUser() ? lockscreenPrefs.showGrid() : true) {
+        <pos-shared-ui-cyber-grid-bg
+          lockscreen-background-layer
+          [config]="gridConfig()"
+        />
+      }
+      @if (auth.currentUser() ? lockscreenPrefs.showGlobe() : true) {
+        <pos-shared-ui-cyber-globe
+          lockscreen-background
+          [config]="globeConfig()"
+          [active]="true"
+          (unlockWidgetsFadeStarted)="beginUnlockWidgetsFade()"
+        />
+      }
+    </pos-console-ui-lockscreen>
+  } @placeholder (minimum 180ms) {
+    <p>Proccessing lockscreen</p>
+  }
 </ng-container>

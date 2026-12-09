@@ -1,22 +1,26 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "target": "esnext",
+    "module": "preserve",
     "strict": true,
-    "noImplicitOverride": true,
-    "noPropertyAccessFromIndexSignature": true,
-    "noImplicitReturns": true,
-    "noFallthroughCasesInSwitch": true,
     "isolatedModules": true,
-    "target": "es2022",
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
     "emitDecoratorMetadata": false,
-    "module": "preserve"
+    "noFallthroughCasesInSwitch": true,
+    "noPropertyAccessFromIndexSignature": true,
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,
-    "strictInjectionParameters": true,
     "strictInputAccessModifiers": true,
+    "strictInjectionParameters": true,
     "strictTemplates": true
   },
   "files": [],
-  "include": []
+  "references": [
+    {
+      "path": "./tsconfig.app.json"
+    }
+  ]
 }

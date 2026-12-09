@@ -1,0 +1,123 @@
+<div class="pos-ruler__frost" aria-hidden="true"></div>
+
+<div #scale class="pos-ruler__scale">
+  @for (tick of ticks(); track tick.pct) {
+    <span
+      class="pos-ruler__tick"
+      [class.pos-ruler__tick--major]="tick.major"
+      [class.pos-ruler__tick--mid]="tick.mid"
+      [style.top.%]="tick.pct"
+      aria-hidden="true"
+    >
+      @if (tick.showLabel) {
+        <span class="pos-ruler__label">{{ tick.label }}</span>
+      }
+    </span>
+  }
+
+  @if (config().chapters.enabled) {
+    @for (ch of chapters(); track ch.id) {
+      <button
+        type="button"
+        class="pos-ruler__chapter"
+        [class.pos-ruler__chapter--notch]="config().chapters.style === 'notch'"
+        [class.pos-ruler__chapter--dot]="config().chapters.style === 'dot'"
+        [class.pos-ruler__chapter--bracket]="
+          config().chapters.style === 'bracket'
+        "
+        [class.is-active]="activeChapter()?.id === ch.id"
+        [class.is-hovered]="hoveredChapter()?.id === ch.id"
+        [class.is-label-visible]="isChapterLabelVisible(ch)"
+        [style.top.%]="ch.progress * 100"
+        (click)="goToChapter(ch)"
+        (mouseenter)="hoveredChapter.set(ch)"
+        (mouseleave)="hoveredChapter.set(null)"
+        aria-hidden="true"
+        tabindex="-1"
+      >
+        <span class="pos-ruler__chapter-mark"></span>
+        <span class="pos-ruler__chapter-tag">
+          @if (customLabelTemplate(); as labelTpl) {
+            <ng-container
+              [ngTemplateOutlet]="labelTpl.templateRef"
+              [ngTemplateOutletContext]="{
+                $implicit: ch,
+                chapter: ch,
+                active: activeChapter()?.id === ch.id,
+              }"
+            />
+          } @else {
+            {{ formatChapterLabel(ch) }}
+          }
+        </span>
+      </button>
+    }
+  }
+
+  @if (config().interaction.ghost) {
+    <span
+      class="pos-ruler__ghost"
+      [class.is-visible]="ghost() !== null"
+      [style.top.%]="(ghost() ?? 0) * 100"
+      aria-hidden="true"
+    ></span>
+  }
+
+  <span
+    class="pos-ruler__needle"
+    [style.top.%]="progress() * 100"
+    aria-hidden="true"
+  >
+    <span class="pos-ruler__needle-line"></span>
+
+    @if (config().readout.mode !== 'none') {
+      <span
+        class="pos-ruler__readout"
+        [class.pos-ruler__readout--above]="readoutAbove()"
+      >
+        @if (
+          config().readout.mode === 'percent' ||
+          config().readout.mode === 'both'
+        ) {
+          <span class="pos-ruler__digits">
+            @for (digit of digits(); track $index) {
+              <span
+                class="pos-ruler__digit"
+                [style.transform]="'translateY(-' + digit + 'em)'"
+              >
+                @for (value of digitValues; track value) {
+                  <span>{{ value }}</span>
+                }
+              </span>
+            }
+          </span>
+          @if (config().readout.suffix) {
+            <span class="pos-ruler__suffix">{{ config().readout.suffix }}</span>
+          }
+        }
+
+        @if (
+          (config().readout.mode === 'chapter' ||
+            config().readout.mode === 'both') &&
+          activeChapterFormatted()
+        ) {
+          <span class="pos-ruler__chapter-readout">{{
+            activeChapterFormatted()
+          }}</span>
+        }
+      </span>
+    }
+  </span>
+</div>
+
+<div
+  class="pos-ruler__hit"
+  aria-hidden="true"
+  (wheel)="onWheel($event)"
+  (pointerenter)="onPointerEnter()"
+  (pointerleave)="onPointerLeave()"
+  (pointermove)="onPointerMove($event)"
+  (pointerdown)="onPointerDown($event)"
+  (pointerup)="onPointerUp($event)"
+  (pointercancel)="onPointerCancel($event)"
+></div>
