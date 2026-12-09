@@ -119,15 +119,6 @@
     </div>
 
     @switch (nav().cta.target) {
-      @case ('anchor') {
-        <a
-          [href]="nav().cta.href"
-          (click)="onAnchorClick($event, nav().cta.href)"
-          class="shrink-0 rounded-full bg-landing-cta px-3 py-2 font-semibold whitespace-nowrap text-black transition-colors hover:bg-landing-cta/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-4"
-        >
-          {{ nav().cta.label }}
-        </a>
-      }
       @case ('route') {
         <a
           [routerLink]="nav().cta.href"
@@ -139,8 +130,9 @@
       @default {
         <a
           [href]="nav().cta.href"
-          target="_blank"
-          rel="noopener noreferrer"
+          [target]="nav().cta.target === 'external' ? '_blank' : null"
+          [rel]="nav().cta.target === 'external' ? 'noopener noreferrer' : null"
+          (click)="nav().cta.target === 'anchor' ? onAnchorClick($event, nav().cta.href) : null"
           class="shrink-0 rounded-full bg-landing-cta px-3 py-2 font-semibold whitespace-nowrap text-black transition-colors hover:bg-landing-cta/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-4"
         >
           {{ nav().cta.label }}

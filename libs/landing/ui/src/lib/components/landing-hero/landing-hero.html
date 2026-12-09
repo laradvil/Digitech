@@ -97,24 +97,6 @@
 
     <div class="pos-landing-hero-fade mt-5 flex justify-center md:mt-7">
       @switch (hero().cta.target) {
-        @case ('anchor') {
-          <a
-            [href]="hero().cta.href"
-            (click)="onAnchorClick($event, hero().cta.href)"
-            class="group bg-landing-cta hover:bg-landing-cta/90 inline-flex flex-col items-center rounded-full px-8 py-3.5 text-center text-black transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:scale-[0.98] md:px-11 md:py-4"
-          >
-            <span class="type-landing-ui text-[15px] md:text-[17px]">
-              {{ hero().cta.label }}
-            </span>
-            @if (hero().cta.sublabel) {
-              <span
-                class="mt-1 text-xs font-medium text-black/75 md:text-[13px]"
-              >
-                {{ hero().cta.sublabel }}
-              </span>
-            }
-          </a>
-        }
         @case ('route') {
           <a
             [routerLink]="hero().cta.href"
@@ -135,8 +117,9 @@
         @default {
           <a
             [href]="hero().cta.href"
-            target="_blank"
-            rel="noopener noreferrer"
+            [target]="hero().cta.target === 'external' ? '_blank' : null"
+            [rel]="hero().cta.target === 'external' ? 'noopener noreferrer' : null"
+            (click)="hero().cta.target === 'anchor' ? onAnchorClick($event, hero().cta.href) : null"
             class="group bg-landing-cta hover:bg-landing-cta/90 inline-flex flex-col items-center rounded-full px-8 py-3.5 text-center text-black transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:scale-[0.98] md:px-11 md:py-4"
           >
             <span class="type-landing-ui text-[15px] md:text-[17px]">

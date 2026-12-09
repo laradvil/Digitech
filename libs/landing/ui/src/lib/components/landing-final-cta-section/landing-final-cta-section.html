@@ -16,28 +16,9 @@
   <!-- Oversized Kaya dual-line primary CTA pill -->
   <div posLandingReveal [posLandingRevealDelay]="160" class="mt-10 md:mt-14">
     @switch (cta().primaryCta.target) {
-      @case ('anchor') {
+      @case ('route') {
         <a
-          [href]="cta().primaryCta.href"
-          (click)="onAnchorClick($event, cta().primaryCta.href)"
-          class="inline-flex min-h-[76px] cursor-pointer flex-col items-center justify-center rounded-full bg-landing-cta px-10 pt-5 pb-4 text-black shadow-[var(--pos-landing-cta-glow)] transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white md:px-16 md:pt-8 md:pb-5"
-        >
-          <span class="type-landing-h2 leading-none text-black">
-            {{ cta().primaryCta.label }}
-          </span>
-          @if (cta().primaryCta.sublabel) {
-            <span class="type-landing-p mt-2 text-black/80">
-              {{ cta().primaryCta.sublabel }}
-            </span>
-          }
-        </a>
-      }
-
-      @case ('external') {
-        <a
-          [href]="cta().primaryCta.href"
-          target="_blank"
-          rel="noopener noreferrer"
+          [routerLink]="cta().primaryCta.href"
           class="inline-flex min-h-[76px] cursor-pointer flex-col items-center justify-center rounded-full bg-landing-cta px-10 pt-5 pb-4 text-black shadow-[var(--pos-landing-cta-glow)] transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white md:px-16 md:pt-8 md:pb-5"
         >
           <span class="type-landing-h2 leading-none text-black">
@@ -53,7 +34,10 @@
 
       @default {
         <a
-          [routerLink]="cta().primaryCta.href"
+          [href]="cta().primaryCta.href"
+          [target]="cta().primaryCta.target === 'external' ? '_blank' : null"
+          [rel]="cta().primaryCta.target === 'external' ? 'noopener noreferrer' : null"
+          (click)="cta().primaryCta.target === 'anchor' ? onAnchorClick($event, cta().primaryCta.href) : null"
           class="inline-flex min-h-[76px] cursor-pointer flex-col items-center justify-center rounded-full bg-landing-cta px-10 pt-5 pb-4 text-black shadow-[var(--pos-landing-cta-glow)] transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white md:px-16 md:pt-8 md:pb-5"
         >
           <span class="type-landing-h2 leading-none text-black">

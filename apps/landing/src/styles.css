@@ -1,6 +1,5 @@
 @reference './tw4.css';
 
-@import '@angular/cdk/overlay-prebuilt.css';
 @import '../../../libs/shared/styles/density.css';
 @import '../../../libs/shared/styles/base.css';
 @import '../../../libs/shared/styles/animations.css';

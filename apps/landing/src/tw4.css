@@ -2,7 +2,6 @@
 
 @source '.';
 @source '../../../libs/landing';
-@source '../../../libs/shared';
 
 @import '../../../libs/shared/styles/tw4-theme.css';
 
