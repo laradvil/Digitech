@@ -1,1 +1,0 @@
-{"name":"landing-feature-support","$schema":"../../../../node_modules/nx/schemas/project-schema.json","sourceRoot":"libs/landing/feature/support/src","prefix":"pos","projectType":"library","tags":["scope:landing","type:feature","platform:web","surface:landing"],"targets":{}}

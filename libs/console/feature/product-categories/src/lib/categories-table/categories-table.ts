@@ -4,7 +4,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
 import { LocalizationService } from '@lib/console-core';
 import { ProductCategory } from '@lib/shared-domain';
-import { PosCyberSurfaceDirective, StatusBadge } from '@lib/shared-ui';
+import { PosCyberSurfaceDirective, StatusBadge } from '@lib/shared-ui-common';
 import { StringUtil } from '@lib/shared-utils';
 
 @Component({

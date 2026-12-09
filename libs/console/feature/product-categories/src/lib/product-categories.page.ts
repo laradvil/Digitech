@@ -30,7 +30,7 @@ import {
   PageHeader,
   PosCyberSurfaceDirective,
   StatusBadge,
-} from '@lib/shared-ui';
+} from '@lib/shared-ui-common';
 
 import { CategoriesGrid } from './categories-grid/categories-grid';
 import { CategoriesTable } from './categories-table/categories-table';

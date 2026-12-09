@@ -1,7 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import {
   afterNextRender,
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -11,7 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { LandingContentStore, LandingHowItWorksStep } from '@lib/landing-data-access';
+import { LandingContentStore, LandingHowItWorksStep } from '@lib/landing-domain';
 
 const PIN_SLOTS = [0, 1, 2, 3, 4, 5] as const;
 
@@ -43,7 +42,6 @@ const REPORT_CURSOR_POSITIONS = [
  */
 @Component({
   selector: 'pos-landing-how-it-works-scene',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './landing-how-it-works-scene.html',
   styleUrl: './landing-how-it-works-scene.css',
 })

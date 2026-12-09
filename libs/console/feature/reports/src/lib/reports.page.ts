@@ -29,7 +29,7 @@ import {
   PosCyberSurfaceDirective,
   PosToneDirective,
   StatusBadge,
-} from '@lib/shared-ui';
+} from '@lib/shared-ui-common';
 
 type StatusFilter = 'ALL' | 'CANCELED' | 'SUCCEEDED';
 const PAGE_SIZES = [10, 25, 50, 100] as const;

@@ -6,7 +6,7 @@ import { Component } from '@angular/core';
  */
 @Component({
   selector: 'pos-landing-grain-overlay',
-  template: `<div class="pos-landing-grain" aria-hidden="true"></div>`,
   styleUrl: './landing-grain-overlay.css',
+  template: `<div class="pos-landing-grain" aria-hidden="true"></div>`,
 })
 export class LandingGrainOverlay {}

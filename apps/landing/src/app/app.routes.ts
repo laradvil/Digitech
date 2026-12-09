@@ -2,56 +2,46 @@ import { Route } from '@angular/router';
 
 export const appRoutes: Route[] = [
   {
-    path: '',
-    loadComponent: () =>
-      import('@lib/landing-feature-home').then((m) => m.LandingFeatureHome),
-  },
-  {
     path: 'about',
     loadComponent: () =>
       import('@lib/landing-feature-about').then((m) => m.LandingFeatureAbout),
   },
   {
-    path: 'use-cases',
-    loadComponent: () =>
-      import('@lib/landing-feature-use-cases').then(
-        (m) => m.LandingUseCasesPage,
-      ),
-  },
-  {
     path: 'use-cases/:slug',
-    loadComponent: () =>
-      import('@lib/landing-feature-use-cases').then(
-        (m) => m.LandingUseCasesPage,
-      ),
+    data: { displayKind: 'use-cases' },
+    loadComponent: async () => {
+      return (await import('@lib/landing-feature-editorial'))
+        .LandingEditorialPage;
+    },
   },
   {
-    path: 'journal',
-    loadComponent: () =>
-      import('@lib/landing-feature-journal').then(
-        (m) => m.LandingJournalPage,
-      ),
-  },
-  {
-    path: 'journal/:slug',
-    loadComponent: () =>
-      import('@lib/landing-feature-journal').then(
-        (m) => m.LandingJournalPage,
-      ),
+    path: 'use-cases',
+    data: { displayKind: 'use-cases' },
+    loadComponent: async () => {
+      return (await import('@lib/landing-feature-editorial'))
+        .LandingEditorialPage;
+    },
   },
   {
     path: 'support',
-    loadComponent: () =>
-      import('@lib/landing-feature-support').then(
-        (m) => m.LandingSupportPage,
-      ),
+    data: { displayKind: 'support' },
+    loadComponent: async () => {
+      return (await import('@lib/landing-feature-editorial'))
+        .LandingEditorialPage;
+    },
   },
   {
     path: 'privacy',
+    data: { displayKind: 'privacy' },
+    loadComponent: async () => {
+      return (await import('@lib/landing-feature-editorial'))
+        .LandingEditorialPage;
+    },
+  },
+  {
+    path: '',
     loadComponent: () =>
-      import('@lib/landing-feature-privacy').then(
-        (m) => m.LandingPrivacyPage,
-      ),
+      import('@lib/landing-feature-home').then((m) => m.LandingFeatureHome),
   },
   {
     path: '**',

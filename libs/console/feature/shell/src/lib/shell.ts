@@ -45,7 +45,7 @@ import {
   type AccessPermission,
   type UserPreferences,
 } from '@lib/shared-domain';
-import { ShellLoader, ShellLoaderService } from '@lib/shared-ui';
+import { ShellLoader, ShellLoaderService } from '@lib/shared-ui-common';
 
 import { ScrollRuler } from './scroll-ruler/scroll-ruler';
 import { ShellTopBar } from './shell-top-bar/shell-top-bar';

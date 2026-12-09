@@ -1,5 +1,5 @@
 import { Directive, HostBinding, HostListener, inject, input } from '@angular/core';
-import { LandingCursorConfig, LandingCursorConfigSchema } from '@lib/landing-data-access';
+import { LandingCursorConfig, LandingCursorConfigSchema } from '@lib/landing-domain';
 import { LandingCursorService } from '../services/landing-cursor.service';
 
 @Directive({ selector: '[posCursorZone]' })

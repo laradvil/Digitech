@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { LandingHighlightPill } from '@lib/landing-data-access';
+import { Component, input, output } from '@angular/core';
+import { LandingHighlightPill } from '@lib/landing-domain';
 
 /**
  * Interactive wrap-friendly pill selector with an internal `scaleX(0 -> 1)`
@@ -7,7 +7,6 @@ import { LandingHighlightPill } from '@lib/landing-data-access';
  */
 @Component({
   selector: 'pos-landing-highlight-pills',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './landing-highlight-pills.html',
   styleUrl: './landing-highlight-pills.css',
 })

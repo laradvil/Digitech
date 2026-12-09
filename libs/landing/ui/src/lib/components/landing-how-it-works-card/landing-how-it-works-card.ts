@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { LandingHowItWorksStep } from '@lib/landing-data-access';
-import { PosInteractiveCardDirective } from '@lib/shared-ui';
+import { Component, input } from '@angular/core';
+import { LandingHowItWorksStep } from '@lib/landing-domain';
+import { PosInteractiveCardDirective } from '@lib/shared-ui-common';
 import { LandingHowItWorksScene } from '../landing-how-it-works-scene/landing-how-it-works-scene';
 
 /**
@@ -9,12 +9,11 @@ import { LandingHowItWorksScene } from '../landing-how-it-works-scene/landing-ho
  */
 @Component({
   selector: 'pos-landing-how-it-works-card',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PosInteractiveCardDirective, LandingHowItWorksScene],
   templateUrl: './landing-how-it-works-card.html',
   host: {
     class: 'block w-[min(68vw,420px)] lg:w-full',
   },
+  imports: [PosInteractiveCardDirective, LandingHowItWorksScene],
 })
 export class LandingHowItWorksCard {
   readonly step = input.required<LandingHowItWorksStep>();

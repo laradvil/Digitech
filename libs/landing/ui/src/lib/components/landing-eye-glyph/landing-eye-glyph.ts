@@ -2,7 +2,6 @@ import { DOCUMENT } from '@angular/common';
 import {
   afterNextRender,
   booleanAttribute,
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -20,7 +19,6 @@ import {
  */
 @Component({
   selector: 'pos-landing-eye-glyph',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './landing-eye-glyph.css',
   host: {
     class: 'relative inline-block shrink-0 select-none',

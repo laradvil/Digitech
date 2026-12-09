@@ -39,7 +39,7 @@ import {
   LoadingState,
   PageHeader,
   PosCyberSurfaceDirective,
-} from '@lib/shared-ui';
+} from '@lib/shared-ui-common';
 import { ObjectUtil } from '@lib/shared-utils';
 
 import type { ProductDetailDialog } from './product-detail-dialog/product-detail-dialog';

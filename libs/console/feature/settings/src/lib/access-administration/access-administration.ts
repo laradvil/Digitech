@@ -38,7 +38,7 @@ import {
   LoadingState,
   PosCyberSurfaceDirective,
   StatusBadge,
-} from '@lib/shared-ui';
+} from '@lib/shared-ui-common';
 import { firstValueFrom } from 'rxjs';
 
 import { ACCESS_PERMISSION_OPTIONS } from './access-permissions';

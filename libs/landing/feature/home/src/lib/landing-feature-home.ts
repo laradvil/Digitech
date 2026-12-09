@@ -1,6 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { LandingContentStore } from '@lib/landing-data-access';
+import { Component, inject } from '@angular/core';
+import { LandingContentStore } from '@lib/landing-domain';
 import {
+  LandingBuddyTriggerDirective,
+  LandingCursorZoneDirective,
   LandingFaqAccordion,
   LandingFinalCtaSection,
   LandingHero,
@@ -11,14 +13,12 @@ import {
   LandingPossibilitiesSection,
   LandingRevealDirective,
   LandingSmoothScrollService,
-  LandingBuddyTriggerDirective,
-  LandingCursorZoneDirective,
 } from '@lib/landing-ui';
-import { PosCascadeItemDirective } from '@lib/shared-ui';
+import { PosCascadeItemDirective } from '@lib/shared-ui-common';
 
 @Component({
   selector: 'pos-landing-feature-home',
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './landing-feature-home.html',
   imports: [
     LandingFaqAccordion,
     LandingFinalCtaSection,
@@ -33,12 +33,10 @@ import { PosCascadeItemDirective } from '@lib/shared-ui';
     LandingCursorZoneDirective,
     PosCascadeItemDirective,
   ],
-  templateUrl: './landing-feature-home.html',
 })
 export class LandingFeatureHome {
   protected readonly store = inject(LandingContentStore);
   protected readonly smoothScroll = inject(LandingSmoothScrollService);
-
   protected readonly hero = this.store.hero;
   protected readonly statement = this.store.statement;
   protected readonly howItWorks = this.store.howItWorks;

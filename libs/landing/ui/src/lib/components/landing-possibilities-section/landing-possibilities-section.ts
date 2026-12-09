@@ -1,7 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import {
   afterNextRender,
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -13,7 +12,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LandingUseCases } from '@lib/landing-data-access';
+import { LandingUseCases } from '@lib/landing-domain';
+
 import { LandingRevealDirective } from '../../directives/landing-reveal.directive';
 import { LandingMarqueeEyebrow } from '../landing-marquee-eyebrow/landing-marquee-eyebrow';
 import { LandingUseCaseVisualStage } from '../landing-use-case-visual-stage/landing-use-case-visual-stage';
@@ -26,7 +26,6 @@ const USE_CASE_STEP_MS = 4800;
  */
 @Component({
   selector: 'pos-landing-possibilities-section',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink,
     LandingMarqueeEyebrow,
@@ -34,7 +33,43 @@ const USE_CASE_STEP_MS = 4800;
     LandingRevealDirective,
   ],
   templateUrl: './landing-possibilities-section.html',
-  styleUrl: './landing-possibilities-section.css',
+  styles: [
+    `
+      @keyframes posLandingUcProgressFill {
+        0% {
+          transform: scaleY(0);
+        }
+        100% {
+          transform: scaleY(1);
+        }
+      }
+      .pos-landing-uc-progress {
+        transform-origin: top center;
+        transform: scaleY(1);
+      }
+      .pos-landing-uc-progress.is-animating {
+        animation: posLandingUcProgressFill var(--pos-uc-duration, 4800ms)
+          linear forwards;
+      }
+      .pos-landing-uc-panel {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 280ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .pos-landing-uc-panel[data-open='true'] {
+        grid-template-rows: 1fr;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .pos-landing-uc-progress.is-animating {
+          animation: none;
+          transform: scaleY(1);
+        }
+        .pos-landing-uc-panel {
+          transition: none;
+        }
+      }
+    `,
+  ],
 })
 export class LandingPossibilitiesSection {
   private readonly doc = inject(DOCUMENT);

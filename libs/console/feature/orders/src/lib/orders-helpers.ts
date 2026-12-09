@@ -5,7 +5,7 @@ import type {
   OrderTabCounts,
 } from '@lib/console-domain';
 import { Order, OrderStatus } from '@lib/shared-domain';
-import { PosTone } from '@lib/shared-ui';
+import { PosTone } from '@lib/shared-ui-common';
 import { TimeUtil } from '@lib/shared-utils';
 
 export type { ActiveOrderSort, DateFilterMode, OrderTabCounts };

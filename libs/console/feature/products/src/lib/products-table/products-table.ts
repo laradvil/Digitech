@@ -6,7 +6,7 @@ import { MatTableModule } from '@angular/material/table';
 import { LocalizationService, PosCurrencyPipe } from '@lib/console-core';
 import { ProductCategoriesStore, ProductStore } from '@lib/console-data-access';
 import { Product } from '@lib/shared-domain';
-import { PosCyberSurfaceDirective, StatusBadge } from '@lib/shared-ui';
+import { PosCyberSurfaceDirective, StatusBadge } from '@lib/shared-ui-common';
 import { StringUtil } from '@lib/shared-utils';
 
 @Component({

@@ -14,7 +14,7 @@ import {
   ProductRepo,
 } from '@lib/console-data-access';
 import type { Order, Product, ProductCategory } from '@lib/shared-domain';
-import { ShellLoaderService } from '@lib/shared-ui';
+import { ShellLoaderService } from '@lib/shared-ui-common';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 

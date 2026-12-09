@@ -7,7 +7,7 @@ import {
   PosCascadeItemDirective,
   PosInteractiveCardDirective,
   StatusBadge,
-} from '@lib/shared-ui';
+} from '@lib/shared-ui-common';
 import { StringUtil } from '@lib/shared-utils';
 
 @Component({

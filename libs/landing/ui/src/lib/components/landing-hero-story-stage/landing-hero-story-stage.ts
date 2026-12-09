@@ -1,7 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import {
   afterNextRender,
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -11,7 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { LandingContentStore, LandingHeroPersona } from '@lib/landing-data-access';
+import { LandingContentStore, LandingHeroPersona } from '@lib/landing-domain';
 
 export interface StageProductCard {
   readonly id: string;
@@ -34,7 +33,6 @@ const STAGE_ITEMS: readonly StageProductCard[] = [
  */
 @Component({
   selector: 'pos-landing-hero-story-stage',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './landing-hero-story-stage.html',
   styleUrl: './landing-hero-story-stage.css',
 })

@@ -1,12 +1,11 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   input,
   output,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LandingLocale, LandingNav } from '@lib/landing-data-access';
+import { LandingLocale, LandingNav } from '@lib/landing-domain';
 import { PosPopoverDirective } from '@pos/popover';
 
 import { LandingEyeGlyph } from '../landing-eye-glyph/landing-eye-glyph';
@@ -24,31 +23,26 @@ export interface LandingLocaleOption {
  */
 @Component({
   selector: 'pos-landing-pill-navbar',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, PosPopoverDirective, LandingEyeGlyph, LandingCursorZoneDirective],
   templateUrl: './landing-pill-navbar.html',
+  imports: [RouterLink, PosPopoverDirective, LandingEyeGlyph, LandingCursorZoneDirective],
 })
 export class LandingPillNavbar {
   protected readonly eyeCursor = {
     variant: 'emoji' as const,
-    label: '👀',
-    color: '#38BDF8',
     textColor: '#000000',
+    color: '#38BDF8',
+    label: '👀',
   };
   readonly nav = input.required<LandingNav>();
   readonly locale = input.required<LandingLocale>();
   readonly locales = input.required<readonly LandingLocaleOption[]>();
-
   readonly localeChange = output<LandingLocale>();
   readonly navigateAnchor = output<string>();
-
   protected readonly shortLocale = computed(() => this.locale().toUpperCase());
-
   protected onAnchorClick(event: Event, href: string): void {
     event.preventDefault();
     this.navigateAnchor.emit(href);
   }
-
   protected selectLocale(code: LandingLocale): void {
     this.localeChange.emit(code);
   }

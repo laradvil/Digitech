@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LandingJournalPost } from '@lib/landing-data-access';
+import { LandingJournalPost } from '@lib/landing-domain';
 
 /**
  * High-saturation editorial journal card with bespoke 620:388 top artwork,
@@ -8,12 +8,9 @@ import { LandingJournalPost } from '@lib/landing-data-access';
  */
 @Component({
   selector: 'pos-landing-journal-card',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
   templateUrl: './landing-journal-card.html',
-  host: {
-    class: 'block h-full',
-  },
+  host: { class: 'block h-full' },
+  imports: [RouterLink],
 })
 export class LandingJournalCard {
   readonly post = input.required<LandingJournalPost>();

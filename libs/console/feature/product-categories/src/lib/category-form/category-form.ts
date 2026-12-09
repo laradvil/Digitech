@@ -39,7 +39,7 @@ import {
   PosIcon,
   PRODUCT_CATEGORY_COLOR_PRESETS,
 } from '@lib/shared-domain';
-import { PosToneDirective } from '@lib/shared-ui';
+import { PosToneDirective } from '@lib/shared-ui-common';
 import { ObjectUtil } from '@lib/shared-utils';
 
 type FormValue = AddProductCategory;

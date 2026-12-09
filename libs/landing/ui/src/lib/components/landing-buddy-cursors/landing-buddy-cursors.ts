@@ -1,9 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { LandingCursorService } from '../../services/landing-cursor.service';
 
 @Component({
   selector: 'pos-landing-buddy-cursors',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (cursor.cursor(); as badge) {
       <div aria-hidden="true" class="pos-cursor-badge" [style.left.px]="cursor.point().x" [style.top.px]="cursor.point().y" [style.backgroundColor]="badge.color" [style.color]="badge.textColor">

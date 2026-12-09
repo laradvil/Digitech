@@ -4,135 +4,143 @@
     [config]="globeConfig"
     [active]="false"
   />
-  <pos-landing-cloud-overlay
-    class="pointer-events-none absolute inset-0 z-[1]"
-  />
+  <pos-landing-cloud-overlay class="pointer-events-none absolute inset-0 z-1" />
   <div class="relative z-10">
-  <h1 class="sr-only">{{ hero().accessibleTitle }}</h1>
+    <h1 class="sr-only">{{ hero().accessibleTitle }}</h1>
 
-  <div aria-hidden="true" class="m-0 flex justify-center">
-    <div
-      class="type-landing-h1 relative inline-flex items-center uppercase text-white [font-size:clamp(110px,19vw,320px)]"
-    >
-      <span
-        class="inline-block overflow-hidden"
-        style="padding: 0.08em 0.06em; margin: -0.08em -0.06em"
+    <div aria-hidden="true" class="m-0 flex justify-center">
+      <div
+        class="type-landing-h1 relative inline-flex items-center text-[clamp(110px,19vw,320px)] text-white uppercase"
       >
-        <span class="pos-landing-wm-letter pos-landing-wm-delay-1 inline-block">
-          {{ hero().wordmarkPrefix }}
+        <span
+          class="inline-block overflow-hidden"
+          style="padding: 0.08em 0.06em; margin: -0.08em -0.06em"
+        >
+          <span
+            class="pos-landing-wm-letter pos-landing-wm-delay-1 inline-block"
+          >
+            {{ hero().wordmarkPrefix }}
+          </span>
         </span>
-      </span>
 
-      <span
-        class="inline-block align-middle"
-        style="
-          margin-left: 0.015em;
-          margin-right: 0.015em;
-          transform: translateY(-0.08em);
-        "
-      >
-        <pos-landing-eye-glyph
-          size="clamp(72px, 14.5vw, 240px)"
-          interactive
-          popIn
-        />
-      </span>
-
-      <span
-        class="inline-block overflow-hidden"
-        style="padding: 0.08em 0.06em; margin: -0.08em -0.06em"
-      >
-        <span class="pos-landing-wm-letter pos-landing-wm-delay-2 inline-block">
-          {{ hero().wordmarkSuffix }}
+        <span
+          class="inline-block align-middle"
+          style="
+            margin-left: 0.015em;
+            margin-right: 0.015em;
+            transform: translateY(-0.08em);
+          "
+        >
+          <pos-landing-eye-glyph
+            size="clamp(72px, 14.5vw, 240px)"
+            interactive
+            popIn
+          />
         </span>
-      </span>
+
+        <span
+          class="inline-block overflow-hidden"
+          style="padding: 0.08em 0.06em; margin: -0.08em -0.06em"
+        >
+          <span
+            class="pos-landing-wm-letter pos-landing-wm-delay-2 inline-block"
+          >
+            {{ hero().wordmarkSuffix }}
+          </span>
+        </span>
+      </div>
     </div>
-  </div>
 
-  <p class="type-landing-headline mt-2 text-center text-white md:mt-3">
-    <span class="sr-only">
-      {{ hero().taglineLead }} {{ hero().taglineTail }}
-    </span>
-    <span
-      aria-hidden="true"
-      class="inline-flex flex-wrap items-baseline justify-center gap-x-[0.25em] [perspective:600px]"
+    <p class="type-landing-headline mt-2 text-center text-white md:mt-3">
+      <span class="sr-only">
+        {{ hero().taglineLead }} {{ hero().taglineTail }}
+      </span>
+      <span
+        aria-hidden="true"
+        class="inline-flex flex-wrap items-baseline justify-center gap-x-[0.25em] perspective-[600px]"
+      >
+        <span class="pos-landing-tagline-lead inline-block">
+          {{ hero().taglineLead }}
+        </span>
+        <span class="pos-landing-tagline-tail inline-block">
+          {{ hero().taglineTail }}
+        </span>
+      </span>
+    </p>
+
+    <p
+      class="pos-landing-hero-fade mx-auto mt-3 max-w-[44ch] text-center text-[17px] leading-snug text-balance text-white/75 md:mt-4 md:text-[21px]"
     >
-      <span class="pos-landing-tagline-lead inline-block">
-        {{ hero().taglineLead }}
-      </span>
-      <span class="pos-landing-tagline-tail inline-block">
-        {{ hero().taglineTail }}
-      </span>
-    </span>
-  </p>
+      {{ hero().subtitle }}
+    </p>
 
-  <p
-    class="pos-landing-hero-fade mx-auto mt-3 max-w-[44ch] text-center text-[17px] leading-snug text-balance text-white/75 md:mt-4 md:text-[21px]"
-  >
-    {{ hero().subtitle }}
-  </p>
-
-  <div class="pos-landing-hero-fade mt-5 flex justify-center md:mt-7">
-    @switch (hero().cta.target) {
-      @case ('anchor') {
-        <a
-          [href]="hero().cta.href"
-          (click)="onAnchorClick($event, hero().cta.href)"
-          class="group inline-flex flex-col items-center rounded-full bg-landing-cta px-8 py-3.5 text-center text-black transition-all duration-200 hover:-translate-y-0.5 hover:bg-landing-cta/90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white md:px-11 md:py-4"
-        >
-          <span class="type-landing-ui text-[15px] md:text-[17px]">
-            {{ hero().cta.label }}
-          </span>
-          @if (hero().cta.sublabel) {
-            <span class="mt-1 text-xs font-medium text-black/75 md:text-[13px]">
-              {{ hero().cta.sublabel }}
+    <div class="pos-landing-hero-fade mt-5 flex justify-center md:mt-7">
+      @switch (hero().cta.target) {
+        @case ('anchor') {
+          <a
+            [href]="hero().cta.href"
+            (click)="onAnchorClick($event, hero().cta.href)"
+            class="group bg-landing-cta hover:bg-landing-cta/90 inline-flex flex-col items-center rounded-full px-8 py-3.5 text-center text-black transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:scale-[0.98] md:px-11 md:py-4"
+          >
+            <span class="type-landing-ui text-[15px] md:text-[17px]">
+              {{ hero().cta.label }}
             </span>
-          }
-        </a>
-      }
-      @case ('route') {
-        <a
-          [routerLink]="hero().cta.href"
-          class="group inline-flex flex-col items-center rounded-full bg-landing-cta px-8 py-3.5 text-center text-black transition-all duration-200 hover:-translate-y-0.5 hover:bg-landing-cta/90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white md:px-11 md:py-4"
-        >
-          <span class="type-landing-ui text-[15px] md:text-[17px]">
-            {{ hero().cta.label }}
-          </span>
-          @if (hero().cta.sublabel) {
-            <span class="mt-1 text-xs font-medium text-black/75 md:text-[13px]">
-              {{ hero().cta.sublabel }}
+            @if (hero().cta.sublabel) {
+              <span
+                class="mt-1 text-xs font-medium text-black/75 md:text-[13px]"
+              >
+                {{ hero().cta.sublabel }}
+              </span>
+            }
+          </a>
+        }
+        @case ('route') {
+          <a
+            [routerLink]="hero().cta.href"
+            class="group bg-landing-cta hover:bg-landing-cta/90 inline-flex flex-col items-center rounded-full px-8 py-3.5 text-center text-black transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:scale-[0.98] md:px-11 md:py-4"
+          >
+            <span class="type-landing-ui text-[15px] md:text-[17px]">
+              {{ hero().cta.label }}
             </span>
-          }
-        </a>
-      }
-      @default {
-        <a
-          [href]="hero().cta.href"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="group inline-flex flex-col items-center rounded-full bg-landing-cta px-8 py-3.5 text-center text-black transition-all duration-200 hover:-translate-y-0.5 hover:bg-landing-cta/90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white md:px-11 md:py-4"
-        >
-          <span class="type-landing-ui text-[15px] md:text-[17px]">
-            {{ hero().cta.label }}
-          </span>
-          @if (hero().cta.sublabel) {
-            <span class="mt-1 text-xs font-medium text-black/75 md:text-[13px]">
-              {{ hero().cta.sublabel }}
+            @if (hero().cta.sublabel) {
+              <span
+                class="mt-1 text-xs font-medium text-black/75 md:text-[13px]"
+              >
+                {{ hero().cta.sublabel }}
+              </span>
+            }
+          </a>
+        }
+        @default {
+          <a
+            [href]="hero().cta.href"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group bg-landing-cta hover:bg-landing-cta/90 inline-flex flex-col items-center rounded-full px-8 py-3.5 text-center text-black transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:scale-[0.98] md:px-11 md:py-4"
+          >
+            <span class="type-landing-ui text-[15px] md:text-[17px]">
+              {{ hero().cta.label }}
             </span>
-          }
-        </a>
+            @if (hero().cta.sublabel) {
+              <span
+                class="mt-1 text-xs font-medium text-black/75 md:text-[13px]"
+              >
+                {{ hero().cta.sublabel }}
+              </span>
+            }
+          </a>
+        }
       }
-    }
-  </div>
+    </div>
 
-  <p
-    class="pos-landing-hero-fade mt-2 text-center text-xs text-white/45 md:text-sm"
-  >
-    {{ hero().platformNote }}
-  </p>
+    <p
+      class="pos-landing-hero-fade mt-2 text-center text-xs text-white/45 md:text-sm"
+    >
+      {{ hero().platformNote }}
+    </p>
 
-  <div class="mt-8 md:mt-10">
-    <ng-content />
-  </div>
+    <div class="mt-8 md:mt-10">
+      <ng-content />
+    </div>
   </div>
 </section>

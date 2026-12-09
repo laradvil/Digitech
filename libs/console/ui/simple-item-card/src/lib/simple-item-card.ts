@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
-import { PosInteractiveCardDirective, PosTone } from '@lib/shared-ui';
+import { PosInteractiveCardDirective, PosTone } from '@lib/shared-ui-common';
 import { StringUtil } from '@lib/shared-utils';
 
 export type SimpleItemCardConfig = {

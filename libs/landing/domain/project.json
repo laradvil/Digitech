@@ -1,0 +1,10 @@
+{
+  "name": "landing-domain",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/landing/domain/src",
+  "prefix": "pos",
+  "projectType": "library",
+  "tags": ["type:domain", "scope:landing", "platform:web", "surface:landing"],
+  "// targets": "to see all targets run: nx show project landing-domain --web",
+  "targets": {}
+}

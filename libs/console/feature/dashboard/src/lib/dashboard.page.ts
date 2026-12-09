@@ -25,7 +25,7 @@ import {
   PageHeader,
   PosCyberSurfaceDirective,
   PosToneDirective,
-} from '@lib/shared-ui';
+} from '@lib/shared-ui-common';
 
 const RANGE_LABELS: Record<TransactionReportDateWindow, string> = {
   selected: 'dashboard.selectedDate',

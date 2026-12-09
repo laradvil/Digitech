@@ -10,8 +10,7 @@
   --pos-landing-surface: #0a0a0a;
   --pos-landing-soft-white: #edeeef;
   --pos-landing-cta: var(--pos-sys-kaya);
-  --pos-landing-cta-glow: 0 24px 70px
-    color-mix(in srgb, var(--pos-landing-cta) 34%, transparent);
+  --pos-landing-cta-glow: 0 24px 70px color-mix(in srgb, var(--pos-landing-cta) 34%, transparent);
   --pos-landing-solo: var(--pos-sys-kaya);
   --pos-landing-friends: #55efc4;
   --pos-landing-friends-alt: #86efac;
@@ -27,18 +26,23 @@
   0% {
     transform: translate(0, 0);
   }
+
   20% {
     transform: translate(-2%, 1%);
   }
+
   40% {
     transform: translate(1%, -2%);
   }
+
   60% {
     transform: translate(-1%, 2%);
   }
+
   80% {
     transform: translate(2%, -1%);
   }
+
   100% {
     transform: translate(0, 0);
   }
@@ -49,6 +53,7 @@
     opacity: 0;
     transform: translateY(14px);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0);

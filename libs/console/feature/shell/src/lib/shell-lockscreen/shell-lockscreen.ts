@@ -28,12 +28,8 @@ import {
 } from '@lib/console-data-access';
 import type { LockScreenWidgetData } from '@lib/console-data-access';
 import { Lockscreen, LockscreenConfig } from '@lib/console-ui-lockscreen';
-import {
-  CyberGlobe,
-  CyberGlobeConfig,
-  CyberGridBg,
-  CyberGridBgConfig,
-} from '@lib/shared-ui';
+import { CyberGlobe, CyberGlobeConfig } from '@lib/shared-ui-cyber-globe';
+import { CyberGridBg, CyberGridBgConfig } from '@lib/shared-ui-cyber-grid-bg';
 
 import { WorkspaceTranslationCatalogService } from '../workspace-translation-catalog.service';
 import { navigateToWorkspace } from './navigate-to-workspace';
@@ -317,7 +313,9 @@ export class ShellLockscreen {
       }
 
       const route =
-        resumingSession && resumeRoute ? resumeRoute : this.access.landingRoute();
+        resumingSession && resumeRoute
+          ? resumeRoute
+          : this.access.landingRoute();
       await navigateToWorkspace(this.router, route);
       if (!this.destroyRef.destroyed) this.unlockedDone.emit();
     } catch {

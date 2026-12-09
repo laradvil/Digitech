@@ -9,7 +9,7 @@ import {
 import { MatIcon } from '@angular/material/icon';
 import { LocalizationService } from '@lib/console-core';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
-import { PosTone, PosToneDirective } from '@lib/shared-ui';
+import { PosTone, PosToneDirective } from '@lib/shared-ui-common';
 
 export interface ConfirmDialogData {
   title: string;

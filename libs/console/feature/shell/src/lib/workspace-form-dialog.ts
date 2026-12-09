@@ -22,7 +22,7 @@ import {
 } from '@lib/console-data-access';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
 import type { Workspace } from '@lib/shared-domain';
-import { PosCyberSurfaceDirective, PosToneDirective } from '@lib/shared-ui';
+import { PosCyberSurfaceDirective, PosToneDirective } from '@lib/shared-ui-common';
 
 export type WorkspaceFormDialogData =
   | { readonly mode: 'create' }

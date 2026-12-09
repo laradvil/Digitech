@@ -4,7 +4,7 @@ import { MatIcon } from '@angular/material/icon';
 import { Router } from '@angular/router';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { AuthRepo } from '@lib/console-data-access';
-import { PosCyberSurfaceDirective } from '@lib/shared-ui';
+import { PosCyberSurfaceDirective } from '@lib/shared-ui-common';
 
 @Component({
   selector: 'pos-console-no-accessible-destination',

@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LandingHero as LandingHeroModel } from '@lib/landing-data-access';
-import { CyberGlobe, CyberGlobeConfig } from '@lib/shared-ui';
+import { LandingHero as LandingHeroModel } from '@lib/landing-domain';
+import { CyberGlobe, CyberGlobeConfig } from '@lib/shared-ui-cyber-globe';
 
 import { LandingCloudOverlay } from '../landing-cloud-overlay/landing-cloud-overlay';
 import { LandingEyeGlyph } from '../landing-eye-glyph/landing-eye-glyph';
@@ -13,10 +13,9 @@ import { LandingEyeGlyph } from '../landing-eye-glyph/landing-eye-glyph';
  */
 @Component({
   selector: 'pos-landing-hero',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, LandingEyeGlyph, CyberGlobe, LandingCloudOverlay],
   templateUrl: './landing-hero.html',
   styleUrl: './landing-hero.css',
+  imports: [RouterLink, LandingEyeGlyph, CyberGlobe, LandingCloudOverlay],
 })
 export class LandingHero {
   readonly hero = input.required<LandingHeroModel>();

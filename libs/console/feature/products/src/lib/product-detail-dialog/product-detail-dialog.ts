@@ -45,7 +45,7 @@ import type {
 import { DialogShell } from '@lib/console-ui-dialog-shell';
 import type { ImagePickerDialog } from '@lib/console-ui-image-presets';
 import { AddProduct, Id } from '@lib/shared-domain';
-import { PosToneDirective } from '@lib/shared-ui';
+import { PosToneDirective } from '@lib/shared-ui-common';
 import { StringUtil, TimeUtil } from '@lib/shared-utils';
 import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
 

@@ -24,7 +24,7 @@ import type {
   User,
   UserRoleAssignment,
 } from '@lib/shared-domain';
-import { PosCyberSurfaceDirective, PosToneDirective } from '@lib/shared-ui';
+import { PosCyberSurfaceDirective, PosToneDirective } from '@lib/shared-ui-common';
 
 export interface UserRoleDialogData {
   readonly user: User;

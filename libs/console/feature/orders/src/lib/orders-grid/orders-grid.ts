@@ -9,7 +9,7 @@ import {
   PosInteractiveCardDirective,
   PosToneDirective,
   StatusBadge,
-} from '@lib/shared-ui';
+} from '@lib/shared-ui-common';
 
 import {
   getDisplayOrderId,

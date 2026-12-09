@@ -23,7 +23,7 @@ import {
   resolveLandingRoute,
 } from '@lib/console-domain';
 import { DEFAULT_WORKSPACE_ID, type Order, type User } from '@lib/shared-domain';
-import { ShellLoaderService } from '@lib/shared-ui';
+import { ShellLoaderService } from '@lib/shared-ui-common';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 

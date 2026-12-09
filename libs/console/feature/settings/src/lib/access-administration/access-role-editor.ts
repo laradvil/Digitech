@@ -16,7 +16,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import type { AccessPermission, AccessRole } from '@lib/shared-domain';
-import { PosCyberSurfaceDirective } from '@lib/shared-ui';
+import { PosCyberSurfaceDirective } from '@lib/shared-ui-common';
 
 import { ACCESS_PERMISSION_OPTIONS } from './access-permissions';
 

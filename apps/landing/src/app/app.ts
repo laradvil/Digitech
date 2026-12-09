@@ -1,16 +1,17 @@
 import { DOCUMENT } from '@angular/common';
 import { afterNextRender, Component, inject } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
-import { LandingContentStore } from '@lib/landing-data-access';
+import { LandingContentStore } from '@lib/landing-domain';
 import {
-  LandingFooter,
   LandingBuddyCursors,
+  LandingFooter,
   LandingGrainOverlay,
   LandingPillNavbar,
   LandingSmoothScrollService,
 } from '@lib/landing-ui';
 
 @Component({
+  selector: 'pos-root',
   imports: [
     RouterModule,
     LandingGrainOverlay,
@@ -18,8 +19,34 @@ import {
     LandingPillNavbar,
     LandingFooter,
   ],
-  selector: 'pos-root',
-  templateUrl: './app.html',
+  template: `
+    <a
+      href="#main-content"
+      class="type-landing-ui sr-only fixed top-4 left-4 z-[60]! rounded-full bg-white px-4 py-2 text-black focus:not-sr-only"
+    >
+      Skip to content
+    </a>
+    <pos-landing-pill-navbar
+      [nav]="store.nav()"
+      [locale]="store.locale()"
+      [locales]="store.footer().locales"
+      (localeChange)="store.setLocale($event)"
+      (navigateAnchor)="handleAnchor($event)"
+    />
+    <pos-landing-grain-overlay />
+    <pos-landing-buddy-cursors />
+    <main
+      id="main-content"
+      class="bg-landing-canvas min-h-dvh overflow-x-clip text-white"
+    >
+      <router-outlet />
+    </main>
+    <pos-landing-footer
+      [footer]="store.footer()"
+      [locale]="store.locale()"
+      (localeChange)="store.setLocale($event)"
+    />
+  `,
 })
 export class App {
   private readonly doc = inject(DOCUMENT);

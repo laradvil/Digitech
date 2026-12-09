@@ -28,7 +28,7 @@ import {
   TRANSLATION_CATALOG_SCOPES,
 } from '@lib/shared-domain';
 import { firstValueFrom } from 'rxjs';
-import { PosCyberSurfaceDirective } from '@lib/shared-ui';
+import { PosCyberSurfaceDirective } from '@lib/shared-ui-common';
 
 interface CatalogOption {
   readonly value: TranslationCatalogScope;

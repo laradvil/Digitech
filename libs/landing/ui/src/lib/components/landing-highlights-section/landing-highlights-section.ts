@@ -1,7 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import {
   afterNextRender,
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -12,7 +11,8 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { LandingHighlightSlide } from '@lib/landing-data-access';
+import { LandingHighlightSlide } from '@lib/landing-domain';
+
 import { LandingHighlightPills } from '../landing-highlight-pills/landing-highlight-pills';
 import { LandingHighlightStage } from '../landing-highlight-stage/landing-highlight-stage';
 import { LandingMarqueeEyebrow } from '../landing-marquee-eyebrow/landing-marquee-eyebrow';
@@ -26,7 +26,6 @@ const PILL_ADVANCE_MS = 4200;
  */
 @Component({
   selector: 'pos-landing-highlights-section',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     LandingMarqueeEyebrow,
     LandingHighlightPills,
@@ -42,16 +41,16 @@ export class LandingHighlightsSection {
 
   readonly slides = input.required<readonly LandingHighlightSlide[]>();
 
-  protected readonly durationMs = PILL_ADVANCE_MS;
-  protected readonly activeSlideIndex = signal(0);
-  protected readonly activePillIndex = signal(0);
-  protected readonly userPaused = signal(false);
-  protected readonly pillHovered = signal(false);
-  protected readonly pillFocused = signal(false);
-  protected readonly inView = signal(false);
-  protected readonly reducedMotion = signal(false);
+  readonly durationMs = PILL_ADVANCE_MS;
+  readonly activeSlideIndex = signal(0);
+  readonly activePillIndex = signal(0);
+  readonly userPaused = signal(false);
+  readonly pillHovered = signal(false);
+  readonly pillFocused = signal(false);
+  readonly inView = signal(false);
+  readonly reducedMotion = signal(false);
 
-  protected readonly autoAdvancing = computed(
+  readonly autoAdvancing = computed(
     () =>
       this.inView() &&
       !this.userPaused() &&
@@ -60,12 +59,12 @@ export class LandingHighlightsSection {
       !this.reducedMotion(),
   );
 
-  protected readonly activeSlide = computed(() => {
+  readonly activeSlide = computed(() => {
     const list = this.slides();
     return list[this.activeSlideIndex()] ?? list[0];
   });
 
-  protected readonly activePill = computed(() => {
+  readonly activePill = computed(() => {
     const pills = this.activeSlide().pills;
     return pills[this.activePillIndex()] ?? pills[0];
   });
@@ -135,12 +134,12 @@ export class LandingHighlightsSection {
     });
   }
 
-  protected selectPill(index: number): void {
+  selectPill(index: number): void {
     this.activePillIndex.set(index);
     this.userPaused.set(true);
   }
 
-  protected selectSlide(index: number): void {
+  selectSlide(index: number): void {
     const count = this.slides().length;
     if (count === 0) {
       return;
@@ -150,24 +149,24 @@ export class LandingHighlightsSection {
     this.activePillIndex.set(0);
   }
 
-  protected previousSlide(): void {
+  previousSlide(): void {
     this.selectSlide(this.activeSlideIndex() - 1);
   }
 
-  protected nextSlide(): void {
+  nextSlide(): void {
     this.selectSlide(this.activeSlideIndex() + 1);
   }
 
-  protected resumeAutoAdvance(): void {
+  resumeAutoAdvance(): void {
     this.userPaused.set(false);
   }
 
-  protected onPointerDown(event: PointerEvent): void {
+  onPointerDown(event: PointerEvent): void {
     this.pointerStartX = event.clientX;
     this.pointerStartY = event.clientY;
   }
 
-  protected onPointerUp(event: PointerEvent): void {
+  onPointerUp(event: PointerEvent): void {
     if (this.pointerStartX === null || this.pointerStartY === null) {
       return;
     }

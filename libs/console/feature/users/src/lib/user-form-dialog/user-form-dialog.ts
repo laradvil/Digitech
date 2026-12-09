@@ -23,7 +23,7 @@ import {
 } from '@lib/console-data-access';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
 import type { AccessRole, User, WorkspaceId } from '@lib/shared-domain';
-import { PosCyberSurfaceDirective, PosToneDirective } from '@lib/shared-ui';
+import { PosCyberSurfaceDirective, PosToneDirective } from '@lib/shared-ui-common';
 
 export interface UserFormDialogData {
   readonly mode: 'create' | 'edit';

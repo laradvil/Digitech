@@ -56,7 +56,7 @@ import {
   PosCascadeItemDirective,
   PosCyberSurfaceDirective,
   PosInteractiveCardDirective,
-} from '@lib/shared-ui';
+} from '@lib/shared-ui-common';
 import {
   ImageCropperDialogService,
   type ImageCropperDialogTranslations,

@@ -35,7 +35,7 @@ import {
   PosTone,
   PosToneDirective,
   StatusBadge,
-} from '@lib/shared-ui';
+} from '@lib/shared-ui-common';
 
 import { AccessAdministration } from './access-administration/access-administration';
 import { TranslationCatalogEditor } from './translation-catalog-editor/translation-catalog-editor';

@@ -50,7 +50,7 @@ import {
   PageHeader,
   PosCyberSurfaceDirective,
   ShellLoaderService,
-} from '@lib/shared-ui';
+} from '@lib/shared-ui-common';
 import { firstValueFrom } from 'rxjs';
 
 import { OrderDetailDialog } from './order-detail-dialog/order-detail-dialog';

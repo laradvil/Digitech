@@ -1,7 +1,7 @@
-import { computed, Injectable, signal } from '@angular/core';
-import { LandingBuddyPersona, LandingCursorConfig } from '@lib/landing-data-access';
+import { computed, Service, signal } from '@angular/core';
+import { LandingBuddyPersona, LandingCursorConfig } from '@lib/landing-domain';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class LandingCursorService {
   readonly point = signal({ x: -200, y: -200 });
   readonly cursor = signal<LandingCursorConfig | null>(null);

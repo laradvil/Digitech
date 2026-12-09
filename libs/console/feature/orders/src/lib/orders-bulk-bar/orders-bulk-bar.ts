@@ -2,7 +2,7 @@ import { Component, inject, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { LocalizationService } from '@lib/console-core';
-import { PosToneDirective } from '@lib/shared-ui';
+import { PosToneDirective } from '@lib/shared-ui-common';
 
 @Component({
   selector: 'pos-orders-bulk-bar',

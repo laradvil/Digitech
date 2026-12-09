@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LandingFooter as LandingFooterModel, LandingLocale } from '@lib/landing-data-access';
+import { LandingFooter as LandingFooterModel, LandingLocale } from '@lib/landing-domain';
 
 /**
  * Two-row editorial footer modeled after `getspot.live`:
@@ -8,16 +8,13 @@ import { LandingFooter as LandingFooterModel, LandingLocale } from '@lib/landing
  */
 @Component({
   selector: 'pos-landing-footer',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
   templateUrl: './landing-footer.html',
+  imports: [RouterLink],
 })
 export class LandingFooter {
   readonly footer = input.required<LandingFooterModel>();
   readonly locale = input.required<LandingLocale>();
-
   readonly localeChange = output<LandingLocale>();
-
   protected selectLocale(code: LandingLocale): void {
     this.localeChange.emit(code);
   }

@@ -1,8 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'pos-landing-cloud-overlay',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
       aria-hidden="true"

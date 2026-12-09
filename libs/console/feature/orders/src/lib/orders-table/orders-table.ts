@@ -5,7 +5,7 @@ import { MatRipple } from '@angular/material/core';
 import { MatTableModule } from '@angular/material/table';
 import { LocalizationService, PosCurrencyPipe } from '@lib/console-core';
 import { Id, Order } from '@lib/shared-domain';
-import { PosCyberSurfaceDirective, StatusBadge } from '@lib/shared-ui';
+import { PosCyberSurfaceDirective, StatusBadge } from '@lib/shared-ui-common';
 
 import { OrdersBulkBar } from '../orders-bulk-bar/orders-bulk-bar';
 import {

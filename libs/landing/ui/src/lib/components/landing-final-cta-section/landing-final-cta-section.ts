@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LandingFinalCta } from '@lib/landing-data-access';
+import { LandingFinalCta } from '@lib/landing-domain';
 import { LandingRevealDirective } from '../../directives/landing-reveal.directive';
 
 /**
@@ -9,9 +9,8 @@ import { LandingRevealDirective } from '../../directives/landing-reveal.directiv
  */
 @Component({
   selector: 'pos-landing-final-cta-section',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, LandingRevealDirective],
   templateUrl: './landing-final-cta-section.html',
+  imports: [RouterLink, LandingRevealDirective],
 })
 export class LandingFinalCtaSection {
   readonly cta = input.required<LandingFinalCta>();

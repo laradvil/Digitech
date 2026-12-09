@@ -56,7 +56,7 @@ import {
   PosInteractiveCardDirective,
   PosToneDirective,
   ShellLoaderService,
-} from '@lib/shared-ui';
+} from '@lib/shared-ui-common';
 import { firstValueFrom } from 'rxjs';
 
 import {

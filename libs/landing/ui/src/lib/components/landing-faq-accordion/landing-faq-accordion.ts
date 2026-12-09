@@ -1,11 +1,10 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   input,
   linkedSignal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LandingFaq } from '@lib/landing-data-access';
+import { LandingFaq } from '@lib/landing-domain';
 import { LandingRevealDirective } from '../../directives/landing-reveal.directive';
 
 /**
@@ -14,7 +13,6 @@ import { LandingRevealDirective } from '../../directives/landing-reveal.directiv
  */
 @Component({
   selector: 'pos-landing-faq-accordion',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, LandingRevealDirective],
   templateUrl: './landing-faq-accordion.html',
   styleUrl: './landing-faq-accordion.css',

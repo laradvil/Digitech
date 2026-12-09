@@ -8,7 +8,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { LocalizationService, PosCurrencyPipe } from '@lib/console-core';
 import { OrderStatus } from '@lib/shared-domain';
-import { PosCyberSurfaceDirective, PosToneDirective } from '@lib/shared-ui';
+import { PosCyberSurfaceDirective, PosToneDirective } from '@lib/shared-ui-common';
 
 import {
   ActiveOrderSort,
