@@ -68,6 +68,7 @@
        * Landing
        */
       "@lib/landing-ui": ["./libs/landing/ui/src/index.ts"],
+      "@lib/landing-ui/shell": ["./libs/landing/ui/src/shell.ts"],
       "@lib/landing-domain": ["./libs/landing/domain/src/index.ts"],
       "@lib/landing-feature-home": ["./libs/landing/feature/home/src/index.ts"],
       "@lib/landing-feature-about": [ "./libs/landing/feature/about/src/index.ts" ],

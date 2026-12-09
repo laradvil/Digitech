@@ -5,5 +5,22 @@
     "types": []
   },
   "include": ["src/**/*.ts"],
-  "exclude": ["src/**/*.spec.ts", "src/**/*.test.ts"]
+  "exclude": ["src/**/*.spec.ts", "src/**/*.test.ts"],
+  "references": [
+    {
+      "path": "../../libs/landing/ui"
+    },
+    {
+      "path": "../../libs/landing/domain"
+    },
+    {
+      "path": "../../libs/landing/feature/home"
+    },
+    {
+      "path": "../../libs/landing/feature/editorial"
+    },
+    {
+      "path": "../../libs/landing/feature/about"
+    }
+  ]
 }

@@ -48,8 +48,8 @@ export class LandingFeatureHome {
   protected readonly buddyPersona = {
     name: 'Jane',
     emoji: '👀',
-    message: 'Everything stays in sync!',
     color: '#5EEAD4',
+    message: 'Everything stays in sync!',
   } as const;
 
   protected onNavigateAnchor(href: string): void {

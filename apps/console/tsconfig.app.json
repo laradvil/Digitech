@@ -46,6 +46,9 @@
       "path": "../../libs/shared/domain"
     },
     {
+      "path": "../../libs/shared/ui/popover"
+    },
+    {
       "path": "../../libs/console/feature/shell"
     },
     {

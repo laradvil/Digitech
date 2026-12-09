@@ -1,9 +1,30 @@
 <section id="top" class="relative px-6 pt-24 md:px-12 md:pt-28">
-  <pos-shared-ui-cyber-globe
-    class="pointer-events-none absolute inset-0"
-    [config]="globeConfig"
-    [active]="false"
-  />
+  @defer (on idle) {
+    <pos-shared-ui-cyber-globe
+      class="pointer-events-none absolute inset-0"
+      [config]="globeConfig"
+      [active]="false"
+    />
+  } @placeholder (minimum 180ms) {
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 overflow-hidden"
+    >
+      <div
+        class="border-kaya/10 absolute top-[48%] left-1/2 aspect-square w-[min(86vw,760px)] -translate-x-1/2 -translate-y-1/2 rounded-full border bg-[radial-gradient(circle_at_38%_34%,color-mix(in_srgb,var(--pos-sys-kaya)_13%,transparent),transparent_56%),radial-gradient(circle_at_center,rgba(31,41,55,0.3),transparent_72%)] opacity-75"
+      >
+        <span
+          class="border-kaya/10 absolute inset-[8%] rounded-full border"
+        ></span>
+        <span
+          class="via-kaya/15 absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-linear-to-b from-transparent to-transparent"
+        ></span>
+        <span
+          class="border-kaya/10 absolute inset-x-[8%] top-1/2 h-[34%] -translate-y-1/2 rounded-[50%] border-y"
+        ></span>
+      </div>
+    </div>
+  }
   <pos-landing-cloud-overlay class="pointer-events-none absolute inset-0 z-1" />
   <div class="relative z-10">
     <h1 class="sr-only">{{ hero().accessibleTitle }}</h1>

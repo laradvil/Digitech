@@ -60,43 +60,48 @@
       }
     </div>
 
-    <button
-      type="button"
-      #langPopover="posPopover"
-      [posPopover]="langMenuTemplate"
-      posPopoverPlacement="bottom"
-      posPopoverTrigger="click"
-      posPopoverTheme="dark"
-      posPopoverRole="menu"
-      posPopoverAriaLabel="Select language"
-      class="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-2 py-2 text-white/75 transition-colors outline-none hover:bg-white/10 hover:text-white focus-visible:bg-white/10 focus-visible:text-white sm:px-2.5"
-    >
-      <span>{{ shortLocale() }}</span>
-      <svg
-        aria-hidden="true"
-        width="12"
-        height="12"
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        class="transition-transform duration-200"
-        [class.rotate-180]="langPopover.isOpen()"
+    <div class="relative shrink-0">
+      <button
+        #localeButton
+        type="button"
+        aria-label="Select language"
+        aria-controls="landing-language-options"
+        [attr.aria-expanded]="localeMenuOpen()"
+        (click)="toggleLocaleMenu()"
+        (keydown.escape)="closeLocaleMenu()"
+        class="inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-2 text-white/75 transition-colors outline-none hover:bg-white/10 hover:text-white focus-visible:bg-white/10 focus-visible:text-white sm:px-2.5"
       >
-        <path d="M4 6l4 4 4-4" />
-      </svg>
-    </button>
+        <span>{{ shortLocale() }}</span>
+        <svg
+          aria-hidden="true"
+          width="12"
+          height="12"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="transition-transform duration-200"
+          [class.rotate-180]="localeMenuOpen()"
+        >
+          <path d="M4 6l4 4 4-4" />
+        </svg>
+      </button>
 
-    <ng-template #langMenuTemplate>
-      <div class="flex min-w-40 flex-col gap-1 p-1" role="menu">
+      @if (localeMenuOpen()) {
+        <div
+          id="landing-language-options"
+          role="group"
+          aria-label="Available languages"
+          (keydown.escape)="closeLocaleMenu()"
+          class="absolute top-full right-0 z-50 mt-2 flex min-w-40 flex-col gap-1 rounded-2xl border border-white/10 bg-[#09090B] p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.65)]"
+        >
         @for (item of locales(); track item.code) {
           <button
             type="button"
-            role="menuitemradio"
-            [attr.aria-checked]="item.code === locale()"
-            (click)="selectLocale(item.code); langPopover.close()"
+            [attr.aria-pressed]="item.code === locale()"
+            (click)="selectLocaleAndClose(item.code)"
             class="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors"
             [class.bg-white/15]="item.code === locale()"
             [class.text-white]="item.code === locale()"
@@ -109,8 +114,9 @@
             </span>
           </button>
         }
-      </div>
-    </ng-template>
+        </div>
+      }
+    </div>
 
     @switch (nav().cta.target) {
       @case ('anchor') {

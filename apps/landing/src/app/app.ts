@@ -8,7 +8,7 @@ import {
   LandingGrainOverlay,
   LandingPillNavbar,
   LandingSmoothScrollService,
-} from '@lib/landing-ui';
+} from '@lib/landing-ui/shell';
 
 @Component({
   selector: 'pos-root',
@@ -22,7 +22,7 @@ import {
   template: `
     <a
       href="#main-content"
-      class="type-landing-ui sr-only fixed top-4 left-4 z-[60]! rounded-full bg-white px-4 py-2 text-black focus:not-sr-only"
+      class="type-landing-ui sr-only fixed top-4 left-4 z-60! rounded-full bg-white px-4 py-2 text-black focus:not-sr-only"
     >
       Skip to content
     </a>
