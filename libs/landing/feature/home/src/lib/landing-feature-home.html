@@ -1,6 +1,7 @@
 <pos-landing-hero
   [hero]="hero()"
   (navigateAnchor)="onNavigateAnchor($event)"
+  posRulerChapter="Welcome"
 >
   <pos-landing-hero-story-stage
     [posBuddyTrigger]="buddyPersona"
@@ -12,16 +13,14 @@
 
 <!-- Editorial Statement -->
 <section
+  posRulerChapter="Statement"
   class="relative z-20 px-6 pt-16 pb-20 md:px-12 md:pt-28 md:pb-40"
 >
   <div class="mx-auto max-w-[1040px]">
-    <p
-      posLandingReveal
-      class="type-landing-headline text-balance text-white"
-    >
+    <p posLandingReveal class="type-landing-headline text-balance text-white">
       {{ statement().lead }}
       <span
-        class="inline-block rounded-xl border border-landing-solo/50 bg-landing-solo/15 px-3 py-0.5 text-landing-solo transition-colors duration-200 hover:bg-landing-solo hover:text-black"
+        class="border-landing-solo/50 bg-landing-solo/15 text-landing-solo hover:bg-landing-solo inline-block rounded-xl border px-3 py-0.5 transition-colors duration-200 hover:text-black"
       >
         {{ statement().highlightPhrase }}
       </span>
@@ -41,6 +40,7 @@
 <!-- How It Works 3-Card Interactive Showcase -->
 <section
   id="how-it-works"
+  posRulerChapter="How it works"
   class="relative z-20 px-6 pt-12 pb-24 md:px-12 md:pt-16 md:pb-36"
 >
   <div class="mx-auto max-w-[1240px] text-center">
@@ -52,7 +52,6 @@
         {{ howItWorks().title }}
       </h2>
     </div>
-
     <div
       class="mt-12 grid grid-cols-1 justify-items-center gap-6 md:mt-16 md:gap-8 lg:grid-cols-3"
     >
@@ -74,27 +73,40 @@
 </section>
 
 <!-- Highlights Multi-Slide Showcase -->
-<section id="highlights" class="relative z-20 overflow-hidden">
+<section
+  id="highlights"
+  posRulerChapter="Highlights"
+  class="relative z-20 overflow-hidden"
+>
   <pos-landing-highlights-section [slides]="highlights()" />
 </section>
 
 <!-- Possibilities Sticky Visual & Progress Accordion -->
-<section id="use-cases" class="relative z-20">
+<section id="use-cases" posRulerChapter="Possibilities" class="relative z-20">
   <pos-landing-possibilities-section [useCases]="useCases()" />
 </section>
 
 <!-- Journal 3-Card Showcase -->
-<section id="journal" class="relative z-20 overflow-hidden">
+<section
+  id="journal"
+  posRulerChapter="Showcase"
+  class="relative z-20 overflow-hidden"
+>
   <pos-landing-journal-section [journal]="journal()" />
 </section>
 
 <!-- FAQ Accordion -->
-<section id="faq" posCursorZone class="relative z-20">
+<section id="faq" posRuleChapter="FAQ" posCursorZone class="relative z-20">
   <pos-landing-faq-accordion [faq]="faq()" />
 </section>
 
 <!-- Final CTA (#download) -->
-<section id="download" posCursorZone class="relative z-20">
+<section
+  id="download"
+  posRulerChapter="CTA"
+  posCursorZone
+  class="relative z-20"
+>
   <pos-landing-final-cta-section
     [cta]="finalCta()"
     (navigateAnchor)="onNavigateAnchor($event)"

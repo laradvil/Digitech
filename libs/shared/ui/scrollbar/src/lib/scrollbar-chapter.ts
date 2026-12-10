@@ -9,6 +9,7 @@ import {
   signal,
   TemplateRef,
 } from '@angular/core';
+
 import {
   ScrollRulerChapterItem,
   ScrollRulerResolvedChapter,
@@ -24,13 +25,14 @@ export interface ScrollRulerChapterLabelContext {
   selector: 'ng-template[posRulerChapterLabel]',
 })
 export class ScrollRulerChapterLabel {
-  readonly templateRef = inject<TemplateRef<ScrollRulerChapterLabelContext>>(TemplateRef);
+  readonly templateRef =
+    inject<TemplateRef<ScrollRulerChapterLabelContext>>(TemplateRef);
 
   static ngTemplateContextGuard(
     _dir: ScrollRulerChapterLabel,
     ctx: unknown,
   ): ctx is ScrollRulerChapterLabelContext {
-    return true;
+    return ctx !== null && typeof ctx === 'object';
   }
 }
 
@@ -40,19 +42,23 @@ export interface RegisteredChapterSource {
   readonly id?: string;
 }
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class ScrollRulerChapterRegistry {
   private readonly items = signal<readonly RegisteredChapterSource[]>([]);
   readonly sources = this.items.asReadonly();
 
   register(source: RegisteredChapterSource): void {
     this.items.update((prev) =>
-      prev.some((item) => item.element === source.element) ? prev : [...prev, source],
+      prev.some((item) => item.element === source.element)
+        ? prev
+        : [...prev, source],
     );
   }
 
   unregister(element: HTMLElement): void {
-    this.items.update((prev) => prev.filter((item) => item.element !== element));
+    this.items.update((prev) =>
+      prev.filter((item) => item.element !== element),
+    );
   }
 }
 
@@ -61,29 +67,39 @@ export class ScrollRulerChapterRegistry {
 })
 export class ScrollRulerChapterDirective implements OnInit, OnDestroy {
   readonly chapterLabelInput = input<string>('', { alias: 'posRulerChapter' });
-  readonly posRulerChapterId = input<string | undefined>(undefined);
+  // eslint-disable-next-line @angular-eslint/no-input-rename
+  readonly chapterId = input<string | undefined>(undefined, {
+    // eslint-disable-next-line @angular-eslint/no-input-rename
+    alias: 'posRulerChapterId',
+  });
 
   private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly registry = inject(ScrollRulerChapterRegistry, { optional: true });
+  private readonly registry = inject(ScrollRulerChapterRegistry);
 
   ngOnInit(): void {
-    this.registry?.register({
+    this.registry.register({
       element: this.hostRef.nativeElement,
-      id: this.posRulerChapterId(),
+      id: this.chapterId(),
       label: () => {
-        const explicit = this.chapterLabelInput()?.trim();
+        const explicit = this.chapterLabelInput().trim();
         if (explicit) return explicit;
-        return inferElementLabel(this.hostRef.nativeElement, 'data-ruler-label');
+        return inferElementLabel(
+          this.hostRef.nativeElement,
+          'data-ruler-label',
+        );
       },
     });
   }
 
   ngOnDestroy(): void {
-    this.registry?.unregister(this.hostRef.nativeElement);
+    this.registry.unregister(this.hostRef.nativeElement);
   }
 }
 
-export function inferElementLabel(el: HTMLElement, labelAttr = 'data-ruler-label'): string {
+export function inferElementLabel(
+  el: HTMLElement,
+  labelAttr = 'data-ruler-label',
+): string {
   const attrVal = el.getAttribute(labelAttr)?.trim();
   if (attrVal) return attrVal;
 
@@ -103,6 +119,13 @@ export function inferElementLabel(el: HTMLElement, labelAttr = 'data-ruler-label
   return 'Section';
 }
 
+interface ChapterCandidate {
+  readonly id?: string;
+  readonly label: string;
+  readonly offsetTop: number;
+  readonly element?: HTMLElement;
+}
+
 export function resolveChapterCandidates(
   rootDoc: Document,
   container: HTMLElement | null,
@@ -113,15 +136,7 @@ export function resolveChapterCandidates(
   maxScroll: number,
 ): ScrollRulerResolvedChapter[] {
   const scope: ParentNode = container ?? rootDoc;
-
-  interface Candidate {
-    readonly id?: string;
-    readonly label: string;
-    readonly offsetTop: number;
-    readonly element?: HTMLElement;
-  }
-
-  const raw: Candidate[] = [];
+  const raw: ChapterCandidate[] = [];
   const seenElements = new Set<HTMLElement>();
 
   const measureElementTop = (el: HTMLElement): number => {
@@ -131,13 +146,13 @@ export function resolveChapterCandidates(
       return elRect.top - cRect.top + container.scrollTop;
     }
     const rect = el.getBoundingClientRect();
-    const scrollY = rootDoc.defaultView?.scrollY ?? rootDoc.documentElement.scrollTop ?? 0;
+    const scrollY =
+      rootDoc.defaultView?.scrollY ?? rootDoc.documentElement.scrollTop ?? 0;
     return rect.top + scrollY;
   };
 
-  // 1. Directive sources
   for (const src of registrySources) {
-    if (!src.element.isConnected) continue;
+    if (!src.element.isConnected || seenElements.has(src.element)) continue;
     seenElements.add(src.element);
     raw.push({
       id: src.id,
@@ -147,7 +162,6 @@ export function resolveChapterCandidates(
     });
   }
 
-  // 2. Selector sources
   if (selector.trim()) {
     try {
       const matches = scope.querySelectorAll<HTMLElement>(selector);
@@ -162,11 +176,10 @@ export function resolveChapterCandidates(
         });
       });
     } catch {
-      // Ignore invalid selector in runtime environments
+      // Ignore invalid selector
     }
   }
 
-  // 3. Explicit items (element, selector, or px offset)
   for (const item of explicitItems) {
     if (typeof item.target === 'number') {
       raw.push({
@@ -182,8 +195,7 @@ export function resolveChapterCandidates(
       } catch {
         el = null;
       }
-      if (el) {
-        if (seenElements.has(el)) continue;
+      if (el && !seenElements.has(el)) {
         seenElements.add(el);
         raw.push({
           id: item.id ?? (el.id || undefined),
@@ -192,8 +204,7 @@ export function resolveChapterCandidates(
           element: el,
         });
       }
-    } else if (item.target instanceof HTMLElement && item.target.isConnected) {
-      if (seenElements.has(item.target)) continue;
+    } else if (item.target.isConnected && !seenElements.has(item.target)) {
       seenElements.add(item.target);
       raw.push({
         id: item.id ?? (item.target.id || undefined),
@@ -207,12 +218,17 @@ export function resolveChapterCandidates(
   raw.sort((a, b) => a.offsetTop - b.offsetTop);
 
   const effectiveMax = Math.max(maxScroll, 0);
-  const total = raw.length;
 
   return raw.map((item, idx) => {
     const index = idx + 1;
-    const clampedTop = effectiveMax > 0 ? Math.min(Math.max(0, item.offsetTop), effectiveMax) : 0;
-    const progress = effectiveMax > 0 ? Math.min(1, Math.max(0, clampedTop / effectiveMax)) : 0;
+    const clampedTop =
+      effectiveMax > 0
+        ? Math.min(Math.max(0, item.offsetTop), effectiveMax)
+        : 0;
+    const progress =
+      effectiveMax > 0
+        ? Math.min(1, Math.max(0, clampedTop / effectiveMax))
+        : 0;
     return {
       id: item.id ?? `chapter-${index}`,
       index,

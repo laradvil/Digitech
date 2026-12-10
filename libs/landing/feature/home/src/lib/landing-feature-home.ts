@@ -15,6 +15,7 @@ import {
   LandingSmoothScrollService,
 } from '@lib/landing-ui';
 import { PosCascadeItemDirective } from '@lib/shared-ui-common';
+import { ScrollRulerChapterDirective } from '@lib/shared-ui-scrollbar';
 
 @Component({
   selector: 'pos-landing-feature-home',
@@ -32,6 +33,7 @@ import { PosCascadeItemDirective } from '@lib/shared-ui-common';
     LandingBuddyTriggerDirective,
     LandingCursorZoneDirective,
     PosCascadeItemDirective,
+    ScrollRulerChapterDirective,
   ],
 })
 export class LandingFeatureHome {

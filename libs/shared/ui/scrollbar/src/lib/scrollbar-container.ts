@@ -1,9 +1,14 @@
 import { signal, Signal } from '@angular/core';
+
 import { ScrollRulerController } from './scrollbar';
 
 export interface ElementScrollControllerOptions {
   /** Target container element, getter, or Angular Signal. */
-  readonly element: HTMLElement | null | (() => HTMLElement | null) | Signal<HTMLElement | null>;
+  readonly element:
+    | HTMLElement
+    | null
+    | (() => HTMLElement | null)
+    | Signal<HTMLElement | null>;
   /** Default scroll behavior when `immediate` is false. Defaults to `'smooth'`. */
   readonly behavior?: ScrollBehavior;
 }

@@ -19,17 +19,17 @@ export interface ScrollRulerChapterItem {
 
 export interface ScrollRulerResolvedChapter {
   readonly id: string;
-  readonly index: number; // 1-based index
+  readonly index: number;
   readonly label: string;
   readonly offsetTop: number;
-  readonly progress: number; // 0..1 clamped to maxScroll
+  readonly progress: number;
   readonly element?: HTMLElement;
 }
 
 export interface ScrollRulerChapterChangeEvent {
   readonly chapter: ScrollRulerResolvedChapter | null;
   readonly previous: ScrollRulerResolvedChapter | null;
-  readonly index: number; // 1-based or 0 when none
+  readonly index: number;
   readonly total: number;
 }
 
@@ -68,6 +68,8 @@ export interface ScrollRulerInteractionOptions {
   readonly pageFactor?: number;
 }
 
+export type ScrollRulerKeyModifier = 'alt' | 'ctrl' | 'meta' | 'shift' | 'none';
+
 export interface ScrollRulerChaptersOptions {
   readonly enabled?: boolean;
   readonly selector?: string;
@@ -78,10 +80,19 @@ export interface ScrollRulerChaptersOptions {
     chapter: ScrollRulerResolvedChapter,
     total: number,
   ) => string;
-  readonly activationPoint?: number; // 0..1 fraction of viewport height
-  readonly scrollMargin?: number; // px offset when scrolling to chapter
-  readonly snapRadius?: number; // 0..1 normalized ruler proximity for hover snap
+  readonly activationPoint?: number;
+  readonly scrollMargin?: number;
+  readonly snapRadius?: number;
   readonly keyboardJump?: boolean;
+  readonly nextChapterKey?: string;
+  readonly previousChapterKey?: string;
+  readonly jumpModifier?: ScrollRulerKeyModifier;
+  readonly toggleKey?: string;
+  readonly toggleModifier?: ScrollRulerKeyModifier;
+  readonly ignoreSelectors?: readonly string[];
+  readonly ignoreEditable?: boolean;
+  readonly ignoreRepeat?: boolean;
+  readonly preventDefault?: boolean;
   readonly lastAtEnd?: boolean;
 }
 
@@ -145,6 +156,22 @@ export const DEFAULT_SCROLL_RULER_CONFIG: ResolvedScrollRulerConfig = {
     scrollMargin: 0,
     snapRadius: 0.03,
     keyboardJump: true,
+    nextChapterKey: 'ArrowDown',
+    previousChapterKey: 'ArrowUp',
+    jumpModifier: 'alt',
+    toggleKey: '',
+    toggleModifier: 'alt',
+    ignoreSelectors: [
+      'input',
+      'textarea',
+      'select',
+      '[contenteditable=""]',
+      '[contenteditable="true"]',
+      '[data-ruler-ignore-keys]',
+    ],
+    ignoreEditable: true,
+    ignoreRepeat: true,
+    preventDefault: true,
     lastAtEnd: true,
   },
 };

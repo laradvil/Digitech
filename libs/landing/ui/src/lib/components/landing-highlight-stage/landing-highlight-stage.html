@@ -34,7 +34,7 @@
 
   <!-- Dynamic visual stage keyed by pill ID for crisp entrance swap -->
   <div class="relative z-10 flex flex-1 items-center justify-center p-5 md:p-8">
-    @for (renderKey of [activePill().id]; track renderKey) {
+    @for (renderKey of [activePill().id]; track $index) {
       <div class="pos-landing-stage-enter w-full max-w-[460px]">
         @switch (activePill().id) {
           <!-- ================= SLIDE 0: SOLO (COUNTER) ================= -->

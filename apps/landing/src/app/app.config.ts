@@ -9,6 +9,10 @@ import {
   withInMemoryScrolling,
   withViewTransitions,
 } from '@angular/router';
+import {
+  provideScrollRulerOptions,
+  SCROLL_RULER_PRESETS,
+} from '@lib/shared-ui-scrollbar';
 
 import { appRoutes } from './app.routes';
 
@@ -25,5 +29,6 @@ export const appConfig: ApplicationConfig = {
         scrollPositionRestoration: 'enabled',
       }),
     ),
+    provideScrollRulerOptions(SCROLL_RULER_PRESETS.editorial),
   ],
 };

@@ -1,5 +1,11 @@
 import { DOCUMENT } from '@angular/common';
-import { afterNextRender, Component, inject } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { LandingContentStore } from '@lib/landing-domain';
 import {
@@ -9,7 +15,11 @@ import {
   LandingPillNavbar,
   LandingSmoothScrollService,
 } from '@lib/landing-ui/shell';
-import { ScrollRuler } from '@lib/shared-ui-scroll-ruler';
+import {
+  ScrollRuler,
+  ScrollRulerConfig,
+  ScrollRulerChapterLabel,
+} from '@lib/shared-ui-scrollbar';
 
 @Component({
   selector: 'pos-root',
@@ -20,6 +30,7 @@ import { ScrollRuler } from '@lib/shared-ui-scroll-ruler';
     LandingPillNavbar,
     LandingFooter,
     ScrollRuler,
+    ScrollRulerChapterLabel,
   ],
   template: `
     <a
@@ -43,17 +54,21 @@ import { ScrollRuler } from '@lib/shared-ui-scroll-ruler';
     >
       <router-outlet />
     </main>
-    <pos-shared-ui-scroll-ruler
-      controlsId="main-content"
-      padding="1.5rem"
-      width="3.5rem"
-      [fixed]="true"
-      [label]="
-        store.locale() === 'id'
-          ? 'Posisi gulir halaman'
-          : 'Page scroll position'
-      "
-    />
+    <pos-shared-ui-scroll-ruler fixed [config]="rulerConfig">
+      <ng-template posRulerChapterLabel let-chapter let-active="active">
+        <span
+          class="inline-flex items-center gap-1.5 transition-all"
+          [class.text-xs]="!active"
+          [class.opacity-70]="!active"
+          [class.text-sm]="active"
+          [class.font-semibold]="active"
+          [class.opacity-100]="active"
+        >
+          <span class="font-mono opacity-75"> 0{{ chapter.index }} </span>
+          <span class="text-2xl">{{ chapter.label }}</span>
+        </span>
+      </ng-template>
+    </pos-shared-ui-scroll-ruler>
     <pos-landing-footer
       [footer]="store.footer()"
       [locale]="store.locale()"
@@ -72,6 +87,40 @@ export class App {
       this.smoothScroll.init();
     });
   }
+
+  protected readonly rulerConfig: ScrollRulerConfig = {
+    root: {
+      side: 'right',
+      reveal: 'hover-or-scroll',
+      hitWidth: '1rem',
+      idleDelayMs: 500,
+    },
+    scale: {
+      divisions: 50,
+      majorEvery: 10,
+      midEvery: 5,
+      labelEvery: 25,
+    },
+    readout: {
+      mode: 'percent',
+      suffix: '%',
+    },
+    chapters: {
+      preventDefault: true,
+      style: 'notch',
+      labels: 'active',
+      scrollMargin: 85,
+      activationPoint: 0.35,
+      snapRadius: 0.035,
+      keyboardJump: true,
+      nextChapterKey: 'ArrowDown',
+      previousChapterKey: 'ArrowUp',
+      jumpModifier: 'alt',
+      toggleKey: 'j',
+      toggleModifier: 'alt',
+      ignoreSelectors: ['.no-chapter-jump', 'input', 'textarea', 'select'],
+    },
+  };
 
   protected async handleAnchor(href: string): Promise<void> {
     const target = href.startsWith('#') ? href : `#${href}`;
