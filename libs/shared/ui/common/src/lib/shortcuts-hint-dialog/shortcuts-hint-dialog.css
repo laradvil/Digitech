@@ -1,0 +1,79 @@
+:root {
+  --pos-shortcuts-hint-dialog-surface: var(--pos-ic-dialog-surface-color,
+      var(--mat-sys-surface, #151820));
+  --pos-shortcuts-hint-dialog-border: var(--pos-shortcuts-hint-dialog-border-color,
+      var(--mat-sys-outline-variant, #394151));
+  --pos-shortcuts-hint-dialog-muted: var(--pos-shortcuts-hint-dialog-muted-color,
+      var(--mat-sys-on-surface-variant, #b8c0ce));
+  --pos-shortcuts-hint-dialog-text: var(--pos-shortcuts-hint-dialog-text-color,
+      var(--mat-sys-on-surface, #f4f6fb));
+  --pos-shortcuts-hint-dialog-backdrop-background: var(--pos-shortcuts-hint-dialog-backdrop-background-color,
+      var(--mat-sys-surface, #151820));
+}
+
+.pos-shortcuts-hint-dialog-backdrop {
+  background: var(--pos-shortcuts-hint-dialog-backdrop-background, rgb(8 12 20 / 58%));
+  backdrop-filter: blur(3px);
+}
+
+.pos-shortcuts-hint-dialog-panel .mat-mdc-dialog-surface {
+  padding: 0;
+  overflow: auto;
+  border-radius: var(--pos-shortcuts-hint-dialog-radius, 1.25rem);
+  box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 32%);
+}
+
+.pos-shortcuts-hint-dialog-panel {
+  --pos-shortcuts-hint-dialog-surface: var(--pos-shortcuts-hint-dialog-surface-color,
+      var(--mat-sys-surface, #151820));
+}
+
+.pos-shortcuts-hint-dialog-panel .mdc-dialog__surface {
+  background: var(--pos-shortcuts-hint-dialog-surface, #151820);
+}
+
+pos-shared-ui-shortcuts-hint-dialog {
+  display: block;
+}
+
+.pos-shortcuts-hint {
+  padding: 1.25rem;
+  color: var(--pos-shortcuts-hint-dialog-text, #f4f6fb);
+
+  .pos-shortcuts-hint__heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+
+  dl {
+    display: grid;
+    gap: 0.75rem;
+    margin: 1rem 0 0;
+  }
+
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid var(--pos-shortcuts-hint-dialog-border, #394151);
+    padding-bottom: 0.5rem;
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--pos-shortcuts-hint-dialog-muted, #b8c0ce);
+    text-align: right;
+  }
+}

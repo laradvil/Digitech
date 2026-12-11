@@ -13,7 +13,7 @@
     tabindex="-1"
   >
     <header class="pos-ic-dialog__header">
-      @if (currentFile()) {
+      @defer (on interaction; when currentFile()) {
         <pos-image-cropper-editor-toolbar
           [labels]="labels"
           [aspectRatio]="aspectRatio()"
@@ -35,6 +35,8 @@
           (showHelp)="showHelp()"
           (updatePreview)="cropNow()"
         />
+      } @placeholder {
+        <p>Toolbar placeholder</p>
       }
     </header>
 
@@ -72,28 +74,32 @@
             [class.is-hidden]="isCompact() && view() !== 'edit'"
             [attr.aria-label]="labels.editor"
           >
-            <pos-image-cropper
-              [imageFile]="file"
-              [(transform)]="transform"
-              [aspectRatio]="aspectRatio() ?? 1"
-              [maintainAspectRatio]="aspectRatio() !== null"
-              [roundCropper]="roundCropper()"
-              [format]="format()"
-              [backgroundColor]="data.backgroundColor"
-              [maxSourceBytes]="data.maxSourceBytes ?? 3145728"
-              [autoCrop]="false"
-              [imageAltText]="file.name"
-              [cropperFrameAriaLabel]="labels.cropFrameLabel"
-              [cropFrameInstructions]="labels.cropFrameInstructions"
-              [loadingLabel]="labels.loadingImage"
-              [resizeHandleLabels]="labels.resizeHandles"
-              (cropperReady)="onCropReady()"
-              (cropperChange)="markResultDirty()"
-              (transformChange)="markResultDirty()"
-              (startCropImage)="onCropStart()"
-              (imageCropped)="onCrop($event)"
-              (loadImageFailed)="onCropFailed()"
-            />
+            @defer (on interaction; when currentFile()) {
+              <pos-image-cropper
+                [imageFile]="file"
+                [(transform)]="transform"
+                [aspectRatio]="aspectRatio() ?? 1"
+                [maintainAspectRatio]="aspectRatio() !== null"
+                [roundCropper]="roundCropper()"
+                [format]="format()"
+                [backgroundColor]="data.backgroundColor"
+                [maxSourceBytes]="data.maxSourceBytes ?? 3145728"
+                [autoCrop]="false"
+                [imageAltText]="file.name"
+                [cropperFrameAriaLabel]="labels.cropFrameLabel"
+                [cropFrameInstructions]="labels.cropFrameInstructions"
+                [loadingLabel]="labels.loadingImage"
+                [resizeHandleLabels]="labels.resizeHandles"
+                (cropperReady)="onCropReady()"
+                (cropperChange)="markResultDirty()"
+                (transformChange)="markResultDirty()"
+                (startCropImage)="onCropStart()"
+                (imageCropped)="onCrop($event)"
+                (loadImageFailed)="onCropFailed()"
+              />
+            } @placeholder {
+              <p>Cropper Placeholder</p>
+            }
             @if (cropper()?.errorMessage(); as message) {
               <p class="pos-ic-dialog__error" role="alert">{{ message }}</p>
             }
@@ -124,9 +130,9 @@
         </div>
 
         <footer class="pos-ic-dialog__actions">
-          <span class="pos-ic-dialog__filename" [title]="file.name">{{
-            file.name
-          }}</span>
+          <span class="pos-ic-dialog__filename" [title]="file.name">
+            {{ file.name }}
+          </span>
           <div>
             <button type="button" matButton="text" (click)="cancel()">
               {{ labels.cancel }}
@@ -157,7 +163,11 @@
           <label class="pos-ic-dialog__file-button">
             <mat-icon>upload_file</mat-icon>
             {{ labels.selectImage }}
-            <input type="file" accept="image/*" (change)="onFileInput($event)" />
+            <input
+              type="file"
+              accept="image/*"
+              (change)="onFileInput($event)"
+            />
           </label>
           <p class="pos-ic-dialog__file-hint">
             {{ maximumFileSize }}

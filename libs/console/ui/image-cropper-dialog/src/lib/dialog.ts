@@ -2,37 +2,34 @@ import {
   Component,
   computed,
   DestroyRef,
-  ElementRef,
   effect,
+  ElementRef,
   inject,
+  injectAsync,
   signal,
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatButton, MatIconButton } from '@angular/material/button';
-import {
-  MAT_DIALOG_DATA,
-  MatDialog,
-  MatDialogRef,
-} from '@angular/material/dialog';
+import { MatButton } from '@angular/material/button';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
 import {
-  CropperPosition,
-  ImageCroppedEvent,
+  type CropperPosition,
+  type ImageCroppedEvent,
   ImageCropper,
-  ImageTransform,
-  OutputFormat,
+  type ImageTransform,
+  type OutputFormat,
 } from '@lib/shared-ui-image-cropper';
 
 import { DEFAULT_TRANSLATIONS, OUTPUT_FORMATS } from './constants';
-import { AspectRatioChoice, EditorToolbar } from './editor-toolbar';
+import { type AspectRatioChoice, EditorToolbar } from './editor-toolbar';
 import {
   ImageCropperDialogData,
-  ImageCropperDialogResult,
-  ImageCropperDialogTranslations,
-  ImageCropperDialogView,
+  type ImageCropperDialogResult,
+  type ImageCropperDialogTranslations,
+  type ImageCropperDialogView,
 } from './interfaces';
 
 interface EditorHistoryEntry {
@@ -51,7 +48,6 @@ interface EditorHistoryEntry {
   imports: [ImageCropper, MatButton, MatIcon, DialogShell, EditorToolbar],
 })
 export class Dialog {
-  private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
   readonly dialogRef = inject(
     MatDialogRef<Dialog, ImageCropperDialogResult | null>,
@@ -59,6 +55,9 @@ export class Dialog {
   readonly data = inject<ImageCropperDialogData>(MAT_DIALOG_DATA);
   readonly cropper = viewChild(ImageCropper);
   readonly workspace = viewChild<ElementRef<HTMLElement>>('workspace');
+  readonly shortcutsHintDialog = injectAsync(async () => {
+    return (await import('@lib/shared-ui-common')).ShortcutsHintDialog;
+  });
 
   protected readonly labels: ImageCropperDialogTranslations = {
     ...DEFAULT_TRANSLATIONS,
@@ -100,19 +99,6 @@ export class Dialog {
     ],
   );
   protected readonly outputFormats = OUTPUT_FORMATS;
-  protected readonly helpDialogData = {
-    dialogTitle: this.labels.shortcutsTitle,
-    closeLabel: this.labels.closeShortcuts,
-    shortcuts: [
-      ['Ctrl + Enter', this.labels.applyCropShortcut],
-      ['Enter', this.labels.updateResultShortcut],
-      ['Arrow keys', this.labels.moveFrameShortcut],
-      ['Shift + Arrow', this.labels.panImageShortcut],
-      ['Shift + scroll', this.labels.zoomImageShortcut],
-      ['Ctrl + drag', this.labels.rotateImageShortcut],
-      ['Home', this.labels.resetFrameShortcut],
-    ],
-  };
 
   private resizeObserver: ResizeObserver | null = null;
   private applyAfterCrop = false;
@@ -346,16 +332,22 @@ export class Dialog {
     this.cropNow();
   }
 
-  showHelp(): void {
-    // A lightweight built-in dialog keeps shortcut help discoverable without
-    // adding another feature dependency to the cropper library.
-    this.dialog.open(CropperShortcutsDialog, {
-      width: '360px',
-      maxWidth: '92vw',
-      autoFocus: 'dialog',
-      panelClass: 'pos-ic-dialog-panel',
-      backdropClass: 'pos-ic-dialog-backdrop',
-      data: this.helpDialogData,
+  async showHelp() {
+    const dialogRef = await this.shortcutsHintDialog();
+    dialogRef.open({
+      data: {
+        dialogTitle: this.labels.shortcutsTitle,
+        closeLabel: this.labels.closeShortcuts,
+        shortcuts: [
+          ['Ctrl + Enter', this.labels.applyCropShortcut],
+          ['Enter', this.labels.updateResultShortcut],
+          ['Arrow keys', this.labels.moveFrameShortcut],
+          ['Shift + Arrow', this.labels.panImageShortcut],
+          ['Shift + scroll', this.labels.zoomImageShortcut],
+          ['Ctrl + drag', this.labels.rotateImageShortcut],
+          ['Home', this.labels.resetFrameShortcut],
+        ],
+      },
     });
   }
 
@@ -384,85 +376,4 @@ function isOutputFormat(value: unknown): value is OutputFormat {
   return (
     typeof value === 'string' && OUTPUT_FORMATS.includes(value as OutputFormat)
   );
-}
-
-interface CropperShortcutsData {
-  readonly dialogTitle: string;
-  readonly closeLabel: string;
-  readonly shortcuts: readonly (readonly [string, string])[];
-}
-
-@Component({
-  selector: 'pos-image-cropper-shortcuts-dialog',
-  imports: [MatIcon, MatIconButton],
-  template: `
-    <div class="pos-cropper-shortcuts">
-      <div class="pos-cropper-shortcuts__heading">
-        <h2 mat-dialog-title>{{ data.dialogTitle }}</h2>
-        <button
-          matIconButton
-          type="button"
-          [attr.aria-label]="data.closeLabel"
-          (click)="close()"
-        >
-          <mat-icon>close</mat-icon>
-        </button>
-      </div>
-      <dl>
-        @for (shortcut of data.shortcuts; track shortcut[0]) {
-          <div>
-            <dt>{{ shortcut[0] }}</dt>
-            <dd>{{ shortcut[1] }}</dd>
-          </div>
-        }
-      </dl>
-    </div>
-  `,
-  styles: [
-    `
-      .pos-cropper-shortcuts {
-        padding: 1.25rem;
-        color: var(--pos-ic-dialog-text, #f4f6fb);
-      }
-      .pos-cropper-shortcuts__heading {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-      }
-      .pos-cropper-shortcuts h2 {
-        margin: 0;
-        font-size: 1.125rem;
-        font-weight: 700;
-      }
-      .pos-cropper-shortcuts dl {
-        display: grid;
-        gap: 0.75rem;
-        margin: 1rem 0 0;
-      }
-      .pos-cropper-shortcuts dl div {
-        display: flex;
-        justify-content: space-between;
-        gap: 1rem;
-        border-bottom: 1px solid var(--pos-ic-dialog-border, #394151);
-        padding-bottom: 0.5rem;
-      }
-      .pos-cropper-shortcuts dt {
-        font-weight: 600;
-      }
-      .pos-cropper-shortcuts dd {
-        margin: 0;
-        color: var(--pos-ic-dialog-muted, #b8c0ce);
-        text-align: right;
-      }
-    `,
-  ],
-})
-class CropperShortcutsDialog {
-  readonly data = inject<CropperShortcutsData>(MAT_DIALOG_DATA);
-  private readonly ref = inject(MatDialogRef<CropperShortcutsDialog>);
-
-  close(): void {
-    this.ref.close();
-  }
 }

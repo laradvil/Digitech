@@ -6,6 +6,7 @@ export * from './lib/directives/pos-tone.directive';
 export * from './lib/empty-state/empty-state';
 export * from './lib/loading-state/loading-state';
 export * from './lib/page-header/page-header';
+export * from './lib/shortcuts-hint-dialog/shortcuts-hint-dialog';
 export * from './lib/status-badge/status-badge';
 
 export * from './lib/shell-loader/shell-loader';
