@@ -74,7 +74,7 @@
             [class.is-hidden]="isCompact() && view() !== 'edit'"
             [attr.aria-label]="labels.editor"
           >
-            @defer (on interaction; when currentFile()) {
+            @defer (on idle) {
               <pos-image-cropper
                 [imageFile]="file"
                 [(transform)]="transform"
@@ -97,7 +97,7 @@
                 (imageCropped)="onCrop($event)"
                 (loadImageFailed)="onCropFailed()"
               />
-            } @placeholder {
+            } @placeholder (minimum 100ms) {
               <p>Cropper Placeholder</p>
             }
             @if (cropper()?.errorMessage(); as message) {
