@@ -20,88 +20,21 @@ import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { MatTooltip } from '@angular/material/tooltip';
-// These imports intentionally cross packaged entry points within this library.
 import {
+  CropperPosition,
+  ImageCroppedEvent,
   ImageCropper,
-  type ImageCroppedEvent,
-  type CropperPosition,
-  type ImageTransform,
-  type OutputFormat,
-  type ResizeDirection,
+  ImageTransform,
+  OutputFormat,
 } from '@lib/shared-ui-image-cropper';
 
-export interface ImageCropperDialogTranslations {
-  readonly dialog: string;
-  readonly cropImage: string;
-  readonly instructions: string;
-  readonly editingActions: string;
-  readonly cropShape: string;
-  readonly rectangular: string;
-  readonly rounded: string;
-  readonly aspectRatio: string;
-  readonly format: string;
-  readonly undo: string;
-  readonly reset: string;
-  readonly flipHorizontal: string;
-  readonly flipVertical: string;
-  readonly shortcuts: string;
-  readonly updatePreview: string;
-  readonly clearImage: string;
-  readonly close: string;
-  readonly workspace: string;
-  readonly views: string;
-  readonly edit: string;
-  readonly result: string;
-  readonly editor: string;
-  readonly resultPreview: string;
-  readonly emptyResult: string;
-  readonly chooseImage: string;
-  readonly dropHint: string;
-  readonly selectImage: string;
-  readonly cancel: string;
-  readonly apply: string;
-  readonly free: string;
-  readonly square: string;
-  readonly portrait: string;
-  readonly landscape: string;
-  readonly widescreen: string;
-  readonly closeShortcuts: string;
-  readonly shortcutsTitle: string;
-  readonly applyCropShortcut: string;
-  readonly updateResultShortcut: string;
-  readonly moveFrameShortcut: string;
-  readonly panImageShortcut: string;
-  readonly zoomImageShortcut: string;
-  readonly rotateImageShortcut: string;
-  readonly resetFrameShortcut: string;
-  readonly cropFrameLabel: string;
-  readonly cropFrameInstructions: string;
-  readonly loadingImage: string;
-  readonly maximumFileSize: string;
-  readonly resizeHandles: Readonly<Record<ResizeDirection, string>>;
-}
-
-export interface ImageCropperDialogData {
-  readonly dialogTitle?: string;
-  readonly imageFile?: File | null;
-  readonly aspectRatio?: number | null;
-  readonly roundCropper?: boolean;
-  readonly format?: OutputFormat;
-  readonly backgroundColor?: string;
-  readonly maxSourceBytes?: number;
-  readonly translations?: Partial<ImageCropperDialogTranslations>;
-}
-
-export interface ImageCropperDialogResult {
-  readonly blob: Blob;
-  readonly width: number;
-  readonly height: number;
-  readonly format: OutputFormat;
-  readonly aspectRatio: number | null;
-  readonly roundCropper: boolean;
-}
-
-export type ImageCropperDialogView = 'edit' | 'result';
+import { DEFAULT_TRANSLATIONS, OUTPUT_FORMATS } from './constants';
+import {
+  ImageCropperDialogData,
+  ImageCropperDialogResult,
+  ImageCropperDialogTranslations,
+  ImageCropperDialogView,
+} from './interfaces';
 
 interface EditorHistoryEntry {
   readonly aspectRatio: number | null;
@@ -115,81 +48,10 @@ interface AspectRatioChoice {
   readonly label: string;
   readonly ratio: number | null;
 }
-
-const DEFAULT_TRANSLATIONS: ImageCropperDialogTranslations = {
-  dialog: 'Image cropper dialog',
-  cropImage: 'Crop image',
-  instructions: 'Select, frame, and export an image',
-  editingActions: 'Image editing actions',
-  cropShape: 'Crop shape',
-  rectangular: 'Rectangular crop',
-  rounded: 'Rounded crop',
-  aspectRatio: 'Aspect ratio',
-  format: 'Format',
-  undo: 'Undo last adjustment',
-  reset: 'Reset crop and transforms',
-  flipHorizontal: 'Flip horizontally',
-  flipVertical: 'Flip vertically',
-  shortcuts: 'Show keyboard and gesture shortcuts',
-  updatePreview: 'Update preview',
-  clearImage: 'Clear image',
-  close: 'Close image editor',
-  workspace: 'Image cropper',
-  views: 'Crop views',
-  edit: 'Edit',
-  result: 'Result',
-  editor: 'Crop editor',
-  resultPreview: 'Cropped result preview',
-  emptyResult: 'The cropped result will appear here.',
-  chooseImage: 'Choose an image to crop',
-  dropHint: 'Drag and drop an image here, or select one from your device.',
-  selectImage: 'Select image',
-  cancel: 'Cancel',
-  apply: 'Apply crop',
-  free: 'Free',
-  square: 'Square · 1:1',
-  portrait: 'Portrait · 3:4',
-  landscape: 'Landscape · 4:3',
-  widescreen: 'Widescreen · 16:9',
-  closeShortcuts: 'Close shortcuts',
-  shortcutsTitle: 'Cropper shortcuts',
-  applyCropShortcut: 'Apply the crop',
-  updateResultShortcut: 'Update the crop result',
-  moveFrameShortcut: 'Move the crop frame',
-  panImageShortcut: 'Pan the image',
-  zoomImageShortcut: 'Zoom the image',
-  rotateImageShortcut: 'Rotate the image',
-  resetFrameShortcut: 'Reset the crop frame',
-  cropFrameLabel: 'Crop photo',
-  cropFrameInstructions:
-    'Press Enter to crop. Use arrow keys to move the crop area. Hold Shift and drag or use Shift+Arrow to pan the image. Hold Shift and scroll to zoom; Ctrl+drag to rotate. Press Home to reset the crop.',
-  loadingImage: 'Loading image…',
-  maximumFileSize: 'Maximum file size: {{size}} MB',
-  resizeHandles: {
-    topleft: 'Resize from top left',
-    top: 'Resize from top',
-    topright: 'Resize from top right',
-    right: 'Resize from right',
-    bottomright: 'Resize from bottom right',
-    bottom: 'Resize from bottom',
-    bottomleft: 'Resize from bottom left',
-    left: 'Resize from left',
-    move: 'Move crop frame',
-    'move-image': 'Pan image',
-  },
-};
-const OUTPUT_FORMATS: readonly OutputFormat[] = [
-  'png',
-  'jpeg',
-  'webp',
-  'bmp',
-  'ico',
-];
-
 @Component({
-  selector: 'pos-image-cropper-dialog',
-  templateUrl: './image-cropper-dialog.html',
-  styleUrl: './image-cropper-dialog.css',
+  selector: 'pos-console-image-cropper-dialog',
+  templateUrl: './dialog.html',
+  styleUrl: './dialog.css',
   encapsulation: ViewEncapsulation.None,
   imports: [
     ImageCropper,
@@ -203,11 +65,11 @@ const OUTPUT_FORMATS: readonly OutputFormat[] = [
     MatTooltip,
   ],
 })
-export class ImageCropperDialog {
+export class Dialog {
   private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
   readonly dialogRef = inject(
-    MatDialogRef<ImageCropperDialog, ImageCropperDialogResult | null>,
+    MatDialogRef<Dialog, ImageCropperDialogResult | null>,
   );
   readonly data = inject<ImageCropperDialogData>(MAT_DIALOG_DATA);
   readonly cropper = viewChild(ImageCropper);
@@ -547,6 +409,7 @@ interface CropperShortcutsData {
 
 @Component({
   selector: 'pos-image-cropper-shortcuts-dialog',
+  imports: [MatIcon, MatIconButton],
   template: `
     <div class="pos-cropper-shortcuts">
       <div class="pos-cropper-shortcuts__heading">
@@ -609,7 +472,6 @@ interface CropperShortcutsData {
       }
     `,
   ],
-  imports: [MatIcon, MatIconButton],
 })
 class CropperShortcutsDialog {
   readonly data = inject<CropperShortcutsData>(MAT_DIALOG_DATA);

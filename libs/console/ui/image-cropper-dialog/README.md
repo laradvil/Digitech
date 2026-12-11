@@ -2,6 +2,20 @@
 
 Reusable dialog for selecting, cropping, and exporting an image with the shared `ImageCropper`.
 
+The dialog shell can be customized with `--pos-ic-dialog-surface-color`,
+`--pos-ic-dialog-text-color`, `--pos-ic-dialog-muted-color`,
+`--pos-ic-dialog-border-color`, `--pos-ic-dialog-panel-color`,
+`--pos-ic-dialog-panel-high-color`, `--pos-ic-dialog-accent-color`,
+`--pos-ic-dialog-on-accent`,
+`--pos-ic-dialog-radius`, and `--pos-ic-dialog-font`.
+The Playground has independent `--pos-ic-playground-*` tokens, including
+`--pos-ic-playground-width`, `--pos-ic-playground-accent-color`,
+`--pos-ic-playground-surface-color`, `--pos-ic-playground-text-color`,
+`--pos-ic-playground-muted-color`, `--pos-ic-playground-border-color`, and
+`--pos-ic-playground-mono-font`.
+
+## Usage
+
 ```ts
 import { inject } from '@angular/core';
 import { Component } from '@angular/core';

@@ -10,7 +10,6 @@ export type GalleryTagSelection =
 export function getGalleryImageName(image: ImagePreset): string {
   const label = image.label?.trim();
   if (label) return label;
-
   const reference = image.imagePath || image.url || '';
   try {
     const path = new URL(reference).pathname;
@@ -51,4 +50,8 @@ export function filterGalleryImages(
       .toLowerCase()
       .includes(normalizedSearch);
   });
+}
+
+export class ImageGalleryUtil {
+
 }

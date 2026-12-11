@@ -111,9 +111,6 @@
       "@lib/shared-ui-image-cropper": [
         "./libs/shared/ui/image-cropper/src/index.ts"
       ],
-      "@lib/shared-ui-image-cropper/dialog": [
-        "./libs/shared/ui/image-cropper/dialog/index.ts"
-      ],
       "@lib/shared-ui-qrcode": ["./libs/shared/ui/qrcode/src/index.ts"],
       "@lib/shared-ui-scroll-ruler": [
         "./libs/shared/ui/scroll-ruler/src/index.ts"
@@ -138,6 +135,9 @@
       "@lib/shared-ui-scrollbar": ["./libs/shared/ui/scrollbar/src/index.ts"],
       "@lib/console-data-access-mock": [
         "./libs/console/data-access-mock/src/index.ts"
+      ],
+      "@lib/console-ui-image-cropper-dialog": [
+        "./libs/console/ui/image-cropper-dialog/src/index.ts"
       ]
     }
   },

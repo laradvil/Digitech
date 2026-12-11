@@ -46,6 +46,10 @@ import {
   type ProductQuery,
 } from '@lib/console-domain';
 import type { ConfirmDialogData } from '@lib/console-ui-confirmation-dialog';
+import {
+  ImageCropperDialog,
+  type ImageCropperDialogTranslations,
+} from '@lib/console-ui-image-cropper-dialog';
 import { SimpleSearch } from '@lib/console-ui-simple-search';
 import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
 import {
@@ -57,10 +61,6 @@ import {
   PosInteractiveCardDirective,
   ViewLayout,
 } from '@lib/shared-ui-common';
-import {
-  ImageCropperDialogService,
-  type ImageCropperDialogTranslations,
-} from '@lib/shared-ui-image-cropper/dialog';
 import { firstValueFrom } from 'rxjs';
 
 import {
@@ -127,7 +127,7 @@ export class ImageGalleryPage {
   private readonly bottomSheet = inject(MatBottomSheet);
   private readonly breakpoint = inject(BreakpointService);
   private readonly dialog = inject(MatDialog);
-  private readonly cropper = inject(ImageCropperDialogService);
+  private readonly cropper = inject(ImageCropperDialog);
   private readonly notify = inject(NotificationService);
   protected readonly i18n = inject(LocalizationService);
   private readonly imageTagRepo = inject(ImageTagRepo);
@@ -415,7 +415,6 @@ export class ImageGalleryPage {
     ) {
       return;
     }
-
     this.isUpdatingTagColor.set(true);
     try {
       const updated = await this.imageTagRepo.updateColor(tag.id, {
@@ -502,7 +501,6 @@ export class ImageGalleryPage {
   async cropImage(image: ImagePreset): Promise<void> {
     const sourceUrl = image.url?.trim();
     if (!sourceUrl) return;
-
     try {
       const response = await fetch(sourceUrl, { mode: 'cors' });
       if (!response.ok) {
@@ -519,28 +517,27 @@ export class ImageGalleryPage {
       const sourceFile = new File([sourceBlob], getGalleryImageName(image), {
         type: sourceBlob.type,
       });
-      const result = await firstValueFrom(
-        this.cropper
-          .open({
-            dialogTitle: this.i18n.t('console.gallery.cropTitle', {
-              name: getGalleryImageName(image),
-            }),
-            translations: this.cropperTranslations(),
-            imageFile: sourceFile,
-            aspectRatio: null,
-            format: 'webp',
-            maxSourceBytes: MAX_SOURCE_IMAGE_BYTES,
-          })
-          .afterClosed(),
-      );
-      if (!result) return;
-
-      const extension = result.format === 'jpeg' ? 'jpg' : result.format;
-      const name = `${getGalleryImageName(image).replace(/\.[^.]+$/, '')}-edited.${extension}`;
-      const editedFile = new File([result.blob], name, {
-        type: result.blob.type || `image/${result.format}`,
+      const dialogRef = await this.cropper.open({
+        data: {
+          dialogTitle: this.i18n.t('console.gallery.cropTitle', {
+            name: getGalleryImageName(image),
+          }),
+          translations: this.cropperTranslations(),
+          imageFile: sourceFile,
+          aspectRatio: null,
+          format: 'webp',
+          maxSourceBytes: MAX_SOURCE_IMAGE_BYTES,
+        },
       });
-      this.addFiles([editedFile]);
+      dialogRef.afterClosed().subscribe((result) => {
+        if (!result) return;
+        const extension = result.format === 'jpeg' ? 'jpg' : result.format;
+        const name = `${getGalleryImageName(image).replace(/\.[^.]+$/, '')}-edited.${extension}`;
+        const editedFile = new File([result.blob], name, {
+          type: result.blob.type || `image/${result.format}`,
+        });
+        this.addFiles([editedFile]);
+      });
     } catch (error) {
       this.notify.error(error);
     }
@@ -575,12 +572,10 @@ export class ImageGalleryPage {
           .afterClosed(),
       );
       if (confirmed !== true) return;
-
       const imagePath = image.imagePath;
       if (isStoredUpload && imagePath && (await this.isReferenced(imagePath))) {
         throw new Error(this.i18n.t('console.gallery.imageInUse'));
       }
-
       await this.store.removeItem(image.id);
       if (isStoredUpload && imagePath) {
         await this.imageStorage.remove(imagePath);
@@ -692,7 +687,6 @@ export class ImageGalleryPage {
       );
     }
     if (imageFiles.length === 0) return;
-
     const selectedTag = this.tagFilter();
     const tagIds = selectedTag.kind === 'tag' ? [selectedTag.id] : [];
     const tasks = imageFiles.map((file): UploadTask => ({
@@ -717,7 +711,6 @@ export class ImageGalleryPage {
     this.controllers.set(taskId, controller);
     let uploadedPath: string | null = null;
     this.updateUpload(taskId, { status: 'processing', progress: 1 });
-
     try {
       const input = await prepareImageUpload(
         file,
@@ -865,7 +858,6 @@ export class ImageGalleryPage {
       }
       if ((pageIndex + 1) * REFERENCE_PAGE_SIZE >= page.total) break;
     }
-
     const categoryQuery: ProductCategoryQuery = {
       search: '',
       pageIndex: 0,
@@ -943,7 +935,6 @@ async function prepareImageUpload(
       throw new Error(translate('uploadTooLarge'));
     }
     reportProgress(45);
-
     const dataUrl = await readAsDataUrl(blob, signal, translate);
     reportProgress(54);
     return {
@@ -986,7 +977,6 @@ function readAsDataUrl(
       cleanup();
       reject(abortError(translate));
     };
-
     if (signal.aborted) {
       reject(abortError(translate));
       return;

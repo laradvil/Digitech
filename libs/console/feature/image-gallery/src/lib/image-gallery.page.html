@@ -426,9 +426,9 @@
                       }}</span>
                     </span>
                   }
-                  <span class="gallery-item__type">{{
-                    i18n.t('console.gallery.image')
-                  }}</span>
+                  <span class="gallery-item__type">
+                    {{ i18n.t('console.gallery.image') }}
+                  </span>
                   @if (selectedImage().id === image.id) {
                     <span
                       class="gallery-item__selected-mark"
@@ -439,16 +439,18 @@
                   }
                 </span>
                 <span class="gallery-item__meta max-[520px]:p-2">
-                  <strong [title]="imageName(image)">{{
-                    imageName(image)
-                  }}</strong>
-                  <span [title]="image.imagePath ?? image.url">{{
-                    image.imagePath ?? image.url
-                  }}</span>
-                  <small>{{
-                    image.createdAt
-                      | date: 'mediumDate' : undefined : i18n.locale()
-                  }}</small>
+                  <strong [title]="imageName(image)">
+                    {{ imageName(image) }}
+                  </strong>
+                  <span [title]="image.imagePath ?? image.url">
+                    {{ image.imagePath ?? image.url }}
+                  </span>
+                  <small>
+                    {{
+                      image.createdAt
+                        | date: 'mediumDate' : undefined : i18n.locale()
+                    }}
+                  </small>
                 </span>
               </button>
               <div class="gallery-item__actions max-[520px]:opacity-100">
@@ -477,7 +479,8 @@
       }
     </main>
 
-    <ng-container [ngTemplateOutlet]="inspectorTemplate"></ng-container>
+    <ng-container [ngTemplateOutlet]="inspectorTemplate" />
+
     <ng-template #inspectorTemplate>
       <aside
         posCyberSurface="card"
@@ -520,11 +523,13 @@
           }
           <div class="gallery-inspector__details">
             <span class="gallery-inspector__kind">
-              <mat-icon>{{
-                image.imagePath?.startsWith('mock/images/')
-                  ? 'cloud_upload'
-                  : 'auto_awesome'
-              }}</mat-icon>
+              <mat-icon>
+                {{
+                  image.imagePath?.startsWith('mock/images/')
+                    ? 'cloud_upload'
+                    : 'auto_awesome'
+                }}
+              </mat-icon>
               {{
                 image.imagePath?.startsWith('mock/images/')
                   ? i18n.t('console.gallery.myUpload')
@@ -534,9 +539,9 @@
             <h2 [title]="imageName(image)">{{ imageName(image) }}</h2>
             <div class="gallery-inspector__field">
               <span>{{ i18n.t('console.gallery.fileReference') }}</span>
-              <code [title]="image.imagePath ?? image.url">{{
-                image.imagePath ?? image.url
-              }}</code>
+              <code [title]="image.imagePath ?? image.url">
+                {{ image.imagePath ?? image.url }}
+              </code>
             </div>
             <div class="gallery-inspector__field">
               <span>{{ i18n.t('console.gallery.imageTags') }}</span>
@@ -563,9 +568,9 @@
                     </mat-icon>
                   </button>
                 } @empty {
-                  <span class="gallery-image-tags__empty">{{
-                    i18n.t('console.gallery.noTags')
-                  }}</span>
+                  <span class="gallery-image-tags__empty">
+                    {{ i18n.t('console.gallery.noTags') }}
+                  </span>
                 }
               </div>
               <div class="gallery-tag-assignment">
@@ -580,10 +585,10 @@
                   <mat-select
                     panelClass="pos-select-panel"
                     [value]="tagToAdd()"
+                    (selectionChange)="setTagToAdd($event.value)"
                     [disabled]="
                       availableTags(image).length === 0 || isUpdatingImageTags()
                     "
-                    (selectionChange)="setTagToAdd($event.value)"
                   >
                     <mat-option value="">
                       {{
@@ -689,9 +694,9 @@
           [matTooltip]="i18n.t('console.gallery.collapse')"
           (click)="queueCollapsed.set(!queueCollapsed())"
         >
-          <mat-icon>{{
-            queueCollapsed() ? 'expand_less' : 'expand_more'
-          }}</mat-icon>
+          <mat-icon>
+            {{ queueCollapsed() ? 'expand_less' : 'expand_more' }}
+          </mat-icon>
         </button>
       </div>
     </header>
