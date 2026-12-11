@@ -16,10 +16,8 @@ import {
   MatDialog,
   MatDialogRef,
 } from '@angular/material/dialog';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
-import { MatOption, MatSelect } from '@angular/material/select';
-import { MatTooltip } from '@angular/material/tooltip';
+import { DialogShell } from '@lib/console-ui-dialog-shell';
 import {
   CropperPosition,
   ImageCroppedEvent,
@@ -29,6 +27,7 @@ import {
 } from '@lib/shared-ui-image-cropper';
 
 import { DEFAULT_TRANSLATIONS, OUTPUT_FORMATS } from './constants';
+import { AspectRatioChoice, EditorToolbar } from './editor-toolbar';
 import {
   ImageCropperDialogData,
   ImageCropperDialogResult,
@@ -44,26 +43,12 @@ interface EditorHistoryEntry {
   readonly cropper: CropperPosition;
 }
 
-interface AspectRatioChoice {
-  readonly label: string;
-  readonly ratio: number | null;
-}
 @Component({
   selector: 'pos-console-image-cropper-dialog',
   templateUrl: './dialog.html',
   styleUrl: './dialog.css',
   encapsulation: ViewEncapsulation.None,
-  imports: [
-    ImageCropper,
-    MatButton,
-    MatIcon,
-    MatIconButton,
-    MatFormField,
-    MatLabel,
-    MatOption,
-    MatSelect,
-    MatTooltip,
-  ],
+  imports: [ImageCropper, MatButton, MatIcon, DialogShell, EditorToolbar],
 })
 export class Dialog {
   private readonly dialog = inject(MatDialog);

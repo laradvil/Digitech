@@ -1,0 +1,53 @@
+.pos-ic-dialog__toolbar {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .35rem;
+  border: 1px solid color-mix(in srgb, var(--pos-ic-dialog-border) 72%, transparent);
+  border-radius: 1rem;
+  padding: .35rem;
+  background: color-mix(in srgb, var(--pos-ic-dialog-panel) 88%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.pos-ic-dialog__shape {
+  display: flex;
+  border: 1px solid var(--pos-ic-dialog-border);
+  border-radius: 999px;
+  padding: .2rem;
+  background: var(--pos-ic-dialog-surface);
+}
+
+.pos-ic-dialog__shape button.is-active {
+  color: var(--pos-ic-dialog-accent);
+  background: var(--pos-ic-dialog-panel-high);
+}
+
+.pos-ic-dialog__select {
+  width: 10.5rem;
+  --mdc-outlined-text-field-container-shape: .75rem;
+  --mdc-outlined-text-field-outline-color: var(--pos-ic-dialog-border);
+  --mdc-outlined-text-field-hover-outline-color: var(--pos-ic-dialog-accent);
+  --mdc-outlined-text-field-focus-outline-color: var(--pos-ic-dialog-accent);
+  --mdc-outlined-text-field-label-text-color: var(--pos-ic-dialog-muted);
+  --mdc-outlined-text-field-focus-label-text-color: var(--pos-ic-dialog-accent);
+  --mat-select-enabled-trigger-text-color: var(--pos-ic-dialog-text);
+  --mat-select-enabled-arrow-color: var(--pos-ic-dialog-muted);
+}
+
+@media (max-width: 600px) {
+  .pos-ic-dialog__toolbar {
+    justify-content: flex-start;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    backdrop-filter: none;
+  }
+
+  .pos-ic-dialog__select {
+    width: calc(50% - .375rem);
+    flex: 1 1 calc(50% - .375rem);
+  }
+}

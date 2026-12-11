@@ -1,296 +1,175 @@
-<section
-  #workspace
-  class="pos-ic-dialog"
-  [class.pos-ic-dialog--empty]="!currentFile()"
-  [attr.aria-label]="labels.dialog"
-  aria-keyshortcuts="Enter Control+Enter"
-  tabindex="-1"
+<pos-console-ui-dialog-shell
+  [dialogTitle]="title"
+  [dialogSubtitle]="currentFile()?.name ?? labels.instructions"
+  [closeLabel]="labels.close"
+  iconName="crop"
+  (closeDialog)="cancel()"
 >
-  <header class="pos-ic-dialog__header">
-    <div class="pos-ic-dialog__title">
-      <h1>{{ title }}</h1>
-      @if (currentFile(); as selectedFile) {
-        <p [title]="selectedFile.name">{{ selectedFile.name }}</p>
+  <section
+    #workspace
+    class="pos-ic-dialog"
+    [attr.aria-label]="labels.dialog"
+    aria-keyshortcuts="Enter Control+Enter"
+    tabindex="-1"
+  >
+    <header class="pos-ic-dialog__header">
+      @if (currentFile()) {
+        <pos-image-cropper-editor-toolbar
+          [labels]="labels"
+          [aspectRatio]="aspectRatio()"
+          [roundCropper]="roundCropper()"
+          [format]="format()"
+          [aspectRatios]="aspectRatios()"
+          [outputFormats]="outputFormats"
+          [historyLength]="history().length"
+          [busy]="busy()"
+          [cropperReady]="cropperReady()"
+          (aspectRatioChange)="setAspectRatio($event)"
+          (shapeChange)="toggleShape($event)"
+          (formatChange)="setFormat($event)"
+          (undo)="undo()"
+          (reset)="resetAdjustments()"
+          (flipHorizontal)="flipHorizontal()"
+          (flipVertical)="flipVertical()"
+          (clearImage)="clearImage()"
+          (showHelp)="showHelp()"
+          (updatePreview)="cropNow()"
+        />
+      }
+    </header>
+
+    <div class="pos-ic-dialog__workspace" [attr.aria-label]="labels.workspace">
+      @if (currentFile(); as file) {
+        @if (isCompact()) {
+          <div
+            class="pos-ic-dialog__tabs"
+            role="tablist"
+            [attr.aria-label]="labels.views"
+          >
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="view() === 'edit'"
+              (click)="view.set('edit')"
+            >
+              {{ labels.edit }}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="view() === 'result'"
+              [disabled]="!previewUrl()"
+              (click)="view.set('result')"
+            >
+              {{ labels.result }}
+            </button>
+          </div>
+        }
+
+        <div class="pos-ic-dialog__panes" [class.is-compact]="isCompact()">
+          <section
+            class="pos-ic-dialog__editor"
+            [class.is-hidden]="isCompact() && view() !== 'edit'"
+            [attr.aria-label]="labels.editor"
+          >
+            <pos-image-cropper
+              [imageFile]="file"
+              [(transform)]="transform"
+              [aspectRatio]="aspectRatio() ?? 1"
+              [maintainAspectRatio]="aspectRatio() !== null"
+              [roundCropper]="roundCropper()"
+              [format]="format()"
+              [backgroundColor]="data.backgroundColor"
+              [maxSourceBytes]="data.maxSourceBytes ?? 3145728"
+              [autoCrop]="false"
+              [imageAltText]="file.name"
+              [cropperFrameAriaLabel]="labels.cropFrameLabel"
+              [cropFrameInstructions]="labels.cropFrameInstructions"
+              [loadingLabel]="labels.loadingImage"
+              [resizeHandleLabels]="labels.resizeHandles"
+              (cropperReady)="onCropReady()"
+              (cropperChange)="markResultDirty()"
+              (transformChange)="markResultDirty()"
+              (startCropImage)="onCropStart()"
+              (imageCropped)="onCrop($event)"
+              (loadImageFailed)="onCropFailed()"
+            />
+            @if (cropper()?.errorMessage(); as message) {
+              <p class="pos-ic-dialog__error" role="alert">{{ message }}</p>
+            }
+          </section>
+
+          <section
+            class="pos-ic-dialog__result"
+            [class.is-hidden]="isCompact() && view() !== 'result'"
+            [attr.aria-label]="labels.resultPreview"
+          >
+            <div class="pos-ic-dialog__pane-heading">
+              <h3>{{ labels.result }}</h3>
+              @if (result(); as crop) {
+                <span>{{ crop.width }} × {{ crop.height }}</span>
+              }
+            </div>
+            <div class="pos-ic-dialog__preview">
+              @if (previewUrl(); as url) {
+                <img [src]="url" alt="Cropped image result preview" />
+              } @else {
+                <div class="pos-ic-dialog__empty-result">
+                  <mat-icon>image</mat-icon>
+                  <span>{{ labels.emptyResult }}</span>
+                </div>
+              }
+            </div>
+          </section>
+        </div>
+
+        <footer class="pos-ic-dialog__actions">
+          <span class="pos-ic-dialog__filename" [title]="file.name">{{
+            file.name
+          }}</span>
+          <div>
+            <button type="button" matButton="text" (click)="cancel()">
+              {{ labels.cancel }}
+            </button>
+            <button
+              type="button"
+              matButton="filled"
+              [disabled]="!result()?.blob || resultDirty() || busy()"
+              (click)="apply()"
+            >
+              <mat-icon>check</mat-icon>
+              {{ labels.apply }}
+            </button>
+          </div>
+        </footer>
       } @else {
-        <p>{{ labels.instructions }}</p>
-      }
-    </div>
-    @if (currentFile()) {
-      <div
-        class="pos-ic-dialog__toolbar"
-        [attr.aria-label]="labels.editingActions"
-      >
         <div
-          class="pos-ic-dialog__shape"
-          role="group"
-          [attr.aria-label]="labels.cropShape"
+          class="pos-ic-dialog__dropzone"
+          [class.is-dragging]="dragDepth() > 0"
+          (dragenter)="onDragEnter($event)"
+          (dragleave)="onDragLeave($event)"
+          (dragover)="onDragOver($event)"
+          (drop)="onDrop($event)"
         >
-          <button
-            type="button"
-            matIconButton
-            [class.is-active]="!roundCropper()"
-            [attr.aria-pressed]="!roundCropper()"
-            [attr.aria-label]="labels.rectangular"
-            [matTooltip]="labels.rectangular"
-            (click)="toggleShape(false)"
-          >
-            <mat-icon>crop_5_4</mat-icon>
-          </button>
-          <button
-            type="button"
-            matIconButton
-            [class.is-active]="roundCropper()"
-            [attr.aria-pressed]="roundCropper()"
-            [attr.aria-label]="labels.rounded"
-            [matTooltip]="labels.rounded"
-            (click)="toggleShape(true)"
-          >
-            <mat-icon>circle</mat-icon>
-          </button>
+          <mat-icon>add_photo_alternate</mat-icon>
+          <h3>{{ labels.chooseImage }}</h3>
+          <p>{{ labels.dropHint }}</p>
+          <label class="pos-ic-dialog__file-button">
+            <mat-icon>upload_file</mat-icon>
+            {{ labels.selectImage }}
+            <input type="file" accept="image/*" (change)="onFileInput($event)" />
+          </label>
+          <p class="pos-ic-dialog__file-hint">
+            {{ maximumFileSize }}
+          </p>
         </div>
-
-        <mat-form-field
-          appearance="outline"
-          subscriptSizing="dynamic"
-          class="pos-ic-dialog__select"
-        >
-          <mat-label>{{ labels.aspectRatio }}</mat-label>
-          <mat-select
-            [value]="aspectRatio() ?? 'free'"
-            (selectionChange)="setAspectRatio($event.value)"
-          >
-            @for (choice of aspectRatios(); track choice.label) {
-              <mat-option [value]="choice.ratio ?? 'free'">{{
-                choice.label
-              }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-
-        <mat-form-field
-          appearance="outline"
-          subscriptSizing="dynamic"
-          class="pos-ic-dialog__select"
-        >
-          <mat-label>{{ labels.format }}</mat-label>
-          <mat-select
-            [value]="format()"
-            (selectionChange)="setFormat($event.value)"
-          >
-            @for (outputFormat of outputFormats; track outputFormat) {
-              <mat-option [value]="outputFormat">{{
-                outputFormat.toUpperCase()
-              }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-
-        <button
-          type="button"
-          matIconButton
-          [disabled]="history().length === 0"
-          [attr.aria-label]="labels.undo"
-          [matTooltip]="labels.undo"
-          (click)="undo()"
-        >
-          <mat-icon>undo</mat-icon>
-        </button>
-        <button
-          type="button"
-          matIconButton
-          [disabled]="busy()"
-          [attr.aria-label]="labels.reset"
-          [matTooltip]="labels.reset"
-          (click)="resetAdjustments()"
-        >
-          <mat-icon>restart_alt</mat-icon>
-        </button>
-        <button
-          type="button"
-          matIconButton
-          [attr.aria-label]="labels.flipHorizontal"
-          [matTooltip]="labels.flipHorizontal"
-          (click)="flipHorizontal()"
-        >
-          <mat-icon>flip</mat-icon>
-        </button>
-        <button
-          type="button"
-          matIconButton
-          [attr.aria-label]="labels.flipVertical"
-          [matTooltip]="labels.flipVertical"
-          (click)="flipVertical()"
-        >
-          <mat-icon>swap_vert</mat-icon>
-        </button>
-
-        <button
-          type="button"
-          matIconButton
-          [attr.aria-label]="labels.shortcuts"
-          [matTooltip]="labels.shortcuts"
-          (click)="showHelp()"
-        >
-          <mat-icon>help_outline</mat-icon>
-        </button>
-        <button
-          type="button"
-          matButton="tonal"
-          [disabled]="!cropperReady() || busy()"
-          (click)="cropNow()"
-        >
-          <mat-icon>crop</mat-icon>
-          {{ labels.updatePreview }}
-        </button>
-        <button type="button" matButton="text" (click)="clearImage()">
-          <mat-icon>delete_outline</mat-icon>
-          {{ labels.clearImage }}
-        </button>
-      </div>
-    }
-    <button
-      class="pos-ic-dialog__close"
-      type="button"
-      matIconButton
-      [attr.aria-label]="labels.close"
-      [matTooltip]="labels.close"
-      (click)="cancel()"
-    >
-      <mat-icon>close</mat-icon>
-    </button>
-  </header>
-
-  <div class="pos-ic-dialog__workspace" [attr.aria-label]="labels.workspace">
-    @if (currentFile(); as file) {
-      @if (isCompact()) {
-        <div
-          class="pos-ic-dialog__tabs"
-          role="tablist"
-          [attr.aria-label]="labels.views"
-        >
-          <button
-            type="button"
-            role="tab"
-            [attr.aria-selected]="view() === 'edit'"
-            (click)="view.set('edit')"
-          >
-            {{ labels.edit }}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            [attr.aria-selected]="view() === 'result'"
-            [disabled]="!previewUrl()"
-            (click)="view.set('result')"
-          >
-            {{ labels.result }}
-          </button>
-        </div>
-      }
-
-      <div class="pos-ic-dialog__panes" [class.is-compact]="isCompact()">
-        <section
-          class="pos-ic-dialog__editor"
-          [class.is-hidden]="isCompact() && view() !== 'edit'"
-          [attr.aria-label]="labels.editor"
-        >
-          <pos-image-cropper
-            [imageFile]="file"
-            [(transform)]="transform"
-            [aspectRatio]="aspectRatio() ?? 1"
-            [maintainAspectRatio]="aspectRatio() !== null"
-            [roundCropper]="roundCropper()"
-            [format]="format()"
-            [backgroundColor]="data.backgroundColor"
-            [maxSourceBytes]="data.maxSourceBytes ?? 3145728"
-            [autoCrop]="false"
-            [imageAltText]="file.name"
-            [cropperFrameAriaLabel]="labels.cropFrameLabel"
-            [cropFrameInstructions]="labels.cropFrameInstructions"
-            [loadingLabel]="labels.loadingImage"
-            [resizeHandleLabels]="labels.resizeHandles"
-            (cropperReady)="onCropReady()"
-            (cropperChange)="markResultDirty()"
-            (transformChange)="markResultDirty()"
-            (startCropImage)="onCropStart()"
-            (imageCropped)="onCrop($event)"
-            (loadImageFailed)="onCropFailed()"
-          />
-          @if (cropper()?.errorMessage(); as message) {
-            <p class="pos-ic-dialog__error" role="alert">{{ message }}</p>
-          }
-        </section>
-
-        <section
-          class="pos-ic-dialog__result"
-          [class.is-hidden]="isCompact() && view() !== 'result'"
-          [attr.aria-label]="labels.resultPreview"
-        >
-          <div class="pos-ic-dialog__pane-heading">
-            <h3>{{ labels.result }}</h3>
-            @if (result(); as crop) {
-              <span>{{ crop.width }} × {{ crop.height }}</span>
-            }
-          </div>
-          <div class="pos-ic-dialog__preview">
-            @if (previewUrl(); as url) {
-              <img [src]="url" alt="Cropped image result preview" />
-            } @else {
-              <div class="pos-ic-dialog__empty-result">
-                <mat-icon>image</mat-icon>
-                <span>{{ labels.emptyResult }}</span>
-              </div>
-            }
-          </div>
-        </section>
-      </div>
-
-      <footer class="pos-ic-dialog__actions">
-        <span class="pos-ic-dialog__filename" [title]="file.name">{{
-          file.name
-        }}</span>
-        <div>
+        <footer class="pos-ic-dialog__actions">
+          <span></span>
           <button type="button" matButton="text" (click)="cancel()">
             {{ labels.cancel }}
           </button>
-          <button
-            type="button"
-            matButton="filled"
-            [disabled]="!result()?.blob || resultDirty() || busy()"
-            (click)="apply()"
-          >
-            <mat-icon>check</mat-icon>
-            {{ labels.apply }}
-          </button>
-        </div>
-      </footer>
-    } @else {
-      <div
-        class="pos-ic-dialog__dropzone"
-        [class.is-dragging]="dragDepth() > 0"
-        (dragenter)="onDragEnter($event)"
-        (dragleave)="onDragLeave($event)"
-        (dragover)="onDragOver($event)"
-        (drop)="onDrop($event)"
-      >
-        <mat-icon>add_photo_alternate</mat-icon>
-        <h3>{{ labels.chooseImage }}</h3>
-        <p>{{ labels.dropHint }}</p>
-        <label class="pos-ic-dialog__file-button">
-          <mat-icon>upload_file</mat-icon>
-          {{ labels.selectImage }}
-          <input type="file" accept="image/*" (change)="onFileInput($event)" />
-        </label>
-        <p class="pos-ic-dialog__file-hint">
-          {{ maximumFileSize }}
-        </p>
-      </div>
-      <footer class="pos-ic-dialog__actions pos-ic-dialog__actions--empty">
-        <span></span>
-        <button type="button" matButton="text" (click)="cancel()">
-          {{ labels.cancel }}
-        </button>
-      </footer>
-    }
-  </div>
-</section>
+        </footer>
+      }
+    </div>
+  </section>
+</pos-console-ui-dialog-shell>

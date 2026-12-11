@@ -1,0 +1,128 @@
+<div class="pos-ic-dialog__toolbar" [attr.aria-label]="labels().editingActions">
+  <mat-form-field
+    appearance="outline"
+    subscriptSizing="dynamic"
+    class="pos-ic-dialog__select"
+  >
+    <mat-label>{{ labels().aspectRatio }}</mat-label>
+    <mat-select
+      [value]="aspectRatio() ?? 'free'"
+      (selectionChange)="aspectRatioChange.emit($event.value)"
+    >
+      @for (choice of aspectRatios(); track choice.label) {
+        <mat-option [value]="choice.ratio ?? 'free'">{{
+          choice.label
+        }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field
+    appearance="outline"
+    subscriptSizing="dynamic"
+    class="pos-ic-dialog__select"
+  >
+    <mat-label>{{ labels().format }}</mat-label>
+    <mat-select
+      [value]="format()"
+      (selectionChange)="formatChange.emit($event.value)"
+    >
+      @for (outputFormat of outputFormats(); track outputFormat) {
+        <mat-option [value]="outputFormat">
+          {{ outputFormat.toUpperCase() }}
+        </mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <div
+    class="pos-ic-dialog__shape"
+    role="group"
+    [attr.aria-label]="labels().cropShape"
+  >
+    <button
+      type="button"
+      matIconButton
+      [class.is-active]="!roundCropper()"
+      [attr.aria-pressed]="!roundCropper()"
+      [attr.aria-label]="labels().rectangular"
+      [matTooltip]="labels().rectangular"
+      (click)="shapeChange.emit(false)"
+    >
+      <mat-icon>crop_5_4</mat-icon>
+    </button>
+    <button
+      type="button"
+      matIconButton
+      [class.is-active]="roundCropper()"
+      [attr.aria-pressed]="roundCropper()"
+      [attr.aria-label]="labels().rounded"
+      [matTooltip]="labels().rounded"
+      (click)="shapeChange.emit(true)"
+    >
+      <mat-icon>circle</mat-icon>
+    </button>
+  </div>
+  <button
+    type="button"
+    matIconButton
+    [disabled]="historyLength() === 0"
+    [attr.aria-label]="labels().undo"
+    [matTooltip]="labels().undo"
+    (click)="undo.emit()"
+  >
+    <mat-icon>undo</mat-icon>
+  </button>
+  <button
+    type="button"
+    matIconButton
+    [disabled]="busy()"
+    [attr.aria-label]="labels().reset"
+    [matTooltip]="labels().reset"
+    (click)="reset.emit()"
+  >
+    <mat-icon>restart_alt</mat-icon>
+  </button>
+  <button
+    type="button"
+    matIconButton
+    [attr.aria-label]="labels().flipHorizontal"
+    [matTooltip]="labels().flipHorizontal"
+    (click)="flipHorizontal.emit()"
+  >
+    <mat-icon>flip</mat-icon>
+  </button>
+  <button
+    type="button"
+    matIconButton
+    [attr.aria-label]="labels().flipVertical"
+    [matTooltip]="labels().flipVertical"
+    (click)="flipVertical.emit()"
+  >
+    <mat-icon>swap_vert</mat-icon>
+  </button>
+  <button
+    type="button"
+    matIconButton
+    [attr.aria-label]="labels().clearImage"
+    [matTooltip]="labels().clearImage"
+    (click)="clearImage.emit()"
+  >
+    <mat-icon>delete_outline</mat-icon>
+  </button>
+  <button
+    type="button"
+    matIconButton
+    [attr.aria-label]="labels().shortcuts"
+    [matTooltip]="labels().shortcuts"
+    (click)="showHelp.emit()"
+  >
+    <mat-icon>help_outline</mat-icon>
+  </button>
+  <button
+    type="button"
+    matButton="tonal"
+    [disabled]="!cropperReady() || busy()"
+    (click)="updatePreview.emit()"
+  >
+    <mat-icon>crop</mat-icon>{{ labels().updatePreview }}
+  </button>
+</div>
