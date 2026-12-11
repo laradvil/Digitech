@@ -213,13 +213,13 @@
           </span>
         </button>
         <input
-          class="gallery-tag-color-picker"
           type="color"
           [value]="tag.color"
           [disabled]="isUpdatingTagColor()"
           [attr.aria-label]="
             i18n.t('console.gallery.changeTagColor', { tag: tag.name })
           "
+          class="gallery-tag-color-picker"
           (change)="updateTagColor(tag, $event)"
         />
       </div>

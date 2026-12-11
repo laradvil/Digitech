@@ -245,177 +245,21 @@
     <ng-container [ngTemplateOutlet]="inspectorTemplate" />
 
     <ng-template #inspectorTemplate>
-      <aside
-        posCyberSurface="card"
-        class="gallery-inspector grid min-w-0 gap-4 md:col-start-2 xl:sticky xl:top-4 xl:col-start-auto"
-        [class.gallery-inspector--sheet]="inspectorSheetOpen()"
-        [attr.aria-label]="i18n.t('console.gallery.selected')"
-      >
-        @if (selectedImage(); as image) {
-          <div class="gallery-inspector__heading">
-            <span>{{ i18n.t('console.gallery.inspector') }}</span>
-            @if (inspectorSheetOpen()) {
-              <button
-                type="button"
-                matIconButton
-                [attr.aria-label]="i18n.t('console.gallery.closeInspector')"
-                (click)="closeInspectorSheet()"
-              >
-                <mat-icon>close</mat-icon>
-              </button>
-            } @else {
-              <mat-icon>tune</mat-icon>
-            }
-          </div>
-          @for (preview of selectedPreview(); track preview.id) {
-            <div class="gallery-inspector__preview" [posCascadeItem]="0">
-              @if (!imageErrors().has(preview.id)) {
-                <img
-                  [src]="preview.url"
-                  [alt]="imageName(preview)"
-                  (error)="onImageError(preview.id)"
-                />
-              } @else {
-                <mat-icon>broken_image</mat-icon>
-              }
-              <span class="gallery-inspector__badge">
-                <mat-icon>check_circle</mat-icon>
-                {{ i18n.t('console.gallery.activePreview') }}
-              </span>
-            </div>
-          }
-          <div class="gallery-inspector__details">
-            <span class="gallery-inspector__kind">
-              <mat-icon>
-                {{
-                  image.imagePath?.startsWith('mock/images/')
-                    ? 'cloud_upload'
-                    : 'auto_awesome'
-                }}
-              </mat-icon>
-              {{
-                image.imagePath?.startsWith('mock/images/')
-                  ? i18n.t('console.gallery.myUpload')
-                  : i18n.t('console.gallery.seedLibrary')
-              }}
-            </span>
-            <h2 [title]="imageName(image)">{{ imageName(image) }}</h2>
-            <div class="gallery-inspector__field">
-              <span>{{ i18n.t('console.gallery.fileReference') }}</span>
-              <code [title]="image.imagePath ?? image.url">
-                {{ image.imagePath ?? image.url }}
-              </code>
-            </div>
-            <div class="gallery-inspector__field">
-              <span>{{ i18n.t('console.gallery.imageTags') }}</span>
-              <div class="gallery-image-tags">
-                @for (tag of assignedTags(image); track tag.id) {
-                  <button
-                    type="button"
-                    class="gallery-image-tag"
-                    [style.--tag-color]="tag.color"
-                    [disabled]="isUpdatingImageTags()"
-                  >
-                    {{ tag.name }}
-                    <mat-icon
-                      class="cursor-pointer"
-                      [attr.aria-label]="
-                        i18n.t('console.gallery.removeTag', { tag: tag.name })
-                      "
-                      [matTooltip]="
-                        i18n.t('console.gallery.removeTag', { tag: tag.name })
-                      "
-                      (click)="removeTagFromImage(image, tag.id)"
-                    >
-                      close
-                    </mat-icon>
-                  </button>
-                } @empty {
-                  <span class="gallery-image-tags__empty">
-                    {{ i18n.t('console.gallery.noTags') }}
-                  </span>
-                }
-              </div>
-              <div class="gallery-tag-assignment">
-                <mat-form-field
-                  appearance="outline"
-                  subscriptSizing="dynamic"
-                  class="pos-form-field min-w-0 flex-1"
-                >
-                  <mat-label>
-                    {{ i18n.t('console.gallery.selectTagToAdd') }}
-                  </mat-label>
-                  <mat-select
-                    panelClass="pos-select-panel"
-                    [value]="tagToAdd()"
-                    (selectionChange)="setTagToAdd($event.value)"
-                    [disabled]="
-                      availableTags(image).length === 0 || isUpdatingImageTags()
-                    "
-                  >
-                    <mat-option value="">
-                      {{
-                        availableTags(image).length > 0
-                          ? i18n.t('console.gallery.chooseTag')
-                          : tags().length > 0
-                            ? i18n.t('console.gallery.allTagsAssigned')
-                            : i18n.t('console.gallery.createTagFirst')
-                      }}
-                    </mat-option>
-                    @for (tag of availableTags(image); track tag.id) {
-                      <mat-option [value]="tag.id">{{ tag.name }}</mat-option>
-                    }
-                  </mat-select>
-                </mat-form-field>
-                <button
-                  type="button"
-                  matIconButton
-                  [attr.aria-label]="i18n.t('console.gallery.addTag')"
-                  [matTooltip]="i18n.t('console.gallery.addTag')"
-                  [disabled]="
-                    !tagToAdd() ||
-                    isUpdatingImageTags() ||
-                    availableTags(image).length === 0
-                  "
-                  (click)="addTagToImage(image)"
-                >
-                  <mat-icon>add</mat-icon>
-                </button>
-              </div>
-              @if (tags().length === 0) {
-                <p class="gallery-tag-assignment__hint">
-                  {{ i18n.t('console.gallery.createTagHint') }}
-                </p>
-              }
-            </div>
-            <div class="gallery-inspector__field">
-              <span>{{ i18n.t('console.gallery.added') }}</span>
-              <code>{{ image.createdAt | date: 'medium' }}</code>
-            </div>
-          </div>
-          <div class="gallery-inspector__actions">
-            <button type="button" matButton="filled" (click)="cropImage(image)">
-              <mat-icon>crop</mat-icon>
-              {{ i18n.t('console.gallery.cropResize') }}
-            </button>
-            <button
-              type="button"
-              matButton="outlined"
-              class="gallery-inspector__remove"
-              (click)="removeImage(image)"
-            >
-              <mat-icon>delete_outline</mat-icon>
-              {{ i18n.t('console.gallery.removeFromGallery') }}
-            </button>
-          </div>
-        } @else {
-          <div class="gallery-inspector__empty">
-            <mat-icon>image</mat-icon>
-            <h2>{{ i18n.t('console.gallery.selectAnImage') }}</h2>
-            <p>{{ i18n.t('console.gallery.selectImageHint') }}</p>
-          </div>
-        }
-      </aside>
+      <pos-console-feature-image-gallery-inspector
+        class="grid min-w-0 gap-4 md:col-start-2 xl:sticky xl:top-4 xl:col-start-auto"
+        [image]="selectedImage()"
+        [tags]="tags()"
+        [(tagToAdd)]="tagToAdd"
+        [isUpdatingTags]="isUpdatingImageTags()"
+        [imageErrors]="imageErrors()"
+        [sheetOpen]="inspectorSheetOpen()"
+        (close)="closeInspectorSheet()"
+        (crop)="cropImage($event)"
+        (remove)="removeImage($event)"
+        (removeTag)="removeTagFromImage($event.image, $event.tagId)"
+        (addTag)="addTagToImage($event)"
+        (imageError)="onImageError($event)"
+      />
     </ng-template>
   </div>
 </div>

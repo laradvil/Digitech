@@ -13,11 +13,8 @@ import {
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import {
   BreakpointService,
@@ -68,6 +65,7 @@ import {
   type GalleryTagSelection,
 } from './image-gallery.helpers';
 import { ImageGallerySidebar } from './sidebar/sidebar';
+import { ImageGalleryInspector } from './inspector/inspector';
 import {
   ImageGalleryUploadQueue,
   UploadQueueTask,
@@ -93,11 +91,8 @@ const REFERENCE_PAGE_SIZE = 100;
     EmptyState,
     LoadingState,
     MatButtonModule,
-    MatFormFieldModule,
     MatIconModule,
-    MatInputModule,
     MatProgressBarModule,
-    MatSelectModule,
     MatTooltipModule,
     NgTemplateOutlet,
     PageHeader,
@@ -108,6 +103,7 @@ const REFERENCE_PAGE_SIZE = 100;
     SimpleTabs,
     ImageGalleryUploadQueue,
     ImageGallerySidebar,
+    ImageGalleryInspector,
   ],
 })
 export class ImageGalleryPage {
@@ -195,10 +191,6 @@ export class ImageGalleryPage {
       this.images()[0] ??
       null,
   );
-  readonly selectedPreview = computed(() => {
-    const image = this.selectedImage();
-    return image ? [image] : [];
-  });
 
   constructor() {
     let lastScopeKey: string | null | undefined;
@@ -255,20 +247,6 @@ export class ImageGalleryPage {
     ref.afterDismissed().subscribe(() => {
       this.inspectorSheetOpen.set(false);
     });
-  }
-
-  assignedTags(image: ImagePreset): ImageTag[] {
-    const assignedIds = new Set(image.tagIds ?? []);
-    return this.tags().filter((tag) => assignedIds.has(tag.id));
-  }
-
-  availableTags(image: ImagePreset): ImageTag[] {
-    const assignedIds = new Set(image.tagIds ?? []);
-    return this.tags().filter((tag) => !assignedIds.has(tag.id));
-  }
-
-  setTagToAdd(tagId: string): void {
-    this.tagToAdd.set(tagId);
   }
 
   async addTagToImage(image: ImagePreset): Promise<void> {

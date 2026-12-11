@@ -226,6 +226,33 @@ nav {
     pointer-events: none;
     transform: translateX(-0.35rem);
   }
+
+  .gallery-sidebar[data-collapsed='true'] .gallery-tag-color-picker {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .gallery-tag-filter-row {
+    justify-content: stretch;
+    min-width: max-content;
+  }
+
+  .gallery-tag-filter-row .gallery-tag-filter {
+    min-width: max-content;
+    flex: none;
+  }
+
+  .gallery-tag-filter-row .gallery-tag-filter>span {
+    position: static;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+
+  .gallery-tag-color-picker {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
