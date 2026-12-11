@@ -2,13 +2,6 @@
   display: block;
 }
 
-@keyframes gallery-upload-pulse {
-  50% {
-    opacity: 0.55;
-    transform: scale(0.9);
-  }
-}
-
 .gallery-upload-queue {
   position: fixed;
   right: max(1rem, env(safe-area-inset-right));
@@ -49,6 +42,11 @@
     font-size: 0.8rem;
     font-weight: 700;
     cursor: pointer;
+  }
+
+  .gallery-upload-queue__title:focus-visible {
+    outline: 2px solid var(--pos-sys-primary);
+    outline-offset: 2px;
   }
 
   .gallery-upload-queue__title>mat-icon {
@@ -144,5 +142,19 @@
     color: var(--mat-sys-on-surface-variant);
     font-family: var(--pos-font-mono);
     font-size: 0.61rem;
+  }
+}
+
+@keyframes gallery-upload-pulse {
+  50% {
+    opacity: 0.55;
+    transform: scale(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-upload-task__icon .is-active {
+    animation: none;
+    transition: none;
   }
 }
