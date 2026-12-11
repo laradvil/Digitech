@@ -1,9 +1,10 @@
-import type { RepoRequestOptions } from '@lib/shared-data-access';
 import type {
   AccessAuditEvent,
   AccessAuditQuery,
   RecordAccessAuditInput,
 } from '@lib/shared-domain';
+
+import type { RepoRequestOptions } from '../models/repo-options';
 
 export abstract class AccessAuditRepo {
   abstract record(input: RecordAccessAuditInput): Promise<AccessAuditEvent>;

@@ -1,4 +1,3 @@
-import type { RepoRequestOptions } from '@lib/shared-data-access';
 import type {
   AddProductCategory,
   Id,
@@ -7,6 +6,8 @@ import type {
   ProductCategory,
   ProductCategoryQuery,
 } from '@lib/shared-domain';
+
+import type { RepoRequestOptions } from '../models/repo-options';
 
 export abstract class ProductCategoryRepo {
   abstract listOrderable(opts?: RepoRequestOptions): Promise<ProductCategory[]>;

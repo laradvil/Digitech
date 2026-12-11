@@ -1,4 +1,3 @@
-import type { RepoRequestOptions } from '@lib/shared-data-access';
 import type {
   AccessGrant,
   AccessPermission,
@@ -10,6 +9,8 @@ import type {
   UserRoleAssignment,
   WorkspaceId,
 } from '@lib/shared-domain';
+
+import type { RepoRequestOptions } from '../models/repo-options';
 
 export abstract class AccessControlRepo {
   abstract listRoles(

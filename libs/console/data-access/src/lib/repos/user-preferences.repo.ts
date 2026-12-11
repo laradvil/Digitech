@@ -1,9 +1,10 @@
-import type { RepoRequestOptions } from '@lib/shared-data-access';
 import type {
   Id,
   UserPreferences,
   UserPreferencesPatch,
 } from '@lib/shared-domain';
+
+import type { RepoRequestOptions } from '../models/repo-options';
 
 export abstract class UserPreferencesRepo {
   abstract getForCurrentUser(

@@ -1,8 +1,4 @@
-import type {
-  AccessPermission,
-  User,
-  WorkspaceId,
-} from '@lib/shared-domain';
+import type { AccessPermission, User, WorkspaceId } from '@lib/shared-domain';
 
 export type TransactionReportScope =
   | { readonly kind: 'denied' }
@@ -38,7 +34,11 @@ export function resolveTransactionReportScope(params: {
   }
 
   if (actor.role === 'ADMIN') {
-    return { kind: 'workspace', workspaceId: activeWorkspaceId, todayOnly: false };
+    return {
+      kind: 'workspace',
+      workspaceId: activeWorkspaceId,
+      todayOnly: false,
+    };
   }
 
   if (actor.workspaceId !== activeWorkspaceId) {
@@ -46,7 +46,11 @@ export function resolveTransactionReportScope(params: {
   }
 
   if (actor.role !== 'CASHIER' && permissions.has('orders:filter-any-date')) {
-    return { kind: 'workspace', workspaceId: activeWorkspaceId, todayOnly: false };
+    return {
+      kind: 'workspace',
+      workspaceId: activeWorkspaceId,
+      todayOnly: false,
+    };
   }
 
   // Without an explicit workspace-wide date grant, reads stay self-scoped and Today-only.

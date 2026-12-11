@@ -1,4 +1,3 @@
-import type { RepoRequestOptions } from '@lib/shared-data-access';
 import type {
   ActivationProofMetadata,
   AssignUserRoleInput,
@@ -9,6 +8,8 @@ import type {
   UserListQuery,
   UserRoleAssignment,
 } from '@lib/shared-domain';
+
+import type { RepoRequestOptions } from '../models/repo-options';
 
 export interface IssuedActivationResult {
   /** One-time plaintext activation code shown once to the issuing ADMIN/OWNER. */

@@ -1,4 +1,3 @@
-import type { RepoRequestOptions } from '@lib/shared-data-access';
 import type {
   TranslationCatalogDraftInput,
   TranslationCatalogHistoryEvent,
@@ -9,6 +8,8 @@ import type {
   TranslationCatalogScope,
   TranslationCatalogLocale,
 } from '@lib/shared-domain';
+
+import type { RepoRequestOptions } from '../models/repo-options';
 
 /** Workspace-isolated translation catalog access for runtime and administration. */
 export abstract class TranslationCatalogRepo {

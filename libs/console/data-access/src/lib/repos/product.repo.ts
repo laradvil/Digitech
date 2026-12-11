@@ -1,4 +1,3 @@
-import type { RepoRequestOptions } from '@lib/shared-data-access';
 import type {
   AddProduct,
   Id,
@@ -9,6 +8,8 @@ import type {
   ProductQuery,
   ProductStats,
 } from '@lib/shared-domain';
+
+import type { RepoRequestOptions } from '../models/repo-options';
 
 export abstract class ProductRepo {
   abstract list(

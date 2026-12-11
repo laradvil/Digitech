@@ -4,6 +4,7 @@ import {
   inject,
   isDevMode,
   provideBrowserGlobalErrorListeners,
+  Provider,
 } from '@angular/core';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { MAT_ICON_DEFAULT_OPTIONS } from '@angular/material/icon';
@@ -13,12 +14,12 @@ import {
   withViewTransitions,
 } from '@angular/router';
 import { provideTransloco } from '@jsverse/transloco';
-import { provideConsoleData } from '@lib/console-data-access';
 import {
   DEV_LOCKSCREEN_QA_CONFIG,
-  RouteTransitionService,
   getInitialLanguage,
+  RouteTransitionService,
 } from '@lib/console-core';
+import { provideConsoleDataAccessMock } from '@lib/console-data-access-mock';
 
 import { routes } from './app.routes';
 import { ConsoleTranslocoLoader } from './console-transloco-loader';
@@ -45,12 +46,19 @@ const provideMaterialIcons = () => ({
   useValue: { fontSet: 'material-symbols-outlined' },
 });
 
+const provideConsolData = (devMode: boolean) => {
+  return devMode
+    ? provideConsoleDataAccessMock({ latencyMs: 250, initialUserId: null })
+    : ([] as Provider[]);
+};
+
 export const appConfig: ApplicationConfig = {
   providers: [
     { provide: DEV_LOCKSCREEN_QA_CONFIG, useValue: devLockscreenQaConfig },
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(),
-    provideConsoleData({ mode: 'mock', latencyMs: 250, initialUserId: null }),
+    // provideConsoleDataAccessMock({ latencyMs: 250, initialUserId: null }),
+    provideConsolData(isDevMode()),
     provideMaterialIcons(),
     provideRouter(
       routes,

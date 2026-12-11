@@ -1,0 +1,9 @@
+{
+  "name": "console-data-access-mock",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/console/data-access-mock/src",
+  "projectType": "library",
+  "tags": ["type:data-accesss", "scope:console", "platform:web"],
+  "// targets": "to see all targets run: nx show project console-data-access-mock --web",
+  "targets": {}
+}

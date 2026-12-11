@@ -18,7 +18,14 @@ export interface WorkspaceSetupResult {
 
 export abstract class WorkspaceRepo {
   abstract list(): Promise<Workspace[]>;
-  abstract createSetup(input: CreateWorkspaceSetupInput): Promise<WorkspaceSetupResult>;
-  abstract update(id: WorkspaceId, input: Pick<Workspace, 'name' | 'slug'>): Promise<Workspace>;
-  abstract reissueOwnerActivation(workspaceId: WorkspaceId): Promise<{ ownerHandle: string; activationCode: string }>;
+  abstract createSetup(
+    input: CreateWorkspaceSetupInput,
+  ): Promise<WorkspaceSetupResult>;
+  abstract update(
+    id: WorkspaceId,
+    input: Pick<Workspace, 'name' | 'slug'>,
+  ): Promise<Workspace>;
+  abstract reissueOwnerActivation(
+    workspaceId: WorkspaceId,
+  ): Promise<{ ownerHandle: string; activationCode: string }>;
 }

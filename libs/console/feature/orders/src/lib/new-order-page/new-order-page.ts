@@ -21,6 +21,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatRippleModule } from '@angular/material/core';
 import { MatDialog } from '@angular/material/dialog';
+import { MatDivider } from '@angular/material/divider';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
@@ -37,12 +38,12 @@ import {
   OrderStore,
   ProductCategoryRepo,
   ProductRepo,
+  RepoError,
 } from '@lib/console-data-access';
 import type {
   ConfirmationDialog,
   ConfirmDialogData,
 } from '@lib/console-ui-confirmation-dialog';
-import { RepositoryError } from '@lib/shared-data-access';
 import type {
   CreateOrder,
   Order,
@@ -64,7 +65,6 @@ import {
   calculateNewOrderTotals,
   type NewOrderCartLine,
 } from '../new-order.helpers';
-import { MatDivider } from '@angular/material/divider';
 
 interface NewOrderFormModel {
   customerName: string;
@@ -366,7 +366,8 @@ export class NewOrderPage {
         data: this.savePendingConfirmationData(result.data),
         viewContainerRef: this.viewContainerRef,
       });
-      confirmed = (await firstValueFrom(confirmationRef.afterClosed())) === true;
+      confirmed =
+        (await firstValueFrom(confirmationRef.afterClosed())) === true;
     } catch {
       this.submitError.set(
         this.i18n.t('console.orders.saveConfirmationFailed'),
@@ -506,8 +507,7 @@ export class NewOrderPage {
         summary: [
           {
             label: this.i18n.t('console.orders.customerName'),
-            value:
-              draft.customerName || this.i18n.t('console.orders.guest'),
+            value: draft.customerName || this.i18n.t('console.orders.guest'),
           },
           {
             label: this.i18n.t('console.orders.subtotal'),
@@ -523,8 +523,7 @@ export class NewOrderPage {
           },
           {
             label: this.i18n.t('console.orders.tax'),
-            value:
-              this.i18n.formatCurrency(totals.tax) ?? String(totals.tax),
+            value: this.i18n.formatCurrency(totals.tax) ?? String(totals.tax),
           },
           {
             label: this.i18n.t('console.orders.total'),
@@ -586,7 +585,7 @@ export class NewOrderPage {
   }
 
   private errorMessage(error: unknown): string {
-    if (error instanceof RepositoryError) {
+    if (error instanceof RepoError) {
       if (error.code === 'CONFLICT') {
         this.products.reload();
         return this.i18n.t('console.orders.staleProduct');

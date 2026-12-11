@@ -1,5 +1,6 @@
-import type { RepoRequestOptions } from '@lib/shared-data-access';
 import type { ColorPreset, PosIcon } from '@lib/shared-domain';
+
+import type { RepoRequestOptions } from '../models/repo-options';
 
 export abstract class PresetRepo {
   abstract getIconPresets(opts?: RepoRequestOptions): Promise<PosIcon[]>;
