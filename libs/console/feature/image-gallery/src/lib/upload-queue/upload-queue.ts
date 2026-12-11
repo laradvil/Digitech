@@ -5,6 +5,7 @@ import {
   input,
   model,
   output,
+  signal,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -31,7 +32,7 @@ export interface UploadQueueTask {
 }
 
 @Component({
-  selector: 'pos-image-gallery-upload-queue',
+  selector: 'pos-console-feature-image-gallery-upload-queue',
   templateUrl: 'upload-queue.html',
   styleUrl: 'upload-queue.css',
   imports: [
@@ -45,11 +46,11 @@ export interface UploadQueueTask {
 export class ImageGalleryUploadQueue {
   protected readonly i18n = inject(LocalizationService);
 
-  readonly collapsed = model(false);
   readonly uploadTasks = model.required<UploadQueueTask[]>();
   readonly cancelUpload = output<string>();
   readonly retryUpload = output<string>();
   readonly removeUpload = output<string>();
+  readonly collapsed = signal(false);
 
   protected readonly finishedUploadCount = computed(
     () =>

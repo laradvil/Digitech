@@ -39,250 +39,13 @@
 
   <div
     class="gallery-layout gap-section grid min-w-0 grid-cols-1 items-start md:grid-cols-[minmax(12rem,15rem)_minmax(0,1fr)] md:data-[sidebar-collapsed=true]:grid-cols-[4.5rem_minmax(0,1fr)] xl:grid-cols-[18rem_minmax(0,1fr)_18rem] xl:data-[sidebar-collapsed=true]:grid-cols-[4.5rem_minmax(0,1fr)_18rem]"
-    [attr.data-sidebar-collapsed]="isSidebarCollapsed()"
+    [attr.data-sidebar-collapsed]="sidebar.isCollapsed()"
   >
-    <aside
-      posCyberSurface="card"
-      class="group/gallery-sidebar gallery-sidebar flex min-w-0 flex-col gap-5 max-md:static max-md:p-3 md:sticky md:top-4"
-      [class.gallery-sidebar--collapsed]="isSidebarCollapsed()"
-      [attr.data-collapsed]="isSidebarCollapsed()"
-      [attr.aria-label]="i18n.t('console.gallery.tags')"
-    >
-      <div
-        class="gallery-sidebar__heading flex items-center justify-between md:group-data-[collapsed=true]/gallery-sidebar:flex-col md:group-data-[collapsed=true]/gallery-sidebar:items-center md:group-data-[collapsed=true]/gallery-sidebar:gap-1"
-      >
-        <span
-          class="text-on-surface-variant font-mono text-[10px] font-bold tracking-[0.18em] max-md:hidden md:group-data-[collapsed=true]/gallery-sidebar:hidden"
-        >
-          {{ i18n.t('console.gallery.tagsHeading') }}
-        </span>
-        @if (breakpoint.md()) {
-          <button
-            type="button"
-            matIconButton
-            [attr.aria-label]="i18n.t('console.gallery.createTag')"
-            [matTooltip]="i18n.t('console.gallery.createTag')"
-            (click)="openTagForm()"
-          >
-            <mat-icon>new_label</mat-icon>
-          </button>
-        }
-        @if (!breakpoint.md()) {
-          <button
-            type="button"
-            matButton="outlined"
-            class="w-full"
-            (click)="openTagForm()"
-          >
-            <mat-icon>new_label</mat-icon>
-            <span>{{ i18n.t('console.gallery.createTag') }}</span>
-          </button>
-        }
-        @if (breakpoint.md()) {
-          <button
-            type="button"
-            matIconButton
-            [attr.aria-expanded]="!isSidebarCollapsed()"
-            aria-controls="gallery-tag-filters"
-            [attr.aria-label]="
-              i18n.t(
-                isSidebarCollapsed()
-                  ? 'console.gallery.expandTags'
-                  : 'console.gallery.collapseTags'
-              )
-            "
-            [matTooltip]="
-              i18n.t(
-                isSidebarCollapsed()
-                  ? 'console.gallery.expandTags'
-                  : 'console.gallery.collapseTags'
-              )
-            "
-            (click)="toggleSidebar()"
-          >
-            <mat-icon
-              class="transition-transform duration-200 motion-reduce:transition-none"
-              [class.rotate-180]="isSidebarCollapsed()"
-            >
-              chevron_left
-            </mat-icon>
-          </button>
-        }
-      </div>
-
-      @if (tagFormOpen()) {
-        <form class="gallery-tag-form" (submit)="createTag($event)">
-          <mat-form-field
-            appearance="outline"
-            subscriptSizing="dynamic"
-            class="pos-form-field w-full"
-          >
-            <mat-label>{{ i18n.t('console.gallery.newTag') }}</mat-label>
-            <input
-              matInput
-              id="gallery-tag-name"
-              type="text"
-              maxlength="64"
-              autocomplete="off"
-              autofocus
-              [placeholder]="i18n.t('console.gallery.tagNamePlaceholder')"
-              [value]="newTagName()"
-              [disabled]="isCreatingTag()"
-              (input)="setNewTagName($event)"
-            />
-          </mat-form-field>
-          <label for="gallery-tag-color">
-            {{ i18n.t('console.gallery.tagColor') }}
-          </label>
-          <input
-            type="color"
-            id="gallery-tag-color"
-            class="gallery-tag-form__color-input"
-            [value]="newTagColor()"
-            [disabled]="isCreatingTag()"
-            (input)="setNewTagColor($event)"
-          />
-          @if (tagError()) {
-            <p class="gallery-tag-form__error" role="alert">
-              {{ tagError() }}
-            </p>
-          }
-          <div class="gallery-tag-form__actions">
-            <button
-              type="button"
-              matButton="outlined"
-              [disabled]="isCreatingTag()"
-              (click)="closeTagForm()"
-            >
-              {{ i18n.t('console.gallery.cancel') }}
-            </button>
-            <button
-              type="submit"
-              matButton="filled"
-              [disabled]="isCreatingTag() || !newTagName().trim()"
-            >
-              @if (isCreatingTag()) {
-                {{ i18n.t('console.gallery.creating') }}
-              } @else {
-                {{ i18n.t('console.gallery.create') }}
-              }
-            </button>
-          </div>
-        </form>
-      }
-
-      <nav
-        id="gallery-tag-filters"
-        class="flex flex-col gap-1 text-nowrap max-md:flex-row max-md:overflow-x-auto"
-        [attr.aria-label]="i18n.t('console.gallery.tagFilters')"
-      >
-        <button
-          type="button"
-          class="gallery-tag-filter max-md:min-w-max"
-          [attr.aria-label]="i18n.t('console.gallery.allImages')"
-          [matTooltip]="i18n.t('console.gallery.allImages')"
-          [matTooltipDisabled]="!isSidebarCollapsed()"
-          [class.gallery-tag-filter--active]="tagFilter().kind === 'all'"
-          [attr.aria-current]="tagFilter().kind === 'all' ? 'page' : null"
-          (click)="selectTagFilter({ kind: 'all' })"
-        >
-          <mat-icon>photo_library</mat-icon>
-          <span>{{ i18n.t('console.gallery.allImages') }}</span>
-          <span class="gallery-tag-filter__count">{{ totalImages() }}</span>
-        </button>
-        <button
-          type="button"
-          class="gallery-tag-filter max-md:min-w-max"
-          [attr.aria-label]="i18n.t('console.gallery.myUploads')"
-          [matTooltip]="i18n.t('console.gallery.myUploads')"
-          [matTooltipDisabled]="!isSidebarCollapsed()"
-          [class.gallery-tag-filter--active]="tagFilter().kind === 'uploads'"
-          [attr.aria-current]="tagFilter().kind === 'uploads' ? 'page' : null"
-          (click)="selectTagFilter({ kind: 'uploads' })"
-        >
-          <mat-icon>cloud_upload</mat-icon>
-          <span>{{ i18n.t('console.gallery.myUploads') }}</span>
-          <span class="gallery-tag-filter__count">{{ uploadCount() }}</span>
-        </button>
-        <button
-          type="button"
-          class="gallery-tag-filter max-md:min-w-max"
-          [attr.aria-label]="i18n.t('console.gallery.seedLibrary')"
-          [matTooltip]="i18n.t('console.gallery.seedLibrary')"
-          [matTooltipDisabled]="!isSidebarCollapsed()"
-          [class.gallery-tag-filter--active]="tagFilter().kind === 'library'"
-          [attr.aria-current]="tagFilter().kind === 'library' ? 'page' : null"
-          (click)="selectTagFilter({ kind: 'library' })"
-        >
-          <mat-icon>auto_awesome</mat-icon>
-          <span>{{ i18n.t('console.gallery.seedLibrary') }}</span>
-          <span class="gallery-tag-filter__count">{{ libraryCount() }}</span>
-        </button>
-        <button
-          type="button"
-          class="gallery-tag-filter max-md:min-w-max"
-          [attr.aria-label]="i18n.t('console.gallery.untagged')"
-          [matTooltip]="i18n.t('console.gallery.untagged')"
-          [matTooltipDisabled]="!isSidebarCollapsed()"
-          [class.gallery-tag-filter--active]="tagFilter().kind === 'untagged'"
-          [attr.aria-current]="tagFilter().kind === 'untagged' ? 'page' : null"
-          (click)="selectTagFilter({ kind: 'untagged' })"
-        >
-          <mat-icon>sell</mat-icon>
-          <span>{{ i18n.t('console.gallery.untagged') }}</span>
-          <span class="gallery-tag-filter__count">
-            {{ untaggedImageCount() }}
-          </span>
-        </button>
-        @for (tag of tags(); track tag.id) {
-          <div class="gallery-tag-filter-row">
-            <button
-              type="button"
-              class="gallery-tag-filter gallery-tag-filter--colored max-md:min-w-max"
-              [class.gallery-tag-filter--active]="isTagFilterSelected(tag.id)"
-              [style.--tag-color]="tag.color"
-              [matTooltip]="tag.name"
-              [matTooltipDisabled]="!isSidebarCollapsed()"
-              [attr.aria-current]="isTagFilterSelected(tag.id) ? 'page' : null"
-              [attr.aria-label]="
-                i18n.t('console.gallery.tagImageCount', {
-                  tag: tag.name,
-                  count:
-                    i18n.formatNumber(tagCount(tag.id)) ?? tagCount(tag.id),
-                })
-              "
-              (click)="selectTagFilter({ kind: 'tag', id: tag.id })"
-            >
-              <mat-icon>sell</mat-icon>
-              <span class="gallery-tag-filter__name">{{ tag.name }}</span>
-              <span class="gallery-tag-filter__count">
-                {{ tagCount(tag.id) }}
-              </span>
-            </button>
-            <input
-              class="gallery-tag-color-picker"
-              type="color"
-              [value]="tag.color"
-              [disabled]="isUpdatingTagColor()"
-              [attr.aria-label]="
-                i18n.t('console.gallery.changeTagColor', { tag: tag.name })
-              "
-              (change)="updateTagColor(tag, $event)"
-            />
-          </div>
-        }
-      </nav>
-
-      @if (breakpoint.md() && !isSidebarCollapsed()) {
-        <div class="gallery-storage-note">
-          <mat-icon>database</mat-icon>
-          <div>
-            <span>{{ i18n.t('console.gallery.localStorage') }}</span>
-            <p>{{ i18n.t('console.gallery.localStorageDescription') }}</p>
-          </div>
-        </div>
-      }
-    </aside>
+    <pos-console-feature-image-gallery-sidebar
+      [(tagFilter)]="tagFilter"
+      [(tags)]="tags"
+      #sidebar
+    />
 
     <main class="gap-gap flex min-w-0 flex-col">
       <section
@@ -329,9 +92,9 @@
           <span class="gallery-count">
             {{ i18n.tPlural('console.gallery.imageCount', images().length) }}
             @if (search()) {
-              <span>{{
-                i18n.t('console.gallery.matching', { query: search() })
-              }}</span>
+              <span>
+                {{ i18n.t('console.gallery.matching', { query: search() }) }}
+              </span>
             }
           </span>
         </div>
@@ -658,9 +421,8 @@
 </div>
 
 @if (uploads().length > 0) {
-  <pos-image-gallery-upload-queue
+  <pos-console-feature-image-gallery-upload-queue
     [(uploadTasks)]="uploads"
-    [(collapsed)]="queueCollapsed"
     (cancelUpload)="cancelUpload($event)"
     (removeUpload)="removeUpload($event)"
     (retryUpload)="retryUpload($event)"

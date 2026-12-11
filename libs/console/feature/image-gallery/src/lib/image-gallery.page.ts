@@ -1,10 +1,10 @@
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import {
   Component,
-  DestroyRef,
-  ElementRef,
   computed,
+  DestroyRef,
   effect,
+  ElementRef,
   inject,
   signal,
   TemplateRef,
@@ -34,11 +34,10 @@ import {
 } from '@lib/console-data-access';
 import {
   DEFAULT_IMAGE_EDITOR_CONFIG,
-  DEFAULT_IMAGE_TAG_COLOR,
   ImageEditorConfigSchema,
   MAX_SOURCE_IMAGE_BYTES,
-  type ImageTag,
   type ImagePreset,
+  type ImageTag,
   type ImageUploadInput,
   type ImageUploadOptions,
   type ImageUploadProgress,
@@ -66,9 +65,9 @@ import { firstValueFrom } from 'rxjs';
 import {
   filterGalleryImages,
   getGalleryImageName,
-  isUploadedGalleryImage,
   type GalleryTagSelection,
 } from './image-gallery.helpers';
+import { ImageGallerySidebar } from './sidebar/sidebar';
 import {
   ImageGalleryUploadQueue,
   UploadQueueTask,
@@ -108,6 +107,7 @@ const REFERENCE_PAGE_SIZE = 100;
     SimpleSearch,
     SimpleTabs,
     ImageGalleryUploadQueue,
+    ImageGallerySidebar,
   ],
 })
 export class ImageGalleryPage {
@@ -131,18 +131,8 @@ export class ImageGalleryPage {
     viewChild<TemplateRef<unknown>>('inspectorTemplate');
   readonly inspectorSheetOpen = signal(false);
 
-  readonly sidebarCollapsed = signal(false);
-  readonly isSidebarCollapsed = computed(
-    () => this.sidebarCollapsed() && this.breakpoint.md(),
-  );
-  readonly tagFilter = signal<GalleryTagSelection>({ kind: 'all' });
   readonly tags = signal<ImageTag[]>([]);
-  readonly tagFormOpen = signal(false);
-  readonly newTagName = signal('');
-  readonly newTagColor = signal(DEFAULT_IMAGE_TAG_COLOR);
-  readonly tagError = signal<string | null>(null);
-  readonly isCreatingTag = signal(false);
-  readonly isUpdatingTagColor = signal(false);
+  readonly tagFilter = signal<GalleryTagSelection>({ kind: 'all' });
   readonly tagToAdd = signal('');
   readonly isUpdatingImageTags = signal(false);
   readonly search = signal('');
@@ -161,7 +151,6 @@ export class ImageGalleryPage {
   ]);
   readonly selectedImageId = signal<string | null>(null);
   readonly uploads = signal<UploadQueueTask[]>([]);
-  readonly queueCollapsed = signal(false);
   readonly dragDepth = signal(0);
   readonly imageErrors = signal<ReadonlySet<string>>(new Set());
   private readonly controllers = new Map<string, AbortController>();
@@ -175,16 +164,6 @@ export class ImageGalleryPage {
       this.tags(),
     ),
   );
-  readonly tagCounts = computed(() => {
-    const counts = new Map<string, number>();
-    for (const image of this.store.items()) {
-      if (!image.url?.trim()) continue;
-      for (const tagId of image.tagIds ?? []) {
-        counts.set(tagId, (counts.get(tagId) ?? 0) + 1);
-      }
-    }
-    return counts;
-  });
   readonly selectedTagName = computed(() => {
     const selected = this.tagFilter();
     if (selected.kind === 'tag') {
@@ -220,35 +199,6 @@ export class ImageGalleryPage {
     const image = this.selectedImage();
     return image ? [image] : [];
   });
-  readonly totalImages = computed(
-    () =>
-      this.store.items().filter((image) => Boolean(image.url?.trim())).length,
-  );
-  readonly uploadCount = computed(
-    () =>
-      this.store
-        .items()
-        .filter(
-          (image) =>
-            Boolean(image.url?.trim()) && isUploadedGalleryImage(image),
-        ).length,
-  );
-  readonly libraryCount = computed(
-    () =>
-      this.store
-        .items()
-        .filter(
-          (image) =>
-            Boolean(image.url?.trim()) && !isUploadedGalleryImage(image),
-        ).length,
-  );
-  readonly untaggedImageCount = computed(
-    () =>
-      this.store
-        .items()
-        .filter((image) => Boolean(image.url?.trim()) && !image.tagIds?.length)
-        .length,
-  );
 
   constructor() {
     let lastScopeKey: string | null | undefined;
@@ -283,17 +233,6 @@ export class ImageGalleryPage {
 
   readonly imageName = getGalleryImageName;
 
-  selectTagFilter(selection: GalleryTagSelection): void {
-    this.closeTagForm();
-    this.tagFilter.set(selection);
-    this.selectedImageId.set(null);
-    this.tagToAdd.set('');
-  }
-
-  toggleSidebar(): void {
-    this.sidebarCollapsed.update((collapsed) => !collapsed);
-  }
-
   selectImage(id: string): void {
     this.selectedImageId.set(id);
     this.tagToAdd.set('');
@@ -316,100 +255,6 @@ export class ImageGalleryPage {
     ref.afterDismissed().subscribe(() => {
       this.inspectorSheetOpen.set(false);
     });
-  }
-
-  isTagFilterSelected(id: string): boolean {
-    const selected = this.tagFilter();
-    return selected.kind === 'tag' && selected.id === id;
-  }
-
-  tagCount(id: string): number {
-    return this.tagCounts().get(id) ?? 0;
-  }
-
-  openTagForm(): void {
-    this.sidebarCollapsed.set(false);
-    this.newTagName.set('');
-    this.newTagColor.set(DEFAULT_IMAGE_TAG_COLOR);
-    this.tagError.set(null);
-    this.tagFormOpen.set(true);
-  }
-
-  closeTagForm(): void {
-    this.tagFormOpen.set(false);
-    this.tagError.set(null);
-  }
-
-  setNewTagName(event: Event): void {
-    const target = event.target;
-    if (target instanceof HTMLInputElement) {
-      this.newTagName.set(target.value);
-      this.tagError.set(null);
-    }
-  }
-
-  setNewTagColor(event: Event): void {
-    const target = event.target;
-    if (target instanceof HTMLInputElement) {
-      this.newTagColor.set(target.value);
-    }
-  }
-
-  async createTag(event: Event): Promise<void> {
-    event.preventDefault();
-    const name = this.newTagName().trim();
-    if (!name || this.isCreatingTag()) return;
-
-    this.isCreatingTag.set(true);
-    this.tagError.set(null);
-    try {
-      const tag = await this.imageTagRepo.create({
-        name,
-        color: this.newTagColor(),
-      });
-      this.tags.update((tags) =>
-        [...tags, tag].sort((a, b) => a.name.localeCompare(b.name)),
-      );
-      this.closeTagForm();
-      this.newTagName.set('');
-      this.newTagColor.set(DEFAULT_IMAGE_TAG_COLOR);
-      this.notify.success(
-        this.i18n.t('console.gallery.tagCreated', { name: tag.name }),
-      );
-    } catch (error) {
-      this.tagError.set(
-        error instanceof Error
-          ? error.message
-          : this.i18n.t('console.gallery.createTagError'),
-      );
-      this.notify.error(error);
-    } finally {
-      this.isCreatingTag.set(false);
-    }
-  }
-
-  async updateTagColor(tag: ImageTag, event: Event): Promise<void> {
-    const target = event.target;
-    if (
-      !(target instanceof HTMLInputElement) ||
-      target.value === tag.color ||
-      this.isUpdatingTagColor()
-    ) {
-      return;
-    }
-    this.isUpdatingTagColor.set(true);
-    try {
-      const updated = await this.imageTagRepo.updateColor(tag.id, {
-        color: target.value,
-      });
-      this.tags.update((tags) =>
-        tags.map((current) => (current.id === updated.id ? updated : current)),
-      );
-    } catch (error) {
-      this.notify.error(error);
-    } finally {
-      this.isUpdatingTagColor.set(false);
-    }
   }
 
   assignedTags(image: ImagePreset): ImageTag[] {
