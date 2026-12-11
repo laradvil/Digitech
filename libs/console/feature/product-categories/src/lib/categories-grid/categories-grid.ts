@@ -2,7 +2,7 @@ import { Component, inject, input, model, output } from '@angular/core';
 import { MatCard } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
 import { LocalizationService } from '@lib/console-core';
-import { ProductCategory } from '@lib/shared-domain';
+import { ProductCategory } from '@lib/console-domain';
 import {
   PosCascadeItemDirective,
   PosInteractiveCardDirective,

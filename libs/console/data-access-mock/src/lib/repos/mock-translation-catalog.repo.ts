@@ -24,7 +24,7 @@ import {
   User,
   WorkspaceId,
   validateTranslationCatalogPlaceholders,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import { ObjectUtil } from '@lib/shared-utils';
 import { firstValueFrom } from 'rxjs';
 

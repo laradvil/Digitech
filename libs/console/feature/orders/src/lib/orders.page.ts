@@ -25,35 +25,27 @@ import {
   PosAccessForDirective,
   RoleAccessService,
 } from '@lib/console-data-access';
-import type {
-  ActiveOrderSort,
-  DateFilterMode,
-  OrderDetailAction,
-  OrderDetailDialogData,
-  OrderTabCounts,
-} from '@lib/console-domain';
+import type { Id, Order, OrderQuery, OrderStatus } from '@lib/console-domain';
 import type {
   ConfirmationDialog,
   ConfirmDialogData,
 } from '@lib/console-ui-confirmation-dialog';
-import { SimpleTabs, TabOptions } from '@lib/console-ui-simple-tabs';
-import {
-  Id,
-  Order,
-  OrderQuery,
-  OrderStatus,
-  ViewLayout,
-} from '@lib/shared-domain';
+import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
 import {
   EmptyState,
   LoadingState,
   PageHeader,
   PosCyberSurfaceDirective,
   ShellLoaderService,
+  type ViewLayout,
 } from '@lib/shared-ui-common';
 import { firstValueFrom } from 'rxjs';
 
-import { OrderDetailDialog } from './order-detail-dialog/order-detail-dialog';
+import type {
+  OrderDetailDialog,
+  OrderDetailDialogAction,
+  OrderDetailDialogData,
+} from './order-detail-dialog/order-detail-dialog';
 import { OrdersGrid } from './orders-grid/orders-grid';
 import {
   computeOrderDateRange,
@@ -65,6 +57,12 @@ import {
 } from './orders-helpers';
 import { OrdersTable } from './orders-table/orders-table';
 import { OrdersToolbar } from './orders-toolbar/orders-toolbar';
+import type {
+  OrdersToolbarTabActiveSort,
+  OrdersToolbarTabCounts,
+  OrderToolbarTabDateFilter,
+} from './orders-toolbar/orders-toolbar.interface';
+
 @Component({
   selector: 'pos-console-feature-orders',
   templateUrl: './orders.page.html',
@@ -124,9 +122,9 @@ export class OrdersPage {
 
   readonly selectedOrderIds = signal<Id[]>([]);
   readonly selectedStatus = signal<OrderStatus>('PENDING');
-  readonly dateFilterMode = signal<DateFilterMode>('today');
+  readonly dateFilterMode = signal<OrderToolbarTabDateFilter>('today');
   readonly selectedDate = signal<string>(getTodayString());
-  readonly activeOrderSort = signal<ActiveOrderSort>('time-desc');
+  readonly activeOrderSort = signal<OrdersToolbarTabActiveSort>('time-desc');
   readonly pageSizeOptions = [10, 25, 50, 100];
   readonly pageSize = signal(10);
   readonly pageIndex = signal(0);
@@ -138,7 +136,7 @@ export class OrdersPage {
     return new Date(year, month - 1, day);
   });
 
-  readonly counts = computed<OrderTabCounts>(() => {
+  readonly counts = computed<OrdersToolbarTabCounts>(() => {
     const stats = this.store.stats();
     return {
       active: stats.active,
@@ -150,16 +148,19 @@ export class OrdersPage {
   readonly currentTotalSum = computed(() => this.store.stats().totalVolume);
 
   readonly paginatedOrders = this.store.items;
+
   readonly queueLoading = computed(
     () =>
       this.store.resource.isLoading() || this.store.statsResource.isLoading(),
   );
+
   readonly queueFailed = computed(
     () =>
       !this.queueLoading() &&
       (Boolean(this.store.resource.error()) ||
         Boolean(this.store.statsResource.error())),
   );
+
   readonly ghostLoading = computed(
     () =>
       this.manualRefresh() ||
@@ -302,7 +303,7 @@ export class OrdersPage {
     this.shiftDay(1);
   }
 
-  setDateRangeMode(mode: DateFilterMode): void {
+  setDateRangeMode(mode: OrderToolbarTabDateFilter): void {
     if (this.todayOnly() && mode !== 'today') return;
     this.clearSelection();
     this.pageIndex.set(0);
@@ -316,7 +317,7 @@ export class OrdersPage {
     this.syncStoreQuery();
   }
 
-  setActiveOrderSort(sort: ActiveOrderSort): void {
+  setActiveOrderSort(sort: OrdersToolbarTabActiveSort): void {
     this.activeOrderSort.set(sort);
     this.pageIndex.set(0);
     this.syncStoreQuery();
@@ -329,14 +330,15 @@ export class OrdersPage {
     this.syncStoreQuery();
   }
 
-  openOrderDetailDialog(order: Order): void {
+  async openOrderDetailDialog(order: Order) {
     if (order.status !== this.selectedStatus()) return;
-
+    const { OrderDetailDialog: Dialog } =
+      await import('./order-detail-dialog/order-detail-dialog');
     const ref = this.dialog.open<
       OrderDetailDialog,
       OrderDetailDialogData,
-      OrderDetailAction | null
-    >(OrderDetailDialog, {
+      OrderDetailDialogAction | null
+    >(Dialog, {
       width: '540px',
       maxWidth: '96vw',
       panelClass: 'pos-cyber-dialog',

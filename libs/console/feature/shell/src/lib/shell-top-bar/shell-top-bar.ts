@@ -22,7 +22,7 @@ import {
 } from '@lib/console-core';
 import { AuthRepo, UserPreferencesRepo } from '@lib/console-data-access';
 import { PosGlassViewDirective } from '@lib/console-ui-glass-view';
-import type { User } from '@lib/shared-domain';
+import type { User } from '@lib/console-domain';
 
 import { UserProfileDialog } from './user-profile-dialog';
 

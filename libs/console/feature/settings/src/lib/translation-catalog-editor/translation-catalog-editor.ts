@@ -26,7 +26,7 @@ import {
   TranslationCatalogScope,
   TRANSLATION_CATALOG_LOCALES,
   TRANSLATION_CATALOG_SCOPES,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import { firstValueFrom } from 'rxjs';
 import { PosCyberSurfaceDirective } from '@lib/shared-ui-common';
 

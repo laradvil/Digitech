@@ -3,12 +3,22 @@ import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { LocalizationService } from '@lib/console-core';
-import type {
-  ImagePickerDialogData,
-  ImagePickerDialogResult,
-} from '@lib/console-domain';
+import { ImagePreset } from '@lib/console-domain';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
 import { ImageSelectInput } from '@lib/console-ui-image-select-input';
+
+export interface ImagePickerDialogResult {
+  readonly selectedImagePath: string;
+  readonly selectedUrl: string;
+}
+
+export interface ImagePickerDialogData {
+  readonly title?: string;
+  readonly subtitle?: string;
+  readonly selectedImagePath: string;
+  readonly selectedUrl: string;
+  readonly images: readonly ImagePreset[];
+}
 
 @Component({
   selector: 'pos-console-feature-image-picker-dialog',

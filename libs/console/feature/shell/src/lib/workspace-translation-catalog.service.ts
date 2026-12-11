@@ -9,7 +9,7 @@ import type {
   TranslationCatalogData,
   PublishedTranslationCatalogOverride,
   WorkspaceId,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import { firstValueFrom } from 'rxjs';
 
 const WORKSPACE_SCOPES = ['users', 'settings', 'shell', 'access-admin'] as const;

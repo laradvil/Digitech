@@ -10,3 +10,4 @@ export * from './lib/status-badge/status-badge';
 
 export * from './lib/shell-loader/shell-loader';
 export * from './lib/shell-loader/shell-loader.service';
+export * from './lib/view-layout';

@@ -19,7 +19,7 @@ import {
   IconPickerDialog,
   type IconPickerDialogData,
 } from '@lib/console-ui-icon-picker-dialog';
-import { PosIcon } from '@lib/shared-domain';
+import { PosIcon } from '@lib/console-domain';
 
 @Component({
   selector: 'pos-console-ui-icon-select-input',

@@ -1,4 +1,4 @@
-import type { AccessPermission } from '@lib/shared-domain';
+import { type AccessPermission } from './schemas/access-control';
 
 export const CONSOLE_CAPABILITIES = [
   'orders.read',

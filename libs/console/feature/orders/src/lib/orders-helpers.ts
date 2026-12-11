@@ -1,14 +1,9 @@
 import { formatPosDate } from '@lib/console-core';
-import type {
-  ActiveOrderSort,
-  DateFilterMode,
-  OrderTabCounts,
-} from '@lib/console-domain';
-import { Order, OrderStatus } from '@lib/shared-domain';
+import { Order, OrderStatus } from '@lib/console-domain';
 import { PosTone } from '@lib/shared-ui-common';
 import { TimeUtil } from '@lib/shared-utils';
 
-export type { ActiveOrderSort, DateFilterMode, OrderTabCounts };
+import { OrderToolbarTabDateFilter } from './orders-toolbar/orders-toolbar.interface';
 
 export function getTodayString(): string {
   return localDateKey(new Date());
@@ -28,7 +23,7 @@ export function localDateKey(date: Date): string {
 }
 
 export function computeOrderDateRange(
-  mode: DateFilterMode,
+  mode: OrderToolbarTabDateFilter,
   customDate: string,
 ): { dateFrom: string; dateTo: string } {
   const now = new Date();

@@ -6,7 +6,7 @@ import {
   hasEvaluatedPermission,
   resolveLandingRoute,
 } from '@lib/console-domain';
-import type { AccessPermission, User, WorkspaceId } from '@lib/shared-domain';
+import type { AccessPermission, User, WorkspaceId } from '@lib/console-domain';
 
 import { MOCK_DATABASE } from '../mock-database';
 

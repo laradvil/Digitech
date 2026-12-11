@@ -258,7 +258,7 @@ Create cohesive, signal-driven standalone directives (in `@lib/console-ui-*` or 
 
 1. **Complete `Paginated<T>` Contract**:
 
-- Add `total: number` (total matching records before pagination) to `Paginated<T>` in `@lib/shared-domain` so paginators and counters never require `pageSize: 1000` workarounds.
+- Add `total: number` (total matching records before pagination) to `Paginated<T>` in `@lib/console-domain` so paginators and counters never require `pageSize: 1000` workarounds.
 
 1. **Clean Repo Boundaries**:
 

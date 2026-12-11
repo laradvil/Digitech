@@ -28,7 +28,7 @@ import {
   UserPreferencesRepo,
 } from '@lib/console-data-access';
 import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
-import type { UserPreferencesPatch, UserWidgetId } from '@lib/shared-domain';
+import type { UserPreferencesPatch, UserWidgetId } from '@lib/console-domain';
 import {
   PageHeader,
   PosCyberSurfaceDirective,

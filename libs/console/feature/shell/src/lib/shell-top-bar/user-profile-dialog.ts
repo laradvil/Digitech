@@ -7,7 +7,7 @@ import {
 } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { LocalizationService } from '@lib/console-core';
-import type { User } from '@lib/shared-domain';
+import type { User } from '@lib/console-domain';
 
 @Component({
   selector: 'pos-console-user-profile-dialog',

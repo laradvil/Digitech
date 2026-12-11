@@ -1,5 +1,5 @@
 import { InjectionToken } from '@angular/core';
-import { Id } from '@lib/shared-domain';
+import { Id } from '@lib/console-domain';
 
 export interface MockDataOptions {
   /** Fake network delay, so loading states are visible while building the UI. */

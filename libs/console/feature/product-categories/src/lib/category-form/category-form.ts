@@ -38,7 +38,7 @@ import {
   type ProductCategory,
   PosIcon,
   PRODUCT_CATEGORY_COLOR_PRESETS,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import { PosToneDirective } from '@lib/shared-ui-common';
 import { ObjectUtil } from '@lib/shared-utils';
 

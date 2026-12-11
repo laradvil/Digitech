@@ -18,7 +18,7 @@ import type { TransactionReportDateWindow } from '@lib/console-domain';
 import type {
   TransactionReportQueryInput,
   TransactionReportTotals,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import {
   EmptyState,
   LoadingState,

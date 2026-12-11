@@ -10,7 +10,7 @@ import {
   PosCurrencyPipe,
 } from '@lib/console-core';
 import { ProductCategoriesStore, ProductStore } from '@lib/console-data-access';
-import { Product } from '@lib/shared-domain';
+import { Product } from '@lib/console-domain';
 import {
   PosCascadeItemDirective,
   PosInteractiveCardDirective,

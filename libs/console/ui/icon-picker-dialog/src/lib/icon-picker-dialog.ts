@@ -7,7 +7,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { LocalizationService } from '@lib/console-core';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
-import { PosIcon } from '@lib/shared-domain';
+import { PosIcon } from '@lib/console-domain';
 
 export interface IconPickerDialogData {
   dialogTitle: string;

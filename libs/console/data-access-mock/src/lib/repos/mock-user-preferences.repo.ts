@@ -16,7 +16,7 @@ import {
   UserPreferencesPatch,
   UserPreferencesPatchSchema,
   UserPreferencesSchema,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import { ObjectUtil } from '@lib/shared-utils';
 
 import { MockBaseRepo } from './mock-base.repo';

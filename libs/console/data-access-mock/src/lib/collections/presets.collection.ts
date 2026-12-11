@@ -11,7 +11,7 @@ import type {
   Query,
   User,
   WorkspacePosIcon,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import {
   ColorPresetSchema,
   IdSchema,
@@ -20,7 +20,7 @@ import {
   ImagePresetTagsInputSchema,
   PosIconSchema,
   QuerySchema,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import { ObjectUtil } from '@lib/shared-utils';
 
 import { MockDataStoreContext } from './mock-data-store-context';

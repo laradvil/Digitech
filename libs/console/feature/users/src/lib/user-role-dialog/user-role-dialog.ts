@@ -23,7 +23,7 @@ import type {
   Id,
   User,
   UserRoleAssignment,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import { PosCyberSurfaceDirective, PosToneDirective } from '@lib/shared-ui-common';
 
 export interface UserRoleDialogData {

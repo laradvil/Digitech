@@ -6,7 +6,7 @@ import {
   Product,
   ProductQuery,
   ProductStats,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 
 import { ProductRepo } from '../repos/product.repo';
 import { ItemsStore } from './items.store';

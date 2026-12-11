@@ -25,7 +25,7 @@ import type {
   Workspace,
   WorkspaceId,
   WorkspacePosIcon,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import {
   ACCESS_PERMISSION_SPECS,
   AccessAuditEventSchema,
@@ -49,7 +49,7 @@ import {
   UserSchema,
   UserRoleAssignmentSchema,
   WorkspaceSchema,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import { TimeUtil } from '@lib/shared-utils';
 
 import { activationProofs, pinCredentials } from './access';

@@ -9,7 +9,7 @@ import type {
   UnlockSessionInput,
   User,
   WorkspaceId,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 
 export interface AuthSessionResult {
   readonly user: User;

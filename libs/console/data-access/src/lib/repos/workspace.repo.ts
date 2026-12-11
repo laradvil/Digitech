@@ -1,4 +1,4 @@
-import type { Workspace, WorkspaceId } from '@lib/shared-domain';
+import type { Workspace, WorkspaceId } from '@lib/console-domain';
 
 export interface CreateWorkspaceSetupInput {
   readonly name: string;

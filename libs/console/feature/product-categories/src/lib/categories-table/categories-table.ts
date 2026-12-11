@@ -3,7 +3,7 @@ import { MatRipple } from '@angular/material/core';
 import { MatIcon } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
 import { LocalizationService } from '@lib/console-core';
-import { ProductCategory } from '@lib/shared-domain';
+import { ProductCategory } from '@lib/console-domain';
 import { PosCyberSurfaceDirective, StatusBadge } from '@lib/shared-ui-common';
 import { StringUtil } from '@lib/shared-utils';
 

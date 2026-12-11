@@ -19,7 +19,7 @@ import {
   ConfirmationDialog,
   ConfirmDialogData,
 } from '@lib/console-ui-confirmation-dialog';
-import { ColorPreset } from '@lib/shared-domain';
+import { ColorPreset } from '@lib/console-domain';
 
 @Component({
   selector: 'pos-console-ui-color-input',

@@ -44,7 +44,7 @@ import {
   GUEST_LOCKSCREEN_DEFAULTS,
   type AccessPermission,
   type UserPreferences,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import { ShellLoader, ShellLoaderService } from '@lib/shared-ui-common';
 import { ScrollRuler, type ScrollRulerController } from '@lib/shared-ui-scroll-ruler';
 

@@ -43,7 +43,7 @@ import {
   type Id,
   type User,
   type UserStatus,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import {
   EmptyState,
   LoadingState,

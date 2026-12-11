@@ -4,7 +4,7 @@ import {
   type LockScreenWidgetRepo,
   RepoError,
 } from '@lib/console-data-access';
-import type { OrderQuery } from '@lib/shared-domain';
+import type { OrderQuery } from '@lib/console-domain';
 
 import { MockBaseRepo } from './mock-base.repo';
 

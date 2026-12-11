@@ -22,7 +22,7 @@ import {
   UserManagementRepo,
 } from '@lib/console-data-access';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
-import type { AccessRole, User, WorkspaceId } from '@lib/shared-domain';
+import type { AccessRole, User, WorkspaceId } from '@lib/console-domain';
 import { PosCyberSurfaceDirective, PosToneDirective } from '@lib/shared-ui-common';
 
 export interface UserFormDialogData {

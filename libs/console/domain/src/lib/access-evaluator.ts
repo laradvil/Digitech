@@ -1,18 +1,17 @@
+import { ConsoleCapability, toAccessPermission } from './access-policy';
 import type {
-  AccessGrant,
-  AccessPermission,
-  AccessRole,
-  Id,
-  User,
-  UserRoleAssignment,
   WorkspaceId,
-} from '@lib/shared-domain';
+  AccessRole,
+  AccessGrant,
+  UserRoleAssignment,
+  User,
+  AccessPermission,
+  Id,
+} from './schemas';
 import {
   ACCESS_PERMISSION_SPECS,
   LANDING_ROUTE_CAPABILITY_ORDER,
-} from '@lib/shared-domain';
-
-import { ConsoleCapability, toAccessPermission } from './access-policy';
+} from './schemas';
 
 export interface AuthorizationSnapshot {
   readonly activeWorkspaceId: WorkspaceId | null;
@@ -172,7 +171,10 @@ export function canActorAssignRole(params: {
     return { allowed: true };
   }
 
-  const disallowed = missingSubsetPermissions(actorPermissions, rolePermissions);
+  const disallowed = missingSubsetPermissions(
+    actorPermissions,
+    rolePermissions,
+  );
   if (disallowed.length > 0) {
     return {
       allowed: false,

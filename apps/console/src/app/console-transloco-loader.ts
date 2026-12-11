@@ -5,7 +5,7 @@ import { TranslationCatalogRepo } from '@lib/console-data-access';
 import type {
   PublishedTranslationCatalogOverride,
   TranslationCatalogScope,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import { catchError, defer, from, map, of, switchMap } from 'rxjs';
 
 import { TranslocoHttpLoader } from '@lib/console-core';

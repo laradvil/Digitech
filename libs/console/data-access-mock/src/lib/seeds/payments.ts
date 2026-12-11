@@ -1,4 +1,4 @@
-import { PaymentSchema, SchemaInput } from '@lib/shared-domain';
+import { PaymentSchema, SchemaInput } from '@lib/console-domain';
 import { TimeUtil } from '@lib/shared-utils';
 
 export const payments: SchemaInput<typeof PaymentSchema>[] = [

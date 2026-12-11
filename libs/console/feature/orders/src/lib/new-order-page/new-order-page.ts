@@ -49,7 +49,7 @@ import type {
   Order,
   Product,
   ProductCategory,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import {
   PageHeader,
   PosCascadeItemDirective,

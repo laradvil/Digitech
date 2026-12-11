@@ -1,4 +1,4 @@
-import { Order, TransactionHistory } from '@lib/shared-domain';
+import { Order, TransactionHistory } from '@lib/console-domain';
 
 import { orders } from './orders';
 import { payments } from './payments';

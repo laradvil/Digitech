@@ -11,7 +11,7 @@ import {
   ImageUploadOptions,
   ImageUploadProgress,
   ImageUploadProgressSchema,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 
 import { MockBaseRepo, wait } from './mock-base.repo';
 

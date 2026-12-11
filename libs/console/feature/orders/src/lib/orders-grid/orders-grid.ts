@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, inject, input, output } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { LocalizationService, PosCurrencyPipe } from '@lib/console-core';
-import { Order } from '@lib/shared-domain';
+import { Order } from '@lib/console-domain';
 import {
   PosCascadeItemDirective,
   PosCyberSurfaceDirective,

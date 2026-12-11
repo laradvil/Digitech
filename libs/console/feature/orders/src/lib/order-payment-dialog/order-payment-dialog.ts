@@ -35,7 +35,7 @@ import type {
   PaymentCompletion,
   PaymentMethod,
   PaymentRequest,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import { PosCyberSurfaceDirective, PosToneDirective } from '@lib/shared-ui-common';
 import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
 import { firstValueFrom } from 'rxjs';

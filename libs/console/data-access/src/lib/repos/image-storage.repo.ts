@@ -2,7 +2,7 @@ import type {
   ImageAsset,
   ImageUploadInput,
   ImageUploadOptions,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 
 export abstract class ImageStorageRepo {
   abstract upload(

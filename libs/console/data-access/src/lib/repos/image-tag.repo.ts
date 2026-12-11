@@ -3,7 +3,7 @@ import type {
   ImageTag,
   ImageTagColorInput,
   ImageTagInput,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 
 export abstract class ImageTagRepo {
   abstract list(): Promise<ImageTag[]>;

@@ -6,7 +6,6 @@ import { IdSchema } from './id';
 import { MoneySchema } from './money';
 import { makePaginatedSchema } from './paging';
 import { QuerySchema } from './query';
-import { VisibilityFilterSchema } from './ui/view';
 import { WorkspaceIdSchema } from './workspace';
 
 export const ProductSchema = z.object({
@@ -37,9 +36,19 @@ export type OrderableProductSearch = z.infer<
   typeof OrderableProductSearchSchema
 >;
 
+/*
+ * @deprecated this should be in product schema
+ */
+export const ProductVisibilityFilterSchema = z.enum([
+  'all',
+  'active',
+  'hidden',
+]);
+export type VisibilityFilter = z.infer<typeof ProductVisibilityFilterSchema>;
+
 export const ProductQuerySchema = QuerySchema.extend({
   categoryIds: z.array(IdSchema).default([]),
-  visibility: VisibilityFilterSchema.default('all'),
+  visibility: ProductVisibilityFilterSchema.default('all'),
 });
 
 export type ProductQuery = z.infer<typeof ProductQuerySchema>;

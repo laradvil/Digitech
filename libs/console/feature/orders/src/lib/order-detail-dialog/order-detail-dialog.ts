@@ -5,10 +5,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatIcon } from '@angular/material/icon';
 import { LocalizationService, PosCurrencyPipe } from '@lib/console-core';
-import type {
-  OrderDetailAction,
-  OrderDetailDialogData,
-} from '@lib/console-domain';
+import { Order } from '@lib/console-domain';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
 import {
   PosCyberSurfaceDirective,
@@ -22,6 +19,12 @@ import {
   orderStatusIcon,
   orderStatusTone,
 } from '../orders-helpers';
+
+export type OrderDetailDialogAction = 'pay' | 'cancel' | 'print';
+export interface OrderDetailDialogData {
+  readonly order: Order;
+  readonly readOnly?: boolean;
+}
 
 @Component({
   selector: 'pos-order-detail-dialog',
@@ -42,7 +45,7 @@ import {
 export class OrderDetailDialog {
   protected readonly i18n = inject(LocalizationService);
   private readonly dialogRef = inject(
-    MatDialogRef<OrderDetailDialog, OrderDetailAction | null>,
+    MatDialogRef<OrderDetailDialog, OrderDetailDialogAction | null>,
   );
   private readonly data = inject<OrderDetailDialogData>(MAT_DIALOG_DATA);
 
@@ -55,7 +58,7 @@ export class OrderDetailDialog {
   protected readonly displayId = getDisplayOrderId(this.order.id);
   protected readonly cashierName = getOrderCashierDisplay(this.order);
 
-  protected close(action: OrderDetailAction | null = null): void {
+  protected close(action: OrderDetailDialogAction | null = null): void {
     this.dialogRef.close(action);
   }
 }

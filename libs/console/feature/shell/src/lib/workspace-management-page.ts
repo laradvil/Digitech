@@ -23,7 +23,7 @@ import {
   MetricSummary,
   type MetricSummaryItem,
 } from '@lib/console-ui-metric-summary';
-import type { Workspace } from '@lib/shared-domain';
+import type { Workspace } from '@lib/console-domain';
 import {
   EmptyState,
   LoadingState,

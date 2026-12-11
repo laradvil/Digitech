@@ -21,7 +21,7 @@ import {
 } from '@lib/console-domain';
 import type { TransactionReportDateWindow } from '@lib/console-domain';
 import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
-import type { TransactionReportQueryInput, TransactionReportRow } from '@lib/shared-domain';
+import type { TransactionReportQueryInput, TransactionReportRow } from '@lib/console-domain';
 import {
   EmptyState,
   LoadingState,

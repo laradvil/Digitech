@@ -8,7 +8,7 @@ import {
   WritableResource,
   WritableSignal,
 } from '@angular/core';
-import { Id, Paginated, Query } from '@lib/shared-domain';
+import { Id, Paginated, Query } from '@lib/console-domain';
 
 export type StoreLoaderOptions<T, Q> = {
   query: WritableSignal<Q>;

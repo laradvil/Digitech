@@ -1,4 +1,4 @@
-import { ImagePresetSchema, SchemaInput } from '@lib/shared-domain';
+import { ImagePresetSchema, SchemaInput } from '@lib/console-domain';
 import { TimeUtil } from '@lib/shared-utils';
 
 function makeUrl(name: string): string {

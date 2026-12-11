@@ -3,7 +3,7 @@ import {
   PRODUCT_CATEGORY_COLOR_PRESETS as colors,
   ProductCategorySchema,
   SchemaInput,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import { TimeUtil } from '@lib/shared-utils';
 
 import { imagePresets } from './image-presets';

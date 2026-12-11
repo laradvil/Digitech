@@ -31,7 +31,7 @@ import {
   UserRoleAssignmentSchema,
   UserSchema,
   type WorkspaceId,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import { ObjectUtil } from '@lib/shared-utils';
 
 import {

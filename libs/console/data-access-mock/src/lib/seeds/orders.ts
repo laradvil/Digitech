@@ -5,7 +5,7 @@ import {
   OrderStatus,
   Product,
   SchemaInput,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import { TimeUtil } from '@lib/shared-utils';
 
 import { products } from './products';

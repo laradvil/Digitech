@@ -7,14 +7,17 @@ import {
 import { MatIcon } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { LocalizationService, PosCurrencyPipe } from '@lib/console-core';
-import { OrderStatus } from '@lib/shared-domain';
-import { PosCyberSurfaceDirective, PosToneDirective } from '@lib/shared-ui-common';
-
+import type { OrderStatus } from '@lib/console-domain';
 import {
-  ActiveOrderSort,
-  DateFilterMode,
-  OrderTabCounts,
-} from '../orders-helpers';
+  PosCyberSurfaceDirective,
+  PosToneDirective,
+} from '@lib/shared-ui-common';
+
+import type {
+  OrdersToolbarTabActiveSort,
+  OrdersToolbarTabCounts,
+  OrderToolbarTabDateFilter,
+} from './orders-toolbar.interface';
 
 @Component({
   selector: 'pos-orders-toolbar',
@@ -33,21 +36,21 @@ import {
 export class OrdersToolbar {
   protected readonly i18n = inject(LocalizationService);
   readonly selectedStatus = input.required<OrderStatus>();
-  readonly counts = input.required<OrderTabCounts>();
-  readonly dateFilterMode = input.required<DateFilterMode>();
+  readonly counts = input.required<OrdersToolbarTabCounts>();
+  readonly dateFilterMode = input.required<OrderToolbarTabDateFilter>();
   readonly todayOnly = input(false);
   readonly selectedDateAsDate = input.required<Date>();
   readonly displayDateLabel = input.required<string>();
   readonly visibleCount = input.required<number>();
   readonly totalVolume = input.required<number>();
-  readonly activeOrderSort = input.required<ActiveOrderSort>();
+  readonly activeOrderSort = input.required<OrdersToolbarTabActiveSort>();
 
   readonly statusChange = output<OrderStatus>();
   readonly previousDay = output<void>();
   readonly nextDay = output<void>();
-  readonly dateRangeModeChange = output<DateFilterMode>();
+  readonly dateRangeModeChange = output<OrderToolbarTabDateFilter>();
   readonly specificDatePicked = output<Date>();
-  readonly sortChange = output<ActiveOrderSort>();
+  readonly sortChange = output<OrdersToolbarTabActiveSort>();
 
   protected readonly activeOrderSortLabel = computed(() => {
     switch (this.activeOrderSort()) {

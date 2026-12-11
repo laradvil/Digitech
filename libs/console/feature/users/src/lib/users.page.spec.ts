@@ -7,7 +7,7 @@ import {
   provideConsoleData,
   UserManagementRepo,
 } from '@lib/console-data-access';
-import { DEFAULT_WORKSPACE_ID } from '@lib/shared-domain';
+import { DEFAULT_WORKSPACE_ID } from '@lib/console-domain';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 

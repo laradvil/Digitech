@@ -32,9 +32,6 @@ import {
   ProductCategoryRepo,
   ProductRepo,
 } from '@lib/console-data-access';
-import type { ConfirmDialogData } from '@lib/console-ui-confirmation-dialog';
-import { SimpleSearch } from '@lib/console-ui-simple-search';
-import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
 import {
   DEFAULT_IMAGE_EDITOR_CONFIG,
   DEFAULT_IMAGE_TAG_COLOR,
@@ -47,8 +44,10 @@ import {
   type ImageUploadProgress,
   type ProductCategoryQuery,
   type ProductQuery,
-  type ViewLayout,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
+import type { ConfirmDialogData } from '@lib/console-ui-confirmation-dialog';
+import { SimpleSearch } from '@lib/console-ui-simple-search';
+import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
 import {
   EmptyState,
   LoadingState,
@@ -56,6 +55,7 @@ import {
   PosCascadeItemDirective,
   PosCyberSurfaceDirective,
   PosInteractiveCardDirective,
+  ViewLayout,
 } from '@lib/shared-ui-common';
 import {
   ImageCropperDialogService,
@@ -90,9 +90,11 @@ interface UploadTask {
 const IMAGE_CONFIG_RESULT = ImageEditorConfigSchema.safeParse(
   DEFAULT_IMAGE_EDITOR_CONFIG,
 );
+
 if (!IMAGE_CONFIG_RESULT.success) {
   throw new Error('The default image editor configuration is invalid.');
 }
+
 const IMAGE_CONFIG = IMAGE_CONFIG_RESULT.data;
 const REFERENCE_PAGE_SIZE = 100;
 
@@ -271,7 +273,8 @@ export class ImageGalleryPage {
     effect(() => {
       const userId = this.auth.currentUser()?.id ?? null;
       const workspaceId = this.auth.activeWorkspaceId();
-      const scopeKey = userId && workspaceId ? `${userId}:${workspaceId}` : null;
+      const scopeKey =
+        userId && workspaceId ? `${userId}:${workspaceId}` : null;
       if (scopeKey === lastScopeKey) return;
       lastScopeKey = scopeKey;
       const revision = ++this.tagLoadRevision;

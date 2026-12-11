@@ -7,7 +7,7 @@ import type {
   PosIcon,
   ProductCategory,
   ProductCategoryQuery,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import { EntityMap, ObjectUtil } from '@lib/shared-utils';
 
 import { PresetRepo } from '../repos/preset.repo';

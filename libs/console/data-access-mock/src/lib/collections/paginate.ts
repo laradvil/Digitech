@@ -1,4 +1,4 @@
-import type { Paginated } from '@lib/shared-domain';
+import type { Paginated } from '@lib/console-domain';
 import { ObjectUtil } from '@lib/shared-utils';
 
 export function paginate<T>(

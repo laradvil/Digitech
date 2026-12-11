@@ -7,12 +7,12 @@ import type {
   ProductCategory,
   ProductCategoryQuery,
   User,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import {
   AddProductCategorySchema,
   PatchProductCategorySchema,
   ProductCategoryQuerySchema,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import { ObjectUtil } from '@lib/shared-utils';
 
 import { MockDataStoreContext } from './mock-data-store-context';

@@ -16,20 +16,20 @@ import {
   RouteTransitionService,
 } from '@lib/console-core';
 import { ProductCategoriesStore } from '@lib/console-data-access';
+import type {
+  ProductCategory,
+  ProductCategoryVisibility,
+} from '@lib/console-domain';
 import { FilterPill } from '@lib/console-ui-filter-pill';
 import { SimpleSearch } from '@lib/console-ui-simple-search';
 import { SimpleTabs, TabOptions } from '@lib/console-ui-simple-tabs';
-import {
-  ProductCategory,
-  ProductCategoryVisibility,
-  ViewLayout,
-} from '@lib/shared-domain';
 import {
   EmptyState,
   LoadingState,
   PageHeader,
   PosCyberSurfaceDirective,
   StatusBadge,
+  ViewLayout,
 } from '@lib/shared-ui-common';
 
 import { CategoriesGrid } from './categories-grid/categories-grid';

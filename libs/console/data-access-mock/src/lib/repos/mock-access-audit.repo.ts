@@ -10,7 +10,7 @@ import {
   AccessAuditQuery,
   AccessAuditQuerySchema,
   RecordAccessAuditInput,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import { ObjectUtil } from '@lib/shared-utils';
 
 import { MockBaseRepo } from '../repos/mock-base.repo';

@@ -56,7 +56,7 @@ import type {
   Workspace,
   WorkspaceId,
   WorkspacePosIcon,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import {
   AccessAuditEventSchema,
   AccessGrantSchema,
@@ -86,7 +86,7 @@ import {
   UserSchema,
   WorkspacePosIconSchema,
   WorkspaceSchema,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import { ObjectUtil } from '@lib/shared-utils';
 
 import { MockImageTagsCollection } from './collections/image-tags.collection';

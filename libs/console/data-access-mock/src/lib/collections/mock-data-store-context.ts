@@ -13,7 +13,7 @@ import {
   Order,
   User,
   WorkspaceId,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import { ObjectUtil, TimeUtil } from '@lib/shared-utils';
 
 export class MockDataStoreContext {

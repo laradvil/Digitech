@@ -1,4 +1,4 @@
-import type { AccessPermission, User, WorkspaceId } from '@lib/shared-domain';
+import type { WorkspaceId, User, AccessPermission } from './schemas';
 
 export type TransactionReportScope =
   | { readonly kind: 'denied' }

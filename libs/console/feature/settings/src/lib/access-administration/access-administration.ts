@@ -32,7 +32,7 @@ import {
   type AccessRole,
   DEFAULT_WORKSPACE_ID,
   type Id,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 import {
   EmptyState,
   LoadingState,

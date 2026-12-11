@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { User } from '@lib/shared-domain';
+import { User } from '@lib/console-domain';
 
 import { MockAuthRepo } from './mock-auth.repo';
 import { MOCK_DATABASE } from '../mock-database';

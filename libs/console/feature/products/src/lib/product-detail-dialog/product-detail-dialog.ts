@@ -30,24 +30,30 @@ import {
   ProductCategoriesStore,
   ProductStore,
 } from '@lib/console-data-access';
-import type {
-  ProductDetailDialogData,
-  ProductDetailDialogResult,
-} from '@lib/console-domain';
-import type {
-  ImagePickerDialogData,
-  ImagePickerDialogResult,
-} from '@lib/console-domain';
+import type { Product, AddProduct, Id } from '@lib/console-domain';
 import type {
   ConfirmationDialog,
   ConfirmDialogData,
 } from '@lib/console-ui-confirmation-dialog';
 import { DialogShell } from '@lib/console-ui-dialog-shell';
-import type { ImagePickerDialog } from '@lib/console-ui-image-presets';
-import { AddProduct, Id } from '@lib/shared-domain';
+import type {
+  ImagePickerDialog,
+  ImagePickerDialogData,
+  ImagePickerDialogResult,
+} from '@lib/console-ui-image-presets';
 import { PosToneDirective } from '@lib/shared-ui-common';
 import { StringUtil, TimeUtil } from '@lib/shared-utils';
 import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
+
+export interface ProductDetailDialogData {
+  readonly product?: Product;
+  readonly dialogTitle?: string;
+}
+
+export interface ProductDetailDialogResult {
+  readonly updatedProduct?: Product;
+  readonly deletedId?: string;
+}
 
 type FormModel = Required<AddProduct>;
 

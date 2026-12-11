@@ -8,7 +8,7 @@ import {
   DEFAULT_WORKSPACE_ID,
   type UserRole,
   type WorkspaceId,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 
 import { AuthRepo } from '../repos/auth.repo';
 import { AccessEvaluator } from './access-evaluator.service';

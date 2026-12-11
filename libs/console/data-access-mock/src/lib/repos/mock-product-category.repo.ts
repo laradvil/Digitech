@@ -11,7 +11,7 @@ import type {
   PatchProductCategory,
   ProductCategory,
   ProductCategoryQuery,
-} from '@lib/shared-domain';
+} from '@lib/console-domain';
 
 import { MockBaseRepo } from './mock-base.repo';
 

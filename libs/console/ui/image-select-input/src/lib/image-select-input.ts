@@ -12,7 +12,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltip } from '@angular/material/tooltip';
 import { LocalizationService } from '@lib/console-core';
-import type { ImagePreset } from '@lib/shared-domain';
+import type { ImagePreset } from '@lib/console-domain';
 
 @Component({
   selector: 'pos-console-ui-image-select-input',
