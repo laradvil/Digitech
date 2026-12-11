@@ -69,23 +69,10 @@ import {
   isUploadedGalleryImage,
   type GalleryTagSelection,
 } from './image-gallery.helpers';
-
-type UploadStatus =
-  | 'queued'
-  | 'processing'
-  | 'uploading'
-  | 'complete'
-  | 'failed'
-  | 'cancelled';
-
-interface UploadTask {
-  readonly id: string;
-  readonly file: File;
-  readonly tagIds: readonly string[];
-  readonly status: UploadStatus;
-  readonly progress: number;
-  readonly error?: string;
-}
+import {
+  ImageGalleryUploadQueue,
+  UploadQueueTask,
+} from './upload-queue/upload-queue';
 
 const IMAGE_CONFIG_RESULT = ImageEditorConfigSchema.safeParse(
   DEFAULT_IMAGE_EDITOR_CONFIG,
@@ -120,6 +107,7 @@ const REFERENCE_PAGE_SIZE = 100;
     PosInteractiveCardDirective,
     SimpleSearch,
     SimpleTabs,
+    ImageGalleryUploadQueue,
   ],
 })
 export class ImageGalleryPage {
@@ -172,7 +160,7 @@ export class ImageGalleryPage {
     },
   ]);
   readonly selectedImageId = signal<string | null>(null);
-  readonly uploads = signal<UploadTask[]>([]);
+  readonly uploads = signal<UploadQueueTask[]>([]);
   readonly queueCollapsed = signal(false);
   readonly dragDepth = signal(0);
   readonly imageErrors = signal<ReadonlySet<string>>(new Set());
@@ -260,12 +248,6 @@ export class ImageGalleryPage {
         .items()
         .filter((image) => Boolean(image.url?.trim()) && !image.tagIds?.length)
         .length,
-  );
-  readonly finishedUploadCount = computed(
-    () =>
-      this.uploads().filter((task) =>
-        ['complete', 'failed', 'cancelled'].includes(task.status),
-      ).length,
   );
 
   constructor() {
@@ -670,14 +652,6 @@ export class ImageGalleryPage {
     this.uploads.update((tasks) => tasks.filter((task) => task.id !== taskId));
   }
 
-  clearFinishedUploads(): void {
-    this.uploads.update((tasks) =>
-      tasks.filter(
-        (task) => !['complete', 'failed', 'cancelled'].includes(task.status),
-      ),
-    );
-  }
-
   private addFiles(files: readonly File[]): void {
     const imageFiles = files.filter((file) => file.type.startsWith('image/'));
     const rejectedCount = files.length - imageFiles.length;
@@ -689,7 +663,7 @@ export class ImageGalleryPage {
     if (imageFiles.length === 0) return;
     const selectedTag = this.tagFilter();
     const tagIds = selectedTag.kind === 'tag' ? [selectedTag.id] : [];
-    const tasks = imageFiles.map((file): UploadTask => ({
+    const tasks = imageFiles.map((file): UploadQueueTask => ({
       id: crypto.randomUUID(),
       file,
       tagIds,
@@ -785,7 +759,7 @@ export class ImageGalleryPage {
 
   private updateUpload(
     taskId: string,
-    update: Partial<Omit<UploadTask, 'id' | 'file'>>,
+    update: Partial<Omit<UploadQueueTask, 'id' | 'file'>>,
   ): void {
     this.uploads.update((tasks) =>
       tasks.map((task) => (task.id === taskId ? { ...task, ...update } : task)),

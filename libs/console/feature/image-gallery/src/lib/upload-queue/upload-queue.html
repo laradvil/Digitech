@@ -1,0 +1,158 @@
+@let tasks = uploadTasks();
+
+<section
+  class="gallery-upload-queue"
+  [class.gallery-upload-queue--collapsed]="collapsed()"
+  [attr.aria-label]="i18n.t('console.gallery.uploadProgress')"
+  aria-live="polite"
+>
+  <header class="gallery-upload-queue__header">
+    <button
+      type="button"
+      class="gallery-upload-queue__title"
+      [attr.aria-expanded]="!collapsed()"
+      (click)="collapsed.update((collapsed) => !collapsed)"
+    >
+      <mat-icon>cloud_upload</mat-icon>
+      <span>{{ i18n.t('console.gallery.uploadProgress') }}</span>
+      <span class="gallery-upload-queue__count">{{ tasks.length }}</span>
+    </button>
+    <div class="flex items-center gap-1">
+      @if (finishedUploadCount() > 0) {
+        <button
+          type="button"
+          matIconButton
+          [attr.aria-label]="i18n.t('console.gallery.clearFinished')"
+          [matTooltip]="i18n.t('console.gallery.clearFinishedTooltip')"
+          (click)="clearFinishedUploads()"
+        >
+          <mat-icon>done_all</mat-icon>
+        </button>
+      }
+      <button
+        type="button"
+        matIconButton
+        [attr.aria-label]="i18n.t('console.gallery.collapseProgress')"
+        [matTooltip]="i18n.t('console.gallery.collapse')"
+        (click)="collapsed.set(!collapsed())"
+      >
+        <mat-icon>
+          {{ collapsed() ? 'expand_less' : 'expand_more' }}
+        </mat-icon>
+      </button>
+    </div>
+  </header>
+
+  @if (!collapsed()) {
+    <div class="gallery-upload-queue__items">
+      @for (task of tasks; track task.id; let index = $index) {
+        <article class="gallery-upload-task" [posCascadeItem]="index">
+          <div class="gallery-upload-task__icon">
+            @switch (task.status) {
+              @case ('complete') {
+                <mat-icon class="is-complete">check_circle</mat-icon>
+              }
+              @case ('failed') {
+                <mat-icon class="is-failed">error</mat-icon>
+              }
+              @case ('cancelled') {
+                <mat-icon>cancel</mat-icon>
+              }
+              @default {
+                <mat-icon class="is-active">image</mat-icon>
+              }
+            }
+          </div>
+          <div class="gallery-upload-task__body">
+            <div class="gallery-upload-task__name" [title]="task.file.name">
+              {{ task.file.name }}
+            </div>
+            <div class="gallery-upload-task__status">
+              @switch (task.status) {
+                @case ('queued') {
+                  {{ i18n.t('console.gallery.waiting') }}
+                }
+                @case ('processing') {
+                  {{
+                    i18n.t('console.gallery.optimizing', {
+                      progress:
+                        i18n.formatNumber(task.progress) ?? task.progress,
+                    })
+                  }}
+                }
+                @case ('uploading') {
+                  {{
+                    i18n.t('console.gallery.uploading', {
+                      progress:
+                        i18n.formatNumber(task.progress) ?? task.progress,
+                    })
+                  }}
+                }
+                @case ('complete') {
+                  {{ i18n.t('console.gallery.uploadComplete') }}
+                }
+                @case ('failed') {
+                  {{ task.error }}
+                }
+                @case ('cancelled') {
+                  {{ i18n.t('console.gallery.uploadCancelled') }}
+                }
+              }
+            </div>
+            @if (task.status === 'processing' || task.status === 'uploading') {
+              <mat-progress-bar
+                mode="determinate"
+                [value]="task.progress"
+                [attr.aria-label]="
+                  i18n.t('console.gallery.uploadingFile', {
+                    name: task.file.name,
+                  })
+                "
+              />
+            }
+          </div>
+          @if (task.status === 'processing' || task.status === 'uploading') {
+            <button
+              type="button"
+              matIconButton
+              (click)="cancelUpload.emit(task.id)"
+              [attr.aria-label]="
+                i18n.t('console.gallery.cancelUpload', {
+                  name: task.file.name,
+                })
+              "
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+          } @else if (task.status === 'failed' || task.status === 'cancelled') {
+            <button
+              type="button"
+              matIconButton
+              (click)="retryUpload.emit(task.id)"
+              [attr.aria-label]="
+                i18n.t('console.gallery.retryUpload', {
+                  name: task.file.name,
+                })
+              "
+            >
+              <mat-icon>refresh</mat-icon>
+            </button>
+          } @else {
+            <button
+              type="button"
+              matIconButton
+              (click)="removeUpload.emit(task.id)"
+              [attr.aria-label]="
+                i18n.t('console.gallery.dismissUpload', {
+                  name: task.file.name,
+                })
+              "
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>
