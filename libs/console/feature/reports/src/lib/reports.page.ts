@@ -1,5 +1,13 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, resource, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  resource,
+  signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import {
   MatDatepickerInputEvent,
@@ -34,6 +42,7 @@ import {
   PageHeader,
   PosCyberSurfaceDirective,
   PosToneDirective,
+  ShellLoaderService,
   StatusBadge,
 } from '@lib/shared-ui-common';
 
@@ -109,6 +118,8 @@ export class ReportsPage {
   readonly i18n = inject(LocalizationService);
   private readonly repo = inject(TransactionReportRepo);
   private readonly access = inject(RoleAccessService);
+  private readonly shellLoader = inject(ShellLoaderService);
+  private readonly destroyRef = inject(DestroyRef);
   readonly range = signal<TransactionReportDateWindow>('today');
   readonly selectedDate = signal(localCalendarDate(new Date()));
   readonly selectedDateValue = computed(
@@ -214,6 +225,20 @@ export class ReportsPage {
     'payment',
     'amount',
   ];
+
+  constructor() {
+    effect(() => {
+      if (this.report.isLoading()) {
+        this.shellLoader.openTopLine(
+          this.i18n.t('console.reports.title'),
+          this.i18n.t('console.reports.loading'),
+        );
+      } else {
+        this.shellLoader.closeTopLine();
+      }
+    });
+    this.destroyRef.onDestroy(() => this.shellLoader.closeTopLine());
+  }
 
   setRange(range: TransactionReportDateWindow): void {
     this.range.set(range);

@@ -12,6 +12,7 @@
     [periodLabel]="rangeLabel()"
     [metrics]="summaryItems()"
     [columns]="4"
+    [loading]="report.isLoading()"
   />
 
   <input
@@ -168,7 +169,10 @@
 
     @if (report.isLoading()) {
       <div class="p-card">
-        <pos-loading-state [label]="i18n.t('console.reports.loading')" />
+        <pos-loading-state
+          variant="rows"
+          [label]="i18n.t('console.reports.loading')"
+        />
       </div>
     } @else if (report.error()) {
       <div class="p-card">

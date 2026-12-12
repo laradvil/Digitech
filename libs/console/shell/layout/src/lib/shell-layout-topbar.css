@@ -10,6 +10,24 @@
   border: 1px solid transparent;
   border-radius: 9999px;
   background:
+    radial-gradient(
+        ellipse at 12% 12%,
+        light-dark(
+          color-mix(in srgb, var(--pos-sys-kaya) 16%, transparent),
+          transparent
+        ),
+        transparent 68%
+      )
+      padding-box,
+    radial-gradient(
+        ellipse at 88% 90%,
+        light-dark(
+          color-mix(in srgb, var(--pos-sys-sange) 14%, transparent),
+          transparent
+        ),
+        transparent 70%
+      )
+      padding-box,
     linear-gradient(
         var(--pos-sys-surface-container),
         var(--pos-sys-surface-container)
@@ -17,13 +35,17 @@
       padding-box,
     linear-gradient(
         115deg,
-        var(--pos-sys-kaya),
-        var(--pos-sys-sange),
-        var(--pos-sys-yasha),
-        var(--pos-sys-kaya)
+        light-dark(transparent, var(--pos-sys-kaya)),
+        light-dark(transparent, var(--pos-sys-sange)),
+        light-dark(transparent, var(--pos-sys-yasha)),
+        light-dark(transparent, var(--pos-sys-kaya))
       )
       border-box;
-  box-shadow: 0 0 14px color-mix(in srgb, var(--pos-sys-kaya) 30%, transparent);
+  box-shadow: 0 0 14px
+    light-dark(
+      transparent,
+      color-mix(in srgb, var(--pos-sys-kaya) 30%, transparent)
+    );
   transition:
     box-shadow 160ms ease,
     transform 160ms ease;
@@ -31,8 +53,16 @@
 
 .profile-capsule:hover {
   box-shadow:
-    0 0 18px color-mix(in srgb, var(--pos-sys-kaya) 38%, transparent),
-    0 0 26px color-mix(in srgb, var(--pos-sys-sange) 20%, transparent);
+    0 0 18px
+      light-dark(
+        transparent,
+        color-mix(in srgb, var(--pos-sys-kaya) 38%, transparent)
+      ),
+    0 0 26px
+      light-dark(
+        transparent,
+        color-mix(in srgb, var(--pos-sys-sange) 20%, transparent)
+      );
 }
 
 .profile-capsule:focus-visible {

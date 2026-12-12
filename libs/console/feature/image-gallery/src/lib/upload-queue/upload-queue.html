@@ -1,21 +1,26 @@
 @let tasks = uploadTasks();
 
 <section
-  class="gallery-upload-queue"
-  [class.gallery-upload-queue--collapsed]="collapsed()"
+  class="border-outline-variant bg-surface-container text-on-surface fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] z-80 w-[min(25rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border shadow-[0_18px_48px_rgb(0_0_0_/_28%),0_0_24px_color-mix(in_srgb,var(--pos-sys-primary)_12%,transparent)] backdrop-blur-[18px]"
   [attr.aria-label]="i18n.t('console.gallery.uploadProgress')"
   aria-live="polite"
 >
-  <header class="gallery-upload-queue__header">
+  <header
+    class="border-outline-variant flex items-center justify-between gap-3 border-b px-2 py-1.5 pl-3.5"
+    [class.border-b-0]="collapsed()"
+  >
     <button
       type="button"
-      class="gallery-upload-queue__title"
+      class="text-on-surface focus-visible:outline-primary inline-flex min-w-0 items-center gap-2 border-0 bg-transparent text-xs font-bold focus-visible:outline-2 focus-visible:outline-offset-2"
       [attr.aria-expanded]="!collapsed()"
       (click)="collapsed.update((collapsed) => !collapsed)"
     >
-      <mat-icon>cloud_upload</mat-icon>
+      <mat-icon class="text-primary">cloud_upload</mat-icon>
       <span>{{ i18n.t('console.gallery.uploadProgress') }}</span>
-      <span class="gallery-upload-queue__count">{{ tasks.length }}</span>
+      <span
+        class="bg-primary/12 text-primary rounded-full px-1.5 py-0.5 font-mono text-[10px]"
+        >{{ tasks.length }}</span
+      >
     </button>
     <div class="flex items-center gap-1">
       @if (finishedUploadCount() > 0) {
@@ -44,30 +49,43 @@
   </header>
 
   @if (!collapsed()) {
-    <div class="gallery-upload-queue__items">
+    <div class="grid max-h-[min(22rem,48dvh)] gap-0.5 overflow-y-auto p-1.5">
       @for (task of tasks; track task.id; let index = $index) {
-        <article class="gallery-upload-task" [posCascadeItem]="index">
-          <div class="gallery-upload-task__icon">
+        <article
+          class="hover:bg-surface-container-high grid min-w-0 grid-cols-[1.75rem_minmax(0,1fr)_auto] items-center gap-2.5 rounded-xl p-2"
+          [posCascadeItem]="index"
+        >
+          <div
+            class="bg-surface-container-high text-on-surface-variant grid size-7 place-items-center rounded-lg"
+          >
             @switch (task.status) {
               @case ('complete') {
-                <mat-icon class="is-complete">check_circle</mat-icon>
+                <mat-icon class="text-yasha">check_circle</mat-icon>
               }
               @case ('failed') {
-                <mat-icon class="is-failed">error</mat-icon>
+                <mat-icon class="text-dagon">error</mat-icon>
               }
               @case ('cancelled') {
                 <mat-icon>cancel</mat-icon>
               }
               @default {
-                <mat-icon class="is-active">image</mat-icon>
+                <mat-icon
+                  class="text-primary animate-[gallery-upload-pulse_1.2s_ease-in-out_infinite] motion-reduce:animate-none"
+                  >image</mat-icon
+                >
               }
             }
           </div>
-          <div class="gallery-upload-task__body">
-            <div class="gallery-upload-task__name" [title]="task.file.name">
+          <div class="grid min-w-0 gap-0.5">
+            <div
+              class="max-w-full truncate text-[11px] font-semibold"
+              [title]="task.file.name"
+            >
               {{ task.file.name }}
             </div>
-            <div class="gallery-upload-task__status">
+            <div
+              class="text-on-surface-variant max-w-full truncate font-mono text-[9px]"
+            >
               @switch (task.status) {
                 @case ('queued') {
                   {{ i18n.t('console.gallery.waiting') }}
@@ -101,6 +119,7 @@
             </div>
             @if (task.status === 'processing' || task.status === 'uploading') {
               <mat-progress-bar
+                class="mt-1 [--mdc-linear-progress-active-indicator-color:var(--pos-sys-primary)] [--mdc-linear-progress-track-color:var(--mat-sys-surface-container-highest)]"
                 mode="determinate"
                 [value]="task.progress"
                 [attr.aria-label]="

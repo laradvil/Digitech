@@ -49,21 +49,35 @@
 
     <main class="gap-gap flex min-w-0 flex-col">
       <section
-        class="gallery-dropzone max-[520px]:flex-wrap"
-        [class.gallery-dropzone--active]="dragDepth() > 0"
+        class="rounded-panel flex min-w-0 items-center gap-4 border border-dashed border-[var(--pos-cyber-border)] bg-[linear-gradient(115deg,color-mix(in_srgb,var(--pos-sys-primary)_8%,transparent),transparent_72%),var(--mat-sys-surface-container-low)] px-4 py-3.5 transition-[border-color,box-shadow,background-color] duration-150 motion-reduce:transition-none max-[520px]:flex-wrap"
+        [style.border-color]="dragDepth() > 0 ? 'var(--pos-sys-primary)' : null"
+        [style.background]="
+          dragDepth() > 0
+            ? 'color-mix(in srgb, var(--mat-sys-surface-container-high) 75%, var(--pos-sys-primary) 25%)'
+            : null
+        "
+        [style.box-shadow]="dragDepth() > 0 ? 'var(--pos-cyber-glow)' : null"
         [attr.aria-label]="i18n.t('console.gallery.dropZone')"
         (dragenter)="onDragEnter($event)"
         (dragleave)="onDragLeave($event)"
         (dragover)="onDragOver($event)"
         (drop)="onDrop($event)"
       >
-        <div class="gallery-dropzone__icon">
-          <mat-icon>add_photo_alternate</mat-icon>
+        <div
+          class="bg-primary/10 text-primary grid size-11 shrink-0 place-items-center rounded-xl border border-[var(--pos-cyber-border)]"
+        >
+          <mat-icon class="size-6! text-2xl!">add_photo_alternate</mat-icon>
         </div>
         <div class="min-w-0 flex-1">
-          <h2>{{ i18n.t('console.gallery.dropImages') }}</h2>
-          <p>{{ i18n.t('console.gallery.uploadRequirements') }}</p>
-          <span class="gallery-dropzone__destination">
+          <h2 class="text-on-surface font-display m-0 text-[15px] font-bold">
+            {{ i18n.t('console.gallery.dropImages') }}
+          </h2>
+          <p class="text-on-surface-variant mt-1 mb-0 text-xs">
+            {{ i18n.t('console.gallery.uploadRequirements') }}
+          </p>
+          <span
+            class="text-primary mt-1 inline-block font-mono text-[10px] font-bold"
+          >
             {{ i18n.t('console.gallery.uploadTag', { tag: uploadTagName() }) }}
           </span>
         </div>
@@ -83,13 +97,17 @@
         class="flex min-w-0 items-center justify-between gap-4 max-[520px]:flex-col max-[520px]:items-stretch"
       >
         <div class="min-w-0">
-          <div class="gallery-breadcrumb">
-            <mat-icon>folder</mat-icon>
+          <div
+            class="text-on-surface-variant flex min-w-0 items-center gap-1 font-mono text-xs"
+          >
+            <mat-icon class="size-4! text-base!">folder</mat-icon>
             <span>{{ i18n.t('console.gallery.breadcrumb') }}</span>
-            <mat-icon>chevron_right</mat-icon>
-            <strong>{{ selectedTagName() }}</strong>
+            <mat-icon class="size-4! text-base!">chevron_right</mat-icon>
+            <strong class="text-on-surface truncate font-extrabold">{{
+              selectedTagName()
+            }}</strong>
           </div>
-          <span class="gallery-count">
+          <span class="text-on-surface-variant mt-1 block text-xs">
             {{ i18n.tPlural('console.gallery.imageCount', images().length) }}
             @if (search()) {
               <span>

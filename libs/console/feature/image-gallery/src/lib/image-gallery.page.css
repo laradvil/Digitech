@@ -2,117 +2,6 @@
   display: block;
 }
 
-.gallery-dropzone {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 1rem;
-  border: 1px dashed var(--pos-cyber-border);
-  border-radius: var(--pos-radius-panel, 1rem);
-  padding: 0.9rem 1rem;
-  background:
-    linear-gradient(
-      115deg,
-      color-mix(in srgb, var(--pos-sys-primary) 8%, transparent),
-      transparent 72%
-    ),
-    var(--mat-sys-surface-container-low);
-  transition:
-    border-color 160ms ease,
-    box-shadow 160ms ease,
-    background-color 160ms ease;
-}
-
-.gallery-dropzone--active {
-  border-color: var(--pos-sys-primary);
-  background: color-mix(
-    in srgb,
-    var(--mat-sys-surface-container-high) 75%,
-    var(--pos-sys-primary) 25%
-  );
-  box-shadow: var(--pos-cyber-glow);
-}
-
-.gallery-dropzone__icon {
-  display: grid;
-  width: 2.8rem;
-  height: 2.8rem;
-  flex: 0 0 2.8rem;
-  place-items: center;
-  border: 1px solid var(--pos-cyber-border);
-  border-radius: 0.85rem;
-  color: var(--pos-sys-primary);
-  background: color-mix(in srgb, var(--pos-sys-primary) 10%, transparent);
-}
-
-.gallery-dropzone h2 {
-  margin: 0;
-  color: var(--mat-sys-on-surface);
-  font-family: var(--pos-font-display);
-  font-size: 0.95rem;
-  font-weight: 700;
-}
-
-.gallery-dropzone p {
-  margin: 0.15rem 0 0;
-  color: var(--mat-sys-on-surface-variant);
-  font-size: 0.75rem;
-}
-
-.gallery-dropzone__destination {
-  display: inline-block;
-  margin-top: 0.3rem;
-  color: var(--mat-sys-primary);
-  font-family: var(--pos-font-mono);
-  font-size: 0.62rem;
-  font-weight: 700;
-}
-
-.gallery-toolbar {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.gallery-breadcrumb {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 0.35rem;
-  color: var(--mat-sys-on-surface-variant);
-  font-family: var(--pos-font-mono);
-  font-size: 0.78rem;
-}
-
-.gallery-breadcrumb mat-icon {
-  width: 1rem;
-  height: 1rem;
-  font-size: 1rem;
-}
-
-.gallery-breadcrumb strong {
-  overflow: hidden;
-  color: var(--mat-sys-on-surface);
-  font-weight: 800;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.gallery-count {
-  display: block;
-  margin-top: 0.3rem;
-  color: var(--mat-sys-on-surface-variant);
-  font-size: 0.72rem;
-}
-
-.gallery-items {
-  display: grid;
-  min-width: 0;
-  gap: 0.85rem;
-}
-
 .gallery-items--list {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -341,8 +230,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .gallery-item,
-  .gallery-item__thumb img,
-  .gallery-dropzone {
+  .gallery-item__thumb img {
     animation: none;
     transition: none;
   }
