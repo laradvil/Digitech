@@ -26,6 +26,7 @@ import {
   LocalizationService,
   LockScreenService,
   RouteTransitionService,
+  SmoothScrollPreferenceService,
   ThemeSeedRole,
   ThemeService,
 } from '@lib/console-core';
@@ -47,7 +48,6 @@ import {
   type AccessPermission,
   type UserPreferences,
 } from '@lib/console-domain';
-import { LayoutSmoothScroll } from '@lib/console-feature-settings';
 import {
   ShellLoader,
   ShellLoaderService,
@@ -121,7 +121,7 @@ export class ShellLayout {
   private readonly lockscreenPreferences = inject(LockScreenService);
   private readonly workspaceCatalogs = inject(ConsoleTranslationCatalog);
   private readonly router = inject(Router);
-  protected readonly smoothScroll = inject(LayoutSmoothScroll);
+  protected readonly smoothScroll = inject(SmoothScrollPreferenceService);
   private readonly smoothScrollViewport = inject(SmoothScrollViewport);
   private readonly sessionReturnRoute = inject(SessionReturnRouteService);
   private readonly document = inject(DOCUMENT);

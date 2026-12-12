@@ -1,7 +1,7 @@
 # ADR 003: Console Refactoring Audit Checklist
 
 Date: 2026-12-12
-Status: in progress (first P1 item complete)
+Status: in progress (first two P1 items verified; task 3 underway)
 
 ## Context
 
@@ -14,8 +14,8 @@ This is a refactoring backlog, not a claim that every item is a runtime defect. 
 ### P1 — Resolve architectural and accessibility risks first
 
 - [x] **Resolve the orphan feature scaffolds with mismatched component file references.** The unused inventory and new-order projects were removed. The user-profile placeholder was replaced with a lazily loaded profile dialog owned by `libs/console/feature/user-profile` and exported through its public entry point. The shell opens it through the `@lib/console-feature-user-profile` alias.
-- [ ] **Remove the shell-to-feature dependency for shared layout state.** `ShellLayout` imports `LayoutSmoothScroll` from the settings feature (`libs/console/shell/layout/src/lib/shell-layout.ts`), while that state is consumed by the shell. Move the state to an appropriate shell/core/shared boundary and make feature dependencies point toward shared abstractions, not the other way around.
-- [ ] **Repair interactive product-card semantics.** The product grid uses a focusable `mat-card` with `role="button"` and Enter handling, while placing another button inside that role-button element. This creates nested interactive semantics and omits Space activation. Use a valid interaction structure with Material button semantics, keyboard parity, and visible focus. See `libs/console/feature/products/src/lib/products-grid/products-grid.html`.
+- [x] **Remove the shell-to-feature dependency for shared layout state.** Moved the live preference to `console-core` as `SmoothScrollPreferenceService`, used by both the shell and Settings. Persistence remains in `UserPreferencesRepo` and `UiUxPreferencesSchema`; the core service owns only the in-memory runtime projection. Local checks were reported passing.
+- [ ] **Repair interactive product-card semantics.** Replace the focusable `mat-card` with `role="button"` and nested visibility button with a Material button for opening the product and a separate sibling Material button for visibility. Preserve the card click ripple, provide visible keyboard focus, and support native Enter/Space activation. Confirm locally before marking complete. See `libs/console/feature/products/src/lib/products-grid/products-grid.html`.
 - [ ] **Bring feature form controls into the required Material patterns.** The audit found about 50 native `<input>`, `<textarea>`, and `<select>` elements across console templates. Classify them: use `mat-form-field`/`matInput` for text, number, search, and quantity fields; Material selection controls for selection; and preserve native controls only for browser primitives Material cannot express cleanly (for example file and color pickers). Keep labels, validation, focus, keyboard behavior, and error announcements intact. Examples include dashboard date filtering, order search/quantity, and sign-in/activation fields.
 
 ### P2 — Align console composition and styling with the contract

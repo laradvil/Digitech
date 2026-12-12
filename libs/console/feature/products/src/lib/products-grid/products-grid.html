@@ -4,147 +4,169 @@
   @for (item of store.items(); track item.id; let i = $index) {
     @defer (on viewport; when i < 4) {
       <mat-card
-        tabindex="0"
-        role="button"
         appearance="outlined"
         posInteractiveCard
         [posCascadeItem]="i"
-        (keydown.enter)="open.emit(item)"
+        matRipple
         [class.opacity-75]="!item.isActive"
         [class.grayscale-85]="!item.isActive"
-        (click)="open.emit(item)"
-        matRipple
-        class="pos-product-card group rounded-card! flex h-80 cursor-pointer flex-col justify-between overflow-hidden"
+        class="pos-product-card rounded-card! relative h-88 cursor-pointer overflow-hidden"
       >
-        <div
-          class="bg-surface-container-lowest relative h-44 w-full overflow-hidden"
+        <button
+          matButton
+          [disableRipple]="true"
+          type="button"
+          [attr.aria-label]="
+            i18n.t('console.products.openProduct', { name: item.name })
+          "
+          (click)="open.emit(item)"
+          class="group absolute! inset-0! flex! h-full! w-full! min-w-0! flex-col! items-stretch! justify-between! rounded-[inherit]! p-0! text-left!"
         >
-          @if (item.imageUrl || item.imagePath; as imageUrl) {
-            <img
-              [src]="imageUrl"
-              [alt]="item.name"
-              loading="lazy"
-              class="size-full object-cover transition-transform duration-200 group-hover:scale-110"
-            />
-          } @else {
-            @let cat = catStore.itemsMap()[item.categoryIds[0]];
-            @if (cat?.icon) {
-              <div class="flex h-full items-center justify-center">
-                <mat-icon
-                  class="icon-placeholder transition-transform duration-200 group-hover:scale-110"
-                >
-                  {{ cat.icon }}
-                </mat-icon>
-              </div>
-            }
-          }
-          <div class="card-scrim absolute inset-0"></div>
-
-          <span
-            class="sku-chip absolute top-3 left-3 rounded-lg border px-2.5 py-1 font-mono text-[10px] font-bold backdrop-blur-md"
-          >
-            {{ item.sku }}
-          </span>
-
-          <button
-            type="button"
-            (click)="$event.stopPropagation(); toggleVisibility(item)"
-            [matTooltip]="
-              item.isActive
-                ? i18n.t('console.products.activeTooltip')
-                : i18n.t('console.products.hiddenTooltip')
-            "
-            class="absolute top-3 right-3 cursor-pointer"
-          >
-            <pos-status-badge
-              [tone]="item.isActive ? 'yasha' : 'radiance'"
-              variant="solid"
-              [pulse]="item.isActive"
-              [label]="
-                i18n.t(
-                  item.isActive
-                    ? 'console.products.activeBadge'
-                    : 'console.products.hiddenBadge'
-                )
-              "
-              size="sm"
-            />
-          </button>
-
           <div
-            class="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2"
+            class="bg-surface-container-lowest relative h-44 w-full shrink-0 overflow-hidden"
           >
-            <span
-              class="font-display text-xl font-bold tracking-tight text-white drop-shadow-sm"
-            >
-              {{ item.price | posCurrency }}
-            </span>
-            <span
-              class="rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold backdrop-blur-md"
-              [posTone]="item.stock > 10 ? 'yasha' : 'radiance'"
-              posToneVariant="soft"
-            >
-              {{ i18n.formatNumber(item.stock) }}
-              {{ i18n.t('console.products.inStock') }}
-            </span>
-          </div>
-        </div>
-
-        <div class="p-card flex flex-1 flex-col justify-between gap-3">
-          <div>
-            <h3
-              class="font-display text-on-surface group-hover:text-primary line-clamp-1 text-base font-bold transition-colors"
-            >
-              {{ item.name }}
-            </h3>
-            <p
-              class="text-on-surface-variant mt-1 line-clamp-2 text-xs leading-relaxed"
-            >
-              {{ item.description ?? i18n.t('console.products.noDescription') }}
-            </p>
-          </div>
-
-          <div
-            class="border-outline-variant flex flex-col gap-2 border-t pt-2.5"
-          >
-            <div class="flex flex-wrap items-center gap-1.5">
-              @let catMap = catStore.itemsMap();
-              @for (catId of item.categoryIds; track catId) {
-                @if (catMap[catId]; as cat) {
-                  <span
-                    class="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold"
-                    [style.background-color]="tint(cat.color, 13)"
-                    [style.border-color]="tint(cat.color, 35)"
-                    [style.color]="cat.color"
+            @if (item.imageUrl || item.imagePath; as imageUrl) {
+              <img
+                [src]="imageUrl"
+                [alt]="item.name"
+                loading="lazy"
+                class="size-full object-cover transition-transform duration-200 group-hover:scale-110"
+              />
+            } @else {
+              @let cat = catStore.itemsMap()[item.categoryIds[0]];
+              @if (cat?.icon) {
+                <div class="flex h-full items-center justify-center">
+                  <mat-icon
+                    class="icon-placeholder transition-transform duration-200 group-hover:scale-110"
                   >
-                    <mat-icon class="size-3! text-[12px]!">
-                      {{ cat.icon }}
-                    </mat-icon>
-                    <span>{{ cat.name }}</span>
-                  </span>
-                }
+                    {{ cat.icon }}
+                  </mat-icon>
+                </div>
               }
+            }
+            <div class="card-scrim absolute inset-0"></div>
+
+            <span
+              class="sku-chip absolute top-3 left-3 rounded-lg border px-2.5 py-1 font-mono text-[10px] font-bold backdrop-blur-md"
+            >
+              {{ item.sku }}
+            </span>
+
+            <div
+              class="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2"
+            >
+              <span
+                class="font-display text-xl font-bold tracking-tight text-white drop-shadow-sm"
+              >
+                {{ item.price | posCurrency }}
+              </span>
+              <span
+                class="rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold backdrop-blur-md"
+                [posTone]="item.stock > 10 ? 'yasha' : 'radiance'"
+                posToneVariant="soft"
+              >
+                {{ i18n.formatNumber(item.stock) }}
+                {{ i18n.t('console.products.inStock') }}
+              </span>
+            </div>
+          </div>
+
+          <div
+            class="p-card flex min-h-0 flex-1 flex-col justify-between gap-3"
+          >
+            <div>
+              <h3
+                class="font-display text-on-surface group-hover:text-primary line-clamp-1 text-base font-bold transition-colors"
+              >
+                {{ item.name }}
+              </h3>
+              <p
+                class="text-on-surface-variant mt-1 line-clamp-2 text-xs leading-relaxed"
+              >
+                {{
+                  item.description ?? i18n.t('console.products.noDescription')
+                }}
+              </p>
             </div>
 
             <div
-              class="text-on-surface-variant flex items-center justify-between font-mono text-[11px]"
+              class="border-outline-variant flex flex-col gap-2 border-t pt-2.5"
             >
-              <span>
-                {{
-                  item.createdAt | date: 'MMM d, y' : undefined : i18n.locale()
-                }}
-              </span>
-              <span
-                class="text-primary inline-flex items-center gap-0.5 font-semibold"
+              <div class="flex flex-wrap items-center gap-1.5">
+                @let catMap = catStore.itemsMap();
+                @for (catId of item.categoryIds; track catId) {
+                  @if (catMap[catId]; as cat) {
+                    <span
+                      class="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold"
+                      [style.background-color]="tint(cat.color, 13)"
+                      [style.border-color]="tint(cat.color, 35)"
+                      [style.color]="cat.color"
+                    >
+                      <mat-icon class="size-3! text-[12px]!">
+                        {{ cat.icon }}
+                      </mat-icon>
+                      <span>{{ cat.name }}</span>
+                    </span>
+                  }
+                }
+              </div>
+
+              <div
+                class="text-on-surface-variant flex items-center justify-between font-mono text-[11px]"
               >
-                <span>{{ i18n.t('console.products.inspect') }}</span>
-                <mat-icon class="size-3.5! text-[14px]!">
-                  arrow_forward
-                </mat-icon>
-              </span>
+                <span>
+                  {{
+                    item.createdAt
+                      | date: 'MMM d, y' : undefined : i18n.locale()
+                  }}
+                </span>
+                <span
+                  class="text-primary inline-flex items-center gap-0.5 font-semibold"
+                >
+                  <span>{{ i18n.t('console.products.inspect') }}</span>
+                  <mat-icon class="size-3.5! text-[14px]!">
+                    arrow_forward
+                  </mat-icon>
+                </span>
+              </div>
             </div>
           </div>
-        </div>
+        </button>
+        <button
+          matButton
+          [disableRipple]="true"
+          type="button"
+          (pointerdown)="$event.stopPropagation()"
+          (click)="toggleVisibility(item)"
+          [matTooltip]="
+            item.isActive
+              ? i18n.t('console.products.activeTooltip')
+              : i18n.t('console.products.hiddenTooltip')
+          "
+          [attr.aria-label]="
+            i18n.t(
+              item.isActive
+                ? 'console.products.hideProduct'
+                : 'console.products.activateProduct',
+              { name: item.name }
+            )
+          "
+          class="absolute! top-3! right-3! z-10! min-w-0! rounded-lg! p-0!"
+        >
+          <pos-status-badge
+            [tone]="item.isActive ? 'yasha' : 'radiance'"
+            variant="solid"
+            [pulse]="item.isActive"
+            [label]="
+              i18n.t(
+                item.isActive
+                  ? 'console.products.activeBadge'
+                  : 'console.products.hiddenBadge'
+              )
+            "
+            size="sm"
+          />
+        </button>
       </mat-card>
     } @placeholder (minimum 150ms) {
       <mat-card

@@ -37,6 +37,7 @@
 - Use signal forms or reactive forms for validation state. Loading states use Material progress indicators or established shared loading primitives.
 - Native controls are allowed only for browser primitives Material cannot express cleanly, or inside an existing Material control. Do not build standalone native equivalents.
 - **Tailwind-first styling rule:** Enforce Tailwind CSS v4 utility classes as the main styling mechanism across **all pages and features**. **Do not create custom class names for pages or features.** Custom class names are permitted **only** inside reusable shared UI components/primitives.
+- **Important modifier syntax:** Use Tailwind CSS v4's postfix important modifier (for example, `absolute!`), not the legacy prefix form (`!absolute`). Apply the same postfix form to other important utilities for consistency.
 - Keep component stylesheets minimal and restricted to genuine selectors, pseudo-elements, animations, or Material/CDK/library integration hooks that Tailwind utilities cannot express cleanly. Do not construct class names through string interpolation.
 - Never recreate Material control styling with raw borders, shadows, focus rings, or custom native states. Custom CSS may adjust geometry or overlay integration but must preserve Material semantics and behavior.
 - Maintain loose (Steam Big Picture mode) and compact density compatibility, visible focus, reduced motion, and the `--pos-*`/`--mat-sys-*` token system.
