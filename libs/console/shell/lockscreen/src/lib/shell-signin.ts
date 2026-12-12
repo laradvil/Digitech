@@ -1,4 +1,11 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -20,6 +27,7 @@ import { enterConsole } from './enter-console';
 @Component({
   selector: 'pos-console-shell-signin',
   templateUrl: './shell-signin.html',
+  styleUrl: './shell-signin.css',
   providers: [provideTranslocoScope('shell')],
   imports: [
     MatButtonModule,
@@ -35,6 +43,7 @@ export class ConsoleShellSignin {
   protected readonly i18n = inject(LocalizationService);
   private readonly auth = inject(AuthRepo);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly access = inject(RoleAccessService);
   private readonly theme = inject(ThemeService);
   private readonly qaAccountsConfig = inject(QA_ACCOUNTS_CONFIG);
@@ -72,26 +81,27 @@ export class ConsoleShellSignin {
       if (!this.auth.currentUser()) {
         throw new Error('Authentication did not provide an active user.');
       }
+      await enterConsole(this.router, this.access.landingRoute());
     } catch {
-      const cooldown = await this.auth
-        .getPinCooldownState(this.identifier())
-        .catch(() => null);
-      if (cooldown?.isLockedOut) {
-        this.cooldownMessage.set(this.i18n.t('shell.auth.cooldown'));
+      if (this.auth.currentUser()) {
+        this.error.set(this.i18n.t('shell.lockscreen.unlockFailed'));
       } else {
-        this.error.set(this.i18n.t('shell.auth.invalidCredentials'));
+        const cooldown = await this.auth
+          .getPinCooldownState(this.identifier())
+          .catch(() => null);
+        if (cooldown?.isLockedOut) {
+          this.cooldownMessage.set(this.i18n.t('shell.auth.cooldown'));
+        } else {
+          this.error.set(this.i18n.t('shell.auth.invalidCredentials'));
+        }
       }
-      return;
     } finally {
-      this.submitting.set(false);
+      if (!this.destroyRef.destroyed) this.submitting.set(false);
     }
-    await enterConsole(this.router, this.access.landingRoute());
   }
 
   protected canSignIn(): boolean {
-    return (
-      this.identifier().trim().length >= 2 && /^\d{6}$/.test(this.pin())
-    );
+    return this.identifier().trim().length >= 2 && /^\d{6}$/.test(this.pin());
   }
 
   protected hasIdentifierError(): boolean {
