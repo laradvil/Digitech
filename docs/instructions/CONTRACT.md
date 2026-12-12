@@ -5,8 +5,14 @@
 - **Read first:** Before creating or modifying any files, read this entire contract.
 - **Pre-edit declaration:** Before writing implementation code, output a brief **Contract Compliance** note confirming:
   1. All page and feature components use Tailwind CSS v4 utility classes as their primary styling mechanism.
-  2. Zero custom CSS class names are introduced for pages or features—custom class names are restricted strictly to reusable shared UI components/primitives (`libs/shared/ui` / `libs/console/ui`).
+  2. Zero custom CSS class names are introduced for pages or features. Only introduce custom class names when the row has reached 90 lines,
+  other than that custom class names are restricted only to reusable shared UI components/primitives (`libs/shared/ui` / `libs/console/ui`).
   3. Any non-utility CSS is strictly scoped to genuine selectors, pseudo-elements, keyframe animations, or third-party/CDK/Material integration hooks that Tailwind utilities cannot express.
+  4. Remember the order for page|feature:
+  - Existing shared UI/UX
+  - Global class/css tokens (Design system);
+  - `< 90 lines && Tailwind`
+  - `> 90 lines && 'Can introduce new custom class names'`
 
 ## Verification Ownership
 
@@ -69,9 +75,3 @@
 - Do not replace the established visual language with default browser styling or a generic admin template.
 - Do not introduce new custom class names on pages or features. Use any available global class names and css tokens, then fallback to tailwind.
 - Keep new custom CSS and new named classes scoped strictly to reusable shared UI components or genuine selectors, pseudo-elements, animations, or integrations that utilities cannot express.
-
-## Access Control Contract
-
-- Phase 10 replaces the shipped `UserRoleSchema` enum and static capability map with validated, provider-neutral roles, resources, actions, grants, and user-role assignments; remove parallel static (`ROLE_CAPABILITIES` / `hasCapability`) authorization sources after migration.
-- `RoleAccessService` and `*posAccessFor` remain UI conveniences, but must consume the shared workspace-aware authorization evaluator. Route guards, stores, and repository/provider boundaries must independently revalidate the actor, active `workspaceId`, and effective grants; never treat route guards or hidden controls as authorization.
-

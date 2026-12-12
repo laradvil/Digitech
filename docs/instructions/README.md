@@ -9,9 +9,7 @@ below.
 
 1. [CONTRACT.md](./CONTRACT.md) contains the binding implementation rules and
    product constraints. Follow it when planning or changing the console.
-2. [PRODUCT.md](./PRODUCT.md) describes the current console product and shipped
-   behavior.
-3. [CHECKLIST](/docs/instructions/checklist/README.md) tracks development phase status and planned
+2. [CHECKLIST](/docs/instructions/checklist/README.md) tracks development phase status and planned
    work. Use its first relevant unchecked item to identify the next task.
 
 For a focused task, read the relevant policy, guide, or flowchart linked below.
@@ -20,20 +18,13 @@ contract and checklist.
 
 ## Development planning
 
-- [Sign-in experience redesign roadmap](./sign-in-redesign/ROADMAP.md) and
-  [checklist](./sign-in-redesign/CHECKLIST.md) — focused plan for the redesigned
-  sign-in, account activation, and session unlock experiences.
 - [CHECKLIST](/docs/instructions/checklist/README.md) — active mock-first roadmap and completed
   development phases.
-- [PRODUCT.md](./PRODUCT.md) — current console scope, features, and architecture
-  context.
 - [Production checklist](./checklist/prod/checklist-prod.md) — later production integration
   roadmap. Keep this separate from mock development work.
 
 ## Policies and workflows
 
-- [TRANSLATION-CATALOG.md](./TRANSLATION-CATALOG.md) — translation catalog
-  scopes, authorization, validation, publishing, reset, and history policy.
 - [Development guides](./guides/README.md) — step-by-step authentication,
   planned workspace onboarding, and translation catalog workflows.
 - [Authentication flowcharts](./flowcharts/README.md) — Mermaid diagrams for

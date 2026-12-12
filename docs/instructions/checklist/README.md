@@ -49,10 +49,10 @@ Archives are not meant to be read, unless specified later in some unfinished pha
 - [Phase 18: Shared Console Frame and UI Foundations](./archives/15-phase-18.md)
 - [Phase 19: Commerce Screen Consistency](./archives/16-phase-19.md)
 - [Phase 20: Dashboard and Reports Consistency](./archives/17-phase-20.md)
+- [Phase 21: Administration and Settings Screen Consistency](./archives/18-phase-21.md)
+- [Phase 22: Glass View for the Shell Top Bar](./archives/19-phase-22.md)
 
 ## PHASE TRACKING
 
-- [Phase 21: Administration and Settings Screen Consistency](./18-phase-21.md) — complete
-- [Phase 22: Glass View for the Shell Top Bar](./19-phase-22.md) — complete
 - [Phase 23: Cashier Order Handoff](./20-phase-23.md) — draft, inactive
 - [Phase 24: Business-Day Sessions and Order Carryover](./21-phase-24.md) — draft, inactive
