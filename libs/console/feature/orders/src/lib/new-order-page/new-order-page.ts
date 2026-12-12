@@ -40,16 +40,17 @@ import {
   ProductRepo,
   RepoError,
 } from '@lib/console-data-access';
+import {
+  CONSOLE_BASE_URL,
+  type CreateOrder,
+  type Order,
+  type Product,
+  type ProductCategory,
+} from '@lib/console-domain';
 import type {
   ConfirmationDialog,
   ConfirmDialogData,
 } from '@lib/console-ui-confirmation-dialog';
-import type {
-  CreateOrder,
-  Order,
-  Product,
-  ProductCategory,
-} from '@lib/console-domain';
 import {
   PageHeader,
   PosCascadeItemDirective,
@@ -401,7 +402,7 @@ export class NewOrderPage {
       return;
     }
     try {
-      await this.router.navigate(['/terminal/orders']);
+      await this.router.navigate([`${CONSOLE_BASE_URL}/orders`]);
     } catch {
       this.submitError.set(
         this.i18n.t('console.orders.ordersNavigationFailed'),
@@ -443,7 +444,9 @@ export class NewOrderPage {
 
   private async returnToPendingOrders(): Promise<void> {
     try {
-      const navigated = await this.router.navigate(['/terminal/orders']);
+      const navigated = await this.router.navigate([
+        `${CONSOLE_BASE_URL}/orders`,
+      ]);
       if (!navigated) {
         this.submitError.set(
           this.i18n.t('console.orders.pendingNavigationFailed'),

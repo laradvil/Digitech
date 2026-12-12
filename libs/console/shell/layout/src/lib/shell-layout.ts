@@ -42,6 +42,7 @@ import {
   UserPreferencesRepo,
 } from '@lib/console-data-access';
 import {
+  CONSOLE_BASE_URL,
   GUEST_LOCKSCREEN_DEFAULTS,
   type AccessPermission,
   type UserPreferences,
@@ -295,56 +296,56 @@ export class ShellLayout {
 
   private readonly allNavItems: readonly NavItem[] = [
     {
-      path: '/terminal/dashboard',
+      path: `${CONSOLE_BASE_URL}/dashboard`,
       labelKey: 'shell.nav.dashboard',
       icon: 'dashboard',
       capability: 'reports:read',
     },
     {
-      path: '/terminal/orders',
+      path: `${CONSOLE_BASE_URL}/orders`,
       labelKey: 'shell.nav.orders',
       icon: 'point_of_sale',
       capability: 'orders:read',
     },
     {
-      path: '/terminal/products',
+      path: `${CONSOLE_BASE_URL}/products`,
       labelKey: 'shell.nav.product-catalog',
       icon: 'inventory_2',
       capability: 'catalog:manage',
     },
     {
-      path: '/terminal/product-categories',
+      path: `${CONSOLE_BASE_URL}/product-categories`,
       labelKey: 'shell.nav.product-categories',
       icon: 'category',
       capability: 'catalog:manage',
     },
     {
-      path: '/terminal/reports',
+      path: `${CONSOLE_BASE_URL}/reports`,
       labelKey: 'shell.nav.reports',
       icon: 'query_stats',
       capability: 'reports:read',
     },
     {
-      path: '/terminal/image-gallery',
+      path: `${CONSOLE_BASE_URL}/image-gallery`,
       labelKey: 'shell.nav.image-gallery',
       icon: 'perm_media',
       capability: 'images:manage',
     },
     {
-      path: '/terminal/users',
+      path: `${CONSOLE_BASE_URL}/users`,
       labelKey: 'shell.nav.users',
       icon: 'group',
       capability: 'users:manage',
     },
     {
-      path: '/terminal/workspaces',
+      path: `${CONSOLE_BASE_URL}/workspaces`,
       label: 'Workspaces',
       icon: 'domain',
       capability: 'settings:access',
       adminOnly: true,
     },
     {
-      path: '/terminal/settings',
+      path: `${CONSOLE_BASE_URL}/settings`,
       labelKey: 'shell.nav.settings',
       icon: 'settings',
       capability: 'settings:access',

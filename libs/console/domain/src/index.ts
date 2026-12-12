@@ -1,3 +1,4 @@
+export * from './lib/constants';
 export * from './lib/access-evaluator';
 export * from './lib/access-migration';
 export * from './lib/access-policy';

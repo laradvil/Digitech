@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { CONSOLE_BASE_URL } from '../constants/routes.constants';
 import { ISODateSchema } from './date';
 import { IdSchema } from './id';
 import { UserRole, UserRoleSchema } from './user-role';
@@ -85,11 +86,11 @@ export const LANDING_ROUTE_CAPABILITY_ORDER: readonly {
   readonly permission: AccessPermission;
   readonly route: string;
 }[] = [
-  { permission: 'orders:read', route: '/terminal/orders' },
-  { permission: 'catalog:manage', route: '/terminal/products' },
-  { permission: 'images:manage', route: '/terminal/image-gallery' },
-  { permission: 'users:manage', route: '/terminal/users' },
-  { permission: 'settings:access', route: '/terminal/settings' },
+  { permission: 'orders:read', route: `${CONSOLE_BASE_URL}/orders` },
+  { permission: 'catalog:manage', route: `${CONSOLE_BASE_URL}/products` },
+  { permission: 'images:manage', route: `${CONSOLE_BASE_URL}/image-gallery` },
+  { permission: 'users:manage', route: `${CONSOLE_BASE_URL}/users` },
+  { permission: 'settings:access', route: `${CONSOLE_BASE_URL}/settings` },
 ];
 
 export const BUILT_IN_GLOBAL_ADMIN_ROLE_ID = 'role-admin' as const;

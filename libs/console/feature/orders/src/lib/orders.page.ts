@@ -25,7 +25,13 @@ import {
   PosAccessForDirective,
   RoleAccessService,
 } from '@lib/console-data-access';
-import type { Id, Order, OrderQuery, OrderStatus } from '@lib/console-domain';
+import {
+  CONSOLE_BASE_URL,
+  type Id,
+  type Order,
+  type OrderQuery,
+  type OrderStatus,
+} from '@lib/console-domain';
 import type {
   ConfirmationDialog,
   ConfirmDialogData,
@@ -259,7 +265,9 @@ export class OrdersPage {
   async openNewOrder(): Promise<void> {
     if (!this.canCreateOrders()) return;
     try {
-      const navigated = await this.router.navigate(['/terminal/orders/new']);
+      const navigated = await this.router.navigate([
+        `${CONSOLE_BASE_URL}/orders/new`,
+      ]);
       if (!navigated) {
         this.notify.error(
           new Error(this.i18n.t('console.orders.newOrderNavigationFailed')),

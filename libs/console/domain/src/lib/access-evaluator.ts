@@ -1,4 +1,5 @@
 import { ConsoleCapability, toAccessPermission } from './access-policy';
+import { CONSOLE_BASE_URL } from './constants';
 import type {
   WorkspaceId,
   AccessRole,
@@ -105,7 +106,7 @@ export function resolveLandingRoute(
       return entry.route;
     }
   }
-  return '/terminal/no-destination';
+  return `${CONSOLE_BASE_URL}/no-destination`;
 }
 
 export function missingSubsetPermissions(
