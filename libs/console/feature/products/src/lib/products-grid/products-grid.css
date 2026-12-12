@@ -1,29 +1,3 @@
 :host {
   display: block;
 }
-
-.icon-placeholder {
-  height: unset;
-  width: unset;
-  font-size: 6rem;
-  color: var(--pos-sys-on-surface-variant);
-}
-
-.card-scrim {
-  background: linear-gradient(
-    to top,
-    rgba(6, 9, 17, 0.92),
-    rgba(6, 9, 17, 0.25),
-    transparent
-  );
-}
-
-.sku-chip {
-  border-color: rgba(255, 255, 255, 0.16);
-  background-color: rgba(6, 9, 17, 0.68);
-  color: #ffffff;
-}
-
-.pos-product-card:hover {
-  --mat-card-outlined-outline-color: var(--pos-sys-primary);
-}

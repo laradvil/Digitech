@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { form, FormField, min } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import {
   MAT_DIALOG_DATA,
   MatDialog,
@@ -63,6 +64,7 @@ interface PaymentFormModel {
     DialogShell,
     FormField,
     MatButtonModule,
+    MatCheckboxModule,
     MatExpansionModule,
     MatFormFieldModule,
     MatIconModule,

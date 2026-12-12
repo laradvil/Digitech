@@ -21,9 +21,9 @@
     @switch (visibleCategory()) {
       @case ('general') {
         <section posCyberSurface="card" class="gap-gap flex flex-col">
-          <div class="section-heading">
-            <h2 class="type-title">{{ t('settings.language') }}</h2>
-            <p class="type-body text-on-surface-variant">
+          <div>
+            <h2 class="type-title m-0 mb-1">{{ t('settings.language') }}</h2>
+            <p class="type-body text-on-surface-variant m-0">
               {{ t('settings.languageDescription') }}
             </p>
           </div>
@@ -31,7 +31,7 @@
             class="gap-gap flex flex-col sm:flex-row sm:flex-wrap sm:items-center"
           >
             <mat-button-toggle-group
-              class="responsive-toggle-group two-up"
+              class="grid! w-full max-w-[34rem] grid-cols-1 min-[420px]:grid-cols-2"
               [attr.aria-label]="t('settings.language')"
               (change)="onLanguageChange($event.value)"
               [value]="i18n.language()"
@@ -44,7 +44,7 @@
               </mat-button-toggle>
             </mat-button-toggle-group>
             <mat-button-toggle-group
-              class="responsive-toggle-group two-up"
+              class="grid! w-full max-w-[34rem] grid-cols-1 min-[420px]:grid-cols-2"
               [attr.aria-label]="t('settings.storeCurrency')"
               (change)="onCurrencyChange($event.value)"
               [value]="i18n.currencyCode()"
@@ -57,14 +57,16 @@
 
         <section posCyberSurface="card" class="gap-gap flex flex-col">
           @let timeout = inactivityTimeout();
-          <div class="section-heading">
-            <h2 class="type-title">{{ t('settings.inactivityTimeout') }}</h2>
-            <p class="type-body text-on-surface-variant">
+          <div>
+            <h2 class="type-title m-0 mb-1">
+              {{ t('settings.inactivityTimeout') }}
+            </h2>
+            <p class="type-body text-on-surface-variant m-0">
               {{ t('settings.inactivityTimeoutDescription') }}
             </p>
           </div>
           <mat-button-toggle-group
-            class="responsive-toggle-group inactivity-timeout-options"
+            class="grid! w-full max-w-none grid-cols-3 sm:w-auto"
             [attr.aria-label]="t('settings.inactivityTimeoutLabel')"
             [value]="timeout"
             (change)="onInactivityTimeoutChange($event.value)"
@@ -77,9 +79,9 @@
       }
       @case ('ui-ux') {
         <section posCyberSurface="card" class="gap-gap flex flex-col">
-          <div class="section-heading">
-            <h2 class="type-title">{{ t('settings.appearance') }}</h2>
-            <p class="type-body text-on-surface-variant">
+          <div>
+            <h2 class="type-title m-0 mb-1">{{ t('settings.appearance') }}</h2>
+            <p class="type-body text-on-surface-variant m-0">
               {{
                 t('settings.showingTheme', {
                   theme: t('settings.' + theme.resolved()),
@@ -89,7 +91,7 @@
           </div>
 
           <mat-button-toggle-group
-            class="responsive-toggle-group three-up"
+            class="grid! w-full max-w-[34rem] grid-cols-1 min-[420px]:grid-cols-3"
             [attr.aria-label]="t('settings.appearance')"
             [value]="theme.mode()"
             (change)="onChange($event.value)"
@@ -111,9 +113,11 @@
 
         <section posCyberSurface="card" class="gap-gap flex flex-col">
           <div class="gap-gap-sm flex flex-wrap items-start justify-between">
-            <div class="section-heading mb-0!">
-              <h2 class="type-title">{{ t('settings.layoutDensity') }}</h2>
-              <p class="type-body text-on-surface-variant">
+            <div>
+              <h2 class="type-title m-0 mb-1">
+                {{ t('settings.layoutDensity') }}
+              </h2>
+              <p class="type-body text-on-surface-variant m-0">
                 {{ t('settings.layoutDensityDescription') }}
               </p>
             </div>
@@ -129,7 +133,7 @@
           </div>
 
           <mat-button-toggle-group
-            class="responsive-toggle-group two-up"
+            class="grid! w-full max-w-[34rem] grid-cols-1 min-[420px]:grid-cols-2"
             [attr.aria-label]="t('settings.layoutDensity')"
             [value]="theme.density()"
             (change)="onDensityChange($event.value)"
@@ -147,9 +151,11 @@
 
         <section posCyberSurface="card" class="gap-gap flex flex-col">
           <div class="gap-gap-sm flex flex-wrap items-start justify-between">
-            <div class="section-heading mb-0!">
-              <h2 class="type-title">{{ t('settings.cyberAccents') }}</h2>
-              <p class="type-body text-on-surface-variant">
+            <div>
+              <h2 class="type-title m-0 mb-1">
+                {{ t('settings.cyberAccents') }}
+              </h2>
+              <p class="type-body text-on-surface-variant m-0">
                 {{ t('settings.cyberAccentsDescription') }}
               </p>
             </div>
@@ -170,8 +176,12 @@
               <button
                 type="button"
                 posCyberSurface="panel"
-                class="preset-btn flex items-center justify-between gap-3 text-left transition-colors"
-                [class.is-active]="theme.accentPreset() === preset.id"
+                class="flex cursor-pointer items-center justify-between gap-3 text-left transition-colors"
+                [class]="
+                  theme.accentPreset() === preset.id
+                    ? 'border-primary shadow-[var(--pos-cyber-glow)]'
+                    : ''
+                "
                 (click)="onPresetChange(preset.id)"
               >
                 <span class="font-display text-sm font-bold">
@@ -217,7 +227,7 @@
                   }
                   <input
                     type="color"
-                    class="accent-color-input"
+                    class="border-outline-variant size-9 cursor-pointer rounded-lg border bg-transparent p-0"
                     [value]="currentAccentValue(item)"
                     (input)="
                       onCustomAccentPick(item.role, $any($event.target).value)
@@ -235,9 +245,9 @@
         </section>
 
         <section posCyberSurface="card" class="gap-gap flex flex-col">
-          <div class="section-heading">
-            <h2 class="type-title">{{ t('settings.glassView') }}</h2>
-            <p class="type-body text-on-surface-variant">
+          <div>
+            <h2 class="type-title m-0 mb-1">{{ t('settings.glassView') }}</h2>
+            <p class="type-body text-on-surface-variant m-0">
               {{ t('settings.glassViewDescription') }}
             </p>
           </div>
@@ -258,9 +268,11 @@
         </section>
 
         <section posCyberSurface="card" class="gap-gap flex flex-col">
-          <div class="section-heading">
-            <h2 class="type-title">{{ t('settings.smoothScroll') }}</h2>
-            <p class="type-body text-on-surface-variant">
+          <div>
+            <h2 class="type-title m-0 mb-1">
+              {{ t('settings.smoothScroll') }}
+            </h2>
+            <p class="type-body text-on-surface-variant m-0">
               {{ t('settings.smoothScrollDescription') }}
             </p>
           </div>
@@ -283,7 +295,9 @@
         <section posCyberSurface="card" class="gap-gap flex flex-col">
           @let config = transitions.config();
           <div class="gap-gap-sm flex flex-wrap items-center justify-between">
-            <h2 class="type-title">{{ t('settings.routeAnimation') }}</h2>
+            <h2 class="type-title m-0 mb-1">
+              {{ t('settings.routeAnimation') }}
+            </h2>
             <div class="flex items-center gap-2">
               <pos-status-badge
                 [tone]="config.enabled ? 'yasha' : 'dagon'"
@@ -319,7 +333,7 @@
 
           @if (config.enabled) {
             <mat-button-toggle-group
-              class="responsive-toggle-group three-up"
+              class="grid! w-full max-w-[34rem] grid-cols-1 min-[420px]:grid-cols-3"
               [attr.aria-label]="t('settings.routeAnimation')"
               [value]="config.preset"
               (change)="onTransitionPresetChange($event.value)"
@@ -337,22 +351,33 @@
       }
       @case ('widgets') {
         <section posCyberSurface="card" class="gap-gap flex flex-col">
-          <div class="section-heading">
-            <h2 class="type-title">{{ t('settings.lockScreen') }}</h2>
-            <p class="type-body text-on-surface-variant">
+          <div>
+            <h2 class="type-title m-0 mb-1">{{ t('settings.lockScreen') }}</h2>
+            <p class="type-body text-on-surface-variant m-0">
               {{ t('settings.lockScreenDescription') }}
             </p>
           </div>
 
-          <div class="lockscreen-setting-list">
+          <div class="gap-gap-sm grid">
             @if (
               access.can('widgets:active-orders:read') &&
               access.can('orders:read')
             ) {
-              <div posCyberSurface="panel" class="lockscreen-setting-row">
-                <div class="setting-copy">
-                  <h3>{{ t('settings.activeQueue') }}</h3>
-                  <p>{{ t('settings.activeQueueDescription') }}</p>
+              <div
+                posCyberSurface="panel"
+                class="grid min-h-[var(--pos-list-item-two-line-h,4.5rem)] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 min-[420px]:gap-4 [&>mat-slide-toggle]:shrink-0 [&>mat-slide-toggle]:justify-self-end"
+              >
+                <div class="min-w-0">
+                  <h3
+                    class="text-on-surface m-0 text-[0.85rem] leading-[1.35] font-semibold min-[420px]:text-[0.9rem]"
+                  >
+                    {{ t('settings.activeQueue') }}
+                  </h3>
+                  <p
+                    class="text-on-surface-variant mt-1 mb-0 text-[0.74rem] leading-[1.4] min-[420px]:text-[0.78rem]"
+                  >
+                    {{ t('settings.activeQueueDescription') }}
+                  </p>
                 </div>
                 <mat-slide-toggle
                   [attr.aria-label]="t('settings.showQueueLabel')"
@@ -365,10 +390,21 @@
               access.can('widgets:shift-summary:read') &&
               access.can('orders:read')
             ) {
-              <div posCyberSurface="panel" class="lockscreen-setting-row">
-                <div class="setting-copy">
-                  <h3>{{ t('settings.shiftSummary') }}</h3>
-                  <p>{{ t('settings.shiftSummaryDescription') }}</p>
+              <div
+                posCyberSurface="panel"
+                class="grid min-h-[var(--pos-list-item-two-line-h,4.5rem)] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 min-[420px]:gap-4 [&>mat-slide-toggle]:shrink-0 [&>mat-slide-toggle]:justify-self-end"
+              >
+                <div class="min-w-0">
+                  <h3
+                    class="text-on-surface m-0 text-[0.85rem] leading-[1.35] font-semibold min-[420px]:text-[0.9rem]"
+                  >
+                    {{ t('settings.shiftSummary') }}
+                  </h3>
+                  <p
+                    class="text-on-surface-variant mt-1 mb-0 text-[0.74rem] leading-[1.4] min-[420px]:text-[0.78rem]"
+                  >
+                    {{ t('settings.shiftSummaryDescription') }}
+                  </p>
                 </div>
                 <mat-slide-toggle
                   [attr.aria-label]="t('settings.showShiftLabel')"
@@ -391,10 +427,21 @@
                 {{ t('settings.noEligibleWidgets') }}
               </p>
             }
-            <div posCyberSurface="panel" class="lockscreen-setting-row">
-              <div class="setting-copy">
-                <h3>{{ t('settings.neonGrid') }}</h3>
-                <p>{{ t('settings.neonGridDescription') }}</p>
+            <div
+              posCyberSurface="panel"
+              class="grid min-h-[var(--pos-list-item-two-line-h,4.5rem)] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 min-[420px]:gap-4 [&>mat-slide-toggle]:shrink-0 [&>mat-slide-toggle]:justify-self-end"
+            >
+              <div class="min-w-0">
+                <h3
+                  class="text-on-surface m-0 text-[0.85rem] leading-[1.35] font-semibold min-[420px]:text-[0.9rem]"
+                >
+                  {{ t('settings.neonGrid') }}
+                </h3>
+                <p
+                  class="text-on-surface-variant mt-1 mb-0 text-[0.74rem] leading-[1.4] min-[420px]:text-[0.78rem]"
+                >
+                  {{ t('settings.neonGridDescription') }}
+                </p>
               </div>
               <mat-slide-toggle
                 [attr.aria-label]="t('settings.showGridLabel')"
@@ -404,10 +451,21 @@
                 "
               />
             </div>
-            <div posCyberSurface="panel" class="lockscreen-setting-row">
-              <div class="setting-copy">
-                <h3>{{ t('settings.globe') }}</h3>
-                <p>{{ t('settings.globeDescription') }}</p>
+            <div
+              posCyberSurface="panel"
+              class="grid min-h-[var(--pos-list-item-two-line-h,4.5rem)] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 min-[420px]:gap-4 [&>mat-slide-toggle]:shrink-0 [&>mat-slide-toggle]:justify-self-end"
+            >
+              <div class="min-w-0">
+                <h3
+                  class="text-on-surface m-0 text-[0.85rem] leading-[1.35] font-semibold min-[420px]:text-[0.9rem]"
+                >
+                  {{ t('settings.globe') }}
+                </h3>
+                <p
+                  class="text-on-surface-variant mt-1 mb-0 text-[0.74rem] leading-[1.4] min-[420px]:text-[0.78rem]"
+                >
+                  {{ t('settings.globeDescription') }}
+                </p>
               </div>
               <mat-slide-toggle
                 [attr.aria-label]="t('settings.showGlobeLabel')"

@@ -22,8 +22,8 @@ import { PosCyberSurfaceDirective } from '@lib/shared-ui-common';
       class="mx-auto flex max-w-2xl flex-col items-center gap-4 p-6 text-center sm:p-10"
     >
       <mat-icon class="text-primary size-12! text-5xl!">explore_off</mat-icon>
-      <div class="section-heading items-center">
-        <h1 class="type-title">{{ t('shell.noDestination.title') }}</h1>
+      <div class="flex flex-col items-center gap-1">
+        <h1 class="type-title m-0">{{ t('shell.noDestination.title') }}</h1>
         <p class="type-body text-on-surface-variant">
           {{ t('shell.noDestination.description') }}
         </p>

@@ -1,10 +1,12 @@
 <div
-  class="bulk-actions-panel"
+  class="gap-gap-sm bg-surface-container-low p-panel flex flex-col items-stretch border-b border-[var(--pos-cyber-border)] sm:flex-row sm:items-center sm:justify-between"
   [attr.aria-label]="i18n.t('console.orders.selectedActions')"
 >
-  <div class="selection-summary">
+  <div
+    class="text-on-surface-variant flex items-center gap-2 text-[0.78rem] font-[650] tracking-[0.08em] uppercase"
+  >
     <span
-      class="selection-count font-mono"
+      class="grid h-[1.8rem] min-w-[1.8rem] place-items-center rounded-[0.55rem] border border-solid px-[0.35rem] font-mono"
       [posTone]="'kaya'"
       posToneVariant="soft"
     >
@@ -16,10 +18,13 @@
     </button>
   </div>
 
-  <div class="bulk-action-buttons">
+  <div
+    class="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center"
+  >
     <button
       matButton="filled"
       type="button"
+      class="min-w-0 px-2 text-[0.7rem] sm:px-4 sm:text-[inherit]"
       [posTone]="'yasha'"
       [disabled]="pendingCount() === 0"
       (click)="confirmSelected.emit()"
@@ -33,7 +38,7 @@
     <button
       matButton="filled"
       type="button"
-      class="pos-fill-dagon"
+      class="pos-fill-dagon min-w-0 px-2 text-[0.7rem] sm:px-4 sm:text-[inherit]"
       [posTone]="'dagon'"
       posToneVariant="solid"
       [disabled]="cancelableCount() === 0"
@@ -48,10 +53,11 @@
     <button
       type="button"
       matButton="outlined"
+      class="min-w-0 px-2 text-[0.7rem] sm:px-4 sm:text-[inherit]"
       [disabled]="printableCount() === 0"
       (click)="printSelected.emit()"
     >
-      <mat-icon>print</mat-icon>
+      <mat-icon class="hidden sm:me-[0.15rem] sm:inline-flex">print</mat-icon>
       <span>{{
         i18n.t('console.orders.printSelected', {
           count: i18n.formatNumber(printableCount()) ?? printableCount(),

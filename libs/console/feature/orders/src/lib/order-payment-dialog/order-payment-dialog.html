@@ -201,11 +201,11 @@
               {{ i18n.t('console.payment.cashInstructions') }}
             </p>
           </div>
-          <div class="gap-panel grid grid-cols-1 sm:grid-cols-2">
+          <div class="gap-panel grid grid-cols-1 items-start sm:grid-cols-2">
             <mat-form-field
               appearance="outline"
-              subscriptSizing="dynamic"
-              class="pos-form-field w-full"
+              subscriptSizing="fixed"
+              class="pos-form-field w-full min-w-0"
             >
               <mat-label>{{
                 i18n.t('console.payment.cashReceived')
@@ -233,8 +233,8 @@
             </mat-form-field>
             <mat-form-field
               appearance="outline"
-              subscriptSizing="dynamic"
-              class="pos-form-field w-full"
+              subscriptSizing="fixed"
+              class="pos-form-field w-full min-w-0"
             >
               <mat-label>{{ i18n.t('console.payment.changeDue') }}</mat-label>
               <input
@@ -272,14 +272,9 @@
               [attr.aria-label]="i18n.t('console.payment.amountDue')"
             />
           </mat-form-field>
-          <label class="flex items-start gap-2 text-sm">
-            <input
-              type="checkbox"
-              class="accent-primary mt-0.5 size-4"
-              [formField]="form.offlinePaymentVerified"
-            />
-            <span>{{ i18n.t('console.payment.qrisAttestation') }}</span>
-          </label>
+          <mat-checkbox [formField]="form.offlinePaymentVerified">
+            {{ i18n.t('console.payment.qrisAttestation') }}
+          </mat-checkbox>
         </section>
       } @else if (
         formModel().method === 'CARD' || formModel().method === 'E_WALLET'
@@ -302,20 +297,13 @@
               {{ i18n.t('console.payment.externalInstructions') }}
             </p>
           </div>
-          <label class="flex items-start gap-2 text-sm">
-            <input
-              type="checkbox"
-              class="accent-primary mt-0.5 size-4"
-              [formField]="form.offlinePaymentVerified"
-            />
-            <span>
-              @if (formModel().method === 'CARD') {
-                {{ i18n.t('console.payment.cardAttestation') }}
-              } @else {
-                {{ i18n.t('console.payment.ewalletAttestation') }}
-              }
-            </span>
-          </label>
+          <mat-checkbox [formField]="form.offlinePaymentVerified">
+            @if (formModel().method === 'CARD') {
+              {{ i18n.t('console.payment.cardAttestation') }}
+            } @else {
+              {{ i18n.t('console.payment.ewalletAttestation') }}
+            }
+          </mat-checkbox>
         </section>
       }
 

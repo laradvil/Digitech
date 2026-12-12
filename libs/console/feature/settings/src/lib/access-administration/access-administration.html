@@ -1,9 +1,9 @@
 <section class="flex flex-col gap-4" *transloco="let t; scope: 'access-admin'">
   <div posCyberSurface="card" class="flex flex-col gap-4 p-4">
     <div class="flex flex-wrap items-start justify-between gap-3">
-      <div class="section-heading">
-        <h2 class="type-title">{{ t('accessAdmin.title') }}</h2>
-        <p class="type-body text-on-surface-variant">
+      <div>
+        <h2 class="type-title m-0 mb-1">{{ t('accessAdmin.title') }}</h2>
+        <p class="type-body text-on-surface-variant m-0">
           {{ t('accessAdmin.description', { workspace: workspaceId() }) }}
         </p>
       </div>
@@ -69,9 +69,9 @@
     @if (selectedRole(); as role) {
       <section posCyberSurface="card" class="flex flex-col gap-4 p-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
-          <div class="section-heading">
+          <div>
             <div class="flex flex-wrap items-center gap-2">
-              <h2 class="type-title">{{ role.name }}</h2>
+              <h2 class="type-title m-0 mb-1">{{ role.name }}</h2>
               @if (role.isLocked) {
                 <pos-status-badge
                   tone="radiance"
@@ -86,7 +86,7 @@
                 />
               }
             </div>
-            <p class="type-body text-on-surface-variant">
+            <p class="type-body text-on-surface-variant m-0">
               {{ role.description || t('accessAdmin.noDescription') }}
             </p>
             <div class="flex flex-wrap items-center gap-2">
@@ -172,9 +172,9 @@
 
   <section posCyberSurface="card" class="flex flex-col gap-3 p-4">
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <div class="section-heading">
-        <h2 class="type-title">{{ t('accessAdmin.auditTitle') }}</h2>
-        <p class="type-body text-on-surface-variant">
+      <div>
+        <h2 class="type-title m-0 mb-1">{{ t('accessAdmin.auditTitle') }}</h2>
+        <p class="type-body text-on-surface-variant m-0">
           {{ t('accessAdmin.auditDescription') }}
         </p>
       </div>
