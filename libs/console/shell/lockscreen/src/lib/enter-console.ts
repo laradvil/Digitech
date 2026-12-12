@@ -11,7 +11,8 @@ export async function enterConsole(
   router: Router,
   route: string,
 ): Promise<void> {
-  if (isActive(route, router, CONSOLE_MATCH_OPTIONS)) return;
+  const routeActive = isActive(route, router, CONSOLE_MATCH_OPTIONS);
+  if (routeActive()) return;
   if (!(await router.navigateByUrl(route))) {
     throw new Error('Navigation to the user workspace was cancelled.');
   }
