@@ -67,7 +67,7 @@ export const consoleRoutes: Routes = [
         canActivate: [roleGuard('catalog:manage')],
         loadChildren: async () =>
           (await import('@lib/console-feature-product-categories'))
-            .ProductCategoriesPage,
+            .productCategoriesRoutes,
       },
       {
         path: 'image-gallery',
