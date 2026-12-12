@@ -15,6 +15,7 @@ nav {
 .gallery-tag-filter {
   position: relative;
   display: grid;
+  width: 100%;
   min-height: 2.75rem;
   grid-template-columns: 1.25rem minmax(0, 1fr) auto;
   align-items: center;
@@ -27,6 +28,12 @@ nav {
   text-align: left;
   cursor: pointer;
   transition:
+    width 300ms cubic-bezier(0.2, 0, 0, 1),
+    min-width 300ms cubic-bezier(0.2, 0, 0, 1),
+    flex-basis 300ms cubic-bezier(0.2, 0, 0, 1),
+    grid-template-columns 300ms cubic-bezier(0.2, 0, 0, 1),
+    padding 300ms cubic-bezier(0.2, 0, 0, 1),
+    margin-inline 300ms cubic-bezier(0.2, 0, 0, 1),
     color 150ms ease,
     border-color 150ms ease,
     background-color 150ms ease;
@@ -203,15 +210,6 @@ nav {
 }
 
 @media (min-width: 768px) {
-  .gallery-sidebar[data-collapsed='true'] .gallery-sidebar__heading {
-    flex-direction: column;
-    gap: 0.25rem;
-  }
-
-  .gallery-sidebar[data-collapsed='true'] .gallery-sidebar__heading > span {
-    display: none;
-  }
-
   .gallery-sidebar[data-collapsed='true'] nav > .gallery-tag-filter,
   .gallery-sidebar[data-collapsed='true']
     .gallery-tag-filter-row
@@ -238,6 +236,10 @@ nav {
 }
 
 @media (max-width: 767px) {
+  .gallery-tag-filter {
+    width: max-content;
+  }
+
   .gallery-tag-filter-row {
     justify-content: stretch;
     min-width: max-content;

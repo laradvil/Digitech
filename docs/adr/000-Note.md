@@ -18,8 +18,8 @@ nx g @nx/js:library \
 ```bash
 nx g @nx/angular:library \
       --name="console-shell-lockscreen" \
-      --directory="libs/console/shell-lockscreen" \
-      --importPath="@lib/console/shell-lockscreen" \
+      --directory="libs/console/shell/lockscreen" \
+      --importPath="@lib/console-shell-lockscreen" \
       --unitTestRunner="none" \
       --publishable=false \
       --buildable=false \

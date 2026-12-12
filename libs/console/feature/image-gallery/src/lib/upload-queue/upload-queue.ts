@@ -2,7 +2,6 @@ import {
   Component,
   computed,
   inject,
-  input,
   model,
   output,
   signal,
@@ -34,7 +33,7 @@ export interface UploadQueueTask {
 @Component({
   selector: 'pos-console-feature-image-gallery-upload-queue',
   templateUrl: 'upload-queue.html',
-  styleUrl: 'upload-queue.css',
+  styleUrl: './upload-queue.css',
   imports: [
     MatIcon,
     MatTooltipModule,

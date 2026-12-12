@@ -59,6 +59,7 @@ import type {
 } from '@lib/console-domain';
 import {
   AccessAuditEventSchema,
+  ActivationProofMetadataSchema,
   AccessGrantSchema,
   AccessRoleSchema,
   DEFAULT_WORKSPACE_ID,
@@ -167,6 +168,11 @@ function bindLegacyWorkspace<T extends { readonly workspaceId?: WorkspaceId }>(
   }));
 }
 
+/**
+ * Owns mock persistence and collection instances. Query-heavy entity families
+ * delegate to focused collections; simple records remain arrays and related
+ * multi-record workflows use explicit database operations.
+ */
 export class MockDatabase {
   private readonly initialSeed: Seed;
   private readonly clock: () => Date;
@@ -287,8 +293,69 @@ export class MockDatabase {
     return ObjectUtil.copy(event);
   }
 
+  createWorkspaceSetup(input: {
+    readonly workspace: Workspace;
+    readonly owner: User;
+    readonly roles: readonly AccessRole[];
+    readonly grants: readonly AccessGrant[];
+    readonly assignment: UserRoleAssignment;
+    readonly activationProof: ActivationProofMetadata;
+  }): void {
+    const workspace = WorkspaceSchema.parse(input.workspace);
+    const owner = UserSchema.parse(input.owner);
+    const roles = input.roles.map((role) => AccessRoleSchema.parse(role));
+    const grants = input.grants.map((grant) => AccessGrantSchema.parse(grant));
+    const assignment = UserRoleAssignmentSchema.parse(input.assignment);
+    const activationProof = ActivationProofMetadataSchema.parse(
+      input.activationProof,
+    );
+
+    if (
+      owner.workspaceId !== workspace.id ||
+      assignment.userId !== owner.id ||
+      assignment.workspaceId !== workspace.id ||
+      activationProof.userId !== owner.id ||
+      activationProof.workspaceId !== workspace.id ||
+      roles.some((role) => role.workspaceId !== workspace.id) ||
+      grants.some((grant) => grant.workspaceId !== workspace.id)
+    ) {
+      throw new RepoError(
+        'VALIDATION',
+        'Workspace setup records must belong to the new workspace and owner.',
+      );
+    }
+
+    this.workspaces = [...this.workspaces, workspace];
+    this.ctx.users.push(owner);
+    this.accessRoles = [...this.accessRoles, ...roles];
+    this.accessGrants = [...this.accessGrants, ...grants];
+    this.userRoleAssignments = [...this.userRoleAssignments, assignment];
+    this.activationProofs = [...this.activationProofs, activationProof];
+    this.ctx.persist();
+  }
+
   getUser(id: Id): User {
     return this.ctx.getUser(id);
+  }
+
+  getUserPreferences(userId: Id): UserPreferences | undefined {
+    const preferences = this.userPreferences.find(
+      (entry) => entry.userId === userId,
+    );
+    return preferences ? ObjectUtil.copy(preferences) : undefined;
+  }
+
+  upsertUserPreferences(entry: UserPreferences): UserPreferences {
+    const exists = this.userPreferences.some(
+      (preferences) => preferences.userId === entry.userId,
+    );
+    this.userPreferences = exists
+      ? this.userPreferences.map((preferences) =>
+          preferences.userId === entry.userId ? entry : preferences,
+        )
+      : [...this.userPreferences, entry];
+    this.ctx.persist();
+    return ObjectUtil.copy(entry);
   }
 
   createUser(

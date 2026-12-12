@@ -10,21 +10,21 @@ export const initRoutes: Routes = [
     title: 'Activate account',
     canActivate: [signedOutOnlyGuard],
     loadComponent: async () =>
-      (await import('@lib/console/shell-lockscreen')).ConsoleShellActivate,
+      (await import('@lib/console-shell-lockscreen')).ConsoleShellActivate,
   },
   {
     path: 'signin',
     title: 'Sign in',
     canActivate: [signedOutOnlyGuard],
     loadComponent: async () =>
-      (await import('@lib/console/shell-lockscreen')).ConsoleShellSignin,
+      (await import('@lib/console-shell-lockscreen')).ConsoleShellSignin,
   },
   {
     path: 'signin:lock',
     title: 'Locked session',
     canActivate: [lockedSessionGuard],
     loadComponent: async () =>
-      (await import('@lib/console/shell-lockscreen')).ConsoleShellUnlock,
+      (await import('@lib/console-shell-lockscreen')).ConsoleShellUnlock,
   },
   {
     path: 'lock',

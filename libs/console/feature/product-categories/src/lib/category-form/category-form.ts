@@ -46,7 +46,7 @@ type FormValue = AddProductCategory;
 
 @Component({
   selector: 'pos-console-feature-product-category-form',
-  styleUrl: 'category-form.css',
+  styleUrl: './category-form.css',
   templateUrl: 'category-form.html',
   imports: [
     MatFormFieldModule,

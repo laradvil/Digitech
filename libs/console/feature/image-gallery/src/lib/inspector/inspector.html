@@ -59,34 +59,36 @@
       </div>
       <div class="gallery-inspector__field">
         <span>{{ i18n.t('console.gallery.imageTags') }}</span>
-        <div class="gallery-image-tags">
+        <mat-chip-set
+          class="gallery-image-tags"
+          [attr.aria-label]="i18n.t('console.gallery.imageTags')"
+        >
           @for (tag of assignedTags(); track tag.id) {
-            <button
-              type="button"
+            <mat-chip
               class="gallery-image-tag"
               [style.--tag-color]="tag.color"
               [disabled]="isUpdatingTags()"
+              (removed)="removeTag.emit({ image, tagId: tag.id })"
             >
               {{ tag.name }}
               <mat-icon
-                class="cursor-pointer"
+                matChipRemove
                 [attr.aria-label]="
                   i18n.t('console.gallery.removeTag', { tag: tag.name })
                 "
                 [matTooltip]="
                   i18n.t('console.gallery.removeTag', { tag: tag.name })
                 "
-                (click)="removeTag.emit({ image, tagId: tag.id })"
               >
                 close
               </mat-icon>
-            </button>
+            </mat-chip>
           } @empty {
             <span class="gallery-image-tags__empty">
               {{ i18n.t('console.gallery.noTags') }}
             </span>
           }
-        </div>
+        </mat-chip-set>
         <div class="gallery-tag-assignment">
           <mat-form-field
             appearance="outline"

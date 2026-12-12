@@ -19,27 +19,21 @@
 }
 
 .gallery-image-tag {
-  display: inline-flex;
-  min-height: 1.8rem;
-  align-items: center;
-  gap: 0.25rem;
+  --mat-chip-container-height: min(var(--pos-chip-h), 2.25rem);
+  --mat-chip-container-shape-radius: 999px;
+  --mat-chip-elevated-container-color: color-mix(
+    in srgb,
+    var(--tag-color) 12%,
+    var(--mat-sys-surface-container)
+  );
+  --mat-chip-label-text-color: var(--mat-sys-on-surface);
+  --mat-chip-label-text-size: 0.7rem;
+  --mat-chip-with-trailing-icon-trailing-icon-color: color-mix(
+    in srgb,
+    var(--tag-color) 70%,
+    var(--mat-sys-on-surface-variant)
+  );
   border: 1px solid color-mix(in srgb, var(--tag-color) 45%, transparent);
-  border-radius: 999px;
-  padding: 0.2rem 0.5rem;
-  color: var(--mat-sys-on-surface);
-  background: color-mix(in srgb, var(--tag-color) 12%, transparent);
-  font-size: 0.7rem;
-}
-
-.gallery-image-tag:disabled {
-  cursor: wait;
-  opacity: 0.65;
-}
-
-.gallery-image-tag mat-icon {
-  width: 0.85rem;
-  height: 0.85rem;
-  font-size: 0.85rem;
 }
 
 .gallery-image-tags__empty,
@@ -53,11 +47,6 @@
   min-width: 0;
   align-items: center;
   gap: 0.45rem;
-}
-
-.gallery-image-tag:focus-visible {
-  outline: 2px solid var(--pos-sys-primary);
-  outline-offset: 2px;
 }
 
 .gallery-tag-assignment__hint {

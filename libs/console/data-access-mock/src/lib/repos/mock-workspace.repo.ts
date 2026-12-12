@@ -96,15 +96,14 @@ export class MockWorkspaceRepo extends MockBaseRepo implements WorkspaceRepo {
       usedAt: null,
       revokedAt: null,
     });
-    this.db.workspaces.push(workspace);
-    this.db.users.push(owner);
-    this.db.accessRoles.push(...roles);
-    this.db.accessGrants.push(...grants);
-    this.db.userRoleAssignments.push(
-      createUserRoleAssignmentSeed(owner, actor.id, now),
-    );
-    this.db.activationProofs.push(activationProof);
-    this.db.storeContext.persist();
+    this.db.createWorkspaceSetup({
+      workspace,
+      owner,
+      roles,
+      grants,
+      assignment: createUserRoleAssignmentSeed(owner, actor.id, now),
+      activationProof,
+    });
     return {
       workspace: ObjectUtil.copy(workspace),
       ownerHandle: owner.handle,

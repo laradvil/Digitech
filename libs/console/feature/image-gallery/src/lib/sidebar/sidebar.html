@@ -1,15 +1,15 @@
 <aside
   posCyberSurface="card"
-  class="group/gallery-sidebar gallery-sidebar flex min-w-0 flex-col gap-5 max-md:static max-md:p-3 md:sticky md:top-4"
+  class="group/gallery-sidebar gallery-sidebar flex min-w-0 flex-col gap-5 transition-[gap,padding] duration-300 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none max-md:static max-md:p-3 md:sticky md:top-4"
   [class.gallery-sidebar--collapsed]="collapsed()"
   [attr.data-collapsed]="collapsed()"
   [attr.aria-label]="i18n.t('console.gallery.tags')"
 >
   <div
-    class="gallery-sidebar__heading flex items-center justify-between md:group-data-[collapsed=true]/gallery-sidebar:flex-col md:group-data-[collapsed=true]/gallery-sidebar:items-center md:group-data-[collapsed=true]/gallery-sidebar:gap-1"
+    class="gallery-sidebar__heading flex w-full items-center justify-between gap-2 transition-[gap] duration-300 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none md:group-data-[collapsed=true]/gallery-sidebar:gap-0"
   >
     <span
-      class="text-on-surface-variant font-mono text-[10px] font-bold tracking-[0.18em] max-md:hidden md:group-data-[collapsed=true]/gallery-sidebar:hidden"
+      class="text-on-surface-variant min-w-0 flex-1 truncate font-mono text-[10px] font-bold tracking-[0.18em] transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none max-md:hidden md:group-data-[collapsed=true]/gallery-sidebar:-translate-x-1 md:group-data-[collapsed=true]/gallery-sidebar:opacity-0"
     >
       {{ i18n.t('console.gallery.tagsHeading') }}
     </span>
@@ -17,6 +17,9 @@
       <button
         type="button"
         matIconButton
+        class="overflow-hidden transition-[width,height,min-width,padding,opacity,transform] duration-300 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none md:group-data-[collapsed=true]/gallery-sidebar:pointer-events-none md:group-data-[collapsed=true]/gallery-sidebar:h-0! md:group-data-[collapsed=true]/gallery-sidebar:w-0! md:group-data-[collapsed=true]/gallery-sidebar:min-w-0! md:group-data-[collapsed=true]/gallery-sidebar:scale-75 md:group-data-[collapsed=true]/gallery-sidebar:p-0! md:group-data-[collapsed=true]/gallery-sidebar:opacity-0"
+        [attr.aria-hidden]="collapsed() ? 'true' : null"
+        [attr.tabindex]="collapsed() ? -1 : 0"
         [attr.aria-label]="i18n.t('console.gallery.createTag')"
         [matTooltip]="i18n.t('console.gallery.createTag')"
         (click)="openTagForm()"

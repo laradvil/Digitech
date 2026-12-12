@@ -13,7 +13,7 @@ export const consoleRoutes: Routes = [
   {
     path: '',
     loadComponent: async () =>
-      (await import('@lib/console/shell/layout')).ShellLayout,
+      (await import('@lib/console-shell-layout')).ShellLayout,
     providers: [
       OrderStore,
       ProductStore,
@@ -26,7 +26,7 @@ export const consoleRoutes: Routes = [
         title: (route) => `${route.title} / No available destination`,
         canActivate: [anyAccessGuard],
         loadComponent: async () =>
-          (await import('@lib/console/shell/fallback')).ShellFallbackPage,
+          (await import('@lib/console-shell-fallback')).ShellFallbackPage,
       },
       {
         path: 'orders',
@@ -84,7 +84,6 @@ export const consoleRoutes: Routes = [
         data: { 'transition-order': 5 },
         canActivate: [roleGuard('users:manage')],
         loadChildren: async () =>
-          // TODO: renamed these so it fits '@libs/console/feature-workspaces'
           (await import('@lib/console-feature-users')).usersRoutes,
       },
       {
@@ -92,7 +91,7 @@ export const consoleRoutes: Routes = [
         title: (route) => `${route.title} / Workspaces`,
         canActivate: [globalAdminGuard],
         loadChildren: async () =>
-          (await import('@lib/console/feature-workspaces')).workspacesRoutes,
+          (await import('@lib/console-feature-workspaces')).workspacesRoutes,
       },
       {
         path: 'settings',

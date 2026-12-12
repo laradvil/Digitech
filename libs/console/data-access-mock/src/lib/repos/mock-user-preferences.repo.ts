@@ -109,7 +109,7 @@ export class MockUserPreferencesRepo
   }
 
   private ensurePreferencesForUser(userId: Id): UserPreferences {
-    const existing = this.db.userPreferences.find((p) => p.userId === userId);
+    const existing = this.db.getUserPreferences(userId);
     if (existing) {
       const normalized = UserPreferencesSchema.parse(existing);
       if (existing.uiUx.glassViewEnabled !== normalized.uiUx.glassViewEnabled) {
@@ -168,16 +168,8 @@ export class MockUserPreferencesRepo
   }
 
   private upsertPreferences(entry: UserPreferences): void {
-    const exists = this.db.userPreferences.some(
-      (p) => p.userId === entry.userId,
-    );
-    this.db.userPreferences = exists
-      ? this.db.userPreferences.map((p) =>
-          p.userId === entry.userId ? entry : p,
-        )
-      : [...this.db.userPreferences, entry];
-    this.db.storeContext.persist();
-    this.persistPreferenceSnapshot(entry);
+    const stored = this.db.upsertUserPreferences(entry);
+    this.persistPreferenceSnapshot(stored);
   }
 
   private persistPreferenceSnapshot(entry: UserPreferences): void {

@@ -4,7 +4,7 @@
   "projectType": "application",
   "prefix": "pos",
   "sourceRoot": "apps/console/src",
-  "tags": ["scope:console", "type:app", "platform:web", "surface:console"],
+  "tags": ["type:app", "platform:web"],
   "targets": {
     "build": {
       "executor": "@angular/build:application",

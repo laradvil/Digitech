@@ -15,10 +15,10 @@ const AGNOSTIC_BANNED = [
 
 export const depConstraints = [
   // Apps can only import the shell (and shared utils if needed for bootstrap)
-  // {
-  //   sourceTag: 'type:app',
-  //   onlyDependOnLibsWithTags: ['type:shell', 'type:util'],
-  // },
+  {
+    sourceTag: 'type:app',
+    onlyDependOnLibsWithTags: ['type:shell', 'type:util'],
+  },
   {
     sourceTag: 'type:shell',
     onlyDependOnLibsWithTags: [
@@ -31,10 +31,16 @@ export const depConstraints = [
       'scope:shell',
     ],
   },
-  { sourceTag: 'scope:shared', onlyDependOnLibsWithTags: ['scope:shared'] },
+  {
+    sourceTag: 'scope:shared',
+    onlyDependOnLibsWithTags: ['scope:shared']
+  },
   {
     sourceTag: 'scope:console',
-    onlyDependOnLibsWithTags: ['scope:console', 'scope:shared'],
+    onlyDependOnLibsWithTags: [
+      'scope:shell',
+      'scope:shared'
+    ],
   },
   {
     sourceTag: 'scope:landing',

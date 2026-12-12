@@ -38,7 +38,7 @@
   </pos-page-header>
 
   <div
-    class="gallery-layout gap-section grid min-w-0 grid-cols-1 items-start md:grid-cols-[minmax(12rem,15rem)_minmax(0,1fr)] md:data-[sidebar-collapsed=true]:grid-cols-[4.5rem_minmax(0,1fr)] xl:grid-cols-[18rem_minmax(0,1fr)_18rem] xl:data-[sidebar-collapsed=true]:grid-cols-[4.5rem_minmax(0,1fr)_18rem]"
+    class="gap-section grid min-w-0 grid-cols-1 items-start transition-[grid-template-columns] duration-300 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none md:grid-cols-[minmax(12rem,15rem)_minmax(0,1fr)] md:data-[sidebar-collapsed=true]:grid-cols-[minmax(4.5rem,4.5rem)_minmax(0,1fr)] xl:grid-cols-[minmax(4.5rem,18rem)_minmax(0,1fr)_18rem] xl:data-[sidebar-collapsed=true]:grid-cols-[minmax(4.5rem,4.5rem)_minmax(0,1fr)_18rem]"
     [attr.data-sidebar-collapsed]="sidebar.isCollapsed()"
   >
     <pos-console-feature-image-gallery-sidebar
@@ -166,13 +166,13 @@
         </pos-empty-state>
       } @else {
         <div
-          class="grid min-w-0 gap-3 max-[520px]:gap-2"
+          class="group/gallery-grid grid min-w-0 gap-3 max-[520px]:gap-2"
+          [attr.data-layout]="layout()"
           [class]="
             layout() === 'grid'
               ? 'grid-cols-[repeat(auto-fill,minmax(min(100%,12.5rem),1fr))] max-[520px]:grid-cols-2'
               : 'grid-cols-1'
           "
-          [class.gallery-items--list]="layout() === 'compact'"
           [attr.aria-label]="i18n.t('console.gallery.galleryImages')"
         >
           @for (image of images(); track image.id; let index = $index) {
@@ -180,53 +180,70 @@
               posInteractiveCard
               [selected]="selectedImage().id === image.id"
               [posCascadeItem]="index"
-              class="gallery-item"
+              class="group/gallery-item border-outline-variant bg-surface-container-low relative min-w-0 overflow-hidden rounded-[0.9rem] border group-data-[layout=compact]/gallery-grid:grid group-data-[layout=compact]/gallery-grid:grid-cols-[minmax(0,1fr)_auto] group-data-[layout=compact]/gallery-grid:items-center"
             >
               <button
                 type="button"
-                class="gallery-item__select"
+                class="focus-visible:outline-primary flex w-full min-w-0 cursor-pointer flex-col border-0 bg-transparent p-0 text-left [color:inherit] group-data-[layout=compact]/gallery-grid:flex-row group-data-[layout=compact]/gallery-grid:items-center group-data-[layout=compact]/gallery-grid:gap-3.5 focus-visible:outline-2 focus-visible:outline-offset-2"
                 [attr.aria-pressed]="selectedImage().id === image.id"
                 [attr.aria-label]="
                   i18n.t('console.gallery.preview', { name: imageName(image) })
                 "
                 (click)="selectImage(image.id)"
               >
-                <span class="gallery-item__thumb">
+                <span
+                  class="relative grid aspect-[1.8] w-full place-items-center overflow-hidden bg-[linear-gradient(140deg,color-mix(in_srgb,var(--pos-sys-primary)_12%,transparent),transparent_70%),var(--mat-sys-surface-container-high)] group-data-[layout=compact]/gallery-grid:aspect-square group-data-[layout=compact]/gallery-grid:h-[5.5rem] group-data-[layout=compact]/gallery-grid:w-[5.5rem] group-data-[layout=compact]/gallery-grid:flex-[0_0_5.5rem] max-[520px]:group-data-[layout=compact]/gallery-grid:h-[4.25rem] max-[520px]:group-data-[layout=compact]/gallery-grid:w-[4.25rem] max-[520px]:group-data-[layout=compact]/gallery-grid:flex-[0_0_4.25rem]"
+                >
                   @if (!imageErrors().has(image.id)) {
                     <img
+                      class="size-full object-cover transition-transform duration-200 group-hover/gallery-item:scale-[1.035] motion-reduce:transition-none"
                       [src]="image.url"
                       [alt]="imageName(image)"
                       loading="lazy"
                       (error)="onImageError(image.id)"
                     />
                   } @else {
-                    <span class="gallery-item__broken">
-                      <mat-icon>broken_image</mat-icon>
-                      <span>{{
+                    <span
+                      class="text-on-surface-variant grid justify-items-center gap-1"
+                    >
+                      <mat-icon class="size-8! text-[2rem]!"
+                        >broken_image</mat-icon
+                      >
+                      <span class="font-mono text-[9px]">{{
                         i18n.t('console.gallery.previewUnavailable')
                       }}</span>
                     </span>
                   }
-                  <span class="gallery-item__type">
+                  <span
+                    class="absolute bottom-2 left-2 rounded-full border border-white/20 bg-black/60 px-1.5 py-1 font-mono text-[9px] font-extrabold tracking-[0.08em] text-white backdrop-blur-lg"
+                  >
                     {{ i18n.t('console.gallery.image') }}
                   </span>
                   @if (selectedImage().id === image.id) {
                     <span
-                      class="gallery-item__selected-mark"
+                      class="border-primary/55 bg-primary text-on-primary absolute top-2 left-2 grid size-[1.6rem] place-items-center rounded-full border shadow-[0_0_15px_color-mix(in_srgb,var(--pos-sys-primary)_54%,transparent)]"
                       [posCascadeItem]="0"
                     >
-                      <mat-icon>check</mat-icon>
+                      <mat-icon class="size-4! text-base!">check</mat-icon>
                     </span>
                   }
                 </span>
-                <span class="gallery-item__meta max-[520px]:p-2">
-                  <strong [title]="imageName(image)">
+                <span
+                  class="grid min-w-0 gap-1 px-3 py-3.5 group-data-[layout=compact]/gallery-grid:flex-1 group-data-[layout=compact]/gallery-grid:py-2 max-[520px]:p-2"
+                >
+                  <strong
+                    class="text-on-surface truncate font-mono text-[12px] font-extrabold max-[520px]:text-[11px]"
+                    [title]="imageName(image)"
+                  >
                     {{ imageName(image) }}
                   </strong>
-                  <span [title]="image.imagePath ?? image.url">
+                  <span
+                    class="text-on-surface-variant truncate font-mono text-[9px]"
+                    [title]="image.imagePath ?? image.url"
+                  >
                     {{ image.imagePath ?? image.url }}
                   </span>
-                  <small>
+                  <small class="text-on-surface-variant text-[10px]">
                     {{
                       image.createdAt
                         | date: 'mediumDate' : undefined : i18n.locale()
@@ -234,10 +251,13 @@
                   </small>
                 </span>
               </button>
-              <div class="gallery-item__actions max-[520px]:opacity-100">
+              <div
+                class="absolute top-1 right-1 flex gap-px rounded-full border border-white/20 bg-black/55 p-0.5 opacity-0 backdrop-blur-md transition-opacity duration-150 group-focus-within/gallery-item:opacity-100 group-hover/gallery-item:opacity-100 group-data-[layout=compact]/gallery-grid:static group-data-[layout=compact]/gallery-grid:mr-2 group-data-[layout=compact]/gallery-grid:border-0 group-data-[layout=compact]/gallery-grid:bg-transparent group-data-[layout=compact]/gallery-grid:p-0 group-data-[layout=compact]/gallery-grid:opacity-100 group-data-[layout=compact]/gallery-grid:backdrop-blur-none motion-reduce:transition-none max-[520px]:opacity-100"
+              >
                 <button
                   type="button"
                   matIconButton
+                  class="[--mat-icon-button-icon-color:white] [--mat-icon-button-state-layer-size:2.2rem] group-data-[layout=compact]/gallery-grid:[--mat-icon-button-icon-color:var(--mat-sys-on-surface-variant)]"
                   [attr.aria-label]="i18n.t('console.gallery.crop')"
                   [matTooltip]="i18n.t('console.gallery.cropTooltip')"
                   (click)="cropImage(image)"
@@ -247,6 +267,7 @@
                 <button
                   type="button"
                   matIconButton
+                  class="[--mat-icon-button-icon-color:white] [--mat-icon-button-state-layer-size:2.2rem] group-data-[layout=compact]/gallery-grid:[--mat-icon-button-icon-color:var(--mat-sys-on-surface-variant)]"
                   [attr.aria-label]="i18n.t('console.gallery.remove')"
                   [matTooltip]="i18n.t('console.gallery.removeTooltip')"
                   (click)="removeImage(image)"
@@ -264,7 +285,7 @@
 
     <ng-template #inspectorTemplate>
       <pos-console-feature-image-gallery-inspector
-        class="grid min-w-0 gap-4 md:col-start-2 xl:sticky xl:top-4 xl:col-start-auto"
+        class="grid min-w-0 gap-4 max-md:hidden md:col-start-2 xl:sticky xl:top-4 xl:col-start-auto"
         [image]="selectedImage()"
         [tags]="tags()"
         [(tagToAdd)]="tagToAdd"

@@ -16,6 +16,7 @@ import {
 } from '@lib/console-domain';
 import { ObjectUtil, TimeUtil } from '@lib/shared-utils';
 
+/** Shared mock runtime services for identity, authorization, IDs, time, and persistence. */
 export class MockDataStoreContext {
   private seq: number;
   private selectedAdminWorkspaceId: WorkspaceId | null = null;
