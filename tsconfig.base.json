@@ -74,9 +74,6 @@
       "@lib/console-feature-orders": [
         "./libs/console/feature/orders/src/index.ts"
       ],
-      "@lib/console-feature-new-order": [
-        "./libs/console/feature/new-order/src/index.ts"
-      ],
       "@lib/console-feature-products": [
         "./libs/console/feature/products/src/index.ts"
       ],
@@ -88,9 +85,6 @@
       ],
       "@lib/console-feature-dashboard": [
         "./libs/console/feature/dashboard/src/index.ts"
-      ],
-      "@lib/console-feature-inventory": [
-        "./libs/console/feature/inventory/src/index.ts"
       ],
       "@lib/console-feature-settings": [
         "./libs/console/feature/settings/src/index.ts"
