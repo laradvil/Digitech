@@ -1,0 +1,77 @@
+<ng-container *transloco="let t; scope: 'shell'">
+  <section
+    class="bg-surface-container/70 border-outline-variant fixed top-20 right-4 z-200 flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-3 rounded-2xl border p-4 shadow-xl backdrop-blur-md sm:right-6"
+    [attr.aria-label]="t('shell.auth.unlockPanelLabel')"
+  >
+    @if (auth.currentUser(); as user) {
+      <p class="text-on-surface text-sm">
+        {{ t('shell.auth.unlockAs', { name: user.displayName || user.handle }) }}
+      </p>
+    }
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
+      <mat-label>{{ t('shell.auth.pin') }}</mat-label>
+      <input
+        matInput
+        type="password"
+        inputmode="numeric"
+        autocomplete="current-password"
+        maxlength="6"
+        pattern="[0-9]{6}"
+        [value]="pin()"
+        [disabled]="unlocking()"
+        (input)="pin.set($any($event.target).value); clearError()"
+      />
+      @if (hasPinError()) {
+        <mat-error>{{ t('shell.auth.pinFormatError') }}</mat-error>
+      }
+    </mat-form-field>
+    @if (unlockError(); as error) {
+      <p class="text-error m-0 text-sm" role="alert">{{ error }}</p>
+    }
+    @if (cooldownMessage(); as message) {
+      <p class="text-error m-0 text-sm" role="alert">{{ message }}</p>
+    }
+    <button
+      type="button"
+      matButton="outlined"
+      [disabled]="unlocking()"
+      (click)="signOut()"
+    >
+      @if (auth.currentUser(); as user) {
+        {{ t('shell.auth.signOutAs', { name: user.displayName || user.handle }) }}
+      } @else {
+        {{ t('shell.auth.signOut') }}
+      }
+    </button>
+  </section>
+
+  @defer (on idle) {
+    <pos-console-ui-lockscreen
+      [config]="lockscreenConfig()"
+      [busy]="unlocking()"
+      [fading]="unlockFading()"
+      [widgetsFading]="unlockWidgetsFading()"
+      [canUnlock]="canUnlock()"
+      (unlockRequested)="unlockScreen()"
+    >
+      @if (lockscreenPrefs.showGrid()) {
+        <pos-shared-ui-cyber-grid-bg
+          lockscreen-background-layer
+          [config]="gridConfig()"
+        />
+      }
+      @if (lockscreenPrefs.showGlobe()) {
+        <pos-shared-ui-cyber-globe
+          lockscreen-background
+          [config]="globeConfig()"
+          [active]="true"
+          (unlockWidgetsFadeStarted)="beginUnlockWidgetsFade()"
+        />
+      }
+    </pos-console-ui-lockscreen>
+  } @placeholder (minimum 180ms) {
+    <p class="text-on-surface fixed inset-0 grid place-items-center" role="status">
+      {{ t('shell.lockscreen.opening') }}
+    </p>
+  }
+</ng-container>

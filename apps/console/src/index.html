@@ -25,16 +25,65 @@
     <script>
       (function () {
         try {
-          var mode = localStorage.getItem('theme-mode') || 'system';
+          var parsedPreferenceCache = JSON.parse(
+            localStorage.getItem('console.userPreferences.v1') || '{}',
+          );
+          var preferenceCache =
+            parsedPreferenceCache &&
+            typeof parsedPreferenceCache === 'object' &&
+            !Array.isArray(parsedPreferenceCache)
+              ? parsedPreferenceCache
+              : {};
+          var rememberedUserId = localStorage.getItem('console.mockUser');
+          var candidates = Object.values(preferenceCache).filter(function (
+            preference,
+          ) {
+            return (
+              preference &&
+              preference.uiUx &&
+              typeof preference.updatedAt === 'string' &&
+              Number.isFinite(Date.parse(preference.updatedAt)) &&
+              ['light', 'dark', 'system'].includes(
+                preference.uiUx.themeMode,
+              )
+            );
+          });
+          candidates.sort(function (left, right) {
+            return Date.parse(right.updatedAt) - Date.parse(left.updatedAt);
+          });
+          var rememberedPreferences = rememberedUserId
+            ? preferenceCache[rememberedUserId]
+            : null;
+          var savedPreferences =
+            rememberedPreferences &&
+            rememberedPreferences.uiUx &&
+            ['light', 'dark', 'system'].includes(
+              rememberedPreferences.uiUx.themeMode,
+            )
+              ? rememberedPreferences
+              : candidates[0];
+          var savedMode =
+            savedPreferences && savedPreferences.uiUx
+              ? savedPreferences.uiUx.themeMode
+              : localStorage.getItem('theme-mode');
+          var mode = ['light', 'dark', 'system'].includes(savedMode)
+            ? savedMode
+            : 'system';
           var dark =
             mode === 'dark' ||
             (mode === 'system' &&
               window.matchMedia('(prefers-color-scheme: dark)').matches);
           document.documentElement.classList.toggle('dark', dark);
 
-          var density = localStorage.getItem('posisu.density');
+          var savedDensity =
+            savedPreferences && savedPreferences.uiUx
+              ? savedPreferences.uiUx.density
+              : localStorage.getItem('posisu.density');
+          var density = ['compact', 'loose'].includes(savedDensity)
+            ? savedDensity
+            : 'loose';
           document.documentElement.dataset.density =
-            density === 'compact' || density === 'loose' ? density : 'loose';
+            density;
         } catch (e) {}
       })();
     </script>

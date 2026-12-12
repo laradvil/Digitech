@@ -20,6 +20,9 @@ contract and checklist.
 
 ## Development planning
 
+- [Sign-in experience redesign roadmap](./sign-in-redesign/ROADMAP.md) and
+  [checklist](./sign-in-redesign/CHECKLIST.md) — focused plan for the redesigned
+  sign-in, account activation, and session unlock experiences.
 - [CHECKLIST](/docs/instructions/checklist/README.md) — active mock-first roadmap and completed
   development phases.
 - [PRODUCT.md](./PRODUCT.md) — current console scope, features, and architecture

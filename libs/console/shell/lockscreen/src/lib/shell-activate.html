@@ -1,0 +1,63 @@
+<ng-container *transloco="let t; scope: 'shell'">
+  <main class="bg-surface text-on-surface relative isolate flex min-h-dvh items-center justify-center overflow-hidden px-4 py-8 sm:px-8">
+    <div
+      class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_18%_18%,color-mix(in_srgb,var(--pos-sys-primary)_18%,transparent),transparent_44%),radial-gradient(ellipse_at_82%_78%,color-mix(in_srgb,var(--pos-sys-kaya)_14%,transparent),transparent_42%)]"
+      aria-hidden="true"
+    ></div>
+    <section class="border-outline-variant bg-surface-container/80 w-full max-w-xl overflow-hidden rounded-[2rem] border p-6 shadow-2xl backdrop-blur-2xl sm:p-10">
+      <div class="mb-8 flex items-center gap-3">
+        <span class="text-primary flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-2xl" aria-hidden="true">✦</span>
+        <div>
+          <p class="text-on-surface m-0 font-mono text-sm font-bold tracking-[0.24em]">POSISU</p>
+          <p class="text-on-surface-variant m-0 text-xs">{{ t('shell.auth.terminalAccess') }}</p>
+        </div>
+      </div>
+
+      <p class="text-primary mb-2 font-mono text-xs font-semibold tracking-[0.2em] uppercase">{{ t('shell.auth.activationEyebrow') }}</p>
+      <h1 class="text-on-surface m-0 text-3xl font-semibold tracking-tight sm:text-4xl">{{ t('shell.auth.activationTitle') }}</h1>
+      <p class="text-on-surface-variant mt-3 mb-8 text-sm leading-relaxed sm:text-base">{{ t('shell.auth.activationDescription') }}</p>
+
+      @if (submitting()) {
+        <mat-progress-bar mode="indeterminate" class="mb-5 rounded-full" />
+      }
+
+      <form class="flex flex-col gap-4" (submit)="activate($event)">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
+          <mat-label>{{ t('shell.auth.identifier') }}</mat-label>
+          <input matInput type="text" autocomplete="username" maxlength="128" [value]="identifier()" [disabled]="submitting()" (input)="identifier.set($any($event.target).value); clearError()" />
+          @if (hasIdentifierError()) {
+            <mat-error>{{ t('shell.auth.identifierError') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
+          <mat-label>{{ t('shell.auth.activationCode') }}</mat-label>
+          <input matInput type="text" autocomplete="one-time-code" maxlength="64" [value]="activationCode()" [disabled]="submitting()" (input)="activationCode.set($any($event.target).value); clearError()" />
+          @if (hasActivationCodeError()) {
+            <mat-error>{{ t('shell.auth.activationCodeError') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
+          <mat-label>{{ t('shell.auth.createPin') }}</mat-label>
+          <input matInput type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" pattern="[0-9]{6}" [value]="pin()" [disabled]="submitting()" (input)="pin.set($any($event.target).value); clearError()" />
+          @if (hasPinError()) {
+            <mat-error>{{ t('shell.auth.pinFormatError') }}</mat-error>
+          }
+        </mat-form-field>
+
+        @if (error(); as message) {
+          <p class="text-error m-0 text-sm" role="alert">{{ message }}</p>
+        }
+
+        <button type="submit" matButton="filled" class="min-h-14 w-full font-mono text-base" [disabled]="submitting() || !canActivate()">
+          {{ submitting() ? t('shell.lockscreen.opening') : t('shell.auth.finishActivation') }}
+        </button>
+      </form>
+
+      <a routerLink="/signin" class="text-primary mt-6 inline-flex min-h-11 items-center rounded-sm text-sm underline decoration-primary/40 underline-offset-4 hover:decoration-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+        {{ t('shell.auth.backToSignIn') }}
+      </a>
+    </section>
+  </main>
+</ng-container>
