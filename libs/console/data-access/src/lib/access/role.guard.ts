@@ -116,5 +116,5 @@ export const globalAdminGuard: CanActivateFn = (
     return router.parseUrl('/signin:lock');
   }
   if (user.role === 'ADMIN') return true;
-  return router.parseUrl('/terminal/orders');
+  return router.parseUrl('/orders');
 };

@@ -26,6 +26,15 @@ import {
 } from '@lib/console-data-access';
 import { canActorAssignRole } from '@lib/console-domain';
 import {
+  type AccessAuditEvent,
+  type AccessPermission,
+  type AccessRole,
+  DEFAULT_WORKSPACE_ID,
+  type Id,
+  type User,
+  type UserStatus,
+} from '@lib/console-domain';
+import {
   ConfirmationDialog,
   type ConfirmDialogData,
 } from '@lib/console-ui-confirmation-dialog';
@@ -35,15 +44,6 @@ import {
 } from '@lib/console-ui-metric-summary';
 import { SimpleSearch } from '@lib/console-ui-simple-search';
 import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
-import {
-  type AccessAuditEvent,
-  type AccessPermission,
-  type AccessRole,
-  DEFAULT_WORKSPACE_ID,
-  type Id,
-  type User,
-  type UserStatus,
-} from '@lib/console-domain';
 import {
   EmptyState,
   LoadingState,
@@ -210,15 +210,15 @@ export class UsersPage implements OnInit {
     const actorPermissions = this.access.permissions();
     const permsByRole = this.permissionsByRoleId();
     const workspaceId = this.activeWorkspaceId();
-    return this.roles().filter((role) =>
-      canActorAssignRole({
-        actor,
-        actorPermissions,
-        role,
-        rolePermissions: permsByRole.get(role.id) ?? [],
-        targetWorkspaceId:
-          role.builtInRole === 'ADMIN' ? null : workspaceId,
-      }).allowed,
+    return this.roles().filter(
+      (role) =>
+        canActorAssignRole({
+          actor,
+          actorPermissions,
+          role,
+          rolePermissions: permsByRole.get(role.id) ?? [],
+          targetWorkspaceId: role.builtInRole === 'ADMIN' ? null : workspaceId,
+        }).allowed,
     );
   });
 
@@ -230,22 +230,21 @@ export class UsersPage implements OnInit {
     this.loading.set(true);
     this.error.set(null);
     const workspaceId = this.activeWorkspaceId();
-
     try {
       const [users, roles, audit] = await Promise.all([
         this.usersRepo.list({ workspaceId }),
         this.accessControlRepo.listRoles(workspaceId),
         this.auditRepo.list({ workspaceId }),
       ]);
-
       const roleNameById = new Map(roles.map((r) => [r.id, r.name] as const));
       const grantLists = await Promise.all(
         roles.map(async (role) => {
-          const grants = await this.accessControlRepo.listGrantsForRole(role.id);
+          const grants = await this.accessControlRepo.listGrantsForRole(
+            role.id,
+          );
           return [role.id, grants.map((g) => g.permission)] as const;
         }),
       );
-
       const assignmentPairs = await Promise.all(
         users.map(async (user) => {
           const assignment = await this.accessControlRepo.getUserRoleAssignment(
@@ -255,7 +254,6 @@ export class UsersPage implements OnInit {
           return [user.id, assignment] as const;
         }),
       );
-
       const roleNameMap = new Map<Id, string>();
       const roleIdMap = new Map<Id, Id>();
       for (const [userId, assignment] of assignmentPairs) {
@@ -264,7 +262,6 @@ export class UsersPage implements OnInit {
         const name = roleNameById.get(assignment.roleId);
         if (name) roleNameMap.set(userId, name);
       }
-
       this.users.set(users);
       this.roles.set(roles);
       this.permissionsByRoleId.set(new Map(grantLists));
@@ -324,14 +321,15 @@ export class UsersPage implements OnInit {
     if (!actor) return [];
     const actorPermissions = this.access.permissions();
     const permsByRole = this.permissionsByRoleId();
-    return this.roles().filter((role) =>
-      canActorAssignRole({
-        actor,
-        actorPermissions,
-        role,
-        rolePermissions: permsByRole.get(role.id) ?? [],
-        targetWorkspaceId: user.workspaceId,
-      }).allowed,
+    return this.roles().filter(
+      (role) =>
+        canActorAssignRole({
+          actor,
+          actorPermissions,
+          role,
+          rolePermissions: permsByRole.get(role.id) ?? [],
+          targetWorkspaceId: user.workspaceId,
+        }).allowed,
     );
   }
 

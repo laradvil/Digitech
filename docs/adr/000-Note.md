@@ -17,13 +17,13 @@ nx g @nx/js:library \
 
 ```bash
 nx g @nx/angular:library \
-      --name="shared-ui-qrcode" \
-      --directory="libs/console/ui/qrcode" \
-      --importPath="@lib/shared-ui-qrcode" \
+      --name="console-shell-lockscreen" \
+      --directory="libs/console/shell-lockscreen" \
+      --importPath="@lib/console/shell-lockscreen" \
       --unitTestRunner="none" \
       --publishable=false \
       --buildable=false \
-      --tags="type:ui,scope:console,platform:web,surface:console" \
+      --tags="type:ui,scope:shell,platform:web,surface:console" \
       --prefix="pos" \
       --standalone \
       --skipTests \

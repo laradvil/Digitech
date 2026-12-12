@@ -17,7 +17,6 @@ import {
   LockScreenService,
   NotificationService,
   RouteTransitionService,
-  SmoothScrollPreferenceService,
   ThemeMode,
   ThemeSeedRole,
   ThemeService,
@@ -27,8 +26,8 @@ import {
   RoleAccessService,
   UserPreferencesRepo,
 } from '@lib/console-data-access';
-import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
 import type { UserPreferencesPatch, UserWidgetId } from '@lib/console-domain';
+import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
 import {
   PageHeader,
   PosCyberSurfaceDirective,
@@ -38,6 +37,7 @@ import {
 } from '@lib/shared-ui-common';
 
 import { AccessAdministration } from './access-administration/access-administration';
+import { LayoutSmoothScroll } from './states';
 import { TranslationCatalogEditor } from './translation-catalog-editor/translation-catalog-editor';
 
 interface AccentRoleOption {
@@ -132,7 +132,7 @@ export class SettingsPage {
   protected readonly lockscreen = inject(LockScreenService);
   protected readonly i18n = inject(LocalizationService);
   protected readonly transitions = inject(RouteTransitionService);
-  protected readonly smoothScroll = inject(SmoothScrollPreferenceService);
+  protected readonly smoothScroll = inject(LayoutSmoothScroll);
   private customAccentSaveTimer: ReturnType<typeof setTimeout> | undefined;
   protected readonly inactivityTimeout = signal(15);
   protected readonly activeCategory = signal<SettingsCategory>('general');

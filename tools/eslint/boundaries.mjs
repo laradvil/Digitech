@@ -14,7 +14,23 @@ const AGNOSTIC_BANNED = [
 ];
 
 export const depConstraints = [
-  // scope: who may depend on whom
+  // Apps can only import the shell (and shared utils if needed for bootstrap)
+  // {
+  //   sourceTag: 'type:app',
+  //   onlyDependOnLibsWithTags: ['type:shell', 'type:util'],
+  // },
+  {
+    sourceTag: 'type:shell',
+    onlyDependOnLibsWithTags: [
+      'type:core',
+      'type:domain',
+      'type:feature',
+      'type:data-access',
+      'type:ui',
+      'type:util',
+      'scope:shell',
+    ],
+  },
   { sourceTag: 'scope:shared', onlyDependOnLibsWithTags: ['scope:shared'] },
   {
     sourceTag: 'scope:console',
@@ -55,6 +71,7 @@ export const depConstraints = [
       'type:data-access',
       'type:content',
       'type:domain',
+      'type:core',
       'type:util',
     ],
   },
@@ -94,4 +111,18 @@ export const depConstraints = [
     sourceTag: 'surface:landing',
     notDependOnLibsWithTags: ['surface:console'],
   },
+  // 5. Scope isolation: App Shell can reach into any domain scope,
+  // while domain libs are restricted to their own scope + shared
+  // {
+  //   sourceTag: 'scope:my-app',
+  //   onlyDependOnLibsWithTags: ['*'],
+  // },
+  // {
+  //   sourceTag: 'scope:orders',
+  //   onlyDependOnLibsWithTags: ['scope:orders', 'scope:shared'],
+  // },
+  // {
+  //   sourceTag: 'scope:shared',
+  //   onlyDependOnLibsWithTags: ['scope:shared'],
+  // },
 ];

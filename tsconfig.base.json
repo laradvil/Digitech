@@ -104,9 +104,6 @@
       "@lib/console-feature-users": [
         "./libs/console/feature/users/src/index.ts"
       ],
-      "@lib/console-feature-shell": [
-        "./libs/console/feature/shell/src/index.ts"
-      ],
       "@lib/shared-utils": ["./libs/shared/utils/src/index.ts"],
       "@lib/shared-ui-image-cropper": [
         "./libs/shared/ui/image-cropper/src/index.ts"
@@ -138,7 +135,18 @@
       ],
       "@lib/console-ui-image-cropper-dialog": [
         "./libs/console/ui/image-cropper-dialog/src/index.ts"
-      ]
+      ],
+      "@lib/console/shell-init": ["./libs/console/shell/init/src/index.ts"],
+      "@lib/console/shell-lockscreen": [
+        "./libs/console/shell/lockscreen/src/index.ts"
+      ],
+      "@lib/console/feature-workspaces": [
+        "./libs/console/feature/workspaces/src/index.ts"
+      ],
+      "@lib/console/shell/fallback": [
+        "./libs/console/shell/fallback/src/index.ts"
+      ],
+      "@lib/console/shell/layout": ["./libs/console/shell/layout/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

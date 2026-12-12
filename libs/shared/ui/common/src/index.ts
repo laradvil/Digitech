@@ -9,6 +9,8 @@ export * from './lib/page-header/page-header';
 export * from './lib/shortcuts-hint-dialog/shortcuts-hint-dialog';
 export * from './lib/status-badge/status-badge';
 
+export * from './lib/smooth-scroll';
+
 export * from './lib/shell-loader/shell-loader';
 export * from './lib/shell-loader/shell-loader.service';
 export * from './lib/view-layout';
