@@ -20,9 +20,12 @@ import {
   WorkspaceRepo,
   type WorkspaceSetupResult,
 } from '@lib/console-data-access';
-import { DialogShell } from '@lib/console-ui-dialog-shell';
 import type { Workspace } from '@lib/console-domain';
-import { PosCyberSurfaceDirective, PosToneDirective } from '@lib/shared-ui-common';
+import { DialogShell } from '@lib/console-ui-dialog-shell';
+import {
+  PosCyberSurfaceDirective,
+  PosToneDirective,
+} from '@lib/shared-ui-common';
 
 export type WorkspaceFormDialogData =
   | { readonly mode: 'create' }

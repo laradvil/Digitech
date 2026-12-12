@@ -116,31 +116,31 @@ Do not spend agent turns inspecting, refactoring, linting, or building these unl
 
 Global and shared styles **must** be separated by category into a shareable styles folder/library (e.g., `libs/shared/styles/src/` imported by both `@app/console` and `@app/landing`, with app-specific overrides only if needed). Monolithic `styles.css` becomes a clean ordered manifest (`@import` entry) with zero raw component rules:
 
-| Order | File Category | Responsibility |
-| ----- | ------------- | -------------- |
-| 1 | `tokens.css` | Canonical CSS custom properties: base palette seeds, surfaces, semantic accents (`kaya`, `sange`, `yasha`, `radiance`, `dagon`), typography roles, radii, z-index scale, and cyber effect variables via `light-dark(...)`. |
-| 2 | `density.css` | `[data-density='loose']` (Steam Big Picture default/mode) vs `[data-density='compact']` (Dense POS mode) spacing, hit-target, radius, typography scale, and Material density tokens. |
-| 3 | `accents.css` | Runtime custom-accent derivation rules (deriving `-container`, `on-*-container`, `-border`, `-glow`, and `--mat-sys-primary` from mutable seed tokens so users can customize colors live). |
-| 4 | `m3.scss` | Angular Material M3 `@include mat.theme(...)`, `@include mat.theme-overrides(...)`, density integration, and Material component token defaults. |
-| 5 | `tw4.css` | Tailwind v4 `@import 'tailwindcss'`, `@custom-variant` rules (`dark`, `loose`, `compact`), `@theme inline` bridge to `--mat-sys-*` & `--pos-sys-*`, and `@utility` type roles. |
-| 6 | `base.css` | Resets, `body` defaults, Steam Big Picture `:focus-visible` halo, `touch-action`, scrollbar styling. |
-| 7 | `animations.css` | All `@keyframes` (`posAnimViewSwitch`, `posAnimCardCascade`, `posAnimPulse`, etc.), animation helper classes, and `@media (prefers-reduced-motion: reduce)` guards. |
-| 8 | `route-transitions.css` | Scoped View Transitions API presets (`cyber-slide`, `matrix-fade`, `holo-zoom`) controlled by `RouteTransitionService`. |
-| 9 | `cyber-effects.css` | Reusable cyberpunk visual primitives (`.cyber-grid-bg`, `.pos-scanlines`, `.pos-corner-bracket`, `.pos-glass-surface`, `.pos-neon-hairline`). |
-| 10 | `overlays.css` | CDK Overlay styles rendered outside component DOM (`.pos-cyber-dialog`, `.pos-dialog-backdrop-blur`, `.pos-snack-bar-panel` mapped to semantic accents). |
+| Order | File Category           | Responsibility                                                                                                                                                                                                             |
+| ----- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | `tokens.css`            | Canonical CSS custom properties: base palette seeds, surfaces, semantic accents (`kaya`, `sange`, `yasha`, `radiance`, `dagon`), typography roles, radii, z-index scale, and cyber effect variables via `light-dark(...)`. |
+| 2     | `density.css`           | `[data-density='loose']` (Steam Big Picture default/mode) vs `[data-density='compact']` (Dense POS mode) spacing, hit-target, radius, typography scale, and Material density tokens.                                       |
+| 3     | `accents.css`           | Runtime custom-accent derivation rules (deriving `-container`, `on-*-container`, `-border`, `-glow`, and `--mat-sys-primary` from mutable seed tokens so users can customize colors live).                                 |
+| 4     | `m3.scss`               | Angular Material M3 `@include mat.theme(...)`, `@include mat.theme-overrides(...)`, density integration, and Material component token defaults.                                                                            |
+| 5     | `tw4.css`               | Tailwind v4 `@import 'tailwindcss'`, `@custom-variant` rules (`dark`, `loose`, `compact`), `@theme inline` bridge to `--mat-sys-*` & `--pos-sys-*`, and `@utility` type roles.                                             |
+| 6     | `base.css`              | Resets, `body` defaults, Steam Big Picture `:focus-visible` halo, `touch-action`, scrollbar styling.                                                                                                                       |
+| 7     | `animations.css`        | All `@keyframes` (`posAnimViewSwitch`, `posAnimCardCascade`, `posAnimPulse`, etc.), animation helper classes, and `@media (prefers-reduced-motion: reduce)` guards.                                                        |
+| 8     | `route-transitions.css` | Scoped View Transitions API presets (`cyber-slide`, `matrix-fade`, `holo-zoom`) controlled by `RouteTransitionService`.                                                                                                    |
+| 9     | `cyber-effects.css`     | Reusable cyberpunk visual primitives (`.cyber-grid-bg`, `.pos-scanlines`, `.pos-corner-bracket`, `.pos-glass-surface`, `.pos-neon-hairline`).                                                                              |
+| 10    | `overlays.css`          | CDK Overlay styles rendered outside component DOM (`.pos-cyber-dialog`, `.pos-dialog-backdrop-blur`, `.pos-snack-bar-panel` mapped to semantic accents).                                                                   |
 
 ### 2.2 Layout Density Contract (`loose` vs `compact`)
 
 `DensityService` (or `ThemeService` extended to manage both appearance and density, persisted in `localStorage`) toggles `data-density="loose" | "compact"` on `<html>`.
 
-| Dimension | `loose` (Steam Big Picture + Cyberpunk) | `compact` (Dense Desktop POS Terminal) |
-| --------- | --------------------------------------- | -------------------------------------- |
-| **Visual Vibe** | Console / 10-foot / touch-first, bold breathing room, glowing active focus & card hover lift | Crisp high-density operator workstation, maximum rows/items visible per viewport |
-| **Control Height (`--pos-control-h`)** | `3.25rem`–`3.5rem` (`52px`–`56px`, Material density `0`) | `2.25rem`–`2.5rem` (`36px`–`40px`, Material density `-2`) |
-| **Card / Panel Padding (`--pos-space-card`)** | `1.25rem` → `1.75rem` | `0.75rem` → `1rem` |
-| **Grid / Section Gap (`--pos-space-gap`)** | `1rem` → `1.5rem` | `0.5rem` → `0.75rem` |
-| **Card Corner Radius (`--pos-radius-card`)** | `1.5rem`–`2rem` | `0.75rem`–`1rem` |
-| **Focus Halo (`--pos-focus-width`)** | `3px` + subtle outer accent glow | `2px` crisp high-contrast outline |
+| Dimension                                     | `loose` (Steam Big Picture + Cyberpunk)                                                      | `compact` (Dense Desktop POS Terminal)                                           |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **Visual Vibe**                               | Console / 10-foot / touch-first, bold breathing room, glowing active focus & card hover lift | Crisp high-density operator workstation, maximum rows/items visible per viewport |
+| **Control Height (`--pos-control-h`)**        | `3.25rem`–`3.5rem` (`52px`–`56px`, Material density `0`)                                     | `2.25rem`–`2.5rem` (`36px`–`40px`, Material density `-2`)                        |
+| **Card / Panel Padding (`--pos-space-card`)** | `1.25rem` → `1.75rem`                                                                        | `0.75rem` → `1rem`                                                               |
+| **Grid / Section Gap (`--pos-space-gap`)**    | `1rem` → `1.5rem`                                                                            | `0.5rem` → `0.75rem`                                                             |
+| **Card Corner Radius (`--pos-radius-card`)**  | `1.5rem`–`2rem`                                                                              | `0.75rem`–`1rem`                                                                 |
+| **Focus Halo (`--pos-focus-width`)**          | `3px` + subtle outer accent glow                                                             | `2px` crisp high-contrast outline                                                |
 
 **Rules**:
 
@@ -152,10 +152,10 @@ Global and shared styles **must** be separated by category into a shareable styl
 
 All layouts, CSS files, and Tailwind classes **must** be authored **mobile-first**:
 
-| Tier | Tailwind Prefix | Min Width | Target Experience |
-| ---- | --------------- | --------- | ----------------- |
-| **Mobile (Base)** | *(unprefixed)* | `0px` (`< 640px`) | Single-column flow, stacked toolbars, full-width sheets/dialogs, thumb-friendly bottom/compact controls |
-| **Tablet** | `sm:` / `md:` | `640px` / `768px` | 2-column grids, split filter bars, compact drawer (`over` mode), 2-up summary widgets |
+| Tier                     | Tailwind Prefix        | Min Width                      | Target Experience                                                                                         |
+| ------------------------ | ---------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| **Mobile (Base)**        | _(unprefixed)_         | `0px` (`< 640px`)              | Single-column flow, stacked toolbars, full-width sheets/dialogs, thumb-friendly bottom/compact controls   |
+| **Tablet**               | `sm:` / `md:`          | `640px` / `768px`              | 2-column grids, split filter bars, compact drawer (`over` mode), 2-up summary widgets                     |
 | **Desktop / Widescreen** | `lg:` / `xl:` / `2xl:` | `1024px` / `1280px` / `1536px` | Persistent side navigation (`side` mode at `lg`), multi-column grids/split-pane editors, full data tables |
 
 **Mandatory Rules**:
@@ -167,13 +167,13 @@ All layouts, CSS files, and Tailwind classes **must** be authored **mobile-first
 
 Every status, badge, alert, snackbar, telemetry pill, and accent CTA must map to one of the five semantic roles:
 
-| Accent | Semantic Role | Default Dark | Default Light | Primary Use Cases |
-| ------ | ------------- | ------------ | ------------- | ----------------- |
-| **kaya** | Info / Telemetry / Cool Cyan-Blue | `#00F0FF` | `#0284C7` | Info dialogs, `PENDING` orders, active telemetry, default cyber glow & focus |
-| **sange** | Warm Orange / Secondary Accent | `#FF7A2F` | `#C2410C` | Featured items, secondary CTAs, prep/in-progress states, warm cyber contrast |
-| **yasha** | Success / Positive / Active | `#22E58B` | `#0F764A` | `PAID` orders, active toggles, online indicators, positive deltas |
-| **radiance** | Warning / Attention / Caution | `#FBBF24` | `#B45309` | Low-stock thresholds, warning confirmations, caution snackbars |
-| **dagon** | Danger / Error / Destructive | `#FF3B6B` | `#BE123C` | `CANCELED` orders, delete confirmations, validation/API error states |
+| Accent       | Semantic Role                     | Default Dark | Default Light | Primary Use Cases                                                            |
+| ------------ | --------------------------------- | ------------ | ------------- | ---------------------------------------------------------------------------- |
+| **kaya**     | Info / Telemetry / Cool Cyan-Blue | `#00F0FF`    | `#0284C7`     | Info dialogs, `PENDING` orders, active telemetry, default cyber glow & focus |
+| **sange**    | Warm Orange / Secondary Accent    | `#FF7A2F`    | `#C2410C`     | Featured items, secondary CTAs, prep/in-progress states, warm cyber contrast |
+| **yasha**    | Success / Positive / Active       | `#22E58B`    | `#0F764A`     | `PAID` orders, active toggles, online indicators, positive deltas            |
+| **radiance** | Warning / Attention / Caution     | `#FBBF24`    | `#B45309`     | Low-stock thresholds, warning confirmations, caution snackbars               |
+| **dagon**    | Danger / Error / Destructive      | `#FF3B6B`    | `#BE123C`     | `CANCELED` orders, delete confirmations, validation/API error states         |
 
 #### Runtime-Customizable Accent Architecture
 
@@ -220,12 +220,12 @@ These rules apply to new and refactored components throughout the active console
 
 Create cohesive, signal-driven standalone directives (in `@lib/console-ui-*` or `@lib/shared-ui`) using `host` bindings instead of duplicating CSS classes or string-interpolated class names in templates:
 
-| Directive | Selector / Inputs | Responsibility |
-| --------- | ----------------- | -------------- |
-| `PosToneDirective` | `[posTone]="'kaya' \| 'sange' \| 'yasha' \| 'radiance' \| 'dagon'"` + optional `posToneVariant="'soft' \| 'solid' \| 'outline'"` | Sets local `--pos-tone*` CSS variables (`--pos-tone`, `--pos-on-tone`, `--pos-tone-container`, `--pos-tone-border`, `--pos-tone-glow`) on the host element so badges, buttons, alerts, and cards style uniformly without `tone-badge-{{tone()}}`. |
-| `PosCyberSurfaceDirective` | `[posCyberSurface]="'panel' \| 'card' \| 'raised'"`, `[posBrackets]="boolean"` | Applies consistent surface background, tech border, optional corner brackets, and density-aware padding/radius. |
-| `PosInteractiveCardDirective` | `[posInteractiveCard]`, `[selected]="boolean"` | Standardizes Steam Big Picture focus/hover/active lift, press scale, and selected accent ring/glow across product, category, and order cards. |
-| `PosCascadeItemDirective` | `[posCascadeItem]="index"` | Applies `pos-anim-card-cascade` with bounded `--pos-cascade-delay` (e.g., `min(index, 12) * 30ms`) and respects `prefers-reduced-motion`. |
+| Directive                     | Selector / Inputs                                                                                                                | Responsibility                                                                                                                                                                                                                                    |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PosToneDirective`            | `[posTone]="'kaya' \| 'sange' \| 'yasha' \| 'radiance' \| 'dagon'"` + optional `posToneVariant="'soft' \| 'solid' \| 'outline'"` | Sets local `--pos-tone*` CSS variables (`--pos-tone`, `--pos-on-tone`, `--pos-tone-container`, `--pos-tone-border`, `--pos-tone-glow`) on the host element so badges, buttons, alerts, and cards style uniformly without `tone-badge-{{tone()}}`. |
+| `PosCyberSurfaceDirective`    | `[posCyberSurface]="'panel' \| 'card' \| 'raised'"`, `[posBrackets]="boolean"`                                                   | Applies consistent surface background, tech border, optional corner brackets, and density-aware padding/radius.                                                                                                                                   |
+| `PosInteractiveCardDirective` | `[posInteractiveCard]`, `[selected]="boolean"`                                                                                   | Standardizes Steam Big Picture focus/hover/active lift, press scale, and selected accent ring/glow across product, category, and order cards.                                                                                                     |
+| `PosCascadeItemDirective`     | `[posCascadeItem]="index"`                                                                                                       | Applies `pos-anim-card-cascade` with bounded `--pos-cascade-delay` (e.g., `min(index, 12) * 30ms`) and respects `prefers-reduced-motion`.                                                                                                         |
 
 ### 3.2 Component Extraction Standards
 

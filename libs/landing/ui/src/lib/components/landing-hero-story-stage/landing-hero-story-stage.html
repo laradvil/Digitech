@@ -31,7 +31,7 @@
       </div>
 
       <div
-        class="relative min-h-[320px] aspect-auto overflow-hidden rounded-[24px] border border-kaya-border bg-landing-surface p-3.5 shadow-[var(--pos-sys-kaya-glow)] md:aspect-[16/10] md:min-h-0 md:p-4"
+        class="border-kaya-border bg-landing-surface relative aspect-auto min-h-[320px] overflow-hidden rounded-[24px] border p-3.5 shadow-[var(--pos-sys-kaya-glow)] md:aspect-[16/10] md:min-h-0 md:p-4"
       >
         <!-- Simulated browser/terminal chrome -->
         <div
@@ -45,23 +45,40 @@
           <span
             class="rounded-full bg-white/6 px-3 py-1 font-mono text-[11px] text-white/55"
           >
-            {{ isId() ? 'posisu.app / terminal / pesanan / baru' : 'posisu.app / terminal / orders / new' }}
+            {{
+              isId()
+                ? 'posisu.app / terminal / pesanan / baru'
+                : 'posisu.app / terminal / orders / new'
+            }}
           </span>
-          <span class="font-mono text-[11px] text-landing-solo"> #001 </span>
+          <span class="text-landing-solo font-mono text-[11px]"> #001 </span>
         </div>
 
         <div class="mb-2 flex items-center justify-between gap-3">
-          <h2 class="text-sm font-semibold text-white">{{ isId() ? 'Menu produk' : 'Product menu' }}</h2>
+          <h2 class="text-sm font-semibold text-white">
+            {{ isId() ? 'Menu produk' : 'Product menu' }}
+          </h2>
           <div class="flex gap-1.5 font-mono text-[9px] md:text-[10px]">
-            <span class="rounded-full bg-white/10 px-2 py-1 text-white">{{ isId() ? 'Semua' : 'All' }}</span>
-            <span class="rounded-full px-2 py-1 text-white/50">{{ isId() ? 'Makanan' : 'Food' }}</span>
-            <span class="rounded-full px-2 py-1 text-white/50">{{ isId() ? 'Minuman' : 'Drinks' }}</span>
+            <span class="rounded-full bg-white/10 px-2 py-1 text-white">{{
+              isId() ? 'Semua' : 'All'
+            }}</span>
+            <span class="rounded-full px-2 py-1 text-white/50">{{
+              isId() ? 'Makanan' : 'Food'
+            }}</span>
+            <span class="rounded-full px-2 py-1 text-white/50">{{
+              isId() ? 'Minuman' : 'Drinks'
+            }}</span>
           </div>
         </div>
 
-        <div class="mb-2 flex items-center justify-between rounded-lg border border-white/10 bg-black/30 px-2.5 py-1.5 text-[10px] text-white/45">
+        <div
+          class="mb-2 flex items-center justify-between rounded-lg border border-white/10 bg-black/30 px-2.5 py-1.5 text-[10px] text-white/45"
+        >
           <span>{{ isId() ? '⌕  Cari produk' : '⌕  Search products' }}</span>
-          <span class="rounded border border-white/10 px-1.5 py-0.5 font-mono text-[9px] text-white/35">/</span>
+          <span
+            class="rounded border border-white/10 px-1.5 py-0.5 font-mono text-[9px] text-white/35"
+            >/</span
+          >
         </div>
 
         <div class="grid grid-cols-3 gap-2 md:gap-2.5">
@@ -74,37 +91,87 @@
               [class.bg-white/[0.03]]="!(idx === 0 && step() >= 1)"
             >
               <div
-                class="flex aspect-[16/10] items-center justify-center rounded-lg bg-gradient-to-br from-landing-solo/20 to-white/[0.03] text-2xl md:text-3xl"
-              >{{ item.image }}</div>
-              <p class="mt-2 truncate text-[11px] font-medium text-white md:text-xs">
+                class="from-landing-solo/20 flex aspect-[16/10] items-center justify-center rounded-lg bg-gradient-to-br to-white/[0.03] text-2xl md:text-3xl"
+              >
+                {{ item.image }}
+              </div>
+              <p
+                class="mt-2 truncate text-[11px] font-medium text-white md:text-xs"
+              >
                 {{ item.name }}
               </p>
-              <div class="mt-1 flex items-center justify-between gap-1 font-mono text-[9px] text-white/45">
+              <div
+                class="mt-1 flex items-center justify-between gap-1 font-mono text-[9px] text-white/45"
+              >
                 <span>{{ item.sku }}</span>
                 <span>{{ item.stock }} {{ isId() ? 'stok' : 'left' }}</span>
               </div>
               <div class="mt-2 flex items-center justify-between gap-1">
-                <span class="font-mono text-[10px] font-medium text-white/75 md:text-[11px]">
+                <span
+                  class="font-mono text-[10px] font-medium text-white/75 md:text-[11px]"
+                >
                   {{ item.price }}
                 </span>
                 <span
-                  class="rounded-full bg-landing-cta/15 px-1.5 py-0.5 text-[9px] font-medium text-landing-cta"
+                  class="bg-landing-cta/15 text-landing-cta rounded-full px-1.5 py-0.5 text-[9px] font-medium"
                 >
-                  {{ idx === 0 && step() >= 1 ? (isId() ? 'Ditambahkan' : 'Added') : (isId() ? '+ Tambah' : '+ Add') }}
+                  {{
+                    idx === 0 && step() >= 1
+                      ? isId()
+                        ? 'Ditambahkan'
+                        : 'Added'
+                      : isId()
+                        ? '+ Tambah'
+                        : '+ Add'
+                  }}
                 </span>
               </div>
             </div>
           }
         </div>
 
-        <div class="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/40 px-3 py-2.5 md:px-4 md:py-3">
+        <div
+          class="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/40 px-3 py-2.5 md:px-4 md:py-3"
+        >
           <div class="min-w-0">
-            <p class="font-mono text-[9px] tracking-wider text-white/45 md:text-[10px]">{{ isId() ? 'PESANAN #001' : 'ORDER #001' }}</p>
-            <p class="mt-1 truncate text-[11px] font-medium text-white md:text-xs">{{ step() >= 1 ? items[0]?.name + ' ×1' : (isId() ? 'Belum ada item' : 'No items yet') }}</p>
+            <p
+              class="font-mono text-[9px] tracking-wider text-white/45 md:text-[10px]"
+            >
+              {{ isId() ? 'PESANAN #001' : 'ORDER #001' }}
+            </p>
+            <p
+              class="mt-1 truncate text-[11px] font-medium text-white md:text-xs"
+            >
+              {{
+                step() >= 1
+                  ? items[0]?.name + ' ×1'
+                  : isId()
+                    ? 'Belum ada item'
+                    : 'No items yet'
+              }}
+            </p>
           </div>
           <div class="flex shrink-0 items-center gap-2 md:gap-3">
-            <span class="font-mono text-[11px] font-semibold text-white md:text-xs">{{ step() >= 1 ? 'Rp 25.000' : 'Rp 0' }}</span>
-            <span class="rounded-full px-2 py-1 font-mono text-[8px] font-semibold md:text-[9px]" [class.bg-landing-friends]="step() >= 3" [class.text-black]="step() >= 3" [class.bg-landing-solo/15]="step() < 3" [class.text-landing-solo]="step() < 3">{{ step() >= 3 ? (isId() ? 'LUNAS' : 'PAID') : (isId() ? 'TERTUNDA' : 'PENDING') }}</span>
+            <span
+              class="font-mono text-[11px] font-semibold text-white md:text-xs"
+              >{{ step() >= 1 ? 'Rp 25.000' : 'Rp 0' }}</span
+            >
+            <span
+              class="rounded-full px-2 py-1 font-mono text-[8px] font-semibold md:text-[9px]"
+              [class.bg-landing-friends]="step() >= 3"
+              [class.text-black]="step() >= 3"
+              [class.bg-landing-solo/15]="step() < 3"
+              [class.text-landing-solo]="step() < 3"
+              >{{
+                step() >= 3
+                  ? isId()
+                    ? 'LUNAS'
+                    : 'PAID'
+                  : isId()
+                    ? 'TERTUNDA'
+                    : 'PENDING'
+              }}</span
+            >
           </div>
         </div>
 
@@ -114,7 +181,15 @@
             class="pos-landing-stage-pop absolute right-6 bottom-24 z-10 max-w-[220px] rounded-2xl border border-white/15 bg-black/90 px-3.5 py-2.5 shadow-xl"
           >
             <p class="text-xs font-medium text-white">
-              {{ step() >= 3 ? (isId() ? 'Pembayaran tercatat' : 'Payment recorded') : (isId() ? 'Produk ditambahkan ke pesanan' : 'Product added to order') }}
+              {{
+                step() >= 3
+                  ? isId()
+                    ? 'Pembayaran tercatat'
+                    : 'Payment recorded'
+                  : isId()
+                    ? 'Produk ditambahkan ke pesanan'
+                    : 'Product added to order'
+              }}
             </p>
           </div>
         }
@@ -133,7 +208,6 @@
             <span>{{ ben().name }}</span>
           </span>
         </div>
-
       </div>
     </div>
 
@@ -164,7 +238,7 @@
       </div>
 
       <div
-        class="relative min-h-[360px] aspect-auto overflow-hidden rounded-[24px] border border-kaya-border bg-landing-surface p-3.5 shadow-[var(--pos-sys-kaya-glow)] md:aspect-[16/10] md:min-h-0 md:p-4"
+        class="border-kaya-border bg-landing-surface relative aspect-auto min-h-[360px] overflow-hidden rounded-[24px] border p-3.5 shadow-[var(--pos-sys-kaya-glow)] md:aspect-[16/10] md:min-h-0 md:p-4"
       >
         <div
           class="mb-4 flex items-center justify-between border-b border-white/10 pb-3"
@@ -177,28 +251,145 @@
           <span
             class="rounded-full bg-white/6 px-3 py-1 font-mono text-[11px] text-white/55"
           >
-            {{ isId() ? 'posisu.app / terminal / laporan' : 'posisu.app / terminal / reports' }}
+            {{
+              isId()
+                ? 'posisu.app / terminal / laporan'
+                : 'posisu.app / terminal / reports'
+            }}
           </span>
-          <span class="rounded-full border border-landing-friends/30 bg-landing-friends/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-landing-friends">{{ isId() ? 'PEMILIK' : 'OWNER' }}</span>
+          <span
+            class="border-landing-friends/30 bg-landing-friends/10 text-landing-friends rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold"
+            >{{ isId() ? 'PEMILIK' : 'OWNER' }}</span
+          >
         </div>
 
         <div class="mb-3 flex items-center justify-between gap-3">
           <div>
-            <h2 class="text-sm font-semibold text-white">{{ isId() ? 'Ringkasan pesanan' : 'Order overview' }}</h2>
-            <p class="mt-0.5 text-[10px] text-white/45">{{ isId() ? 'Semua tanggal · Workspace aktif' : 'All dates · Active workspace' }}</p>
+            <h2 class="text-sm font-semibold text-white">
+              {{ isId() ? 'Ringkasan pesanan' : 'Order overview' }}
+            </h2>
+            <p class="mt-0.5 text-[10px] text-white/45">
+              {{
+                isId()
+                  ? 'Semua tanggal · Workspace aktif'
+                  : 'All dates · Active workspace'
+              }}
+            </p>
           </div>
-          <span class="rounded-full bg-white/[0.06] px-2.5 py-1 font-mono text-[9px] text-white/65">{{ isId() ? 'SEMUA' : 'ALL ORDERS' }}</span>
+          <span
+            class="rounded-full bg-white/[0.06] px-2.5 py-1 font-mono text-[9px] text-white/65"
+            >{{ isId() ? 'SEMUA' : 'ALL ORDERS' }}</span
+          >
         </div>
         <div class="mb-3 grid grid-cols-3 gap-2">
-          <div class="rounded-xl border border-white/10 bg-white/[0.03] px-2.5 py-2"><p class="font-mono text-[8px] tracking-wider text-white/45 md:text-[9px]">{{ isId() ? 'TERTUNDA' : 'PENDING' }}</p><p class="mt-1 text-sm font-semibold text-white">{{ step() >= 3 ? '13' : '14' }}</p></div>
-          <div class="rounded-xl border border-white/10 bg-white/[0.03] px-2.5 py-2"><p class="font-mono text-[8px] tracking-wider text-white/45 md:text-[9px]">{{ isId() ? 'LUNAS' : 'PAID' }}</p><p class="mt-1 text-sm font-semibold text-landing-friends">{{ step() >= 3 ? '10' : '9' }}</p></div>
-          <div class="rounded-xl border border-white/10 bg-white/[0.03] px-2.5 py-2"><p class="font-mono text-[8px] tracking-wider text-white/45 md:text-[9px]">{{ isId() ? 'BATAL' : 'CANCELED' }}</p><p class="mt-1 text-sm font-semibold text-white/75">4</p></div>
+          <div
+            class="rounded-xl border border-white/10 bg-white/[0.03] px-2.5 py-2"
+          >
+            <p
+              class="font-mono text-[8px] tracking-wider text-white/45 md:text-[9px]"
+            >
+              {{ isId() ? 'TERTUNDA' : 'PENDING' }}
+            </p>
+            <p class="mt-1 text-sm font-semibold text-white">
+              {{ step() >= 3 ? '13' : '14' }}
+            </p>
+          </div>
+          <div
+            class="rounded-xl border border-white/10 bg-white/[0.03] px-2.5 py-2"
+          >
+            <p
+              class="font-mono text-[8px] tracking-wider text-white/45 md:text-[9px]"
+            >
+              {{ isId() ? 'LUNAS' : 'PAID' }}
+            </p>
+            <p class="text-landing-friends mt-1 text-sm font-semibold">
+              {{ step() >= 3 ? '10' : '9' }}
+            </p>
+          </div>
+          <div
+            class="rounded-xl border border-white/10 bg-white/[0.03] px-2.5 py-2"
+          >
+            <p
+              class="font-mono text-[8px] tracking-wider text-white/45 md:text-[9px]"
+            >
+              {{ isId() ? 'BATAL' : 'CANCELED' }}
+            </p>
+            <p class="mt-1 text-sm font-semibold text-white/75">4</p>
+          </div>
         </div>
         <div class="overflow-hidden rounded-xl border border-white/10">
-          <div class="grid grid-cols-[1fr_auto] gap-3 border-b border-white/10 bg-white/[0.04] px-3 py-2 font-mono text-[8px] tracking-wider text-white/45 md:text-[9px]"><span>{{ isId() ? 'PESANAN · PELANGGAN' : 'ORDER · CUSTOMER' }}</span><span>{{ isId() ? 'TOTAL · STATUS' : 'TOTAL · STATUS' }}</span></div>
-          <div class="grid grid-cols-[1fr_auto] items-center gap-3 border-b border-white/[0.07] px-3 py-2.5"><div class="min-w-0"><p class="text-[10px] font-semibold text-white md:text-[11px]">#001 · Injoker</p><p class="mt-0.5 truncate text-[9px] text-white/50">Nasi Goreng Spesial ×1</p></div><div class="text-right"><p class="font-mono text-[10px] text-white">Rp 25.000</p><p class="mt-0.5 text-[8px] font-semibold" [class.text-landing-friends]="step() >= 3" [class.text-landing-solo]="step() < 3">{{ step() >= 3 ? (isId() ? 'LUNAS' : 'PAID') : (isId() ? 'TERTUNDA' : 'PENDING') }}</p></div></div>
-          <div class="grid grid-cols-[1fr_auto] items-center gap-3 border-b border-white/[0.07] px-3 py-2.5"><div class="min-w-0"><p class="text-[10px] font-semibold text-white md:text-[11px]">#002 · Maya</p><p class="mt-0.5 truncate text-[9px] text-white/50">Meat Ball Ramen ×2</p></div><div class="text-right"><p class="font-mono text-[10px] text-white">Rp 40.000</p><p class="mt-0.5 text-[8px] font-semibold text-landing-friends">{{ isId() ? 'LUNAS' : 'PAID' }}</p></div></div>
-          <div class="grid grid-cols-[1fr_auto] items-center gap-3 px-3 py-2.5"><div class="min-w-0"><p class="text-[10px] font-semibold text-white md:text-[11px]">#003 · Traxex</p><p class="mt-0.5 truncate text-[9px] text-white/50">Ayam Geprek ×3</p></div><div class="text-right"><p class="font-mono text-[10px] text-white">Rp 66.000</p><p class="mt-0.5 text-[8px] font-semibold text-landing-solo">{{ isId() ? 'TERTUNDA' : 'PENDING' }}</p></div></div>
+          <div
+            class="grid grid-cols-[1fr_auto] gap-3 border-b border-white/10 bg-white/[0.04] px-3 py-2 font-mono text-[8px] tracking-wider text-white/45 md:text-[9px]"
+          >
+            <span>{{
+              isId() ? 'PESANAN · PELANGGAN' : 'ORDER · CUSTOMER'
+            }}</span
+            ><span>{{ isId() ? 'TOTAL · STATUS' : 'TOTAL · STATUS' }}</span>
+          </div>
+          <div
+            class="grid grid-cols-[1fr_auto] items-center gap-3 border-b border-white/[0.07] px-3 py-2.5"
+          >
+            <div class="min-w-0">
+              <p class="text-[10px] font-semibold text-white md:text-[11px]">
+                #001 · Injoker
+              </p>
+              <p class="mt-0.5 truncate text-[9px] text-white/50">
+                Nasi Goreng Spesial ×1
+              </p>
+            </div>
+            <div class="text-right">
+              <p class="font-mono text-[10px] text-white">Rp 25.000</p>
+              <p
+                class="mt-0.5 text-[8px] font-semibold"
+                [class.text-landing-friends]="step() >= 3"
+                [class.text-landing-solo]="step() < 3"
+              >
+                {{
+                  step() >= 3
+                    ? isId()
+                      ? 'LUNAS'
+                      : 'PAID'
+                    : isId()
+                      ? 'TERTUNDA'
+                      : 'PENDING'
+                }}
+              </p>
+            </div>
+          </div>
+          <div
+            class="grid grid-cols-[1fr_auto] items-center gap-3 border-b border-white/[0.07] px-3 py-2.5"
+          >
+            <div class="min-w-0">
+              <p class="text-[10px] font-semibold text-white md:text-[11px]">
+                #002 · Maya
+              </p>
+              <p class="mt-0.5 truncate text-[9px] text-white/50">
+                Meat Ball Ramen ×2
+              </p>
+            </div>
+            <div class="text-right">
+              <p class="font-mono text-[10px] text-white">Rp 40.000</p>
+              <p class="text-landing-friends mt-0.5 text-[8px] font-semibold">
+                {{ isId() ? 'LUNAS' : 'PAID' }}
+              </p>
+            </div>
+          </div>
+          <div class="grid grid-cols-[1fr_auto] items-center gap-3 px-3 py-2.5">
+            <div class="min-w-0">
+              <p class="text-[10px] font-semibold text-white md:text-[11px]">
+                #003 · Traxex
+              </p>
+              <p class="mt-0.5 truncate text-[9px] text-white/50">
+                Ayam Geprek ×3
+              </p>
+            </div>
+            <div class="text-right">
+              <p class="font-mono text-[10px] text-white">Rp 66.000</p>
+              <p class="text-landing-solo mt-0.5 text-[8px] font-semibold">
+                {{ isId() ? 'TERTUNDA' : 'PENDING' }}
+              </p>
+            </div>
+          </div>
         </div>
 
         <!-- Floating emoji reaction on step >= 3 -->
@@ -208,7 +399,9 @@
             class="pos-landing-stage-pop absolute right-5 bottom-5 flex items-center gap-2 rounded-full border border-white/15 bg-black/90 px-3 py-1.5 text-sm shadow-xl"
           >
             <span>⚡</span>
-            <span class="font-mono text-xs text-landing-friends">{{ isId() ? 'LUNAS' : 'PAID' }}</span>
+            <span class="text-landing-friends font-mono text-xs">{{
+              isId() ? 'LUNAS' : 'PAID'
+            }}</span>
           </div>
         }
 
@@ -248,7 +441,7 @@
         (click)="togglePause()"
         class="type-landing-ui cursor-pointer rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs text-white/80 transition-colors hover:bg-white/12"
       >
-        {{ paused() ? (isId() ? 'Putar' : 'Play') : (isId() ? 'Jeda' : 'Pause') }}
+        {{ paused() ? (isId() ? 'Putar' : 'Play') : isId() ? 'Jeda' : 'Pause' }}
       </button>
       <button
         type="button"

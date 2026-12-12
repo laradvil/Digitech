@@ -1,10 +1,7 @@
-import {
-  Component,
-  input,
-  linkedSignal,
-} from '@angular/core';
+import { Component, input, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LandingFaq } from '@lib/landing-domain';
+
 import { LandingRevealDirective } from '../../directives/landing-reveal.directive';
 
 /**

@@ -10,7 +10,10 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { LandingContentStore, LandingHowItWorksStep } from '@lib/landing-domain';
+import {
+  LandingContentStore,
+  LandingHowItWorksStep,
+} from '@lib/landing-domain';
 
 const PIN_SLOTS = [0, 1, 2, 3, 4, 5] as const;
 

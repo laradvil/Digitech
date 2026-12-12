@@ -21,6 +21,13 @@ import {
   ImagePresetsStore,
   ProductCategoriesStore,
 } from '@lib/console-data-access';
+import {
+  type AddProductCategory,
+  type ColorPreset,
+  type ProductCategory,
+  PosIcon,
+  PRODUCT_CATEGORY_COLOR_PRESETS,
+} from '@lib/console-domain';
 import { ColorInput } from '@lib/console-ui-color-input';
 import {
   ConfirmationDialog,
@@ -32,13 +39,6 @@ import {
   SimpleItemCard,
   SimpleItemCardConfig,
 } from '@lib/console-ui-simple-item-card';
-import {
-  type AddProductCategory,
-  type ColorPreset,
-  type ProductCategory,
-  PosIcon,
-  PRODUCT_CATEGORY_COLOR_PRESETS,
-} from '@lib/console-domain';
 import { PosToneDirective } from '@lib/shared-ui-common';
 import { ObjectUtil } from '@lib/shared-utils';
 

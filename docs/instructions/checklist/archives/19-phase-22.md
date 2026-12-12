@@ -10,32 +10,32 @@ can add other shell surfaces without changing its user-facing setting.
 ## Candidate Tasks
 
 - [x] Add a persisted per-user **Glass View** setting to Settings → UI/UX using
-  the existing preference storage and localization patterns, including a
-  default and migration behavior consistent with existing user preferences.
+      the existing preference storage and localization patterns, including a
+      default and migration behavior consistent with existing user preferences.
 - [x] Add a reusable directive in `libs/console/ui` that applies the glass
-  treatment from an enabled input, keeping preference persistence outside the
-  UI primitive so future shell surfaces can reuse it.
+      treatment from an enabled input, keeping preference persistence outside the
+      UI primitive so future shell surfaces can reuse it.
 - [x] When **Glass View** is enabled, apply a restrained backdrop blur and
-  translucent token-based surface to the shell top bar at all scroll positions;
-  keep the top bar clear when disabled.
+      translucent token-based surface to the shell top bar at all scroll positions;
+      keep the top bar clear when disabled.
 - [x] Pair the glass surface with a subtle aurora backdrop using the active
-  primary and accent color tokens; keep it within the **Glass View** setting.
+      primary and accent color tokens; keep it within the **Glass View** setting.
 - [x] Preserve text and icon contrast across light/dark themes and semantic
-  accent choices; provide a solid-surface fallback when backdrop filtering is
-  unavailable.
+      accent choices; provide a solid-surface fallback when backdrop filtering is
+      unavailable.
 - [x] Keep the treatment stable through route transitions and mobile/desktop
-  navigation modes without changing the profile trigger.
+      navigation modes without changing the profile trigger.
 - [x] Respect reduced-motion preferences and avoid unnecessary animation or
-  change detection work.
+      change detection work.
 - [x] Keep the preference extensible for later use on other shell surfaces;
-  defer those additional applications to future phase tasks.
+      defer those additional applications to future phase tasks.
 - [x] Verify the effect on mobile, tablet, and desktop with both density modes
-  and report local build, lint, test, and visual checks. Current-source console
-  development build passed (33/33 Nx tasks); targeted lint, typecheck, and
-  schema tests passed. Fresh-build browser checks covered desktop, tablet, and
-  mobile; light/dark themes; loose/compact density; accessible toggle labeling;
-  enable/disable behavior; and persisted state across reload. No E2E runner is
-  configured in this workspace (`e2eTestRunner: none`).
+      and report local build, lint, test, and visual checks. Current-source console
+      development build passed (33/33 Nx tasks); targeted lint, typecheck, and
+      schema tests passed. Fresh-build browser checks covered desktop, tablet, and
+      mobile; light/dark themes; loose/compact density; accessible toggle labeling;
+      enable/disable behavior; and persisted state across reload. No E2E runner is
+      configured in this workspace (`e2eTestRunner: none`).
 
 ## Exit Criteria
 

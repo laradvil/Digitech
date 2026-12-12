@@ -67,17 +67,17 @@ copy.
 ## Verification and exit criteria
 
 - [x] Confirm both pages render the correct metric set, values, labels, tones,
-  icons, heading, and date-window label for their existing data and access
-  scopes.
+      icons, heading, and date-window label for their existing data and access
+      scopes.
 - [x] Confirm dashboard totals and Reports summary values remain independent
-  of the selected history status filter and pagination.
+      of the selected history status filter and pagination.
 - [x] Confirm responsive layout, loose/compact density, light/dark themes,
-  visible contrast, semantic region/heading structure, and reduced-motion
-  behavior.
+      visible contrast, semantic region/heading structure, and reduced-motion
+      behavior.
 - [x] Run targeted local build, lint, unit/component tests, and console E2E
-  checks; leave verification to the local developer.
+      checks; leave verification to the local developer.
 - [x] Update active product documentation and archive this phase only after
-  the local developer reports passing build, lint, tests, and E2E checks.
+      the local developer reports passing build, lint, tests, and E2E checks.
 
 **Scope:** Dashboard and Reports summary presentation plus the new reusable
 console UI library. Do not change report aggregation, authorization, filters,

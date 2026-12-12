@@ -28,13 +28,13 @@
         >
           {{ data.activationCode }}
         </code>
-        <button
-          type="button"
-          matButton="tonal"
-          (click)="copyCode()"
-        >
+        <button type="button" matButton="tonal" (click)="copyCode()">
           <mat-icon>{{ copied() ? 'check' : 'content_copy' }}</mat-icon>
-          <span>{{ i18n.t(copied() ? 'users.activation.copied' : 'users.activation.copy') }}</span>
+          <span>{{
+            i18n.t(
+              copied() ? 'users.activation.copied' : 'users.activation.copy'
+            )
+          }}</span>
         </button>
       </div>
 
@@ -43,9 +43,17 @@
       </p>
     </div>
 
-    <div class="text-on-surface-variant flex flex-wrap items-center justify-between gap-2 text-xs">
-      <span>{{ i18n.t('users.activation.accountState', { status: data.user.status }) }}</span>
-      <span>{{ i18n.t('users.activation.expires', { date: i18n.formatDate(data.expiresAt, 'medium') }) }}</span>
+    <div
+      class="text-on-surface-variant flex flex-wrap items-center justify-between gap-2 text-xs"
+    >
+      <span>{{
+        i18n.t('users.activation.accountState', { status: data.user.status })
+      }}</span>
+      <span>{{
+        i18n.t('users.activation.expires', {
+          date: i18n.formatDate(data.expiresAt, 'medium'),
+        })
+      }}</span>
     </div>
 
     <div class="flex justify-end pt-2">

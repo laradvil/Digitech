@@ -1,6 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LandingFinalCta } from '@lib/landing-domain';
+
 import { LandingRevealDirective } from '../../directives/landing-reveal.directive';
 
 /**

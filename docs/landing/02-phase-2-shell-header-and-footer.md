@@ -32,13 +32,13 @@ navigation, subpages, and language switching work from day one.
   - Bottom row: uppercase tracked language links/buttons (`tracking-[0.18em]`)
     marking the active language with `aria-current="page"` and full contrast.
 - [x] Create the landing layout shell in `apps/landing/src/app/app.ts` combining
-  `LandingPillNavbar`, `<router-outlet />`, and `LandingFooter`, with skip-to-content
-  keyboard link (`sr-only focus:not-sr-only`).
+      `LandingPillNavbar`, `<router-outlet />`, and `LandingFooter`, with skip-to-content
+      keyboard link (`sr-only focus:not-sr-only`).
 - [x] Register lazy routes in `apps/landing/src/app/app.routes.ts` for `/`
-  (`@lib/landing-feature-home`), `/about` (`@lib/landing-feature-about`), and
-  placeholder lazy routes for `/use-cases`, `/journal`, `/journal/:slug`,
-  `/support`, and `/privacy` (to be fleshed out in Phase 8), with wildcard
-  fallback to `/`.
+      (`@lib/landing-feature-home`), `/about` (`@lib/landing-feature-about`), and
+      placeholder lazy routes for `/use-cases`, `/journal`, `/journal/:slug`,
+      `/support`, and `/privacy` (to be fleshed out in Phase 8), with wildcard
+      fallback to `/`.
 
 ## Exit Criteria
 

@@ -105,10 +105,13 @@ export class ScrollRuler {
         this.window?.addEventListener('scroll', onScroll, { passive: true });
         this.window?.addEventListener('resize', onScroll, { passive: true });
       }
-      const observer = this.window ? new ResizeObserver(() => this.measure(element)) : null;
+      const observer = this.window
+        ? new ResizeObserver(() => this.measure(element))
+        : null;
       if (element && observer) {
         observer.observe(element);
-        if (element.firstElementChild) observer.observe(element.firstElementChild);
+        if (element.firstElementChild)
+          observer.observe(element.firstElementChild);
       }
       this.measure(element);
       onCleanup(() => {
@@ -121,7 +124,8 @@ export class ScrollRuler {
       });
     });
     this.destroyRef.onDestroy(() => {
-      if (this.idleTimer !== undefined) this.window?.clearTimeout(this.idleTimer);
+      if (this.idleTimer !== undefined)
+        this.window?.clearTimeout(this.idleTimer);
     });
   }
 
@@ -129,16 +133,19 @@ export class ScrollRuler {
     if (this.maxScroll() <= 0) return;
     event.preventDefault();
     const element = this.currentElement();
-    const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE
-      ? 16
-      : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
-        ? (element?.clientHeight ?? this.window?.innerHeight ?? 1)
-        : 1;
+    const unit =
+      event.deltaMode === WheelEvent.DOM_DELTA_LINE
+        ? 16
+        : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+          ? (element?.clientHeight ?? this.window?.innerHeight ?? 1)
+          : 1;
     if (this.controller()) this.controller()?.scrollBy(event.deltaY * unit);
     else this.window?.scrollBy({ top: event.deltaY * unit, behavior: 'auto' });
   }
 
-  protected onPointerEnter(): void { this.active.set(true); }
+  protected onPointerEnter(): void {
+    this.active.set(true);
+  }
   protected onPointerLeave(): void {
     if (this.dragging()) return;
     this.active.set(false);
@@ -167,7 +174,8 @@ export class ScrollRuler {
     if (!this.dragging()) return;
     this.dragging.set(false);
     const target = event.currentTarget as HTMLElement;
-    if (target.hasPointerCapture?.(event.pointerId)) target.releasePointerCapture(event.pointerId);
+    if (target.hasPointerCapture?.(event.pointerId))
+      target.releasePointerCapture(event.pointerId);
     if (!this.dragMoved) this.jumpTo(this.pctAt(event), false);
     this.ghost.set(null);
   }
@@ -175,36 +183,62 @@ export class ScrollRuler {
     this.dragging.set(false);
     this.ghost.set(null);
     const target = event.currentTarget as HTMLElement;
-    if (target.hasPointerCapture?.(event.pointerId)) target.releasePointerCapture(event.pointerId);
+    if (target.hasPointerCapture?.(event.pointerId))
+      target.releasePointerCapture(event.pointerId);
   }
-  protected onFocus(): void { this.active.set(true); }
-  protected onBlur(): void { this.active.set(false); this.ghost.set(null); }
+  protected onFocus(): void {
+    this.active.set(true);
+  }
+  protected onBlur(): void {
+    this.active.set(false);
+    this.ghost.set(null);
+  }
 
   protected onKeyDown(event: KeyboardEvent): void {
     const element = this.currentElement();
     const max = this.maxScroll();
     if (max <= 0) return;
     const position = element?.scrollTop ?? this.window?.scrollY ?? 0;
-    const page = (element?.clientHeight ?? this.window?.innerHeight ?? 0) * 0.85;
+    const page =
+      (element?.clientHeight ?? this.window?.innerHeight ?? 0) * 0.85;
     let next: number;
     switch (event.key) {
-      case 'ArrowDown': next = position + 48; break;
-      case 'ArrowUp': next = position - 48; break;
-      case 'PageDown': next = position + page; break;
-      case 'PageUp': next = position - page; break;
-      case 'Home': next = 0; break;
-      case 'End': next = max; break;
-      default: return;
+      case 'ArrowDown':
+        next = position + 48;
+        break;
+      case 'ArrowUp':
+        next = position - 48;
+        break;
+      case 'PageDown':
+        next = position + page;
+        break;
+      case 'PageUp':
+        next = position - page;
+        break;
+      case 'Home':
+        next = 0;
+        break;
+      case 'End':
+        next = max;
+        break;
+      default:
+        return;
     }
     event.preventDefault();
     this.scrollTo(clamp(next, 0, max), false);
   }
 
-  private currentElement(): HTMLElement | null { return this.controller()?.element() ?? null; }
+  private currentElement(): HTMLElement | null {
+    return this.controller()?.element() ?? null;
+  }
   private measure(element: HTMLElement | null): void {
     const max = element
       ? Math.max(0, element.scrollHeight - element.clientHeight)
-      : Math.max(0, (this.document.documentElement?.scrollHeight ?? 0) - (this.window?.innerHeight ?? 0));
+      : Math.max(
+          0,
+          (this.document.documentElement?.scrollHeight ?? 0) -
+            (this.window?.innerHeight ?? 0),
+        );
     const position = element?.scrollTop ?? this.window?.scrollY ?? 0;
     this.maxScroll.set(max);
     this.progress.set(max > 0 ? clamp(position / max) : 0);
@@ -213,16 +247,24 @@ export class ScrollRuler {
   private flagScrolling(): void {
     this.scrolling.set(true);
     if (this.idleTimer !== undefined) this.window?.clearTimeout(this.idleTimer);
-    this.idleTimer = this.window?.setTimeout(() => this.scrolling.set(false), IDLE_DELAY_MS);
+    this.idleTimer = this.window?.setTimeout(
+      () => this.scrolling.set(false),
+      IDLE_DELAY_MS,
+    );
   }
   private pctAt(event: PointerEvent): number {
     const rect = this.scale().nativeElement.getBoundingClientRect();
-    return rect.height > 0 ? clamp((event.clientY - rect.top) / rect.height) : 0;
+    return rect.height > 0
+      ? clamp((event.clientY - rect.top) / rect.height)
+      : 0;
   }
-  private jumpTo(pct: number, immediate: boolean): void { this.scrollTo(pct * this.maxScroll(), immediate); }
+  private jumpTo(pct: number, immediate: boolean): void {
+    this.scrollTo(pct * this.maxScroll(), immediate);
+  }
   private scrollTo(top: number, immediate: boolean): void {
     const controller = this.controller();
     if (controller) controller.scrollTo(top, immediate);
-    else this.window?.scrollTo({ top, behavior: immediate ? 'auto' : 'smooth' });
+    else
+      this.window?.scrollTo({ top, behavior: immediate ? 'auto' : 'smooth' });
   }
 }

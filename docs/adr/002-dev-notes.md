@@ -29,7 +29,7 @@
 3. **Reset or compact context between phases**
    - Start a new chat (or use `/compact`) per phase, pointing to `docs/instructions/README.md` for the current context and reading order.
 4. **Scope prompts narrowly**
-   - Request 1 small vertical slice at a time and mention *"skip build/lint, I'll check locally"* when actively running `nx serve`.
+   - Request 1 small vertical slice at a time and mention _"skip build/lint, I'll check locally"_ when actively running `nx serve`.
 
 ## Quick Local Wins Left for Later (Phase 4)
 
@@ -41,5 +41,5 @@
 
 ## Agent initial prompt
 
-  `Read AGENTS.md and docs/instructions/README.md, check the current status in docs/instructions/checklist/README.md, then
+`Read AGENTS.md and docs/instructions/README.md, check the current status in docs/instructions/checklist/README.md, then
   continue with the next unchecked phase. Follow CONTRACT.md and leave build, lint, and test verification to me.`

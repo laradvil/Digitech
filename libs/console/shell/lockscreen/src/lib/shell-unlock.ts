@@ -29,19 +29,34 @@ import { Lockscreen, LockscreenConfig } from '@lib/console-ui-lockscreen';
 import { CyberGlobe, CyberGlobeConfig } from '@lib/shared-ui-cyber-globe';
 import { CyberGridBg, CyberGridBgConfig } from '@lib/shared-ui-cyber-grid-bg';
 
-import { enterConsole } from './enter-console';
 import { applyCachedAppearance } from './cached-appearance';
+import { enterConsole } from './enter-console';
 
 const LOCKSCREEN_LOCATIONS = [
   { name: 'Kendari', latitude: -3.9985, longitude: 122.5129, color: '#00e5ff' },
-  { name: 'Melbourne', latitude: -37.8136, longitude: 144.9631, color: '#ff6b6b' },
+  {
+    name: 'Melbourne',
+    latitude: -37.8136,
+    longitude: 144.9631,
+    color: '#ff6b6b',
+  },
   { name: 'Tokyo', latitude: 35.6762, longitude: 139.6503, color: '#7c9cff' },
   { name: 'Seoul', latitude: 37.5665, longitude: 126.978, color: '#ff4fd8' },
   { name: 'Detroit', latitude: 42.3314, longitude: -83.0458, color: '#9cff57' },
   { name: 'Moscow', latitude: 55.7558, longitude: 37.6173, color: '#a78bfa' },
   { name: 'Dubai', latitude: 25.2048, longitude: 55.2708, color: '#ffb000' },
-  { name: 'Cape Town', latitude: -33.9249, longitude: 18.4241, color: '#43f29c' },
-  { name: 'Buenos Aires', latitude: -34.6037, longitude: -58.3816, color: '#ff4f81' },
+  {
+    name: 'Cape Town',
+    latitude: -33.9249,
+    longitude: 18.4241,
+    color: '#43f29c',
+  },
+  {
+    name: 'Buenos Aires',
+    latitude: -34.6037,
+    longitude: -58.3816,
+    color: '#ff4f81',
+  },
 ] as const satisfies CyberGlobeConfig['locations'];
 
 @Component({
@@ -265,7 +280,10 @@ export class ConsoleShellUnlock {
         this.unlockFading.set(true);
         await new Promise<void>((resolve) => setTimeout(resolve, 800));
       }
-      await enterConsole(this.router, resumeRoute ?? this.access.landingRoute());
+      await enterConsole(
+        this.router,
+        resumeRoute ?? this.access.landingRoute(),
+      );
       this.returnRoute.take();
     } catch {
       this.unlockError.set(this.i18n.t('shell.lockscreen.unlockFailed'));

@@ -10,8 +10,14 @@ html {
         'primary': mat.$azure-palette,
       ),
       typography: (
-        'plain-family': (Roboto, sans-serif),
-        'brand-family': (Roboto, sans-serif),
+        'plain-family': (
+          Roboto,
+          sans-serif,
+        ),
+        'brand-family': (
+          Roboto,
+          sans-serif,
+        ),
       ),
       density: 0,
     )

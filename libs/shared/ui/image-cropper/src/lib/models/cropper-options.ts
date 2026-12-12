@@ -1,12 +1,6 @@
 import { z } from 'zod';
 
-export const OutputFormatSchema = z.enum([
-  'png',
-  'jpeg',
-  'webp',
-  'bmp',
-  'ico',
-]);
+export const OutputFormatSchema = z.enum(['png', 'jpeg', 'webp', 'bmp', 'ico']);
 export const OutputTypeSchema = z.enum(['blob', 'base64']);
 export const ImageAlignmentSchema = z.enum(['left', 'center']);
 
@@ -44,7 +38,8 @@ export const CropperOptionsSchema = z
   })
   .strict();
 
-export const CropperOptionsPatchSchema = CropperOptionsSchema.partial().strict();
+export const CropperOptionsPatchSchema =
+  CropperOptionsSchema.partial().strict();
 export const ImageNormalizationOptionsSchema = CropperOptionsSchema.pick({
   aspectRatio: true,
   containWithinAspectRatio: true,

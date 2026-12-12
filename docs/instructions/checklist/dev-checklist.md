@@ -16,4 +16,3 @@ P1 reports, and P2 dashboard work unless explicitly reprioritized.
 **Exit criteria:** documentation reflects shipped behavior, dev-only helpers
 are isolated from production paths, and selected workspace/audit/translation/E2E
 polish items are resolved.
-

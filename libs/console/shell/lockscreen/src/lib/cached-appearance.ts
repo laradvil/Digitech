@@ -46,12 +46,9 @@ export function applyCachedAppearance(
     ? preferences[activeUserId]
     : undefined;
   const latestPreferences = Object.values(preferences).sort(
-    (left, right) =>
-      Date.parse(right.updatedAt) - Date.parse(left.updatedAt),
+    (left, right) => Date.parse(right.updatedAt) - Date.parse(left.updatedAt),
   )[0];
-  const cached = activeUserId
-    ? activeUserPreferences
-    : latestPreferences;
+  const cached = activeUserId ? activeUserPreferences : latestPreferences;
 
   if (cached) {
     theme.setMode(cached.uiUx.themeMode);

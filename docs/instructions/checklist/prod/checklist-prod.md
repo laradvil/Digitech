@@ -60,4 +60,3 @@ Firebase is intentionally the final integration milestone after the entire mock 
 - [ ] For each activated feature, add routes, domain contracts, repository support, UI coverage, and remove it from the out-of-scope list
 
 **Exit criteria:** receipt and explicitly approved optional features have complete routes and repository-backed workflows.
-

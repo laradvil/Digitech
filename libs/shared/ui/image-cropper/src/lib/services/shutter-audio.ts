@@ -50,7 +50,10 @@ export class ShutterAudio {
     const gain = context.createGain();
     oscillator.type = 'triangle';
     oscillator.frequency.setValueAtTime(frequency, start);
-    oscillator.frequency.exponentialRampToValueAtTime(frequency * 0.38, start + duration);
+    oscillator.frequency.exponentialRampToValueAtTime(
+      frequency * 0.38,
+      start + duration,
+    );
     gain.gain.setValueAtTime(0.0001, start);
     gain.gain.exponentialRampToValueAtTime(0.12, start + 0.003);
     gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);

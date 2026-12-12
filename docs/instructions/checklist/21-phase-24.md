@@ -15,38 +15,38 @@ the roadmap is explicitly advanced.
 ## Candidate Tasks
 
 - [ ] Define the workspace-scoped session boundary model: which authorized
-  role can configure it, the authoritative time zone, and which session owns
-  an action performed exactly at the boundary.
+      role can configure it, the authoritative time zone, and which session owns
+      an action performed exactly at the boundary.
 - [ ] Add a validated end-time setting per workspace with a default of 00:00
-  and safe behavior for invalid values, time-zone changes, and daylight-saving
-  transitions where applicable.
+      and safe behavior for invalid values, time-zone changes, and daylight-saving
+      transitions where applicable.
 - [ ] Define when setting changes take effect so changing the boundary does
-  not silently move already-recorded payments or cancellations between
-  historical sessions.
+      not silently move already-recorded payments or cancellations between
+      historical sessions.
 - [ ] Keep pending orders active when a session ends; do not automatically pay,
-  cancel, or reassign them. Show carried-over orders clearly in the next
-  session while preserving their original creation date and current assignee.
+      cancel, or reassign them. Show carried-over orders clearly in the next
+      session while preserving their original creation date and current assignee.
 - [ ] Record payment and cancellation timestamps, the acting cashier, and the
-  business session for each action. Ensure actions remain limited to the
-  cashier currently assigned to the order; use the cashier handoff flow from
-  Phase 23 when another cashier needs to take responsibility.
+      business session for each action. Ensure actions remain limited to the
+      cashier currently assigned to the order; use the cashier handoff flow from
+      Phase 23 when another cashier needs to take responsibility.
 - [ ] Update provider-neutral repository contracts and mock implementations
-  to validate the active workspace, actor, assigned cashier, and session
-  attribution at the data boundary.
+      to validate the active workspace, actor, assigned cashier, and session
+      attribution at the data boundary.
 - [ ] Align Orders, Reports, and Dashboard date filters and summaries with
-  clearly named calendar-date or business-session semantics. Keep original
-  order creation, payment, and cancellation dates distinguishable.
+      clearly named calendar-date or business-session semantics. Keep original
+      order creation, payment, and cancellation dates distinguishable.
 - [ ] Add an end-of-session summary that identifies completed, canceled, and
-  still-pending carried-over orders. Pending orders carry forward without
-  blocking the next session or being automatically paid, canceled, or
-  reassigned.
+      still-pending carried-over orders. Pending orders carry forward without
+      blocking the next session or being automatically paid, canceled, or
+      reassigned.
 - [ ] Localize session settings, boundaries, carried-over order labels, and
-  close summaries in English and Indonesian. Keep the workflow responsive,
-  accessible, and compatible with both density modes.
+      close summaries in English and Indonesian. Keep the workflow responsive,
+      accessible, and compatible with both density modes.
 - [ ] Verify default midnight behavior, custom boundaries, exact-boundary
-  actions, time-zone behavior, settings changes, pending carryover, actor
-  attribution, permissions, and report summaries. Record local build, lint,
-  and test results before marking implementation items complete.
+      actions, time-zone behavior, settings changes, pending carryover, actor
+      attribution, permissions, and report summaries. Record local build, lint,
+      and test results before marking implementation items complete.
 
 ## Draft Exit Criteria
 

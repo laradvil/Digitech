@@ -1,9 +1,4 @@
-import {
-  Component,
-  computed,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, signal, viewChild } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import {
   ImageCropper,
@@ -196,7 +191,8 @@ export class ImageCropperPlayground {
   }
 
   protected setWheelZoom(event: Event): void {
-    if (event.target instanceof HTMLInputElement) this.wheelZoomEnabled.set(event.target.checked);
+    if (event.target instanceof HTMLInputElement)
+      this.wheelZoomEnabled.set(event.target.checked);
   }
 
   protected setShutterSound(event: Event): void {

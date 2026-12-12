@@ -11,6 +11,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { LocalizationService } from '@lib/console-core';
+import { ColorPreset } from '@lib/console-domain';
 import {
   ColorPickerDialog,
   ColorPickerDialogData,
@@ -19,7 +20,6 @@ import {
   ConfirmationDialog,
   ConfirmDialogData,
 } from '@lib/console-ui-confirmation-dialog';
-import { ColorPreset } from '@lib/console-domain';
 
 @Component({
   selector: 'pos-console-ui-color-input',

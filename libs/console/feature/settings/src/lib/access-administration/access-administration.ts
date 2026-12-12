@@ -18,11 +18,6 @@ import {
   AuthRepo,
   RoleAccessService,
 } from '@lib/console-data-access';
-import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
-import {
-  ConfirmationDialog,
-  type ConfirmDialogData,
-} from '@lib/console-ui-confirmation-dialog';
 import {
   ACCESS_PERMISSION_SPECS,
   ACCESS_PERMISSIONS,
@@ -33,6 +28,11 @@ import {
   DEFAULT_WORKSPACE_ID,
   type Id,
 } from '@lib/console-domain';
+import {
+  ConfirmationDialog,
+  type ConfirmDialogData,
+} from '@lib/console-ui-confirmation-dialog';
+import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
 import {
   EmptyState,
   LoadingState,

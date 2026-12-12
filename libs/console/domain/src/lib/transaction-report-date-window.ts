@@ -28,11 +28,7 @@ export function transactionReportDateBounds(
   selectedDate: string,
   now = new Date(),
 ): TransactionReportDateBounds {
-  const todayStart = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate(),
-  );
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const todayEnd = new Date(
     now.getFullYear(),
     now.getMonth(),
@@ -65,7 +61,10 @@ export function transactionReportDateBounds(
       };
     }
     case 'today':
-      return { dateFrom: todayStart.toISOString(), dateTo: todayEnd.toISOString() };
+      return {
+        dateFrom: todayStart.toISOString(),
+        dateTo: todayEnd.toISOString(),
+      };
     case 'week': {
       const mondayOffset = (now.getDay() + 6) % 7;
       const monday = new Date(
@@ -82,7 +81,9 @@ export function transactionReportDateBounds(
       };
     case 'year':
       return {
-        dateFrom: localStart(new Date(now.getFullYear(), now.getMonth() - 11, 1)),
+        dateFrom: localStart(
+          new Date(now.getFullYear(), now.getMonth() - 11, 1),
+        ),
         dateTo: todayEnd.toISOString(),
       };
   }

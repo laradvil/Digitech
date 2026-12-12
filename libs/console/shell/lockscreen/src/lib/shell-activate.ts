@@ -12,8 +12,8 @@ import {
   RoleAccessService,
 } from '@lib/console-data-access';
 
-import { enterConsole } from './enter-console';
 import { applyCachedAppearance } from './cached-appearance';
+import { enterConsole } from './enter-console';
 
 @Component({
   selector: 'pos-console-shell-activate',

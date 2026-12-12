@@ -1,7 +1,16 @@
 :host {
-  --pos-ruler-accent: var(--mat-sys-primary, var(--pos-sys-primary, currentColor));
-  --pos-ruler-ink: var(--mat-sys-on-surface, var(--pos-sys-on-surface, currentColor));
-  --pos-ruler-surface: var(--mat-sys-surface, var(--pos-sys-surface, transparent));
+  --pos-ruler-accent: var(
+    --mat-sys-primary,
+    var(--pos-sys-primary, currentColor)
+  );
+  --pos-ruler-ink: var(
+    --mat-sys-on-surface,
+    var(--pos-sys-on-surface, currentColor)
+  );
+  --pos-ruler-surface: var(
+    --mat-sys-surface,
+    var(--pos-sys-surface, transparent)
+  );
 
   --pos-ruler-idle-opacity: 0.62;
   --pos-ruler-frost-blur: 9px;
@@ -18,18 +27,34 @@
   --pos-ruler-tick-major-length: 1rem;
   --pos-ruler-label-font: 500 0.5625rem / 1 var(--pos-font-mono, monospace);
 
-  --pos-ruler-chapter-mark: color-mix(in srgb, var(--pos-ruler-ink) 68%, transparent);
+  --pos-ruler-chapter-mark: color-mix(
+    in srgb,
+    var(--pos-ruler-ink) 68%,
+    transparent
+  );
   --pos-ruler-chapter-active: var(--pos-ruler-accent);
   --pos-ruler-chapter-mark-length: 1.25rem;
   --pos-ruler-chapter-font: 500 0.625rem / 1 var(--pos-font-mono, monospace);
-  --pos-ruler-chapter-bg: color-mix(in srgb, var(--pos-ruler-surface) 88%, transparent);
+  --pos-ruler-chapter-bg: color-mix(
+    in srgb,
+    var(--pos-ruler-surface) 88%,
+    transparent
+  );
   --pos-ruler-chapter-radius: 0.25rem;
   --pos-ruler-chapter-padding: 0.25rem 0.5rem;
   --pos-ruler-chapter-gap: 0.5rem;
 
   --pos-ruler-tick: color-mix(in srgb, var(--pos-ruler-ink) 42%, transparent);
-  --pos-ruler-tick-mid: color-mix(in srgb, var(--pos-ruler-ink) 52%, transparent);
-  --pos-ruler-tick-strong: color-mix(in srgb, var(--pos-ruler-ink) 64%, transparent);
+  --pos-ruler-tick-mid: color-mix(
+    in srgb,
+    var(--pos-ruler-ink) 52%,
+    transparent
+  );
+  --pos-ruler-tick-strong: color-mix(
+    in srgb,
+    var(--pos-ruler-ink) 64%,
+    transparent
+  );
   --pos-ruler-label: color-mix(in srgb, var(--pos-ruler-ink) 46%, transparent);
 
   --pos-ruler-width: 3.375rem;
@@ -128,28 +153,40 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: color-mix(in srgb, var(--pos-ruler-surface) var(--pos-ruler-frost-strength), transparent);
+  background: color-mix(
+    in srgb,
+    var(--pos-ruler-surface) var(--pos-ruler-frost-strength),
+    transparent
+  );
   -webkit-backdrop-filter: blur(var(--pos-ruler-frost-blur));
   backdrop-filter: blur(var(--pos-ruler-frost-blur));
-  -webkit-mask-image: linear-gradient(to left,
-      #000 42%,
-      rgba(0, 0, 0, 0.55) 62%,
-      transparent 100%);
-  mask-image: linear-gradient(to left,
-      #000 42%,
-      rgba(0, 0, 0, 0.55) 62%,
-      transparent 100%);
+  -webkit-mask-image: linear-gradient(
+    to left,
+    #000 42%,
+    rgba(0, 0, 0, 0.55) 62%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to left,
+    #000 42%,
+    rgba(0, 0, 0, 0.55) 62%,
+    transparent 100%
+  );
 }
 
 :host(.pos-ruler--left) .pos-ruler__frost {
-  -webkit-mask-image: linear-gradient(to right,
-      #000 42%,
-      rgba(0, 0, 0, 0.55) 62%,
-      transparent 100%);
-  mask-image: linear-gradient(to right,
-      #000 42%,
-      rgba(0, 0, 0, 0.55) 62%,
-      transparent 100%);
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 42%,
+    rgba(0, 0, 0, 0.55) 62%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 42%,
+    rgba(0, 0, 0, 0.55) 62%,
+    transparent 100%
+  );
 }
 
 .pos-ruler__scale {
@@ -374,7 +411,8 @@
   color: var(--pos-ruler-accent);
   font: var(--pos-ruler-readout-font);
   letter-spacing: 0.08em;
-  text-shadow: 0 0 6px color-mix(in srgb, var(--pos-ruler-accent) 60%, transparent);
+  text-shadow: 0 0 6px
+    color-mix(in srgb, var(--pos-ruler-accent) 60%, transparent);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -401,7 +439,7 @@
   transition: transform 280ms var(--pos-ruler-ease);
 }
 
-.pos-ruler__digit>span {
+.pos-ruler__digit > span {
   display: block;
   height: 1em;
 }
@@ -417,7 +455,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   :host,
   .pos-ruler__ghost,
   .pos-ruler__digit,

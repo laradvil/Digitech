@@ -5,12 +5,12 @@ import {
   Validators,
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import {
   MAT_DIALOG_DATA,
   MatDialogModule,
   MatDialogRef,
 } from '@angular/material/dialog';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -54,9 +54,9 @@ export class AccessRoleEditor {
     MatDialogRef<AccessRoleEditor, AccessRoleEditorResult>,
   );
   protected readonly data = inject<AccessRoleEditorData>(MAT_DIALOG_DATA);
-  protected readonly selectedPermissions = signal<ReadonlySet<AccessPermission>>(
-    new Set(this.data.permissions),
-  );
+  protected readonly selectedPermissions = signal<
+    ReadonlySet<AccessPermission>
+  >(new Set(this.data.permissions));
   protected readonly permissionOptions = ACCESS_PERMISSION_OPTIONS.filter(
     (option) => this.data.availablePermissions.includes(option.permission),
   );

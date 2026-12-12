@@ -78,7 +78,7 @@ nav {
   flex: 1;
 }
 
-.gallery-tag-filter>span {
+.gallery-tag-filter > span {
   transition:
     opacity 180ms ease,
     transform 180ms ease;
@@ -104,7 +104,8 @@ nav {
   height: 1.65rem;
   flex: 0 0 auto;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--mat-sys-on-surface) 35%, transparent);
+  border: 1px solid
+    color-mix(in srgb, var(--mat-sys-on-surface) 35%, transparent);
   border-radius: 50%;
   padding: 0;
   background: transparent;
@@ -136,12 +137,14 @@ nav {
   border: 1px solid color-mix(in srgb, var(--pos-sys-primary) 30%, transparent);
   border-radius: 0.85rem;
   padding: 0.75rem;
-  background: color-mix(in srgb,
-      var(--mat-sys-surface-container-high) 80%,
-      var(--pos-sys-primary) 4%);
+  background: color-mix(
+    in srgb,
+    var(--mat-sys-surface-container-high) 80%,
+    var(--pos-sys-primary) 4%
+  );
 }
 
-.gallery-tag-form>label {
+.gallery-tag-form > label {
   color: var(--mat-sys-on-surface-variant);
   font-family: var(--pos-font-mono);
   font-size: 0.64rem;
@@ -150,7 +153,7 @@ nav {
   text-transform: uppercase;
 }
 
-.gallery-tag-form>.gallery-tag-form__color-input {
+.gallery-tag-form > .gallery-tag-form__color-input {
   width: 3rem;
   height: 2rem;
   border: 0;
@@ -180,7 +183,7 @@ nav {
   border-top: 1px solid var(--mat-sys-outline-variant);
   padding-top: 1rem;
 
-  &>mat-icon {
+  & > mat-icon {
     color: var(--mat-sys-primary);
   }
 
@@ -205,12 +208,14 @@ nav {
     gap: 0.25rem;
   }
 
-  .gallery-sidebar[data-collapsed='true'] .gallery-sidebar__heading>span {
+  .gallery-sidebar[data-collapsed='true'] .gallery-sidebar__heading > span {
     display: none;
   }
 
-  .gallery-sidebar[data-collapsed='true'] nav>.gallery-tag-filter,
-  .gallery-sidebar[data-collapsed='true'] .gallery-tag-filter-row .gallery-tag-filter {
+  .gallery-sidebar[data-collapsed='true'] nav > .gallery-tag-filter,
+  .gallery-sidebar[data-collapsed='true']
+    .gallery-tag-filter-row
+    .gallery-tag-filter {
     width: 2.75rem;
     min-width: 2.75rem;
     margin-inline: auto;
@@ -220,7 +225,7 @@ nav {
     padding-inline: 0;
   }
 
-  .gallery-sidebar[data-collapsed='true'] nav .gallery-tag-filter>span {
+  .gallery-sidebar[data-collapsed='true'] nav .gallery-tag-filter > span {
     position: absolute;
     opacity: 0;
     pointer-events: none;
@@ -243,7 +248,7 @@ nav {
     flex: none;
   }
 
-  .gallery-tag-filter-row .gallery-tag-filter>span {
+  .gallery-tag-filter-row .gallery-tag-filter > span {
     position: static;
     opacity: 1;
     pointer-events: auto;
@@ -256,9 +261,8 @@ nav {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .gallery-tag-filter,
-  .gallery-tag-filter>span {
+  .gallery-tag-filter > span {
     animation: none;
     transition: none;
   }

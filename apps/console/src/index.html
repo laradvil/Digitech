@@ -35,19 +35,17 @@
               ? parsedPreferenceCache
               : {};
           var rememberedUserId = localStorage.getItem('console.mockUser');
-          var candidates = Object.values(preferenceCache).filter(function (
-            preference,
-          ) {
-            return (
-              preference &&
-              preference.uiUx &&
-              typeof preference.updatedAt === 'string' &&
-              Number.isFinite(Date.parse(preference.updatedAt)) &&
-              ['light', 'dark', 'system'].includes(
-                preference.uiUx.themeMode,
-              )
-            );
-          });
+          var candidates = Object.values(preferenceCache).filter(
+            function (preference) {
+              return (
+                preference &&
+                preference.uiUx &&
+                typeof preference.updatedAt === 'string' &&
+                Number.isFinite(Date.parse(preference.updatedAt)) &&
+                ['light', 'dark', 'system'].includes(preference.uiUx.themeMode)
+              );
+            },
+          );
           candidates.sort(function (left, right) {
             return Date.parse(right.updatedAt) - Date.parse(left.updatedAt);
           });
@@ -82,8 +80,7 @@
           var density = ['compact', 'loose'].includes(savedDensity)
             ? savedDensity
             : 'loose';
-          document.documentElement.dataset.density =
-            density;
+          document.documentElement.dataset.density = density;
         } catch (e) {}
       })();
     </script>

@@ -1,4 +1,3 @@
-
 # Shell loader
 
 `ShellLoader` is a standalone Angular loader with two modes:

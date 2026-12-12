@@ -35,7 +35,7 @@
           @for (item of review.items; track $index) {
             <li class="gap-gap flex min-w-0 justify-between py-3 text-sm">
               <div class="min-w-0">
-                <p class="text-on-surface m-0 break-words font-semibold">
+                <p class="text-on-surface m-0 font-semibold break-words">
                   {{ item.title }}
                 </p>
                 @if (item.detail) {
@@ -44,20 +44,26 @@
                   </p>
                 }
                 @if (item.note) {
-                  <p class="text-on-surface-variant mt-1 mb-0 break-words text-xs">
+                  <p
+                    class="text-on-surface-variant mt-1 mb-0 text-xs break-words"
+                  >
                     {{ item.note }}
                   </p>
                 }
               </div>
               @if (item.amount) {
-                <span class="text-on-surface shrink-0 text-right font-mono text-xs font-semibold">
+                <span
+                  class="text-on-surface shrink-0 text-right font-mono text-xs font-semibold"
+                >
                   {{ item.amount }}
                 </span>
               }
             </li>
           }
         </ul>
-        <dl class="gap-gap-sm m-0 flex flex-col border-t border-outline-variant pt-3">
+        <dl
+          class="gap-gap-sm border-outline-variant m-0 flex flex-col border-t pt-3"
+        >
           @for (row of review.summary; track row.label) {
             <div class="flex justify-between gap-3 text-sm">
               <dt

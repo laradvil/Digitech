@@ -1,9 +1,17 @@
 <ng-container *transloco="let t; scope: 'access-admin'">
-  <div class="bg-surface-container flex max-h-[90vh] flex-col overflow-hidden rounded-2xl">
-    <header class="border-outline-variant flex items-start justify-between gap-4 border-b p-5">
+  <div
+    class="bg-surface-container flex max-h-[90vh] flex-col overflow-hidden rounded-2xl"
+  >
+    <header
+      class="border-outline-variant flex items-start justify-between gap-4 border-b p-5"
+    >
       <div>
         <h2 class="type-title m-0">
-          {{ data.role ? t('accessAdmin.editRoleTitle') : t('accessAdmin.createRoleTitle') }}
+          {{
+            data.role
+              ? t('accessAdmin.editRoleTitle')
+              : t('accessAdmin.createRoleTitle')
+          }}
         </h2>
         <p class="text-on-surface-variant mt-1 text-sm">
           {{ t('accessAdmin.editorDescription') }}
@@ -76,7 +84,9 @@
         </section>
       </div>
 
-      <footer class="border-outline-variant flex justify-end gap-2 border-t p-4">
+      <footer
+        class="border-outline-variant flex justify-end gap-2 border-t p-4"
+      >
         <button type="button" matButton (click)="close()">
           {{ t('accessAdmin.cancel') }}
         </button>

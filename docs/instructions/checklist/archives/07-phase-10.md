@@ -138,5 +138,3 @@ Priority order: **P0** settles account, credential, and authorization policy; **
 **Depends on:** run focused tests with each subphase; complete this regression pass after Phases 10D–10J, Pre-Phase 10K, and Phase 11 workspace-isolation remediation.
 
 **Phase 10 exit criteria:** the mock console enforces workspace isolation, user lifecycle, activation, hashed PIN authentication, audit logging, and dynamic grants at trusted repository boundaries without parallel static policies; ADMIN/OWNER can create and manage workspace users through the Users menu; pending users activate only with valid proof and PIN enrollment; users can sign in and unlock only their own session; ADMIN/OWNER can manage workspace roles/grants; ADMIN can manage active-workspace translation overrides; every user can configure only their own permitted widgets and personal preferences; and current order-ownership and image-access rules remain enforced.
-
-

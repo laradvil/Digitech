@@ -17,14 +17,17 @@ import { MatSelectModule } from '@angular/material/select';
 import { provideTranslocoScope } from '@jsverse/transloco';
 import { LocalizationService } from '@lib/console-core';
 import { UserManagementRepo } from '@lib/console-data-access';
-import { DialogShell } from '@lib/console-ui-dialog-shell';
 import type {
   AccessRole,
   Id,
   User,
   UserRoleAssignment,
 } from '@lib/console-domain';
-import { PosCyberSurfaceDirective, PosToneDirective } from '@lib/shared-ui-common';
+import { DialogShell } from '@lib/console-ui-dialog-shell';
+import {
+  PosCyberSurfaceDirective,
+  PosToneDirective,
+} from '@lib/shared-ui-common';
 
 export interface UserRoleDialogData {
   readonly user: User;

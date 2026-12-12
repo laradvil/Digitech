@@ -1,11 +1,15 @@
 import { Injectable } from '@angular/core';
+
+import type { LoadedImage } from '../models/cropper-events';
 import {
   ImageNormalizationOptionsSchema,
   type ImageNormalizationOptions,
 } from '../models/cropper-options';
 import { ImageSourceSchema, type ImageSource } from '../models/image-source';
-import type { LoadedImage } from '../models/cropper-events';
-import { exifOrientationToTransform, parseExifOrientation } from '../utils/exif-parser';
+import {
+  exifOrientationToTransform,
+  parseExifOrientation,
+} from '../utils/exif-parser';
 
 interface OrientationMatrix {
   readonly a: number;
@@ -29,17 +33,31 @@ export class ImageLoader {
   ): Promise<LoadedImage> {
     const parsedSource = ImageSourceSchema.safeParse(source);
     if (!parsedSource.success) {
-      throw new TypeError(formatValidationError('Invalid image source', parsedSource.error.issues));
+      throw new TypeError(
+        formatValidationError(
+          'Invalid image source',
+          parsedSource.error.issues,
+        ),
+      );
     }
     const parsedOptions = ImageNormalizationOptionsSchema.safeParse(options);
     if (!parsedOptions.success) {
-      throw new TypeError(formatValidationError('Invalid cropper options', parsedOptions.error.issues));
+      throw new TypeError(
+        formatValidationError(
+          'Invalid cropper options',
+          parsedOptions.error.issues,
+        ),
+      );
     }
 
     const createdUrls: string[] = [];
     try {
       throwIfAborted(signal);
-      const file = await resolveImageBlob(parsedSource.data, signal, parsedOptions.data.maxSourceBytes);
+      const file = await resolveImageBlob(
+        parsedSource.data,
+        signal,
+        parsedOptions.data.maxSourceBytes,
+      );
       throwIfAborted(signal);
       const orientation = parseExifOrientation(await file.arrayBuffer());
       const exifTransform = exifOrientationToTransform(orientation);
@@ -60,12 +78,18 @@ export class ImageLoader {
         original: {
           objectUrl: originalUrl,
           image: originalImage,
-          size: { width: originalImage.naturalWidth, height: originalImage.naturalHeight },
+          size: {
+            width: originalImage.naturalWidth,
+            height: originalImage.naturalHeight,
+          },
         },
         transformed: {
           objectUrl: transformedUrl,
           image: transformedImage,
-          size: { width: normalizedCanvas.width, height: normalizedCanvas.height },
+          size: {
+            width: normalizedCanvas.width,
+            height: normalizedCanvas.height,
+          },
         },
         exifTransform,
       };
@@ -111,7 +135,8 @@ async function resolveImageBlob(
       return source.file;
     case 'base64': {
       const response = await fetch(source.data, { signal: signal ?? null });
-      if (!response.ok) throw new Error('Could not decode the supplied image data.');
+      if (!response.ok)
+        throw new Error('Could not decode the supplied image data.');
       return readLimitedResponse(response, maxSourceBytes);
     }
     case 'url': {
@@ -134,17 +159,23 @@ async function resolveImageBlob(
           ? eventCurrentTarget
           : null;
       const file = input?.files?.item(0);
-      if (!file) throw new TypeError('The image input event has no selected file.');
+      if (!file)
+        throw new TypeError('The image input event has no selected file.');
       assertWithinSize(file.size, maxSourceBytes);
       return file;
     }
   }
 }
 
-async function readLimitedResponse(response: Response, limit: number): Promise<Blob> {
+async function readLimitedResponse(
+  response: Response,
+  limit: number,
+): Promise<Blob> {
   const declaredLength = Number(response.headers.get('content-length'));
   if (Number.isFinite(declaredLength) && declaredLength > limit) {
-    throw new RangeError(`Image exceeds the ${formatBytes(limit)} source size limit.`);
+    throw new RangeError(
+      `Image exceeds the ${formatBytes(limit)} source size limit.`,
+    );
   }
   if (!response.body) {
     const blob = await response.blob();
@@ -161,7 +192,9 @@ async function readLimitedResponse(response: Response, limit: number): Promise<B
       total += value.byteLength;
       if (total > limit) {
         await reader.cancel();
-        throw new RangeError(`Image exceeds the ${formatBytes(limit)} source size limit.`);
+        throw new RangeError(
+          `Image exceeds the ${formatBytes(limit)} source size limit.`,
+        );
       }
       const ownedChunk = new Uint8Array(value.byteLength);
       ownedChunk.set(value);
@@ -174,7 +207,10 @@ async function readLimitedResponse(response: Response, limit: number): Promise<B
 }
 
 function assertWithinSize(size: number, limit: number): void {
-  if (size > limit) throw new RangeError(`Image exceeds the ${formatBytes(limit)} source size limit.`);
+  if (size > limit)
+    throw new RangeError(
+      `Image exceeds the ${formatBytes(limit)} source size limit.`,
+    );
 }
 
 function formatBytes(value: number): string {
@@ -184,12 +220,17 @@ function formatBytes(value: number): string {
 }
 
 function isFileInput(value: EventTarget | null): value is HTMLInputElement {
-  return typeof HTMLInputElement !== 'undefined' &&
+  return (
+    typeof HTMLInputElement !== 'undefined' &&
     value instanceof HTMLInputElement &&
-    value.type === 'file';
+    value.type === 'file'
+  );
 }
 
-async function decodeImage(url: string, signal?: AbortSignal): Promise<HTMLImageElement> {
+async function decodeImage(
+  url: string,
+  signal?: AbortSignal,
+): Promise<HTMLImageElement> {
   throwIfAborted(signal);
   const image = new Image();
   image.decoding = 'async';
@@ -221,34 +262,54 @@ function normalizeImage(
 
   const aspectRatio = options.aspectRatio;
   const ratio = rotated.width / rotated.height;
-  const width = ratio > aspectRatio
-    ? rotated.width
-    : Math.ceil(rotated.height * aspectRatio);
-  const height = ratio > aspectRatio
-    ? Math.ceil(rotated.width / aspectRatio)
-    : rotated.height;
+  const width =
+    ratio > aspectRatio
+      ? rotated.width
+      : Math.ceil(rotated.height * aspectRatio);
+  const height =
+    ratio > aspectRatio
+      ? Math.ceil(rotated.width / aspectRatio)
+      : rotated.height;
   const canvas = createCanvas(width, height);
   const context = getContext(canvas);
   if (options.backgroundColor) {
     context.fillStyle = options.backgroundColor;
     context.fillRect(0, 0, width, height);
   }
-  context.drawImage(rotated, (width - rotated.width) / 2, (height - rotated.height) / 2);
+  context.drawImage(
+    rotated,
+    (width - rotated.width) / 2,
+    (height - rotated.height) / 2,
+  );
   return canvas;
 }
 
-function orientImage(image: HTMLImageElement, orientation: number): HTMLCanvasElement {
+function orientImage(
+  image: HTMLImageElement,
+  orientation: number,
+): HTMLCanvasElement {
   const width = image.naturalWidth;
   const height = image.naturalHeight;
   const matrix = getOrientationMatrix(orientation, width, height);
   const canvas = createCanvas(matrix.width, matrix.height);
   const context = getContext(canvas);
-  context.setTransform(matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f);
+  context.setTransform(
+    matrix.a,
+    matrix.b,
+    matrix.c,
+    matrix.d,
+    matrix.e,
+    matrix.f,
+  );
   context.drawImage(image, 0, 0);
   return canvas;
 }
 
-function getOrientationMatrix(orientation: number, width: number, height: number): OrientationMatrix {
+function getOrientationMatrix(
+  orientation: number,
+  width: number,
+  height: number,
+): OrientationMatrix {
   switch (orientation) {
     case 2:
       return { a: -1, b: 0, c: 0, d: 1, e: width, f: 0, width, height };
@@ -257,19 +318,58 @@ function getOrientationMatrix(orientation: number, width: number, height: number
     case 4:
       return { a: 1, b: 0, c: 0, d: -1, e: 0, f: height, width, height };
     case 5:
-      return { a: 0, b: 1, c: 1, d: 0, e: 0, f: 0, width: height, height: width };
+      return {
+        a: 0,
+        b: 1,
+        c: 1,
+        d: 0,
+        e: 0,
+        f: 0,
+        width: height,
+        height: width,
+      };
     case 6:
-      return { a: 0, b: 1, c: -1, d: 0, e: height, f: 0, width: height, height: width };
+      return {
+        a: 0,
+        b: 1,
+        c: -1,
+        d: 0,
+        e: height,
+        f: 0,
+        width: height,
+        height: width,
+      };
     case 7:
-      return { a: 0, b: -1, c: -1, d: 0, e: height, f: width, width: height, height: width };
+      return {
+        a: 0,
+        b: -1,
+        c: -1,
+        d: 0,
+        e: height,
+        f: width,
+        width: height,
+        height: width,
+      };
     case 8:
-      return { a: 0, b: -1, c: 1, d: 0, e: 0, f: width, width: height, height: width };
+      return {
+        a: 0,
+        b: -1,
+        c: 1,
+        d: 0,
+        e: 0,
+        f: width,
+        width: height,
+        height: width,
+      };
     default:
       return { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0, width, height };
   }
 }
 
-function rotateCanvas(source: HTMLCanvasElement, rotation: number): HTMLCanvasElement {
+function rotateCanvas(
+  source: HTMLCanvasElement,
+  rotation: number,
+): HTMLCanvasElement {
   const swapsDimensions = rotation === 90 || rotation === 270;
   const width = swapsDimensions ? source.height : source.width;
   const height = swapsDimensions ? source.width : source.height;
@@ -297,7 +397,8 @@ function createCanvas(width: number, height: number): HTMLCanvasElement {
 
 function getContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   const context = canvas.getContext('2d');
-  if (!context) throw new Error('The browser could not create a 2D canvas context.');
+  if (!context)
+    throw new Error('The browser could not create a 2D canvas context.');
   return context;
 }
 
@@ -305,14 +406,18 @@ function canvasToBlob(canvas: HTMLCanvasElement, type: string): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
       if (blob) resolve(blob);
-      else reject(new Error('The browser could not encode the normalized image.'));
+      else
+        reject(new Error('The browser could not encode the normalized image.'));
     }, type);
   });
 }
 
 function throwIfAborted(signal?: AbortSignal): void {
   if (signal?.aborted) {
-    throw signal.reason ?? new DOMException('The image load was canceled.', 'AbortError');
+    throw (
+      signal.reason ??
+      new DOMException('The image load was canceled.', 'AbortError')
+    );
   }
 }
 
@@ -321,7 +426,10 @@ function formatValidationError(
   issues: readonly { readonly path: PropertyKey[]; readonly message: string }[],
 ): string {
   const details = issues
-    .map((issue) => `${issue.path.map(String).join('.') || 'value'}: ${issue.message}`)
+    .map(
+      (issue) =>
+        `${issue.path.map(String).join('.') || 'value'}: ${issue.message}`,
+    )
     .join('; ');
   return `${label}: ${details}`;
 }

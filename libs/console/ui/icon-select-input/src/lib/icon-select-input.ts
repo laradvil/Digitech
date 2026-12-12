@@ -11,6 +11,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { LocalizationService } from '@lib/console-core';
+import { PosIcon } from '@lib/console-domain';
 import {
   ConfirmationDialog,
   ConfirmDialogData,
@@ -19,7 +20,6 @@ import {
   IconPickerDialog,
   type IconPickerDialogData,
 } from '@lib/console-ui-icon-picker-dialog';
-import { PosIcon } from '@lib/console-domain';
 
 @Component({
   selector: 'pos-console-ui-icon-select-input',

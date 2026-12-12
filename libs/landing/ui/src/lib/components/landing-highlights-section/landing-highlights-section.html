@@ -1,6 +1,6 @@
 <div
   #sectionRoot
-  class="w-full py-12 md:py-20 focus-visible:outline-none"
+  class="w-full py-12 focus-visible:outline-none md:py-20"
   tabindex="-1"
   (keydown.arrowleft)="previousSlide()"
   (keydown.arrowright)="nextSlide()"
@@ -78,7 +78,9 @@
           [class.w-2.5]="i !== activeSlideIndex()"
           [class.bg-white/25]="i !== activeSlideIndex()"
           [class.hover:bg-white/45]="i !== activeSlideIndex()"
-          [style.backgroundColor]="i === activeSlideIndex() ? slide.accentHex : null"
+          [style.backgroundColor]="
+            i === activeSlideIndex() ? slide.accentHex : null
+          "
         ></button>
       }
     </div>

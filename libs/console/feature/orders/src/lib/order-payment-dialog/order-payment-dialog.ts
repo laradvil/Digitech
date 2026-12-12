@@ -26,17 +26,20 @@ import {
 } from '@lib/console-core';
 import { AuthRepo, OrderStore } from '@lib/console-data-access';
 import type {
-  ConfirmationDialog,
-  ConfirmDialogData,
-} from '@lib/console-ui-confirmation-dialog';
-import { DialogShell } from '@lib/console-ui-dialog-shell';
-import type {
   Order,
   PaymentCompletion,
   PaymentMethod,
   PaymentRequest,
 } from '@lib/console-domain';
-import { PosCyberSurfaceDirective, PosToneDirective } from '@lib/shared-ui-common';
+import type {
+  ConfirmationDialog,
+  ConfirmDialogData,
+} from '@lib/console-ui-confirmation-dialog';
+import { DialogShell } from '@lib/console-ui-dialog-shell';
+import {
+  PosCyberSurfaceDirective,
+  PosToneDirective,
+} from '@lib/shared-ui-common';
 import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
 import { firstValueFrom } from 'rxjs';
 
@@ -440,5 +443,4 @@ export class OrderPaymentDialog {
     row.append(labelElement, valueElement);
     parent.append(row);
   }
-
 }

@@ -7,11 +7,11 @@ to it. With no chapters on the page it behaves exactly like the original ruler.
 
 ## Files
 
-| File | Role |
-| --- | --- |
-| `scroll-ruler.ts / .html / .css` | The component |
-| `scroll-ruler.config.ts` | Options, defaults, presets, DI token, `provideScrollRulerOptions` |
-| `scroll-ruler-chapter.ts` | `posRulerChapter` directive, `posRulerChapterLabel` slot, registry |
+| File                             | Role                                                               |
+| -------------------------------- | ------------------------------------------------------------------ |
+| `scroll-ruler.ts / .html / .css` | The component                                                      |
+| `scroll-ruler.config.ts`         | Options, defaults, presets, DI token, `provideScrollRulerOptions`  |
+| `scroll-ruler-chapter.ts`        | `posRulerChapter` directive, `posRulerChapterLabel` slot, registry |
 
 ## Defining chapters
 
@@ -22,13 +22,17 @@ Three sources, merged and sorted by position (duplicates of one element are drop
 <section posRulerChapter="Crafting Apps">…</section>
 
 <!-- 2. Selector, label from data-ruler-label / aria-label / first heading / id -->
-<pos-shared-ui-scroll-ruler [config]="{ chapters: { selector: 'main > section' } }" />
+<pos-shared-ui-scroll-ruler
+  [config]="{ chapters: { selector: 'main > section' } }"
+/>
 
 <!-- 3. Explicit: element, CSS selector or px offset -->
-<pos-shared-ui-scroll-ruler [chapters]="[
+<pos-shared-ui-scroll-ruler
+  [chapters]="[
   { label: 'Intro', target: 0 },
   { label: 'Pricing', target: '#pricing' },
-]" />
+]"
+/>
 ```
 
 ## Configuring
@@ -37,7 +41,7 @@ Precedence: defaults < `provideScrollRulerOptions()` < `[config]` on the instanc
 
 ```ts
 // app.config.ts
-providers: [provideScrollRulerOptions({ ...SCROLL_RULER_PRESETS.editorial })]
+providers: [provideScrollRulerOptions({ ...SCROLL_RULER_PRESETS.editorial })];
 ```
 
 ```html

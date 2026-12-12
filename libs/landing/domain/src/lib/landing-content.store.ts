@@ -39,13 +39,18 @@ export class LandingContentStore {
       const locale = this.locale();
       this.doc.documentElement.lang = locale;
       try {
-        this.doc.defaultView?.localStorage.setItem('posisu.landing.locale', locale);
+        this.doc.defaultView?.localStorage.setItem(
+          'posisu.landing.locale',
+          locale,
+        );
       } catch {
         // Storage can be unavailable in private browsing; the live preference still works.
       }
     });
     try {
-      const saved = this.doc.defaultView?.localStorage.getItem('posisu.landing.locale');
+      const saved = this.doc.defaultView?.localStorage.getItem(
+        'posisu.landing.locale',
+      );
       const parsed = LandingLocaleSchema.safeParse(saved);
       if (parsed.success) this.locale.set(parsed.data);
     } catch {

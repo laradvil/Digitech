@@ -1,6 +1,7 @@
 # `@pos/shared-ui-popover` Usages & Examples
 
 Linked to the **Agent × Human Contract** in the `@pos/popover` masterplan:
+
 - **Modern Angular & CDK Only:** Every example uses `input()`, `signal()`, `computed()`, `viewChild()`, `inject()`, `DestroyRef`, and `@angular/cdk/overlay`—no `@Input`, `@ViewChild`, `ngAfterViewInit`, `ngOnDestroy`, or legacy third-party directives.
 - **Playground Integration:** Each example below maps to a standalone route-attachable playground demo so you can wire examples into the playground progressively as phases complete.
 - **No Automated Verification by Agent:** Code examples are authored for you to run and verify locally in your Nx workspace.
@@ -30,7 +31,6 @@ import { PosPopoverDirective } from '@pos/popover';
   `,
 })
 export class PosExampleMinimalComponent {}
-
 ```
 
 ---
@@ -47,24 +47,43 @@ import { PosPopoverDirective } from '@pos/popover';
   selector: 'pos-example-placements',
   imports: [PosPopoverDirective],
   template: `
-    <div class="flex gap-3 flex-wrap">
-      <button type="button" matButton="outlined" posPopover="Bottom Popover!" posPopoverPlacement="bottom">
+    <div class="flex flex-wrap gap-3">
+      <button
+        type="button"
+        matButton="outlined"
+        posPopover="Bottom Popover!"
+        posPopoverPlacement="bottom"
+      >
         Bottom
       </button>
-      <button type="button" matButton="outlined" posPopover="Right Popover!" posPopoverPlacement="right">
+      <button
+        type="button"
+        matButton="outlined"
+        posPopover="Right Popover!"
+        posPopoverPlacement="right"
+      >
         Right
       </button>
-      <button type="button" matButton="outlined" posPopover="Left Popover!" posPopoverPlacement="left">
+      <button
+        type="button"
+        matButton="outlined"
+        posPopover="Left Popover!"
+        posPopoverPlacement="left"
+      >
         Left
       </button>
-      <button type="button" matButton="outlined" posPopover="Top Popover!" posPopoverPlacement="top">
+      <button
+        type="button"
+        matButton="outlined"
+        posPopover="Top Popover!"
+        posPopoverPlacement="top"
+      >
         Top
       </button>
     </div>
   `,
 })
 export class PosExamplePlacementsComponent {}
-
 ```
 
 ---
@@ -81,7 +100,7 @@ import { PosPopoverDirective } from '@pos/popover';
   selector: 'pos-example-triggers',
   imports: [PosPopoverDirective],
   template: `
-    <div class="flex gap-3 flex-wrap">
+    <div class="flex flex-wrap gap-3">
       <button
         type="button"
         matButton="tonal"
@@ -115,7 +134,6 @@ import { PosPopoverDirective } from '@pos/popover';
   `,
 })
 export class PosExampleTriggersComponent {}
-
 ```
 
 ---
@@ -141,9 +159,15 @@ import { PosPopoverDirective } from '@pos/popover';
     />
 
     <div class="mt-3 flex gap-2">
-      <button type="button" matButton="filled" (click)="open()">Open Popover</button>
-      <button type="button" matButton="outlined" (click)="close()">Close Popover</button>
-      <button type="button" matButton="text" (click)="toggle()">Toggle Popover</button>
+      <button type="button" matButton="filled" (click)="open()">
+        Open Popover
+      </button>
+      <button type="button" matButton="outlined" (click)="close()">
+        Close Popover
+      </button>
+      <button type="button" matButton="text" (click)="toggle()">
+        Toggle Popover
+      </button>
     </div>
   `,
 })
@@ -162,7 +186,6 @@ export class PosExampleManualTriggerComponent {
     this.popover().toggle();
   }
 }
-
 ```
 
 ---
@@ -197,7 +220,10 @@ export class PosPopoverTabsDemoComponent {}
 
 @Component({
   selector: 'pos-popover-list-demo',
-  template: `<ul class="text-sm list-disc pl-4"><li>Item A</li><li>Item B</li></ul>`,
+  template: `<ul class="list-disc pl-4 text-sm">
+    <li>Item A</li>
+    <li>Item B</li>
+  </ul>`,
 })
 export class PosPopoverListDemoComponent {}
 
@@ -213,25 +239,45 @@ export class PosPopoverListDemoComponent {}
       <div class="text-sm">TemplateRef: List View</div>
     </ng-template>
 
-    <div class="flex gap-2 flex-wrap mb-3">
-      <button type="button" matButton="outlined" (click)="setContent(tabsComponent)">
+    <div class="mb-3 flex flex-wrap gap-2">
+      <button
+        type="button"
+        matButton="outlined"
+        (click)="setContent(tabsComponent)"
+      >
         Tabs Component
       </button>
-      <button type="button" matButton="outlined" (click)="setContent(listComponent)">
+      <button
+        type="button"
+        matButton="outlined"
+        (click)="setContent(listComponent)"
+      >
         List Component
       </button>
-      <button type="button" matButton="outlined" (click)="setContent(tabsTemplate())">
+      <button
+        type="button"
+        matButton="outlined"
+        (click)="setContent(tabsTemplate())"
+      >
         Tabs TemplateRef
       </button>
-      <button type="button" matButton="outlined" (click)="setContent(listTemplate())">
+      <button
+        type="button"
+        matButton="outlined"
+        (click)="setContent(listTemplate())"
+      >
         List TemplateRef
       </button>
-      <button type="button" matButton="outlined" (click)="setContent('Hello World')">
+      <button
+        type="button"
+        matButton="outlined"
+        (click)="setContent('Hello World')"
+      >
         String Text
       </button>
     </div>
 
-    <div class="flex gap-2 flex-wrap mb-4">
+    <div class="mb-4 flex flex-wrap gap-2">
       <button type="button" matButton="tonal" (click)="toggleAutoCycle()">
         {{ isCycling() ? 'Stop Runtime Change' : 'Start Runtime Change' }}
       </button>
@@ -257,13 +303,17 @@ export class PosPopoverListDemoComponent {}
 export class PosExampleDynamicRuntimeComponent {
   private readonly destroyRef = inject(DestroyRef);
 
-  private readonly tabsTemplate = viewChild.required<TemplateRef<unknown>>('tabsTpl');
-  private readonly listTemplate = viewChild.required<TemplateRef<unknown>>('listTpl');
+  private readonly tabsTemplate =
+    viewChild.required<TemplateRef<unknown>>('tabsTpl');
+  private readonly listTemplate =
+    viewChild.required<TemplateRef<unknown>>('listTpl');
 
   protected readonly tabsComponent: Type<unknown> = PosPopoverTabsDemoComponent;
   protected readonly listComponent: Type<unknown> = PosPopoverListDemoComponent;
 
-  protected readonly activeContent = signal<PosPopoverContent>(this.listComponent);
+  protected readonly activeContent = signal<PosPopoverContent>(
+    this.listComponent,
+  );
   protected readonly placement = signal<PosPopoverPlacement>('bottom');
   protected readonly trigger = signal<PosPopoverTrigger>('click');
   protected readonly isCycling = signal(false);
@@ -324,7 +374,6 @@ export class PosExampleDynamicRuntimeComponent {
     this.isCycling.set(false);
   }
 }
-
 ```
 
 ---
@@ -349,10 +398,16 @@ import { PosPopoverDirective, PosPopoverTheme } from '@pos/popover';
     }
   `,
   template: `
-    <div class="flex gap-2 mb-3">
-      <button type="button" matButton="outlined" (click)="theme.set('auto')">System (Auto)</button>
-      <button type="button" matButton="outlined" (click)="theme.set('light')">Light</button>
-      <button type="button" matButton="outlined" (click)="theme.set('dark')">Dark</button>
+    <div class="mb-3 flex gap-2">
+      <button type="button" matButton="outlined" (click)="theme.set('auto')">
+        System (Auto)
+      </button>
+      <button type="button" matButton="outlined" (click)="theme.set('light')">
+        Light
+      </button>
+      <button type="button" matButton="outlined" (click)="theme.set('dark')">
+        Dark
+      </button>
     </div>
 
     <button
@@ -371,7 +426,6 @@ import { PosPopoverDirective, PosPopoverTheme } from '@pos/popover';
 export class PosExampleResizableThemeComponent {
   protected readonly theme = signal<PosPopoverTheme>('auto');
 }
-
 ```
 
 ---
@@ -387,8 +441,9 @@ export const APP_ROUTES: Routes = [
   {
     path: 'popover-playground',
     loadChildren: () =>
-      import('@pos/popover/playground').then((m) => m.posPopoverPlaygroundRoutes),
+      import('@pos/popover/playground').then(
+        (m) => m.posPopoverPlaygroundRoutes,
+      ),
   },
 ];
-
 ```

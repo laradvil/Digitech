@@ -22,9 +22,30 @@ export interface StageProductCard {
 }
 
 const STAGE_ITEMS: readonly StageProductCard[] = [
-  { id: 'nasi-goreng', sku: 'P-001', name: 'Nasi Goreng Spesial', price: 'Rp 25.000', stock: 40, image: '🍛' },
-  { id: 'meat-ball-ramen', sku: 'P-002', name: 'Meat Ball Ramen', price: 'Rp 20.000', stock: 35, image: '🍜' },
-  { id: 'ayam-geprek', sku: 'P-003', name: 'Ayam Geprek', price: 'Rp 22.000', stock: 30, image: '🌶️' },
+  {
+    id: 'nasi-goreng',
+    sku: 'P-001',
+    name: 'Nasi Goreng Spesial',
+    price: 'Rp 25.000',
+    stock: 40,
+    image: '🍛',
+  },
+  {
+    id: 'meat-ball-ramen',
+    sku: 'P-002',
+    name: 'Meat Ball Ramen',
+    price: 'Rp 20.000',
+    stock: 35,
+    image: '🍜',
+  },
+  {
+    id: 'ayam-geprek',
+    sku: 'P-003',
+    name: 'Ayam Geprek',
+    price: 'Rp 22.000',
+    stock: 30,
+    image: '🌶️',
+  },
 ];
 
 /**
@@ -42,9 +63,8 @@ export class LandingHeroStoryStage {
   private readonly destroyRef = inject(DestroyRef);
   private readonly stageRoot = viewChild<ElementRef<HTMLElement>>('stageRoot');
 
-  readonly personas = input.required<
-    readonly [LandingHeroPersona, LandingHeroPersona]
-  >();
+  readonly personas =
+    input.required<readonly [LandingHeroPersona, LandingHeroPersona]>();
   readonly caption = input.required<string>();
   readonly stageAriaLabel = input.required<string>();
 

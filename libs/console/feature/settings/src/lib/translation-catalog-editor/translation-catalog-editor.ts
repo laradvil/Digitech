@@ -16,9 +16,6 @@ import { MatSelectModule } from '@angular/material/select';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { LocalizationService, NotificationService } from '@lib/console-core';
 import { TranslationCatalogRepo } from '@lib/console-data-access';
-import type { ConfirmDialogData } from '@lib/console-ui-confirmation-dialog';
-import { ConfirmationDialog } from '@lib/console-ui-confirmation-dialog';
-import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
 import {
   TranslationCatalogDataSchema,
   TranslationCatalogHistoryEvent,
@@ -27,8 +24,11 @@ import {
   TRANSLATION_CATALOG_LOCALES,
   TRANSLATION_CATALOG_SCOPES,
 } from '@lib/console-domain';
-import { firstValueFrom } from 'rxjs';
+import type { ConfirmDialogData } from '@lib/console-ui-confirmation-dialog';
+import { ConfirmationDialog } from '@lib/console-ui-confirmation-dialog';
+import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
 import { PosCyberSurfaceDirective } from '@lib/shared-ui-common';
+import { firstValueFrom } from 'rxjs';
 
 interface CatalogOption {
   readonly value: TranslationCatalogScope;
@@ -64,9 +64,9 @@ export class TranslationCatalogEditor {
   protected readonly locale = signal<TranslationCatalogLocale>('en');
   protected readonly activePanel = signal<CatalogPanel>('editor');
   protected readonly draftJson = signal('');
-  protected readonly history = signal<readonly TranslationCatalogHistoryEvent[]>(
-    [],
-  );
+  protected readonly history = signal<
+    readonly TranslationCatalogHistoryEvent[]
+  >([]);
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
   protected readonly hasDraft = signal(false);
@@ -207,26 +207,27 @@ export class TranslationCatalogEditor {
   }
 
   private async confirmReset(): Promise<boolean> {
-    const ref = this.dialog.open<ConfirmationDialog, ConfirmDialogData, boolean>(
+    const ref = this.dialog.open<
       ConfirmationDialog,
-      {
-        viewContainerRef: this.viewContainerRef,
-        data: {
-          title: this.i18n.t(
-            'settings.translationCatalogEditor.resetConfirmTitle',
-          ),
-          subtitle: `${this.scope()} · ${this.locale()}`,
-          message: this.i18n.t(
-            'settings.translationCatalogEditor.resetConfirmMessage',
-          ),
-          confirmText: this.i18n.t(
-            'settings.translationCatalogEditor.resetConfirm',
-          ),
-          cancelText: this.i18n.t('settings.translationCatalogEditor.cancel'),
-          tone: 'warning',
-        },
+      ConfirmDialogData,
+      boolean
+    >(ConfirmationDialog, {
+      viewContainerRef: this.viewContainerRef,
+      data: {
+        title: this.i18n.t(
+          'settings.translationCatalogEditor.resetConfirmTitle',
+        ),
+        subtitle: `${this.scope()} · ${this.locale()}`,
+        message: this.i18n.t(
+          'settings.translationCatalogEditor.resetConfirmMessage',
+        ),
+        confirmText: this.i18n.t(
+          'settings.translationCatalogEditor.resetConfirm',
+        ),
+        cancelText: this.i18n.t('settings.translationCatalogEditor.cancel'),
+        tone: 'warning',
       },
-    );
+    });
     return (await firstValueFrom(ref.afterClosed())) === true;
   }
 }

@@ -8,8 +8,8 @@ import {
 import { MatIcon } from '@angular/material/icon';
 import { provideTranslocoScope } from '@jsverse/transloco';
 import { LocalizationService, NotificationService } from '@lib/console-core';
-import { DialogShell } from '@lib/console-ui-dialog-shell';
 import type { ISODate, User } from '@lib/console-domain';
+import { DialogShell } from '@lib/console-ui-dialog-shell';
 import { PosCyberSurfaceDirective, StatusBadge } from '@lib/shared-ui-common';
 
 export interface ActivationCodeDialogData {

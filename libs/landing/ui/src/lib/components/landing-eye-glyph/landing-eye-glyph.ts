@@ -31,7 +31,7 @@ import {
     @if (booped()) {
       <span
         aria-hidden="true"
-        class="type-landing-ui pointer-events-none absolute -top-9 left-1/2 z-20 -translate-x-1/2 rounded-full bg-landing-solo px-3 py-1.5 text-xs whitespace-nowrap text-black shadow-lg"
+        class="type-landing-ui bg-landing-solo pointer-events-none absolute -top-9 left-1/2 z-20 -translate-x-1/2 rounded-full px-3 py-1.5 text-xs whitespace-nowrap text-black shadow-lg"
       >
         boop!
       </span>
@@ -40,7 +40,7 @@ import {
     <div
       #eyeSocket
       aria-hidden="true"
-      class="pos-landing-eye-socket relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-landing-soft-white"
+      class="pos-landing-eye-socket bg-landing-soft-white relative flex shrink-0 items-center justify-center overflow-hidden rounded-full"
       [class.is-blinking]="blinking()"
       [class.is-booped]="booped()"
       [style.width]="resolvedSize()"
@@ -56,8 +56,7 @@ import {
 export class LandingEyeGlyph {
   private readonly doc = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly eyeSocket =
-    viewChild<ElementRef<HTMLElement>>('eyeSocket');
+  private readonly eyeSocket = viewChild<ElementRef<HTMLElement>>('eyeSocket');
 
   readonly size = input<number | string>(28);
   readonly interactive = input(false, { transform: booleanAttribute });

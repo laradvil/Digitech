@@ -7,7 +7,7 @@ fidelity pass in [Phase 9](./09-phase-9-reference-fidelity-correction.md).
 ## Candidate Tasks
 
 - [ ] Build the desktop-only (`@media (pointer: fine)`) interactive cursor &
-  buddy system in `libs/landing/ui`:
+      buddy system in `libs/landing/ui`:
   - `LandingCursorZoneDirective` (`[posCursorZone]`): replaces/augments the
     pointer over marked sections (`#highlights` slides, `#faq`, `#download`,
     eye boop, CTA pills) with a smooth-lerped floating badge supporting
@@ -23,29 +23,29 @@ fidelity pass in [Phase 9](./09-phase-9-reference-fidelity-correction.md).
 - Flesh out the secondary landing feature libraries and routes so every
   footer, possibility, and journal link resolves to a complete, cohesive page:
   - [x] `libs/landing/feature/use-cases` (`/use-cases`): index of the seven
-    Posisu stories plus a route per slug (`/use-cases/:slug`). Each story has a
-    feature-specific hero, three-step explanation, accurate FAQ, and related
-    story links. Do not rely on fragment scrolling as the detail-page behavior.
+        Posisu stories plus a route per slug (`/use-cases/:slug`). Each story has a
+        feature-specific hero, three-step explanation, accurate FAQ, and related
+        story links. Do not rely on fragment scrolling as the detail-page behavior.
   - [x] `libs/landing/feature/journal` (`/journal` & `/journal/:slug`): article index
-    with media-led cards plus complete, editorially written articles, colored
-    feature image/header, author/date/read-time metadata, and a back link.
+        with media-led cards plus complete, editorially written articles, colored
+        feature image/header, author/date/read-time metadata, and a back link.
   - [x] `libs/landing/feature/support` (`/support`): step-by-step installation/setup
-    guide for the actual Posisu console and task-based troubleshooting.
+        guide for the actual Posisu console and task-based troubleshooting.
   - [x] `libs/landing/feature/privacy` (`/privacy`): a detailed, accurate account
-    of the data the Posisu app stores and processes, scoped to its real mock and
-    provider behavior. Do not reuse SPOT's extension privacy claims.
+        of the data the Posisu app stores and processes, scoped to its real mock and
+        provider behavior. Do not reuse SPOT's extension privacy claims.
   - [x] Update `libs/landing/feature/about` (`/about`) to share the same editorial
-    tokens, layout rhythm, and localized content.
+        tokens, layout rhythm, and localized content.
 - [ ] Complete localization wiring in `apps/landing` and `libs/landing/data-access`
-  (supporting `en` and `id` cleanly via `@jsverse/transloco` or reactive
-  locale signals synced with the header/footer switchers and `document.documentElement.lang`).
-  Translate visible text inside the live scenes, cursor messages, metadata,
-  article bodies, support/privacy content, navigation labels, and accessibility
-  names; no fallback English should remain on the Indonesian surface.
+      (supporting `en` and `id` cleanly via `@jsverse/transloco` or reactive
+      locale signals synced with the header/footer switchers and `document.documentElement.lang`).
+      Translate visible text inside the live scenes, cursor messages, metadata,
+      article bodies, support/privacy content, navigation labels, and accessibility
+      names; no fallback English should remain on the Indonesian surface.
 - [ ] Add `apps/landing/public/` assets (`favicon.ico`, SVG eye icon, OpenGraph
-  preview image, manifest) and verify pre-paint `<head>` metadata.
+      preview image, manifest) and verify pre-paint `<head>` metadata.
 - [ ] Perform final local-developer verification and visual parity review against
-  `https://getspot.live/` after Phase 9 is complete:
+      `https://getspot.live/` after Phase 9 is complete:
   - `pnpm exec nx build @app/landing`
   - Targeted lint & typecheck across `@app/landing` and `libs/landing/*`
   - Visual check at mobile (`390×844`), tablet (`800×1024`), and desktop

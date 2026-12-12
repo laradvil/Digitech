@@ -65,5 +65,3 @@ Build QRIS as an explicit payment workflow, separate from order preparation. Kee
 7. The dialog shows the resulting receipt summary and the Orders view reloads; errors leave the order pending and allow retry.
 
 **Exit criteria:** a cashier can complete a gallery-image QRIS mock payment end to end; a valid scan is distinguishable from settlement; invalid, mismatched, duplicate, unauthorized, or stale requests never leave partial payment records or change order status; payment records use the same contract intended for a later Firebase adapter.
-
-

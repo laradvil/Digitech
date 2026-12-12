@@ -1,7 +1,4 @@
-import {
-  ACCESS_PERMISSIONS,
-  type AccessPermission,
-} from '@lib/console-domain';
+import { ACCESS_PERMISSIONS, type AccessPermission } from '@lib/console-domain';
 
 export interface PermissionOption {
   readonly permission: AccessPermission;

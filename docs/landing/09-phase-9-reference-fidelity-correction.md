@@ -51,7 +51,7 @@ capabilities into Posisu copy.
   - Keep the captures with the developer's review notes; the agent does not run
     local builds or visual browser verification.
 - [x] Rework the hero and live story to match the reference's scale and media
-  weight:
+      weight:
   - Use the desktop composition of a large centered wordmark, short tagline,
     short explanation, prominent Kaya primary action, and two complete
     browser-window scenes beginning within the opening viewport.
@@ -111,8 +111,8 @@ capabilities into Posisu copy.
   - Preserve reduced-motion behavior, pause controls where motion is ongoing,
     and the existing accessible static story state.
 - [ ] Keep English and Indonesian parity through every corrected scene, route,
-  article, CTA, cursor, and accessible label. Validate every content bundle at
-  the Zod boundary.
+      article, CTA, cursor, and accessible label. Validate every content bundle at
+      the Zod boundary.
 
 ## Exit Criteria
 

@@ -1,20 +1,38 @@
-import { Directive, HostBinding, HostListener, inject, input } from '@angular/core';
-import { LandingCursorConfig, LandingCursorConfigSchema } from '@lib/landing-domain';
+import {
+  Directive,
+  HostBinding,
+  HostListener,
+  inject,
+  input,
+} from '@angular/core';
+import {
+  LandingCursorConfig,
+  LandingCursorConfigSchema,
+} from '@lib/landing-domain';
+
 import { LandingCursorService } from '../services/landing-cursor.service';
 
 @Directive({ selector: '[posCursorZone]' })
 export class LandingCursorZoneDirective {
-  readonly posCursorZone = input<LandingCursorConfig, LandingCursorConfig | ''>({
-    variant: 'emoji',
-    label: '👀',
-    color: '#38BDF8',
-    textColor: '#000000',
-  }, { transform: (value) => value === '' ? {
-    variant: 'emoji',
-    label: '👀',
-    color: '#38BDF8',
-    textColor: '#000000',
-  } : value });
+  readonly posCursorZone = input<LandingCursorConfig, LandingCursorConfig | ''>(
+    {
+      variant: 'emoji',
+      label: '👀',
+      color: '#38BDF8',
+      textColor: '#000000',
+    },
+    {
+      transform: (value) =>
+        value === ''
+          ? {
+              variant: 'emoji',
+              label: '👀',
+              color: '#38BDF8',
+              textColor: '#000000',
+            }
+          : value,
+    },
+  );
   private readonly cursor = inject(LandingCursorService);
 
   @HostBinding('style.cursor')
@@ -42,7 +60,11 @@ export class LandingCursorZoneDirective {
   }
 
   private isEnabled(event: PointerEvent): boolean {
-    return event.pointerType === 'mouse' &&
-      window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches;
+    return (
+      event.pointerType === 'mouse' &&
+      window.matchMedia(
+        '(pointer: fine) and (prefers-reduced-motion: no-preference)',
+      ).matches
+    );
   }
 }

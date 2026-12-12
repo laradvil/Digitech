@@ -105,5 +105,3 @@ cancellation are initiated only from the pending/active Orders list.
 - [x] Verify all new route controls are Angular Material controls and no raw native control substitutes remain.
 
 **Exit criteria:** cashiers can navigate from Orders to `/terminal/orders/new`, build and save an order as pending through Material controls, and return to the pending/active list. Payment and order cancellation are initiated only from that list; failures and payment cancellation leave the order pending, and successful payment produces a printable receipt without duplicate orders or payments.
-
-

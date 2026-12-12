@@ -64,8 +64,8 @@ import {
   getGalleryImageName,
   type GalleryTagSelection,
 } from './image-gallery.helpers';
-import { ImageGallerySidebar } from './sidebar/sidebar';
 import { ImageGalleryInspector } from './inspector/inspector';
+import { ImageGallerySidebar } from './sidebar/sidebar';
 import {
   ImageGalleryUploadQueue,
   UploadQueueTask,

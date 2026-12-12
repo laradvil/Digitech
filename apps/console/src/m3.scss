@@ -13,7 +13,12 @@ html {
         'primary': mat.$azure-palette,
       ),
       typography: (
-        'plain-family': ('Google Sans', ui-sans-serif, system-ui, sans-serif),
+        'plain-family': (
+          'Google Sans',
+          ui-sans-serif,
+          system-ui,
+          sans-serif,
+        ),
         'brand-family': (
           'Space Grotesk',
           'Google Sans',
@@ -30,14 +35,16 @@ html {
     (
       primary: var(--pos-sys-primary),
       'on-primary': var(--pos-sys-on-primary),
-      'primary-container': light-dark(
-        color-mix(in srgb, var(--pos-sys-primary) 16%, #ffffff),
-        color-mix(in srgb, var(--pos-sys-primary) 24%, #080a0f)
-      ),
-      'on-primary-container': light-dark(
-        color-mix(in srgb, var(--pos-sys-primary) 88%, #0f172a),
-        color-mix(in srgb, var(--pos-sys-primary) 82%, #f8fafc)
-      ),
+      'primary-container':
+        light-dark(
+          color-mix(in srgb, var(--pos-sys-primary) 16%, #ffffff),
+          color-mix(in srgb, var(--pos-sys-primary) 24%, #080a0f)
+        ),
+      'on-primary-container':
+        light-dark(
+          color-mix(in srgb, var(--pos-sys-primary) 88%, #0f172a),
+          color-mix(in srgb, var(--pos-sys-primary) 82%, #f8fafc)
+        ),
       secondary: light-dark(#475569, #b4c8dc),
       'on-secondary': light-dark(#ffffff, #1e293b),
       'secondary-container': light-dark(#e2e8f0, #232d3f),
@@ -64,10 +71,8 @@ html {
       'surface-tint': var(--pos-sys-primary),
       'inverse-surface': light-dark(#0f172a, #f1f5f9),
       'inverse-on-surface': light-dark(#cbd5e1, #334155),
-      'inverse-primary': light-dark(
-        var(--pos-seed-primary-dark),
-        var(--pos-seed-primary-light)
-      ),
+      'inverse-primary':
+        light-dark(var(--pos-seed-primary-dark), var(--pos-seed-primary-light)),
       outline: var(--pos-sys-outline),
       'outline-variant': var(--pos-sys-outline-variant),
       background: var(--pos-sys-surface),

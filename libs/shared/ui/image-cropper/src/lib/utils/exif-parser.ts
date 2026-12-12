@@ -78,9 +78,10 @@ function readExifOrientation(
     const valueCount = bytes.getUint32(entry + 4, littleEndian);
     if (fieldType !== 3 || valueCount < 1) return null;
 
-    const valueOffset = valueCount === 1
-      ? entry + 8
-      : tiffStart + bytes.getUint32(entry + 8, littleEndian);
+    const valueOffset =
+      valueCount === 1
+        ? entry + 8
+        : tiffStart + bytes.getUint32(entry + 8, littleEndian);
     if (valueOffset + 2 > end) return null;
     const orientation = bytes.getUint16(valueOffset, littleEndian);
     return orientation >= 1 && orientation <= 8 ? orientation : null;

@@ -97,23 +97,23 @@
           (keydown.escape)="closeLocaleMenu()"
           class="absolute top-full right-0 z-50 mt-2 flex min-w-40 flex-col gap-1 rounded-2xl border border-white/10 bg-[#09090B] p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.65)]"
         >
-        @for (item of locales(); track item.code) {
-          <button
-            type="button"
-            [attr.aria-pressed]="item.code === locale()"
-            (click)="selectLocaleAndClose(item.code)"
-            class="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors"
-            [class.bg-white/15]="item.code === locale()"
-            [class.text-white]="item.code === locale()"
-            [class.text-white/75]="item.code !== locale()"
-            [class.hover:bg-white/10]="item.code !== locale()"
-          >
-            <span>{{ item.label }}</span>
-            <span class="font-mono text-xs uppercase text-white/50">
-              {{ item.code }}
-            </span>
-          </button>
-        }
+          @for (item of locales(); track item.code) {
+            <button
+              type="button"
+              [attr.aria-pressed]="item.code === locale()"
+              (click)="selectLocaleAndClose(item.code)"
+              class="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors"
+              [class.bg-white/15]="item.code === locale()"
+              [class.text-white]="item.code === locale()"
+              [class.text-white/75]="item.code !== locale()"
+              [class.hover:bg-white/10]="item.code !== locale()"
+            >
+              <span>{{ item.label }}</span>
+              <span class="font-mono text-xs text-white/50 uppercase">
+                {{ item.code }}
+              </span>
+            </button>
+          }
         </div>
       }
     </div>
@@ -122,7 +122,7 @@
       @case ('route') {
         <a
           [routerLink]="nav().cta.href"
-          class="shrink-0 rounded-full bg-landing-cta px-3 py-2 font-semibold whitespace-nowrap text-black transition-colors hover:bg-landing-cta/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-4"
+          class="bg-landing-cta hover:bg-landing-cta/90 shrink-0 rounded-full px-3 py-2 font-semibold whitespace-nowrap text-black transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-4"
         >
           {{ nav().cta.label }}
         </a>
@@ -132,8 +132,12 @@
           [href]="nav().cta.href"
           [target]="nav().cta.target === 'external' ? '_blank' : null"
           [rel]="nav().cta.target === 'external' ? 'noopener noreferrer' : null"
-          (click)="nav().cta.target === 'anchor' ? onAnchorClick($event, nav().cta.href) : null"
-          class="shrink-0 rounded-full bg-landing-cta px-3 py-2 font-semibold whitespace-nowrap text-black transition-colors hover:bg-landing-cta/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-4"
+          (click)="
+            nav().cta.target === 'anchor'
+              ? onAnchorClick($event, nav().cta.href)
+              : null
+          "
+          class="bg-landing-cta hover:bg-landing-cta/90 shrink-0 rounded-full px-3 py-2 font-semibold whitespace-nowrap text-black transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-4"
         >
           {{ nav().cta.label }}
         </a>

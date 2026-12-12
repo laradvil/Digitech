@@ -5,10 +5,16 @@
   >
     @if (auth.currentUser(); as user) {
       <p class="text-on-surface text-sm">
-        {{ t('shell.auth.unlockAs', { name: user.displayName || user.handle }) }}
+        {{
+          t('shell.auth.unlockAs', { name: user.displayName || user.handle })
+        }}
       </p>
     }
-    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
+    <mat-form-field
+      appearance="outline"
+      subscriptSizing="dynamic"
+      class="w-full"
+    >
       <mat-label>{{ t('shell.auth.pin') }}</mat-label>
       <input
         matInput
@@ -38,7 +44,9 @@
       (click)="signOut()"
     >
       @if (auth.currentUser(); as user) {
-        {{ t('shell.auth.signOutAs', { name: user.displayName || user.handle }) }}
+        {{
+          t('shell.auth.signOutAs', { name: user.displayName || user.handle })
+        }}
       } @else {
         {{ t('shell.auth.signOut') }}
       }
@@ -70,7 +78,10 @@
       }
     </pos-console-ui-lockscreen>
   } @placeholder (minimum 180ms) {
-    <p class="text-on-surface fixed inset-0 grid place-items-center" role="status">
+    <p
+      class="text-on-surface fixed inset-0 grid place-items-center"
+      role="status"
+    >
       {{ t('shell.lockscreen.opening') }}
     </p>
   }

@@ -24,14 +24,8 @@
     --mat-sys-surface-container-high,
     var(--pos-sys-surface-container-high)
   );
-  color: var(
-    --mat-sys-on-surface-variant,
-    var(--pos-sys-on-surface-variant)
-  );
-  border-color: var(
-    --mat-sys-outline-variant,
-    var(--pos-sys-outline-variant)
-  );
+  color: var(--mat-sys-on-surface-variant, var(--pos-sys-on-surface-variant));
+  border-color: var(--mat-sys-outline-variant, var(--pos-sys-outline-variant));
 }
 
 .filter-chip-idle:hover {

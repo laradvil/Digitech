@@ -10,17 +10,17 @@ this guide and will be documented separately.
 
 Use the catalog scope that owns the UI copy:
 
-| Scope | Bundled files | Main content |
-| --- | --- | --- |
-| `common` | `apps/console/public/i18n/catalogs/common/{en,id}.json` | Shared labels, authentication copy, and image tools |
-| `orders` | `apps/console/public/i18n/catalogs/orders/{en,id}.json` | Orders and payment |
-| `products` | `apps/console/public/i18n/catalogs/products/{en,id}.json` | Product catalog |
-| `categories` | `apps/console/public/i18n/catalogs/categories/{en,id}.json` | Product categories |
-| `gallery` | `apps/console/public/i18n/catalogs/gallery/{en,id}.json` | Image gallery |
-| `users` | `apps/console/public/i18n/users/{en,id}.json` | User provisioning and lifecycle |
-| `settings` | `apps/console/public/i18n/settings/{en,id}.json` | Personal settings and the catalog editor |
-| `shell` | `apps/console/public/i18n/shell/{en,id}.json` | Navigation, sign-in, and lock screen |
-| `access-admin` | `apps/console/public/i18n/access-admin/{en,id}.json` | Role and grant administration |
+| Scope          | Bundled files                                               | Main content                                        |
+| -------------- | ----------------------------------------------------------- | --------------------------------------------------- |
+| `common`       | `apps/console/public/i18n/catalogs/common/{en,id}.json`     | Shared labels, authentication copy, and image tools |
+| `orders`       | `apps/console/public/i18n/catalogs/orders/{en,id}.json`     | Orders and payment                                  |
+| `products`     | `apps/console/public/i18n/catalogs/products/{en,id}.json`   | Product catalog                                     |
+| `categories`   | `apps/console/public/i18n/catalogs/categories/{en,id}.json` | Product categories                                  |
+| `gallery`      | `apps/console/public/i18n/catalogs/gallery/{en,id}.json`    | Image gallery                                       |
+| `users`        | `apps/console/public/i18n/users/{en,id}.json`               | User provisioning and lifecycle                     |
+| `settings`     | `apps/console/public/i18n/settings/{en,id}.json`            | Personal settings and the catalog editor            |
+| `shell`        | `apps/console/public/i18n/shell/{en,id}.json`               | Navigation, sign-in, and lock screen                |
+| `access-admin` | `apps/console/public/i18n/access-admin/{en,id}.json`        | Role and grant administration                       |
 
 The first five catalogs keep their existing `console.*` key trees in their
 files. The other four files contain their scope's values at the file root; the

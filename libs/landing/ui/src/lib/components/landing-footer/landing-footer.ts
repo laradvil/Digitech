@@ -1,6 +1,9 @@
 import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LandingFooter as LandingFooterModel, LandingLocale } from '@lib/landing-domain';
+import {
+  LandingFooter as LandingFooterModel,
+  LandingLocale,
+} from '@lib/landing-domain';
 
 /**
  * Two-row editorial footer modeled after `getspot.live`:

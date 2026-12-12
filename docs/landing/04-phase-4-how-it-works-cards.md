@@ -17,7 +17,7 @@ explain the 3-step onboarding flow through crisp looping micro-animations.
   - Top `flex-1 min-h-0` visual viewport hosting a bespoke animated micro-scene
     for each step.
 - [x] Create the 3 step micro-scenes inside `libs/landing/ui` (pure HTML/CSS/SVG
-  driven by signals/IntersectionObserver so they animate only while in viewport):
+      driven by signals/IntersectionObserver so they animate only while in viewport):
   - **Step 1 Scene (Install / Launch):** Simulated browser toolbar + extension
     puzzle/pin action or workspace launch badge snapping into place with a
     cursor click ripple and confirmation glow.
@@ -28,8 +28,8 @@ explain the 3-step onboarding flow through crisp looping micro-animations.
     colored named cursors (`Ben`, `Jane`) pop in, move in tandem, and drop
     floating emoji reactions (`🔥`, `👀`).
 - [x] Compose the `#how-it-works` section in `libs/landing/feature/home` using
-  Tailwind utilities (`max-w-[1240px] mx-auto grid grid-cols-1 lg:grid-cols-3 justify-items-center gap-6 md:gap-8`)
-  with staggered `PosCascadeItemDirective` / scroll reveal entrance.
+      Tailwind utilities (`max-w-[1240px] mx-auto grid grid-cols-1 lg:grid-cols-3 justify-items-center gap-6 md:gap-8`)
+      with staggered `PosCascadeItemDirective` / scroll reveal entrance.
 
 ## Exit Criteria
 

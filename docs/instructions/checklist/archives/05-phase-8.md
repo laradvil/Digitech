@@ -48,5 +48,3 @@ and 12.
 - [x] Publish local `@app/console` build, affected lint/typecheck, and test results
 
 **Exit criteria:** the active console routes, mock mutations, authorization matrix, image workflow, and critical QRIS workflow are covered locally.
-
-

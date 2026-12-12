@@ -1,10 +1,41 @@
 {
-  "console": { "reports": {
-    "title": "Laporan transaksi", "tag": "LAPORAN", "subtitle": "Riwayat pesanan selesai dan dibatalkan pada ruang kerja yang diizinkan.",
-    "dateRange": "RENTANG TANGGAL", "selectedDate": "Tanggal pilihan", "specificDate": "TANGGAL TERTENTU", "chooseDate": "Pilih tanggal…", "today": "Hari ini", "week": "Minggu ini", "month": "Bulan ini", "lastYear": "12 bulan terakhir",
-    "filters": "Filter laporan", "status": "Status", "allStatuses": "Semua", "completedPaid": "Selesai / Dibayar", "canceled": "Dibatalkan",
-    "summary": "Ringkasan laporan", "completedCount": "Pesanan selesai", "canceledCount": "Pesanan dibatalkan", "paidRevenue": "Pendapatan dibayar", "canceledAmount": "Jumlah dibatalkan",
-    "history": "Riwayat transaksi", "records": { "one": "{{count}} catatan", "other": "{{count}} catatan" }, "loading": "Memuat riwayat transaksi…", "errorTitle": "Laporan tidak tersedia", "errorDescription": "Riwayat transaksi tidak dapat dimuat. Coba lagi.", "retry": "Coba lagi", "emptyTitle": "Belum ada riwayat transaksi", "emptyDescription": "Tidak ada pesanan selesai atau dibatalkan pada rentang tanggal ini.",
-    "date": "Tanggal", "order": "Pesanan", "customer": "Pelanggan", "cashier": "Kasir", "payment": "Pembayaran", "amount": "Jumlah"
-  } }
+  "console": {
+    "reports": {
+      "title": "Laporan transaksi",
+      "tag": "LAPORAN",
+      "subtitle": "Riwayat pesanan selesai dan dibatalkan pada ruang kerja yang diizinkan.",
+      "dateRange": "RENTANG TANGGAL",
+      "selectedDate": "Tanggal pilihan",
+      "specificDate": "TANGGAL TERTENTU",
+      "chooseDate": "Pilih tanggal…",
+      "today": "Hari ini",
+      "week": "Minggu ini",
+      "month": "Bulan ini",
+      "lastYear": "12 bulan terakhir",
+      "filters": "Filter laporan",
+      "status": "Status",
+      "allStatuses": "Semua",
+      "completedPaid": "Selesai / Dibayar",
+      "canceled": "Dibatalkan",
+      "summary": "Ringkasan laporan",
+      "completedCount": "Pesanan selesai",
+      "canceledCount": "Pesanan dibatalkan",
+      "paidRevenue": "Pendapatan dibayar",
+      "canceledAmount": "Jumlah dibatalkan",
+      "history": "Riwayat transaksi",
+      "records": { "one": "{{count}} catatan", "other": "{{count}} catatan" },
+      "loading": "Memuat riwayat transaksi…",
+      "errorTitle": "Laporan tidak tersedia",
+      "errorDescription": "Riwayat transaksi tidak dapat dimuat. Coba lagi.",
+      "retry": "Coba lagi",
+      "emptyTitle": "Belum ada riwayat transaksi",
+      "emptyDescription": "Tidak ada pesanan selesai atau dibatalkan pada rentang tanggal ini.",
+      "date": "Tanggal",
+      "order": "Pesanan",
+      "customer": "Pelanggan",
+      "cashier": "Kasir",
+      "payment": "Pembayaran",
+      "amount": "Jumlah"
+    }
+  }
 }

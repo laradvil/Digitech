@@ -190,8 +190,7 @@
   transform: translateY(-2px);
   border-color: var(--pos-tone-border, var(--pos-cyber-border));
   box-shadow:
-    var(--pos-cyber-card-shadow),
-    var(--pos-tone-glow, var(--pos-cyber-glow));
+    var(--pos-cyber-card-shadow), var(--pos-tone-glow, var(--pos-cyber-glow));
 }
 
 .pos-interactive-card:active {

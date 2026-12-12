@@ -1,9 +1,9 @@
 @let mode = displayStyle();
 
-<div class="flex flex-wrap items-center justify-between gap-gap-sm">
+<div class="gap-gap-sm flex flex-wrap items-center justify-between">
   @defer (when mode === 'capsule') {
     @if (mode === 'capsule') {
-      <div class="flex flex-wrap items-center gap-gap-sm">
+      <div class="gap-gap-sm flex flex-wrap items-center">
         @for (chip of options(); track chip.value) {
           <button
             matRipple

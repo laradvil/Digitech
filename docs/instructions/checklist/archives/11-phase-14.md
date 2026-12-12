@@ -53,5 +53,4 @@ overlay. Signed-out and locked sessions stay separate.
 
 **Exit criteria:** Signed-out and locked sessions are different route states of one lock screen. The shell no longer covers itself with a second copy. Unlocking, sign-out, activation, cooldown, widgets, and the New Order draft confirmation behave as they do now.
 
-
 **Verification:** Local developer reported that build, lint, all tests, and E2E checks passed. Phase 14 is complete.

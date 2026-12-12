@@ -18,9 +18,7 @@ export const TRANSLATION_CATALOG_SCOPES = [
   'shell',
   'access-admin',
 ] as const;
-export const TranslationCatalogScopeSchema = z.enum(
-  TRANSLATION_CATALOG_SCOPES,
-);
+export const TranslationCatalogScopeSchema = z.enum(TRANSLATION_CATALOG_SCOPES);
 export type TranslationCatalogScope = z.infer<
   typeof TranslationCatalogScopeSchema
 >;
@@ -42,7 +40,8 @@ const TranslationCatalogKeySchema = z
   .string()
   .min(1)
   .refine(
-    (key) => key !== '__proto__' && key !== 'constructor' && key !== 'prototype',
+    (key) =>
+      key !== '__proto__' && key !== 'constructor' && key !== 'prototype',
     { message: 'Unsafe translation key.' },
   );
 
@@ -55,12 +54,11 @@ export const TranslationCatalogNodeSchema: z.ZodType<TranslationCatalogNode> =
     ]),
   );
 
-export const TranslationCatalogDataSchema = z.record(
-  TranslationCatalogKeySchema,
-  TranslationCatalogNodeSchema,
-).refine((catalog) => Object.keys(catalog).length > 0, {
-  message: 'A translation catalog override must include at least one key.',
-});
+export const TranslationCatalogDataSchema = z
+  .record(TranslationCatalogKeySchema, TranslationCatalogNodeSchema)
+  .refine((catalog) => Object.keys(catalog).length > 0, {
+    message: 'A translation catalog override must include at least one key.',
+  });
 export type TranslationCatalogData = z.infer<
   typeof TranslationCatalogDataSchema
 >;
@@ -99,7 +97,8 @@ export const TranslationCatalogOverrideSchema = z
     if ((catalog.publishedAt === null) !== (catalog.publishedBy === null)) {
       context.addIssue({
         code: 'custom',
-        message: 'Published timestamp and actor must both be present or absent.',
+        message:
+          'Published timestamp and actor must both be present or absent.',
         path: ['publishedAt'],
       });
     }
@@ -230,9 +229,7 @@ export function validateTranslationCatalogPlaceholders(
 
 function samePlaceholders(left: string, right: string): boolean {
   const placeholders = (value: string) =>
-    [...value.matchAll(/{{\s*([\w.-]+)\s*}}/g)]
-      .map((match) => match[1])
-      .sort();
+    [...value.matchAll(/{{\s*([\w.-]+)\s*}}/g)].map((match) => match[1]).sort();
   const leftPlaceholders = placeholders(left);
   const rightPlaceholders = placeholders(right);
   return (
@@ -245,5 +242,7 @@ function samePlaceholders(left: string, right: string): boolean {
 
 function hasMalformedPlaceholders(value: string): boolean {
   const withoutPlaceholders = value.replace(/{{\s*[\w.-]+\s*}}/g, '');
-  return withoutPlaceholders.includes('{{') || withoutPlaceholders.includes('}}');
+  return (
+    withoutPlaceholders.includes('{{') || withoutPlaceholders.includes('}}')
+  );
 }

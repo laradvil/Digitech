@@ -1,8 +1,12 @@
 <pos-console-ui-dialog-shell
   tone="kaya"
   [iconName]="isCreate() ? 'person_add' : 'edit'"
-  [headerTag]="i18n.t(isCreate() ? 'users.dialogs.provision' : 'users.dialogs.profile')"
-  [dialogTitle]="i18n.t(isCreate() ? 'users.dialogs.createTitle' : 'users.dialogs.editTitle')"
+  [headerTag]="
+    i18n.t(isCreate() ? 'users.dialogs.provision' : 'users.dialogs.profile')
+  "
+  [dialogTitle]="
+    i18n.t(isCreate() ? 'users.dialogs.createTitle' : 'users.dialogs.editTitle')
+  "
   [dialogSubtitle]="
     isCreate()
       ? i18n.t('users.dialogs.createSubtitle')
@@ -105,25 +109,22 @@
     </mat-form-field>
 
     <div class="flex items-center justify-end gap-3 pt-2">
-      <button
-        type="button"
-        matButton
-        [disabled]="saving()"
-        (click)="close()"
-      >
+      <button type="button" matButton [disabled]="saving()" (click)="close()">
         {{ i18n.t('users.dialogs.cancel') }}
       </button>
-      <button
-        type="submit"
-        matButton="filled"
-        [disabled]="saving()"
-      >
+      <button type="submit" matButton="filled" [disabled]="saving()">
         @if (saving()) {
           <mat-progress-spinner diameter="18" mode="indeterminate" />
         } @else {
           <mat-icon>{{ isCreate() ? 'person_add' : 'save' }}</mat-icon>
         }
-        <span>{{ i18n.t(isCreate() ? 'users.dialogs.createAndIssue' : 'users.dialogs.saveChanges') }}</span>
+        <span>{{
+          i18n.t(
+            isCreate()
+              ? 'users.dialogs.createAndIssue'
+              : 'users.dialogs.saveChanges'
+          )
+        }}</span>
       </button>
     </div>
   </form>

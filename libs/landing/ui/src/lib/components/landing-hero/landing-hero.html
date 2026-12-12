@@ -118,8 +118,14 @@
           <a
             [href]="hero().cta.href"
             [target]="hero().cta.target === 'external' ? '_blank' : null"
-            [rel]="hero().cta.target === 'external' ? 'noopener noreferrer' : null"
-            (click)="hero().cta.target === 'anchor' ? onAnchorClick($event, hero().cta.href) : null"
+            [rel]="
+              hero().cta.target === 'external' ? 'noopener noreferrer' : null
+            "
+            (click)="
+              hero().cta.target === 'anchor'
+                ? onAnchorClick($event, hero().cta.href)
+                : null
+            "
             class="group bg-landing-cta hover:bg-landing-cta/90 inline-flex flex-col items-center rounded-full px-8 py-3.5 text-center text-black transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:scale-[0.98] md:px-11 md:py-4"
           >
             <span class="type-landing-ui text-[15px] md:text-[17px]">

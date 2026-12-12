@@ -35,8 +35,12 @@
       "executor": "@angular/build:dev-server",
       "defaultConfiguration": "development",
       "configurations": {
-        "production": { "buildTarget": "@app/image-cropper-demo:build:production" },
-        "development": { "buildTarget": "@app/image-cropper-demo:build:development" }
+        "production": {
+          "buildTarget": "@app/image-cropper-demo:build:production"
+        },
+        "development": {
+          "buildTarget": "@app/image-cropper-demo:build:development"
+        }
       }
     }
   }

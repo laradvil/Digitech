@@ -1,15 +1,18 @@
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDatepickerInputEvent, MatDatepickerModule } from '@angular/material/datepicker';
+import {
+  MatDatepickerInputEvent,
+  MatDatepickerModule,
+} from '@angular/material/datepicker';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTableModule } from '@angular/material/table';
 import { LocalizationService } from '@lib/console-core';
 import {
-  MetricSummary,
-  type MetricSummaryItem,
-} from '@lib/console-ui-metric-summary';
-import { AuthRepo, RoleAccessService, TransactionReportRepo } from '@lib/console-data-access';
+  AuthRepo,
+  RoleAccessService,
+  TransactionReportRepo,
+} from '@lib/console-data-access';
 import {
   localCalendarDate,
   transactionReportDateBounds,
@@ -19,6 +22,10 @@ import type {
   TransactionReportQueryInput,
   TransactionReportTotals,
 } from '@lib/console-domain';
+import {
+  MetricSummary,
+  type MetricSummaryItem,
+} from '@lib/console-ui-metric-summary';
 import {
   EmptyState,
   LoadingState,
@@ -38,35 +45,41 @@ const RANGE_LABELS: Record<TransactionReportDateWindow, string> = {
 @Component({
   selector: 'pos-console-feature-dashboard-page',
   templateUrl: './dashboard.page.html',
-  styles: [`
-    :host {
-      display: block;
-      --mat-table-background-color: transparent;
-      --mat-table-header-headline-font: var(--pos-font-mono);
-      --mat-table-header-headline-size: 0.6875rem;
-      --mat-table-header-headline-color: var(--pos-sys-on-surface-variant);
-      --mat-table-row-item-outline-color: var(--pos-sys-outline-variant);
-    }
+  styles: [
+    `
+      :host {
+        display: block;
+        --mat-table-background-color: transparent;
+        --mat-table-header-headline-font: var(--pos-font-mono);
+        --mat-table-header-headline-size: 0.6875rem;
+        --mat-table-header-headline-color: var(--pos-sys-on-surface-variant);
+        --mat-table-row-item-outline-color: var(--pos-sys-outline-variant);
+      }
 
-    mat-table {
-      width: 100%;
-      background: transparent;
-    }
+      mat-table {
+        width: 100%;
+        background: transparent;
+      }
 
-    mat-table .mat-mdc-header-row {
-      min-height: 2.75rem;
-      background-color: var(--pos-sys-surface-container-high);
-    }
+      mat-table .mat-mdc-header-row {
+        min-height: 2.75rem;
+        background-color: var(--pos-sys-surface-container-high);
+      }
 
-    mat-table .mat-mdc-header-cell {
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
+      mat-table .mat-mdc-header-cell {
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
 
-    mat-table .mat-mdc-row:hover {
-      background-color: color-mix(in srgb, var(--pos-sys-primary) 6%, transparent);
-    }
-  `],
+      mat-table .mat-mdc-row:hover {
+        background-color: color-mix(
+          in srgb,
+          var(--pos-sys-primary) 6%,
+          transparent
+        );
+      }
+    `,
+  ],
   imports: [
     EmptyState,
     LoadingState,
@@ -93,9 +106,10 @@ export class DashboardPage {
     () => new Date(`${this.selectedDate()}T00:00:00`),
   );
   readonly canReadReports = computed(() => this.access.can('reports:read'));
-  readonly canViewWorkspace = computed(() =>
-    this.auth.currentUser()?.role !== 'CASHIER' &&
-    this.access.can('orders:filter-any-date'),
+  readonly canViewWorkspace = computed(
+    () =>
+      this.auth.currentUser()?.role !== 'CASHIER' &&
+      this.access.can('orders:filter-any-date'),
   );
   readonly canChooseDateWindow = this.canViewWorkspace;
   readonly effectiveDateWindow = computed(() =>
@@ -147,7 +161,9 @@ export class DashboardPage {
     return [
       {
         label: this.i18n.t('dashboard.completedCount'),
-        value: this.i18n.formatNumber(totals.completedCount) ?? String(totals.completedCount),
+        value:
+          this.i18n.formatNumber(totals.completedCount) ??
+          String(totals.completedCount),
         icon: 'task_alt',
         tone: 'yasha',
       },
@@ -165,7 +181,9 @@ export class DashboardPage {
       },
       {
         label: this.i18n.t('dashboard.canceledCount'),
-        value: this.i18n.formatNumber(totals.canceledCount) ?? String(totals.canceledCount),
+        value:
+          this.i18n.formatNumber(totals.canceledCount) ??
+          String(totals.canceledCount),
         icon: 'block',
         tone: 'sange',
       },

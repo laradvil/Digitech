@@ -24,9 +24,9 @@ stage.
     auto-advances through each slide's features until the user clicks or hovers
     a pill.
 - [x] Build the 3 interactive highlight slides inside `LandingHighlightsSection`
-  (`libs/landing/ui` + `libs/landing/feature/home`) using the responsive
-  `lg:grid-cols-[2fr_3fr] xl:grid-cols-[1fr_2fr]` split layout and slide
-  dot/tab indicator:
+      (`libs/landing/ui` + `libs/landing/feature/home`) using the responsive
+      `lg:grid-cols-[2fr_3fr] xl:grid-cols-[1fr_2fr]` split layout and slide
+      dot/tab indicator:
   - **Slide 0 — Use it solo (`#FFD84D`):**
     - Pills (`7`): `Highlight`, `Comment`, `Screenshot`, `Voice note`,
       `Emoji note`, `Draw`, `Save`.
@@ -51,7 +51,7 @@ stage.
       "spots" — optionally integrating `CyberGlobe` from `@lib/shared-ui` as a
       subtle ambient backdrop or interactive room-discovery visualization.
 - [x] Add slide navigation dots (`data-dots`) and swipe/keyboard arrow navigation
-  between slides on mobile and desktop, ensuring no nested scroll traps.
+      between slides on mobile and desktop, ensuring no nested scroll traps.
 
 ## Exit Criteria
 

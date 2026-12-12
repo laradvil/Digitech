@@ -1,9 +1,9 @@
 import { inject } from '@angular/core';
 import { User } from '@lib/console-domain';
 
-import { MockAuthRepo } from './mock-auth.repo';
-import { MOCK_DATABASE } from '../mock-database';
 import { MOCK_DATA_OPTIONS } from '../mock-data-options';
+import { MOCK_DATABASE } from '../mock-database';
+import { MockAuthRepo } from './mock-auth.repo';
 
 function abortError(): DOMException {
   return new DOMException('Aborted', 'AbortError');

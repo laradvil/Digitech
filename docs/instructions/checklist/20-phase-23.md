@@ -13,24 +13,24 @@ the roadmap is explicitly advanced.
 ## Candidate Tasks
 
 - [ ] Define the handoff flow for transferring all pending orders assigned to
-  the current cashier to an eligible cashier in the same active workspace.
+      the current cashier to an eligible cashier in the same active workspace.
 - [ ] Require the sender to review the receiving cashier and orders before
-  confirming the handoff; clearly report success and failure.
+      confirming the handoff; clearly report success and failure.
 - [ ] Add a provider-neutral repository operation that revalidates the actor,
-  active workspace, recipient eligibility, and pending order assignments at
-  the data boundary.
+      active workspace, recipient eligibility, and pending order assignments at
+      the data boundary.
 - [ ] Apply each handoff atomically so the recipient gains operational access
-  and the sender loses it, or no order changes if any part of the handoff
-  fails.
+      and the sender loses it, or no order changes if any part of the handoff
+      fails.
 - [ ] Preserve an audit trail of who handed off which orders, to whom, and
-  when. Resolve how the current assignee is represented separately from the
-  original cashier attribution used by reports and receipts.
+      when. Resolve how the current assignee is represented separately from the
+      original cashier attribution used by reports and receipts.
 - [ ] Keep the flow localized in English and Indonesian, accessible, and
-  usable across mobile, tablet, and desktop layouts and both density modes.
+      usable across mobile, tablet, and desktop layouts and both density modes.
 - [ ] Verify authorized and denied handoffs, workspace isolation, atomic
-  failure behavior, order visibility and payment rights before and after the
-  handoff, and report attribution. Record local build, lint, and test results
-  before marking implementation items complete.
+      failure behavior, order visibility and payment rights before and after the
+      handoff, and report attribution. Record local build, lint, and test results
+      before marking implementation items complete.
 
 ## Draft Exit Criteria
 

@@ -10,19 +10,19 @@ existing wordmark, calls to action, and product story.
 ## Tasks
 
 - [x] **Priority interaction:** Start with a smaller hero globe and zoom it
-  with ordinary mouse-wheel scrolling over the globe. Keep panning on
-  Shift+left mouse drag; pointer presses must pass through to hero controls.
+      with ordinary mouse-wheel scrolling over the globe. Keep panning on
+      Shift+left mouse drag; pointer presses must pass through to hero controls.
 - [x] **Priority visual:** Replace the blurred cloud veil with a crisp aurora
-  gradient between the globe and hero content, using Kaya and teal tokens while
-  keeping headings, copy, and actions readable.
+      gradient between the globe and hero content, using Kaya and teal tokens while
+      keeping headings, copy, and actions readable.
 - [x] Render `CyberGlobe` in the landing hero using existing shared UI.
 - [x] Add opt-in hover pointer response while preserving the shared component's
-  existing drag behavior for current console uses.
+      existing drag behavior for current console uses.
 - [x] Use the Kaya token for marker colors and keep the globe behind hero
-  content without blocking links or buttons.
+      content without blocking links or buttons.
 - [x] Bundle the shared land-dot asset with the landing application.
 - [x] Respect reduced-motion preferences and review mobile and desktop
-  composition, contrast, keyboard interaction, and pointer hit targets.
+      composition, contrast, keyboard interaction, and pointer hit targets.
 - [x] Local developer reports verification checks passed.
 
 ## Exit Criteria

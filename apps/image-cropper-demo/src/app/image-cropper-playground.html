@@ -5,7 +5,10 @@
   <header class="playground-heading">
     <p>IMAGE CROPPER // PLAYGROUND</p>
     <h1>Image Cropper Playground</h1>
-    <span>Explore crop gestures, output formats, and host-level theme overrides.</span>
+    <span
+      >Explore crop gestures, output formats, and host-level theme
+      overrides.</span
+    >
   </header>
 
   <section class="playground-panel">
@@ -53,7 +56,9 @@
       </button>
     </div>
     <p class="text-muted text-small">
-      Remote hosts must allow browser CORS access. Images are fetched locally and are not uploaded. Maximum source size: {{ maxSourceBytes() / (1024 * 1024) }} MB.
+      Remote hosts must allow browser CORS access. Images are fetched locally
+      and are not uploaded. Maximum source size:
+      {{ maxSourceBytes() / (1024 * 1024) }} MB.
     </p>
     @if (inputError(); as message) {
       <p class="inline-error" role="alert">{{ message }}</p>
@@ -79,7 +84,11 @@
         </label>
         <div class="field">
           <span>Accent presets</span>
-          <div class="accent-choices" role="group" aria-label="Cropper accent presets">
+          <div
+            class="accent-choices"
+            role="group"
+            aria-label="Cropper accent presets"
+          >
             @for (choice of accentChoices; track choice.color) {
               <button
                 class="accent-choice"
@@ -108,7 +117,8 @@
         <div class="section-heading">
           <h2 class="type-title">Crop settings</h2>
           <p class="type-body text-muted">
-            Resize the selection with its handles. Shift+drag or Shift+Arrow pans the image, Shift+wheel zooms, and Ctrl+drag rotates.
+            Resize the selection with its handles. Shift+drag or Shift+Arrow
+            pans the image, Shift+wheel zooms, and Ctrl+drag rotates.
           </p>
         </div>
 
@@ -163,7 +173,11 @@
             (change)="onMaxSourceSizeChange($event)"
           />
         </label>
-        <button class="small-button small-button--self-start" type="button" (click)="resetImageState()">
+        <button
+          class="small-button small-button--self-start"
+          type="button"
+          (click)="resetImageState()"
+        >
           Reset image state
         </button>
 
@@ -237,7 +251,8 @@
         <div class="section-heading">
           <h2 class="type-title">Host CSS overrides</h2>
           <p class="type-body text-muted">
-            Set cropper-owned tokens on the host wrapper to preview consumer overrides.
+            Set cropper-owned tokens on the host wrapper to preview consumer
+            overrides.
           </p>
         </div>
         <label class="check-row">
@@ -251,14 +266,23 @@
         @if (useHostOverrides()) {
           <label class="field color-field">
             <span>Surface token</span>
-            <input type="color" [value]="hostSurface()" (input)="setHostSurface($event)" />
+            <input
+              type="color"
+              [value]="hostSurface()"
+              (input)="setHostSurface($event)"
+            />
           </label>
           <label class="field color-field">
             <span>Frame and accent token</span>
-            <input type="color" [value]="hostFrameColor()" (input)="setHostFrameColor($event)" />
+            <input
+              type="color"
+              [value]="hostFrameColor()"
+              (input)="setHostFrameColor($event)"
+            />
           </label>
           <p class="text-muted text-small">
-            Host tokens override theme fallbacks; the explicit accent input is disabled in this mode.
+            Host tokens override theme fallbacks; the explicit accent input is
+            disabled in this mode.
           </p>
         }
       </section>
@@ -274,7 +298,12 @@
           <button
             class="source-button"
             type="button"
-            [disabled]="cropper()?.hasValue() !== true || cropper()?.isLoading() === true || cropper()?.isCropAnimating() === true || cropper()?.isCropping() === true"
+            [disabled]="
+              cropper()?.hasValue() !== true ||
+              cropper()?.isLoading() === true ||
+              cropper()?.isCropAnimating() === true ||
+              cropper()?.isCropping() === true
+            "
             (click)="cropImage()"
           >
             Crop image
@@ -291,7 +320,9 @@
         class="cropper-host"
         [style.--pos-ic-surface]="useHostOverrides() ? hostSurface() : null"
         [style.--pos-ic-accent]="useHostOverrides() ? hostFrameColor() : null"
-        [style.--pos-ic-frame-border]="useHostOverrides() ? hostFrameBorder() : null"
+        [style.--pos-ic-frame-border]="
+          useHostOverrides() ? hostFrameBorder() : null
+        "
       >
         <pos-image-cropper
           [imageFile]="file()"
@@ -344,7 +375,8 @@
         </div>
       } @else {
         <p class="text-muted text-small" role="status">
-          The crop result and its dimensions, format, and Blob size will appear here.
+          The crop result and its dimensions, format, and Blob size will appear
+          here.
         </p>
       }
     </section>

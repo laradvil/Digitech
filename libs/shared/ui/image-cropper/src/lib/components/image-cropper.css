@@ -116,7 +116,10 @@
 
 .pos-ic-handle:hover::before {
   border: var(--pos-ic-handle-hover-border, 2px solid #fff);
-  background: var(--pos-ic-handle-hover-background, var(--pos-ic-accent, #65d9d0));
+  background: var(
+    --pos-ic-handle-hover-background,
+    var(--pos-ic-accent, #65d9d0)
+  );
 }
 
 .pos-ic-handle:focus-visible {
@@ -126,7 +129,10 @@
 
 .pos-ic-handle:focus-visible::before {
   border: var(--pos-ic-handle-focus-border, 2px solid currentColor);
-  background: var(--pos-ic-handle-focus-background, var(--pos-ic-accent, #65d9d0));
+  background: var(
+    --pos-ic-handle-focus-background,
+    var(--pos-ic-accent, #65d9d0)
+  );
 }
 
 .pos-ic-frame--crop-preparing::after {
@@ -145,7 +151,9 @@
   content: '';
   filter: drop-shadow(0 0 4px var(--pos-ic-accent, #65d9d0));
   pointer-events: none;
-  mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) padding-box,
+    linear-gradient(#000 0 0);
   mask-composite: exclude;
 }
 
@@ -171,12 +179,19 @@
 }
 
 @keyframes pos-ic-walking-pulse {
-  to { --pos-ic-walk-angle: 360deg; }
+  to {
+    --pos-ic-walk-angle: 360deg;
+  }
 }
 
 @keyframes pos-ic-camera-shutter {
-  0% { clip-path: circle(150%); }
-  40%, 100% { clip-path: circle(0 at 50% 50%); }
+  0% {
+    clip-path: circle(150%);
+  }
+  40%,
+  100% {
+    clip-path: circle(0 at 50% 50%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -185,7 +200,9 @@
     border-color: var(--pos-ic-accent, #65d9d0);
   }
 
-  .pos-ic-frame--shutter-closing::before { animation: none; }
+  .pos-ic-frame--shutter-closing::before {
+    animation: none;
+  }
 }
 
 .pos-ic-handle--top-left {

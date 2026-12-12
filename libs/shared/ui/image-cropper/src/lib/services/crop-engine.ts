@@ -1,18 +1,19 @@
 import { Injectable } from '@angular/core';
+
+import type { ImageCroppedEvent } from '../models/cropper-events';
 import {
   CropperOptionsSchema,
   type CropperOptions,
   type OutputFormat,
 } from '../models/cropper-options';
 import {
-  ImageTransformSchema,
-  type ImageTransform,
-} from '../models/image-transform';
-import {
   CropperPositionSchema,
   type CropperPosition,
 } from '../models/cropper-position';
-import type { ImageCroppedEvent } from '../models/cropper-events';
+import {
+  ImageTransformSchema,
+  type ImageTransform,
+} from '../models/image-transform';
 import { mapToNaturalPosition } from './geometry';
 
 export interface CropRequest {
@@ -33,8 +34,12 @@ export class CropEngine {
   private readonly outputUrls = new Set<string>();
 
   async crop(request: CropRequest): Promise<ImageCroppedEvent> {
-    const cropPosition = CropperPositionSchema.safeParse(request.cropperPosition);
-    const imagePosition = CropperPositionSchema.safeParse(request.imagePosition);
+    const cropPosition = CropperPositionSchema.safeParse(
+      request.cropperPosition,
+    );
+    const imagePosition = CropperPositionSchema.safeParse(
+      request.imagePosition,
+    );
     const transform = ImageTransformSchema.safeParse(request.transform);
     const options = CropperOptionsSchema.safeParse(request.options);
     if (
@@ -54,7 +59,10 @@ export class CropEngine {
       );
     }
 
-    const transformedImage = drawTransformedImage(request.image, transform.data);
+    const transformedImage = drawTransformedImage(
+      request.image,
+      transform.data,
+    );
     const naturalPosition = mapToNaturalPosition(
       cropPosition.data,
       imagePosition.data,
@@ -76,7 +84,11 @@ export class CropEngine {
       transformedCanvas.height,
       options.data,
     );
-    const resizedCanvas = resizeCanvas(transformedCanvas, outputSize, options.data);
+    const resizedCanvas = resizeCanvas(
+      transformedCanvas,
+      outputSize,
+      options.data,
+    );
     const outputCanvas = options.data.roundCropper
       ? applyRoundMask(resizedCanvas, options.data)
       : resizedCanvas;
@@ -187,8 +199,12 @@ function getOutputDimensions(
   const hasHeight = options.resizeToHeight > 0;
   if (!hasWidth && !hasHeight) return { width, height };
 
-  const widthScale = hasWidth ? options.resizeToWidth / width : Number.POSITIVE_INFINITY;
-  const heightScale = hasHeight ? options.resizeToHeight / height : Number.POSITIVE_INFINITY;
+  const widthScale = hasWidth
+    ? options.resizeToWidth / width
+    : Number.POSITIVE_INFINITY;
+  const heightScale = hasHeight
+    ? options.resizeToHeight / height
+    : Number.POSITIVE_INFINITY;
   let scale = Math.min(widthScale, heightScale);
   if (hasWidth && hasHeight) {
     return { width: options.resizeToWidth, height: options.resizeToHeight };
@@ -205,25 +221,37 @@ function resizeCanvas(
   size: OutputDimensions,
   options: CropperOptions,
 ): HTMLCanvasElement {
-  if (source.width === size.width && source.height === size.height) return source;
+  if (source.width === size.width && source.height === size.height)
+    return source;
   const canvas = createCanvas(size.width, size.height);
   const context = getContext(canvas);
   if (shouldFillBackground(options)) {
     context.fillStyle = options.backgroundColor ?? '#ffffff';
     context.fillRect(0, 0, size.width, size.height);
   }
-  const fitScale = Math.min(size.width / source.width, size.height / source.height);
+  const fitScale = Math.min(
+    size.width / source.width,
+    size.height / source.height,
+  );
   const scale = options.onlyScaleDown ? Math.min(1, fitScale) : fitScale;
   const width = source.width * scale;
   const height = source.height * scale;
-  context.drawImage(source, (size.width - width) / 2, (size.height - height) / 2, width, height);
+  context.drawImage(
+    source,
+    (size.width - width) / 2,
+    (size.height - height) / 2,
+    width,
+    height,
+  );
   return canvas;
 }
 
 function shouldFillBackground(options: CropperOptions): boolean {
-  return options.backgroundColor !== undefined ||
+  return (
+    options.backgroundColor !== undefined ||
     options.format === 'jpeg' ||
-    options.format === 'bmp';
+    options.format === 'bmp'
+  );
 }
 
 /** Applies a final ellipse mask so resizing and output format conversion retain the shape. */
@@ -326,7 +354,13 @@ async function encodeIco(canvas: HTMLCanvasElement): Promise<Blob> {
       Math.max(1, Math.round(canvas.width * scale)),
       Math.max(1, Math.round(canvas.height * scale)),
     );
-    getContext(iconCanvas).drawImage(canvas, 0, 0, iconCanvas.width, iconCanvas.height);
+    getContext(iconCanvas).drawImage(
+      canvas,
+      0,
+      0,
+      iconCanvas.width,
+      iconCanvas.height,
+    );
   }
   const png = await canvasToBlob(iconCanvas, 'image/png', 1);
   const directory = new ArrayBuffer(22);
@@ -345,13 +379,24 @@ async function encodeIco(canvas: HTMLCanvasElement): Promise<Blob> {
 function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.addEventListener('load', () => {
-      if (typeof reader.result === 'string') resolve(reader.result);
-      else reject(new Error('The browser could not encode the image as Base64.'));
-    }, { once: true });
-    reader.addEventListener('error', () => reject(reader.error ?? new Error('Image encoding failed.')), {
-      once: true,
-    });
+    reader.addEventListener(
+      'load',
+      () => {
+        if (typeof reader.result === 'string') resolve(reader.result);
+        else
+          reject(
+            new Error('The browser could not encode the image as Base64.'),
+          );
+      },
+      { once: true },
+    );
+    reader.addEventListener(
+      'error',
+      () => reject(reader.error ?? new Error('Image encoding failed.')),
+      {
+        once: true,
+      },
+    );
     reader.readAsDataURL(blob);
   });
 }
@@ -365,7 +410,8 @@ function createCanvas(width: number, height: number): HTMLCanvasElement {
 
 function getContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   const context = canvas.getContext('2d');
-  if (!context) throw new Error('The browser could not create a 2D canvas context.');
+  if (!context)
+    throw new Error('The browser could not create a 2D canvas context.');
   return context;
 }
 
@@ -375,9 +421,13 @@ function canvasToBlob(
   quality: number,
 ): Promise<Blob> {
   return new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => {
-      if (blob) resolve(blob);
-      else reject(new Error(`The browser could not encode ${type}.`));
-    }, type, quality);
+    canvas.toBlob(
+      (blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error(`The browser could not encode ${type}.`));
+      },
+      type,
+      quality,
+    );
   });
 }

@@ -41,14 +41,18 @@
       class="w-full md:w-auto"
     />
 
-    <div class="gap-gap-sm flex w-full items-center md:ml-auto md:w-auto md:justify-end">
+    <div
+      class="gap-gap-sm flex w-full items-center md:ml-auto md:w-auto md:justify-end"
+    >
       <button
         type="button"
         matButton="outlined"
         class="bg-surface-container hover:bg-surface-container-high border-outline-variant min-w-0 flex-1 rounded-full! md:flex-initial"
         [matMenuTriggerFor]="dateMenu"
       >
-        <span class="text-on-surface flex items-center gap-2 truncate font-bold">
+        <span
+          class="text-on-surface flex items-center gap-2 truncate font-bold"
+        >
           <mat-icon matIconPrefix>calendar_month</mat-icon>
           <span class="truncate">{{ rangeLabel() }}</span>
           <mat-icon matIconSuffix>expand_more</mat-icon>
@@ -56,7 +60,9 @@
       </button>
 
       <mat-menu #dateMenu="matMenu" xPosition="before">
-        <div class="border-outline-variant text-on-surface-variant border-b px-4 py-2 text-[10px] font-bold tracking-widest uppercase">
+        <div
+          class="border-outline-variant text-on-surface-variant border-b px-4 py-2 text-[10px] font-bold tracking-widest uppercase"
+        >
           {{ i18n.t('console.reports.dateRange') }}
         </div>
         <div class="flex flex-col gap-1 px-2 py-2">
@@ -67,7 +73,10 @@
             [class.bg-surface-container-high]="range() === 'today'"
             [class.text-primary]="range() === 'today'"
           >
-            <mat-icon>today</mat-icon><span class="font-mono">{{ i18n.t('console.reports.today') }}</span>
+            <mat-icon>today</mat-icon
+            ><span class="font-mono">{{
+              i18n.t('console.reports.today')
+            }}</span>
           </button>
           @if (canChooseRange()) {
             <button
@@ -77,7 +86,10 @@
               [class.bg-surface-container-high]="range() === 'week'"
               [class.text-primary]="range() === 'week'"
             >
-              <mat-icon>date_range</mat-icon><span class="font-mono">{{ i18n.t('console.reports.week') }}</span>
+              <mat-icon>date_range</mat-icon
+              ><span class="font-mono">{{
+                i18n.t('console.reports.week')
+              }}</span>
             </button>
             <button
               mat-menu-item
@@ -86,7 +98,10 @@
               [class.bg-surface-container-high]="range() === 'month'"
               [class.text-primary]="range() === 'month'"
             >
-              <mat-icon>calendar_view_month</mat-icon><span class="font-mono">{{ i18n.t('console.reports.month') }}</span>
+              <mat-icon>calendar_view_month</mat-icon
+              ><span class="font-mono">{{
+                i18n.t('console.reports.month')
+              }}</span>
             </button>
             <button
               mat-menu-item
@@ -95,12 +110,17 @@
               [class.bg-surface-container-high]="range() === 'year'"
               [class.text-primary]="range() === 'year'"
             >
-              <mat-icon>history</mat-icon><span class="font-mono">{{ i18n.t('console.reports.lastYear') }}</span>
+              <mat-icon>history</mat-icon
+              ><span class="font-mono">{{
+                i18n.t('console.reports.lastYear')
+              }}</span>
             </button>
           }
         </div>
         @if (canChooseRange()) {
-          <div class="border-outline-variant text-on-surface-variant border-t px-4 pt-3 pb-1 text-[10px] font-bold tracking-widest uppercase">
+          <div
+            class="border-outline-variant text-on-surface-variant border-t px-4 pt-3 pb-1 text-[10px] font-bold tracking-widest uppercase"
+          >
             {{ i18n.t('console.reports.specificDate') }}
           </div>
           <div class="p-1">
@@ -111,7 +131,10 @@
               [class.bg-surface-container-high]="range() === 'selected'"
               [class.text-primary]="range() === 'selected'"
             >
-              <mat-icon>edit_calendar</mat-icon><span class="font-mono text-nowrap">{{ i18n.t('console.reports.chooseDate') }}</span>
+              <mat-icon>edit_calendar</mat-icon
+              ><span class="font-mono text-nowrap">{{
+                i18n.t('console.reports.chooseDate')
+              }}</span>
             </button>
           </div>
         }
@@ -126,13 +149,19 @@
     [style.box-shadow]="'var(--pos-cyber-card-shadow), var(--pos-tone-glow)'"
     class="overflow-hidden p-0!"
   >
-    <div class="gap-gap-sm flex flex-col p-card sm:flex-row sm:items-center sm:justify-between">
-      <h2 class="font-display text-title-large">{{
-        i18n.t('console.reports.history')
-      }}</h2>
+    <div
+      class="gap-gap-sm p-card flex flex-col sm:flex-row sm:items-center sm:justify-between"
+    >
+      <h2 class="font-display text-title-large">
+        {{ i18n.t('console.reports.history') }}
+      </h2>
       @if (result(); as page) {
-        <span class="text-on-surface-variant font-mono text-label-medium">
-          {{ i18n.tPlural('console.reports.records', page.total, { count: i18n.formatNumber(page.total) ?? page.total }) }}
+        <span class="text-on-surface-variant text-label-medium font-mono">
+          {{
+            i18n.tPlural('console.reports.records', page.total, {
+              count: i18n.formatNumber(page.total) ?? page.total,
+            })
+          }}
         </span>
       }
     </div>
@@ -166,25 +195,37 @@
           class="border-outline-variant min-w-240 border-t"
         >
           <ng-container matColumnDef="date">
-            <mat-header-cell *matHeaderCellDef class="bg-surface-container-high text-on-surface-variant font-mono text-label-small uppercase tracking-wider">
+            <mat-header-cell
+              *matHeaderCellDef
+              class="bg-surface-container-high text-on-surface-variant text-label-small font-mono tracking-wider uppercase"
+            >
               {{ i18n.t('console.reports.date') }}
             </mat-header-cell>
-            <mat-cell *matCellDef="let row" class="font-mono text-label-medium">
+            <mat-cell *matCellDef="let row" class="text-label-medium font-mono">
               {{ row.occurredAt | date: 'medium' : undefined : i18n.locale() }}
             </mat-cell>
           </ng-container>
 
           <ng-container matColumnDef="order">
-            <mat-header-cell *matHeaderCellDef class="bg-surface-container-high text-on-surface-variant font-mono text-label-small uppercase tracking-wider">
+            <mat-header-cell
+              *matHeaderCellDef
+              class="bg-surface-container-high text-on-surface-variant text-label-small font-mono tracking-wider uppercase"
+            >
               {{ i18n.t('console.reports.order') }}
             </mat-header-cell>
-            <mat-cell *matCellDef="let row" class="text-on-surface font-mono text-label-medium">
+            <mat-cell
+              *matCellDef="let row"
+              class="text-on-surface text-label-medium font-mono"
+            >
               {{ row.orderId }}
             </mat-cell>
           </ng-container>
 
           <ng-container matColumnDef="customer">
-            <mat-header-cell *matHeaderCellDef class="bg-surface-container-high text-on-surface-variant font-mono text-label-small uppercase tracking-wider">
+            <mat-header-cell
+              *matHeaderCellDef
+              class="bg-surface-container-high text-on-surface-variant text-label-small font-mono tracking-wider uppercase"
+            >
               {{ i18n.t('console.reports.customer') }}
             </mat-header-cell>
             <mat-cell *matCellDef="let row" class="text-on-surface-variant">
@@ -193,7 +234,10 @@
           </ng-container>
 
           <ng-container matColumnDef="cashier">
-            <mat-header-cell *matHeaderCellDef class="bg-surface-container-high text-on-surface-variant font-mono text-label-small uppercase tracking-wider">
+            <mat-header-cell
+              *matHeaderCellDef
+              class="bg-surface-container-high text-on-surface-variant text-label-small font-mono tracking-wider uppercase"
+            >
               {{ i18n.t('console.reports.cashier') }}
             </mat-header-cell>
             <mat-cell *matCellDef="let row" class="text-on-surface-variant">
@@ -202,13 +246,22 @@
           </ng-container>
 
           <ng-container matColumnDef="status">
-            <mat-header-cell *matHeaderCellDef class="bg-surface-container-high text-on-surface-variant font-mono text-label-small uppercase tracking-wider">
+            <mat-header-cell
+              *matHeaderCellDef
+              class="bg-surface-container-high text-on-surface-variant text-label-small font-mono tracking-wider uppercase"
+            >
               {{ i18n.t('console.reports.status') }}
             </mat-header-cell>
             <mat-cell *matCellDef="let row">
               <pos-status-badge
                 [tone]="row.status === 'SUCCEEDED' ? 'yasha' : 'radiance'"
-                [label]="i18n.t(row.status === 'SUCCEEDED' ? 'console.reports.completedPaid' : 'console.reports.canceled')"
+                [label]="
+                  i18n.t(
+                    row.status === 'SUCCEEDED'
+                      ? 'console.reports.completedPaid'
+                      : 'console.reports.canceled'
+                  )
+                "
                 [pulse]="row.status === 'SUCCEEDED'"
                 size="sm"
               />
@@ -216,7 +269,10 @@
           </ng-container>
 
           <ng-container matColumnDef="payment">
-            <mat-header-cell *matHeaderCellDef class="bg-surface-container-high text-on-surface-variant font-mono text-label-small uppercase tracking-wider">
+            <mat-header-cell
+              *matHeaderCellDef
+              class="bg-surface-container-high text-on-surface-variant text-label-small font-mono tracking-wider uppercase"
+            >
               {{ i18n.t('console.reports.payment') }}
             </mat-header-cell>
             <mat-cell *matCellDef="let row" class="text-on-surface-variant">
@@ -225,10 +281,16 @@
           </ng-container>
 
           <ng-container matColumnDef="amount">
-            <mat-header-cell *matHeaderCellDef class="bg-surface-container-high text-on-surface-variant justify-end! font-mono text-label-small uppercase tracking-wider">
+            <mat-header-cell
+              *matHeaderCellDef
+              class="bg-surface-container-high text-on-surface-variant text-label-small justify-end! font-mono tracking-wider uppercase"
+            >
               {{ i18n.t('console.reports.amount') }}
             </mat-header-cell>
-            <mat-cell *matCellDef="let row" class="text-on-surface justify-end! font-mono font-bold">
+            <mat-cell
+              *matCellDef="let row"
+              class="text-on-surface justify-end! font-mono font-bold"
+            >
               {{ amount(row.amount) }}
             </mat-cell>
           </ng-container>
@@ -236,7 +298,7 @@
           <mat-header-row *matHeaderRowDef="displayedColumns" />
           <mat-row
             *matRowDef="let row; columns: displayedColumns"
-            class="transition-colors hover:bg-primary/5"
+            class="hover:bg-primary/5 transition-colors"
           />
         </mat-table>
       </div>

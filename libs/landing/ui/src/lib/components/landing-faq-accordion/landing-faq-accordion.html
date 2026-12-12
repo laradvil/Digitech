@@ -15,7 +15,7 @@
             [attr.aria-expanded]="isOpen(item.id)"
             [attr.aria-controls]="'faq-panel-' + item.id"
             (click)="toggle(item.id)"
-            class="flex w-full cursor-pointer items-center justify-between gap-6 rounded-xl px-3 py-6 text-left transition-colors duration-200 hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            class="flex w-full cursor-pointer items-center justify-between gap-6 rounded-xl px-3 py-6 text-left transition-colors duration-200 hover:bg-white/[0.03] focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none"
           >
             <span
               class="text-[clamp(1.0625rem,1.45vw,1.25rem)] leading-snug font-medium text-white"
@@ -50,7 +50,7 @@
                   &nbsp;
                   <a
                     [routerLink]="item.linkHref"
-                    class="inline-block border-b border-white/45 text-white underline-offset-4 transition-colors hover:border-white hover:text-landing-solo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    class="hover:text-landing-solo inline-block border-b border-white/45 text-white underline-offset-4 transition-colors hover:border-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   >
                     {{ item.linkLabel }}
                   </a>

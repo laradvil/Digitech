@@ -19,7 +19,7 @@
       @case ('route') {
         <a
           [routerLink]="cta().primaryCta.href"
-          class="inline-flex min-h-[76px] cursor-pointer flex-col items-center justify-center rounded-full bg-landing-cta px-10 pt-5 pb-4 text-black shadow-[var(--pos-landing-cta-glow)] transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white md:px-16 md:pt-8 md:pb-5"
+          class="bg-landing-cta inline-flex min-h-[76px] cursor-pointer flex-col items-center justify-center rounded-full px-10 pt-5 pb-4 text-black shadow-[var(--pos-landing-cta-glow)] transition-transform duration-200 hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:scale-[0.98] md:px-16 md:pt-8 md:pb-5"
         >
           <span class="type-landing-h2 leading-none text-black">
             {{ cta().primaryCta.label }}
@@ -36,9 +36,17 @@
         <a
           [href]="cta().primaryCta.href"
           [target]="cta().primaryCta.target === 'external' ? '_blank' : null"
-          [rel]="cta().primaryCta.target === 'external' ? 'noopener noreferrer' : null"
-          (click)="cta().primaryCta.target === 'anchor' ? onAnchorClick($event, cta().primaryCta.href) : null"
-          class="inline-flex min-h-[76px] cursor-pointer flex-col items-center justify-center rounded-full bg-landing-cta px-10 pt-5 pb-4 text-black shadow-[var(--pos-landing-cta-glow)] transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white md:px-16 md:pt-8 md:pb-5"
+          [rel]="
+            cta().primaryCta.target === 'external'
+              ? 'noopener noreferrer'
+              : null
+          "
+          (click)="
+            cta().primaryCta.target === 'anchor'
+              ? onAnchorClick($event, cta().primaryCta.href)
+              : null
+          "
+          class="bg-landing-cta inline-flex min-h-[76px] cursor-pointer flex-col items-center justify-center rounded-full px-10 pt-5 pb-4 text-black shadow-[var(--pos-landing-cta-glow)] transition-transform duration-200 hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:scale-[0.98] md:px-16 md:pt-8 md:pb-5"
         >
           <span class="type-landing-h2 leading-none text-black">
             {{ cta().primaryCta.label }}

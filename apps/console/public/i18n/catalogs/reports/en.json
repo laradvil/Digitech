@@ -1,10 +1,41 @@
 {
-  "console": { "reports": {
-    "title": "Transaction reports", "tag": "REPORTS", "subtitle": "Completed and canceled order history for your authorized workspace.",
-    "dateRange": "DATE RANGE", "selectedDate": "Selected date", "specificDate": "SPECIFIC DATE", "chooseDate": "Choose date…", "today": "Today", "week": "This week", "month": "This month", "lastYear": "Last 12 months",
-    "filters": "Report filters", "status": "Status", "allStatuses": "All", "completedPaid": "Completed / Paid", "canceled": "Canceled",
-    "summary": "Report summary", "completedCount": "Completed orders", "canceledCount": "Canceled orders", "paidRevenue": "Paid revenue", "canceledAmount": "Canceled amount",
-    "history": "Transaction history", "records": { "one": "{{count}} record", "other": "{{count}} records" }, "loading": "Loading transaction history…", "errorTitle": "Report unavailable", "errorDescription": "We couldn't load transaction history. Try again.", "retry": "Retry", "emptyTitle": "No transaction history", "emptyDescription": "No completed or canceled orders match this date range.",
-    "date": "Date", "order": "Order", "customer": "Customer", "cashier": "Cashier", "payment": "Payment", "amount": "Amount"
-  } }
+  "console": {
+    "reports": {
+      "title": "Transaction reports",
+      "tag": "REPORTS",
+      "subtitle": "Completed and canceled order history for your authorized workspace.",
+      "dateRange": "DATE RANGE",
+      "selectedDate": "Selected date",
+      "specificDate": "SPECIFIC DATE",
+      "chooseDate": "Choose date…",
+      "today": "Today",
+      "week": "This week",
+      "month": "This month",
+      "lastYear": "Last 12 months",
+      "filters": "Report filters",
+      "status": "Status",
+      "allStatuses": "All",
+      "completedPaid": "Completed / Paid",
+      "canceled": "Canceled",
+      "summary": "Report summary",
+      "completedCount": "Completed orders",
+      "canceledCount": "Canceled orders",
+      "paidRevenue": "Paid revenue",
+      "canceledAmount": "Canceled amount",
+      "history": "Transaction history",
+      "records": { "one": "{{count}} record", "other": "{{count}} records" },
+      "loading": "Loading transaction history…",
+      "errorTitle": "Report unavailable",
+      "errorDescription": "We couldn't load transaction history. Try again.",
+      "retry": "Retry",
+      "emptyTitle": "No transaction history",
+      "emptyDescription": "No completed or canceled orders match this date range.",
+      "date": "Date",
+      "order": "Order",
+      "customer": "Customer",
+      "cashier": "Cashier",
+      "payment": "Payment",
+      "amount": "Amount"
+    }
+  }
 }

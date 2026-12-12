@@ -26,14 +26,17 @@ export class ProductEditor {
   private readonly cropperDialog = inject(ImageCropperDialogService);
 
   selectProductImage(file: File): void {
-    this.cropperDialog.open({
-      dialogTitle: 'Crop product image',
-      imageFile: file,
-      aspectRatio: 1,
-      format: 'webp',
-    }).afterClosed().subscribe((result) => {
-      if (result) saveImage(result.blob, result);
-    });
+    this.cropperDialog
+      .open({
+        dialogTitle: 'Crop product image',
+        imageFile: file,
+        aspectRatio: 1,
+        format: 'webp',
+      })
+      .afterClosed()
+      .subscribe((result) => {
+        if (result) saveImage(result.blob, result);
+      });
   }
 }
 ```

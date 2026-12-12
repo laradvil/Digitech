@@ -1,7 +1,9 @@
 <ng-container *transloco="let t">
   <section posCyberSurface="card" class="gap-gap flex flex-col">
     <div class="section-heading">
-      <h2 class="type-title">{{ t('settings.translationCatalogEditor.title') }}</h2>
+      <h2 class="type-title">
+        {{ t('settings.translationCatalogEditor.title') }}
+      </h2>
       <p class="type-body text-on-surface-variant">
         {{ t('settings.translationCatalogEditor.description') }}
       </p>
@@ -9,18 +11,30 @@
 
     <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
       <mat-form-field>
-        <mat-label>{{ t('settings.translationCatalogEditor.scope') }}</mat-label>
-        <mat-select [value]="scope()" (selectionChange)="scope.set($event.value)">
+        <mat-label>{{
+          t('settings.translationCatalogEditor.scope')
+        }}</mat-label>
+        <mat-select
+          [value]="scope()"
+          (selectionChange)="scope.set($event.value)"
+        >
           @for (option of scopeOptions(); track option.value) {
             <mat-option [value]="option.value">{{ option.label }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
       <mat-form-field>
-        <mat-label>{{ t('settings.translationCatalogEditor.locale') }}</mat-label>
-        <mat-select [value]="locale()" (selectionChange)="locale.set($event.value)">
+        <mat-label>{{
+          t('settings.translationCatalogEditor.locale')
+        }}</mat-label>
+        <mat-select
+          [value]="locale()"
+          (selectionChange)="locale.set($event.value)"
+        >
           @for (language of localeOptions; track language) {
-            <mat-option [value]="language">{{ language.toUpperCase() }}</mat-option>
+            <mat-option [value]="language">{{
+              language.toUpperCase()
+            }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
@@ -31,7 +45,9 @@
         [options]="panelOptions()"
         [active]="activePanel()"
         (activeChange)="activePanel.set($event)"
-        [ariaLabel]="t('settings.translationCatalogEditor.panelNavigationLabel')"
+        [ariaLabel]="
+          t('settings.translationCatalogEditor.panelNavigationLabel')
+        "
       />
     </div>
 
@@ -46,7 +62,9 @@
           <p class="text-error" role="alert">{{ error() }}</p>
         }
         <mat-form-field appearance="outline" class="w-full">
-          <mat-label>{{ t('settings.translationCatalogEditor.catalogJson') }}</mat-label>
+          <mat-label>{{
+            t('settings.translationCatalogEditor.catalogJson')
+          }}</mat-label>
           <textarea
             matInput
             rows="18"
@@ -54,18 +72,35 @@
             [value]="draftJson()"
             (input)="onDraftInput($any($event.target).value)"
           ></textarea>
-          <mat-hint>{{ t('settings.translationCatalogEditor.validationHint') }}</mat-hint>
+          <mat-hint>{{
+            t('settings.translationCatalogEditor.validationHint')
+          }}</mat-hint>
         </mat-form-field>
         <div class="flex flex-wrap gap-2">
-          <button type="button" matButton="filled" [disabled]="saving()" (click)="saveDraft()">
+          <button
+            type="button"
+            matButton="filled"
+            [disabled]="saving()"
+            (click)="saveDraft()"
+          >
             <mat-icon>save</mat-icon>
             {{ t('settings.translationCatalogEditor.saveDraft') }}
           </button>
-          <button type="button" matButton="tonal" [disabled]="saving() || !hasDraft()" (click)="publish()">
+          <button
+            type="button"
+            matButton="tonal"
+            [disabled]="saving() || !hasDraft()"
+            (click)="publish()"
+          >
             <mat-icon>publish</mat-icon>
             {{ t('settings.translationCatalogEditor.publish') }}
           </button>
-          <button type="button" matButton="outlined" [disabled]="saving()" (click)="resetToDefault()">
+          <button
+            type="button"
+            matButton="outlined"
+            [disabled]="saving()"
+            (click)="resetToDefault()"
+          >
             <mat-icon>restart_alt</mat-icon>
             {{ t('settings.translationCatalogEditor.reset') }}
           </button>
@@ -73,14 +108,17 @@
       }
     } @else {
       @if (history().length === 0) {
-        <p class="text-on-surface-variant">{{ t('settings.translationCatalogEditor.noHistory') }}</p>
+        <p class="text-on-surface-variant">
+          {{ t('settings.translationCatalogEditor.noHistory') }}
+        </p>
       } @else {
         <ul class="flex flex-col gap-2">
           @for (event of history(); track event.id) {
             <li class="flex flex-wrap items-center justify-between gap-2">
               <span>{{ event.summary }}</span>
               <span class="text-on-surface-variant text-sm">
-                {{ event.actorId }} · {{ i18n.formatDate(event.timestamp, 'medium') }}
+                {{ event.actorId }} ·
+                {{ i18n.formatDate(event.timestamp, 'medium') }}
               </span>
             </li>
           }

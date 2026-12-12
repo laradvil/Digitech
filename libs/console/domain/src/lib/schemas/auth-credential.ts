@@ -27,7 +27,12 @@ export const ActivationCodeInputSchema = z
 export type ActivationCodeInput = z.infer<typeof ActivationCodeInputSchema>;
 
 /** Public login identifier (user handle or email). */
-export const AccountIdentifierSchema = z.string().trim().lowercase().min(2).max(128);
+export const AccountIdentifierSchema = z
+  .string()
+  .trim()
+  .lowercase()
+  .min(2)
+  .max(128);
 export type AccountIdentifier = z.infer<typeof AccountIdentifierSchema>;
 
 /** Persisted PIN credential metadata (salted hash only, never raw PIN). */

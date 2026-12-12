@@ -10,34 +10,34 @@ completed as well.
 ## Candidate Tasks
 
 - [x] Reuse the shared `MetricSummary` in Users for localized account-status
-  counts, retaining the workspace-scoped totals and semantic status tones.
+      counts, retaining the workspace-scoped totals and semantic status tones.
 - [x] Replace the Users status filter toggle group with the shared `SimpleTabs`
-  component, preserving all four status values and localized labels.
+      component, preserving all four status values and localized labels.
 - [x] Animate and visually polish the Image Gallery page, including the
-  desktop sidebar collapse/expand rail: add deliberate
-  feedback for gallery item entry/selection, inspector changes, and upload-queue
-  updates where useful; build on its existing transitions and upload pulse,
-  reuse shared cascade motion where it fits, and preserve reduced-motion
-  behavior and clear touch/desktop interaction.
+      desktop sidebar collapse/expand rail: add deliberate
+      feedback for gallery item entry/selection, inspector changes, and upload-queue
+      updates where useful; build on its existing transitions and upload pulse,
+      reuse shared cascade motion where it fits, and preserve reduced-motion
+      behavior and clear touch/desktop interaction.
 - [x] Migrate Gallery's hand-styled text/select controls to the Material control
-  conventions; retain native color input only for the browser color-picker.
+      conventions; retain native color input only for the browser color-picker.
 - [x] Reduce Gallery's bespoke layout styling in favor of Tailwind utilities,
-  preserving only selectors and responsive behavior that utilities cannot
-  express cleanly.
+      preserving only selectors and responsive behavior that utilities cannot
+      express cleanly.
 - [x] Align page hierarchy, section navigation, filter/control placement, and
-  primary action treatment across management screens.
+      primary action treatment across management screens.
 - [x] Align editor panels, forms, tables/grids, dialogs, and empty/loading/error
-  states where the audit identifies repeated inconsistencies.
+      states where the audit identifies repeated inconsistencies.
 - [x] Align Users, Settings, and Workspaces content widths and repeated section
-  heading composition with the Phase 18 patterns.
+      heading composition with the Phase 18 patterns.
 - [x] Localize Workspace Management page labels, descriptions, and actions in
-  English and Indonesian catalogs.
+      English and Indonesian catalogs.
 - [x] Check mobile inspector/dialog transitions, table overflow, touch targets,
-  and keyboard navigation at mobile, tablet, and desktop sizes.
+      and keyboard navigation at mobile, tablet, and desktop sizes.
 - [x] Check loose/compact density, themes and accents, localization-safe copy,
-  visible focus, and reduced motion.
+      visible focus, and reduced motion.
 - [x] Record local build, lint, typecheck, test, and targeted visual
-  verification results after the authorized local checks.
+      verification results after the authorized local checks.
 
 ## Exit Criteria
 

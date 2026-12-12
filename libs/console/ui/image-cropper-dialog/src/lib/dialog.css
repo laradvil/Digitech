@@ -15,7 +15,10 @@ pos-image-cropper-dialog {
 }
 
 .pos-ic-dialog-panel {
-  --pos-ic-dialog-surface: var(--pos-ic-dialog-surface-color, var(--mat-sys-surface, #151820));
+  --pos-ic-dialog-surface: var(
+    --pos-ic-dialog-surface-color,
+    var(--mat-sys-surface, #151820)
+  );
 }
 
 .pos-ic-dialog-panel .mdc-dialog__surface {
@@ -23,13 +26,34 @@ pos-image-cropper-dialog {
 }
 
 pos-console-ui-dialog-shell .pos-dialog-shell {
-  --pos-ic-dialog-surface: var(--pos-ic-dialog-surface-color, var(--mat-sys-surface, #151820));
-  --pos-ic-dialog-text: var(--pos-ic-dialog-text-color, var(--mat-sys-on-surface, #f4f6fb));
-  --pos-ic-dialog-muted: var(--pos-ic-dialog-muted-color, var(--mat-sys-on-surface-variant, #b8c0ce));
-  --pos-ic-dialog-border: var(--pos-ic-dialog-border-color, var(--mat-sys-outline-variant, #394151));
-  --pos-ic-dialog-panel: var(--pos-ic-dialog-panel-color, var(--mat-sys-surface-container-low, #1d2430));
-  --pos-ic-dialog-panel-high: var(--pos-ic-dialog-panel-high-color, var(--mat-sys-surface-container-high, #2a3340));
-  --pos-ic-dialog-accent: var(--pos-ic-dialog-accent-color, var(--mat-sys-primary, #65d9d0));
+  --pos-ic-dialog-surface: var(
+    --pos-ic-dialog-surface-color,
+    var(--mat-sys-surface, #151820)
+  );
+  --pos-ic-dialog-text: var(
+    --pos-ic-dialog-text-color,
+    var(--mat-sys-on-surface, #f4f6fb)
+  );
+  --pos-ic-dialog-muted: var(
+    --pos-ic-dialog-muted-color,
+    var(--mat-sys-on-surface-variant, #b8c0ce)
+  );
+  --pos-ic-dialog-border: var(
+    --pos-ic-dialog-border-color,
+    var(--mat-sys-outline-variant, #394151)
+  );
+  --pos-ic-dialog-panel: var(
+    --pos-ic-dialog-panel-color,
+    var(--mat-sys-surface-container-low, #1d2430)
+  );
+  --pos-ic-dialog-panel-high: var(
+    --pos-ic-dialog-panel-high-color,
+    var(--mat-sys-surface-container-high, #2a3340)
+  );
+  --pos-ic-dialog-accent: var(
+    --pos-ic-dialog-accent-color,
+    var(--mat-sys-primary, #65d9d0)
+  );
 
   background:
     radial-gradient(
@@ -58,21 +82,21 @@ pos-console-ui-dialog-shell .pos-dialog-shell > main {
   display: block;
   min-width: 0;
   border-bottom: 1px solid var(--pos-ic-dialog-border);
-  padding-bottom: .75rem;
+  padding-bottom: 0.75rem;
 }
 
 .pos-ic-dialog__workspace {
   display: flex;
   min-height: 0;
   flex-direction: column;
-  gap: .75rem;
+  gap: 0.75rem;
 }
 
 .pos-ic-dialog__actions,
 .pos-ic-dialog__actions > div {
   display: flex;
   align-items: center;
-  gap: .5rem;
+  gap: 0.5rem;
 }
 
 .pos-ic-dialog__panes {
@@ -96,10 +120,10 @@ pos-console-ui-dialog-shell .pos-dialog-shell > main {
   min-width: 0;
   min-height: 0;
   flex-direction: column;
-  gap: .5rem;
+  gap: 0.5rem;
   border: 1px solid var(--pos-ic-dialog-border);
   border-radius: 1rem;
-  padding: .6rem;
+  padding: 0.6rem;
   background: color-mix(in srgb, var(--pos-ic-dialog-panel) 78%, transparent);
 }
 
@@ -108,7 +132,7 @@ pos-console-ui-dialog-shell .pos-dialog-shell > main {
   min-height: 20rem;
   flex: 1;
   overflow: hidden;
-  border-radius: .75rem;
+  border-radius: 0.75rem;
   --pos-ic-surface: var(--pos-ic-dialog-panel);
 }
 
@@ -129,7 +153,7 @@ pos-console-ui-dialog-shell .pos-dialog-shell > main {
 .pos-ic-dialog__filename,
 .pos-ic-dialog__file-hint {
   color: var(--pos-ic-dialog-muted);
-  font-size: .75rem;
+  font-size: 0.75rem;
 }
 
 .pos-ic-dialog__preview {
@@ -141,10 +165,38 @@ pos-console-ui-dialog-shell .pos-dialog-shell > main {
   border: 1px solid var(--pos-ic-dialog-border);
   border-radius: 1rem;
   background-color: var(--pos-ic-dialog-panel);
-  background-image: linear-gradient(45deg, var(--pos-ic-dialog-panel-high) 25%, transparent 25%), linear-gradient(-45deg, var(--pos-ic-dialog-panel-high) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--pos-ic-dialog-panel-high) 75%), linear-gradient(-45deg, transparent 75%, var(--pos-ic-dialog-panel-high) 75%);
-  background-position: 0 0, 0 .5rem, .5rem -.5rem, -.5rem 0;
+  background-image:
+    linear-gradient(
+      45deg,
+      var(--pos-ic-dialog-panel-high) 25%,
+      transparent 25%
+    ),
+    linear-gradient(
+      -45deg,
+      var(--pos-ic-dialog-panel-high) 25%,
+      transparent 25%
+    ),
+    linear-gradient(
+      45deg,
+      transparent 75%,
+      var(--pos-ic-dialog-panel-high) 75%
+    ),
+    linear-gradient(
+      -45deg,
+      transparent 75%,
+      var(--pos-ic-dialog-panel-high) 75%
+    );
+  background-position:
+    0 0,
+    0 0.5rem,
+    0.5rem -0.5rem,
+    -0.5rem 0;
   background-size: 1rem 1rem;
-  border-color: color-mix(in srgb, var(--pos-ic-dialog-border) 82%, transparent);
+  border-color: color-mix(
+    in srgb,
+    var(--pos-ic-dialog-border) 82%,
+    transparent
+  );
 }
 
 .pos-ic-dialog__preview img {
@@ -164,20 +216,23 @@ pos-console-ui-dialog-shell .pos-dialog-shell > main {
 }
 
 .pos-ic-dialog__empty-result {
-  gap: .5rem;
+  gap: 0.5rem;
   padding: 1rem;
   color: var(--pos-ic-dialog-muted);
 }
 
 .pos-ic-dialog__dropzone {
   min-height: min(58vh, 34rem);
-  gap: .75rem;
+  gap: 0.75rem;
   border: 2px dashed var(--pos-ic-dialog-border);
   border-radius: 1.25rem;
   padding: 2rem 1rem;
   background: var(--pos-ic-dialog-panel);
-  transition: border-color 120ms ease, background-color 120ms ease;
-  box-shadow: inset 0 0 3rem color-mix(in srgb, var(--pos-ic-dialog-accent) 4%, transparent);
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+  box-shadow: inset 0 0 3rem
+    color-mix(in srgb, var(--pos-ic-dialog-accent) 4%, transparent);
 }
 
 .pos-ic-dialog__dropzone.is-dragging {
@@ -206,20 +261,24 @@ pos-console-ui-dialog-shell .pos-dialog-shell > main {
   min-height: 3rem;
   align-items: center;
   justify-content: center;
-  gap: .5rem;
+  gap: 0.5rem;
   border-radius: var(--pos-ic-dialog-button-radius, 999px);
   padding: 0 1.25rem;
   color: var(--pos-ic-dialog-on-accent, #101722);
   background: var(--pos-ic-dialog-accent);
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 .4rem 1.25rem color-mix(in srgb, var(--pos-ic-dialog-accent) 25%, transparent);
-  transition: transform 120ms ease, box-shadow 120ms ease;
+  box-shadow: 0 0.4rem 1.25rem
+    color-mix(in srgb, var(--pos-ic-dialog-accent) 25%, transparent);
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
 }
 
 .pos-ic-dialog__file-button:hover {
   transform: translateY(-1px);
-  box-shadow: 0 .6rem 1.5rem color-mix(in srgb, var(--pos-ic-dialog-accent) 34%, transparent);
+  box-shadow: 0 0.6rem 1.5rem
+    color-mix(in srgb, var(--pos-ic-dialog-accent) 34%, transparent);
 }
 
 .pos-ic-dialog__file-button:focus-within {
@@ -237,15 +296,15 @@ pos-console-ui-dialog-shell .pos-dialog-shell > main {
 }
 
 .pos-ic-dialog__file-hint {
-  margin-top: .5rem !important;
+  margin-top: 0.5rem !important;
 }
 
 .pos-ic-dialog__tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: .25rem;
+  gap: 0.25rem;
   border-radius: 999px;
-  padding: .25rem;
+  padding: 0.25rem;
   background: var(--pos-ic-dialog-panel-high);
 }
 
@@ -265,13 +324,13 @@ pos-console-ui-dialog-shell .pos-dialog-shell > main {
 }
 
 .pos-ic-dialog__tabs button:disabled {
-  opacity: .45;
+  opacity: 0.45;
 }
 
 .pos-ic-dialog__actions {
   justify-content: space-between;
   border-top: 1px solid var(--pos-ic-dialog-border);
-  padding-top: .75rem;
+  padding-top: 0.75rem;
 }
 
 .pos-ic-dialog__actions button {
@@ -286,9 +345,9 @@ pos-console-ui-dialog-shell .pos-dialog-shell > main {
 }
 
 .pos-ic-dialog__error {
-  margin: .5rem 0 0;
+  margin: 0.5rem 0 0;
   color: var(--pos-ic-dialog-error, #ff6b6b);
-  font-size: .875rem;
+  font-size: 0.875rem;
 }
 
 @media (max-width: 600px) {
@@ -297,7 +356,7 @@ pos-console-ui-dialog-shell .pos-dialog-shell > main {
   }
 
   .pos-ic-dialog__header {
-    padding-bottom: .5rem;
+    padding-bottom: 0.5rem;
   }
 
   .pos-ic-dialog__panes {
@@ -324,7 +383,7 @@ pos-console-ui-dialog-shell .pos-dialog-shell > main {
   }
 
   .pos-ic-dialog-panel .mat-mdc-dialog-surface {
-    border-radius: .75rem;
+    border-radius: 0.75rem;
   }
 }
 

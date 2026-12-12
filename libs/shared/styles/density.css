@@ -30,8 +30,12 @@ html[data-density='loose'] {
   --pos-focus-ring-width: 3px;
 
   /* Material component density tokens */
-  --mat-list-list-item-one-line-container-height: var(--pos-list-item-one-line-h);
-  --mat-list-list-item-two-line-container-height: var(--pos-list-item-two-line-h);
+  --mat-list-list-item-one-line-container-height: var(
+    --pos-list-item-one-line-h
+  );
+  --mat-list-list-item-two-line-container-height: var(
+    --pos-list-item-two-line-h
+  );
   --mat-list-list-item-leading-icon-size: var(--pos-list-leading-icon-size);
 
   --mat-button-filled-container-height: var(--pos-control-h);

@@ -53,7 +53,10 @@ export const TransactionReportRowSchema = z
         path: ['canceledAmount'],
       });
     }
-    if (isPaid && (!row.transactionId || !row.paymentId || !row.paymentMethod)) {
+    if (
+      isPaid &&
+      (!row.transactionId || !row.paymentId || !row.paymentMethod)
+    ) {
       context.addIssue({
         code: 'custom',
         message: 'Completed rows must reference their successful payment.',
@@ -163,12 +166,7 @@ export const TransactionReportQuerySchema = z
     includeCashierSummaries: z.boolean().default(false),
     pageIndex: z.int().nonnegative().default(0),
     pageSize: z
-      .union([
-        z.literal(10),
-        z.literal(25),
-        z.literal(50),
-        z.literal(100),
-      ])
+      .union([z.literal(10), z.literal(25), z.literal(50), z.literal(100)])
       .default(10),
   })
   .superRefine((query, context) => {
@@ -233,7 +231,10 @@ export function summarizeTransactionReportRows(
     canceledCount: validatedRows.filter((row) => row.status === 'CANCELED')
       .length,
     paidRevenue: validatedRows.reduce((sum, row) => sum + row.paidRevenue, 0),
-    canceledAmount: validatedRows.reduce((sum, row) => sum + row.canceledAmount, 0),
+    canceledAmount: validatedRows.reduce(
+      (sum, row) => sum + row.canceledAmount,
+      0,
+    ),
   });
 }
 

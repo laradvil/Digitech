@@ -1,6 +1,6 @@
-<header class="flex flex-col gap-panel">
+<header class="gap-panel flex flex-col">
   <div
-    class="flex flex-col gap-panel md:flex-row md:items-end md:justify-between"
+    class="gap-panel flex flex-col md:flex-row md:items-end md:justify-between"
   >
     <div class="min-w-0 flex-1 space-y-2">
       @if (tag(); as telemetryTag) {
@@ -25,7 +25,9 @@
           </div>
         }
         <div class="min-w-0">
-          <h1 class="type-headline font-mono uppercase truncate font-bold tracking-widest!">
+          <h1
+            class="type-headline truncate font-mono font-bold tracking-widest! uppercase"
+          >
             {{ title() }}
           </h1>
           @if (subtitle(); as sub) {
@@ -37,12 +39,12 @@
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-gap-sm md:shrink-0">
+    <div class="gap-gap-sm flex flex-wrap items-center md:shrink-0">
       <ng-content select="[posPageActions]" />
     </div>
   </div>
 
-  <div class="stats-slot flex flex-wrap items-center gap-gap-sm">
+  <div class="stats-slot gap-gap-sm flex flex-wrap items-center">
     <ng-content select="[posPageStats]" />
   </div>
 </header>

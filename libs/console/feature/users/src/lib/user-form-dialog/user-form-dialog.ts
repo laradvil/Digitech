@@ -21,9 +21,12 @@ import {
   ProvisionedUserResult,
   UserManagementRepo,
 } from '@lib/console-data-access';
-import { DialogShell } from '@lib/console-ui-dialog-shell';
 import type { AccessRole, User, WorkspaceId } from '@lib/console-domain';
-import { PosCyberSurfaceDirective, PosToneDirective } from '@lib/shared-ui-common';
+import { DialogShell } from '@lib/console-ui-dialog-shell';
+import {
+  PosCyberSurfaceDirective,
+  PosToneDirective,
+} from '@lib/shared-ui-common';
 
 export interface UserFormDialogData {
   readonly mode: 'create' | 'edit';
@@ -87,7 +90,10 @@ export class UserFormDialog {
       this.data.user?.email ?? '',
       [Validators.required, Validators.email, Validators.minLength(12)],
     ],
-    roleId: [this.defaultRoleId(), this.isCreate() ? [Validators.required] : []],
+    roleId: [
+      this.defaultRoleId(),
+      this.isCreate() ? [Validators.required] : [],
+    ],
     bio: [this.data.user?.bio ?? '', [Validators.maxLength(500)]],
   });
 
@@ -134,9 +140,7 @@ export class UserFormDialog {
       });
       this.dialogRef.close({ kind: 'updated', user: updated });
     } catch (error) {
-      this.errorMessage.set(
-        this.i18n.t('users.dialogs.saveFailed'),
-      );
+      this.errorMessage.set(this.i18n.t('users.dialogs.saveFailed'));
     } finally {
       this.saving.set(false);
     }

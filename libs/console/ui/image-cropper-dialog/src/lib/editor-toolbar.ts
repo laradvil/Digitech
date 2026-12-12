@@ -16,7 +16,16 @@ export interface AspectRatioChoice {
 @Component({
   selector: 'pos-image-cropper-editor-toolbar',
   standalone: true,
-  imports: [MatButton, MatIcon, MatIconButton, MatFormField, MatLabel, MatOption, MatSelect, MatTooltip],
+  imports: [
+    MatButton,
+    MatIcon,
+    MatIconButton,
+    MatFormField,
+    MatLabel,
+    MatOption,
+    MatSelect,
+    MatTooltip,
+  ],
   templateUrl: './editor-toolbar.html',
   styleUrl: './editor-toolbar.css',
 })

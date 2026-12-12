@@ -4,10 +4,11 @@
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: .35rem;
-  border: 1px solid color-mix(in srgb, var(--pos-ic-dialog-border) 72%, transparent);
+  gap: 0.35rem;
+  border: 1px solid
+    color-mix(in srgb, var(--pos-ic-dialog-border) 72%, transparent);
   border-radius: 1rem;
-  padding: .35rem;
+  padding: 0.35rem;
   background: color-mix(in srgb, var(--pos-ic-dialog-panel) 88%, transparent);
   backdrop-filter: blur(12px);
 }
@@ -16,7 +17,7 @@
   display: flex;
   border: 1px solid var(--pos-ic-dialog-border);
   border-radius: 999px;
-  padding: .2rem;
+  padding: 0.2rem;
   background: var(--pos-ic-dialog-surface);
 }
 
@@ -27,7 +28,7 @@
 
 .pos-ic-dialog__select {
   width: 10.5rem;
-  --mdc-outlined-text-field-container-shape: .75rem;
+  --mdc-outlined-text-field-container-shape: 0.75rem;
   --mdc-outlined-text-field-outline-color: var(--pos-ic-dialog-border);
   --mdc-outlined-text-field-hover-outline-color: var(--pos-ic-dialog-accent);
   --mdc-outlined-text-field-focus-outline-color: var(--pos-ic-dialog-accent);
@@ -47,7 +48,7 @@
   }
 
   .pos-ic-dialog__select {
-    width: calc(50% - .375rem);
-    flex: 1 1 calc(50% - .375rem);
+    width: calc(50% - 0.375rem);
+    flex: 1 1 calc(50% - 0.375rem);
   }
 }

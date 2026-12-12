@@ -6,7 +6,7 @@
 - **Pre-edit declaration:** Before writing implementation code, output a brief **Contract Compliance** note confirming:
   1. All page and feature components use Tailwind CSS v4 utility classes as their primary styling mechanism.
   2. Zero custom CSS class names are introduced for pages or features. Only introduce custom class names when the row has reached 90 lines,
-  other than that custom class names are restricted only to reusable shared UI components/primitives (`libs/shared/ui` / `libs/console/ui`).
+     other than that custom class names are restricted only to reusable shared UI components/primitives (`libs/shared/ui` / `libs/console/ui`).
   3. Any non-utility CSS is strictly scoped to genuine selectors, pseudo-elements, keyframe animations, or third-party/CDK/Material integration hooks that Tailwind utilities cannot express.
   4. Remember the order for page|feature:
   - Existing shared UI/UX
@@ -64,7 +64,7 @@
 - I want ripple, glows, cyberpunk, steam big picture mode (Do not violate this).
 - Responsive layout on mobile/Tablet/Desktop UI/UX.
 - Inspect [Orders Page](../../libs/console/feature/orders/src/index.ts) for reach UI/UX references.
-. Follow their established composition and interaction patterns;
+  . Follow their established composition and interaction patterns;
 - Extend or reuse existing reusable components before creating another component.
 - Reuse shared primitives and directives for recurring treatments, including `PageHeader`, `EmptyState`, `LoadingState`, `StatusBadge`, `PosToneDirective`, `PosCyberSurfaceDirective`, `PosInteractiveCardDirective`, and `PosCascadeItemDirective` where they fit.
 - Build a deliberate visual hierarchy with Tailwind v4 utilities.

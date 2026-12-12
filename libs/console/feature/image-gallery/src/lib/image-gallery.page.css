@@ -11,9 +11,11 @@
   border-radius: var(--pos-radius-panel, 1rem);
   padding: 0.9rem 1rem;
   background:
-    linear-gradient(115deg,
+    linear-gradient(
+      115deg,
       color-mix(in srgb, var(--pos-sys-primary) 8%, transparent),
-      transparent 72%),
+      transparent 72%
+    ),
     var(--mat-sys-surface-container-low);
   transition:
     border-color 160ms ease,
@@ -23,9 +25,11 @@
 
 .gallery-dropzone--active {
   border-color: var(--pos-sys-primary);
-  background: color-mix(in srgb,
-      var(--mat-sys-surface-container-high) 75%,
-      var(--pos-sys-primary) 25%);
+  background: color-mix(
+    in srgb,
+    var(--mat-sys-surface-container-high) 75%,
+    var(--pos-sys-primary) 25%
+  );
   box-shadow: var(--pos-cyber-glow);
 }
 
@@ -143,9 +147,11 @@
   place-items: center;
   overflow: hidden;
   background:
-    linear-gradient(140deg,
+    linear-gradient(
+      140deg,
       color-mix(in srgb, var(--pos-sys-primary) 12%, transparent),
-      transparent 70%),
+      transparent 70%
+    ),
     var(--mat-sys-surface-container-high);
 }
 
@@ -188,7 +194,8 @@
   border-radius: 50%;
   color: var(--pos-sys-on-primary);
   background: var(--pos-sys-primary);
-  box-shadow: 0 0 15px color-mix(in srgb, var(--pos-sys-primary) 54%, transparent);
+  box-shadow: 0 0 15px
+    color-mix(in srgb, var(--pos-sys-primary) 54%, transparent);
 }
 
 .gallery-item__selected-mark mat-icon {
@@ -223,7 +230,7 @@
 }
 
 .gallery-item__meta strong,
-.gallery-item__meta>span {
+.gallery-item__meta > span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -236,7 +243,7 @@
   font-weight: 800;
 }
 
-.gallery-item__meta>span {
+.gallery-item__meta > span {
   color: var(--mat-sys-on-surface-variant);
   font-family: var(--pos-font-mono);
   font-size: 0.59rem;
@@ -316,10 +323,9 @@
 }
 
 @media (max-width: 767px) {
-  .gallery-layout>pos-console-feature-image-gallery-inspector {
+  .gallery-layout > pos-console-feature-image-gallery-inspector {
     display: none;
   }
-
 }
 
 @media (max-width: 520px) {
@@ -334,7 +340,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .gallery-item,
   .gallery-item__thumb img,
   .gallery-dropzone {

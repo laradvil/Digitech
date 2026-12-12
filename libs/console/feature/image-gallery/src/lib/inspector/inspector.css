@@ -71,7 +71,7 @@
 }
 
 .gallery-inspector__heading,
-.gallery-inspector__field>span {
+.gallery-inspector__field > span {
   color: var(--mat-sys-on-surface-variant);
   font-family: var(--pos-font-mono);
   font-size: 0.61rem;
@@ -104,13 +104,13 @@
   flex: 0 0 auto;
 }
 
-.gallery-inspector__preview>img {
+.gallery-inspector__preview > img {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 
-.gallery-inspector__preview>mat-icon {
+.gallery-inspector__preview > mat-icon {
   width: 2.5rem;
   height: 2.5rem;
   color: var(--mat-sys-on-surface-variant);
@@ -219,7 +219,7 @@
   text-align: center;
 }
 
-.gallery-inspector__empty>mat-icon {
+.gallery-inspector__empty > mat-icon {
   width: 2.5rem;
   height: 2.5rem;
   color: var(--pos-sys-primary);

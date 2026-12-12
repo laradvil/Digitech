@@ -1,6 +1,7 @@
 # `@pos/shared-ui-popover` Checklist
 
 ## Phase 1: Nx Workspace, Playground Route & Core Overlay
+
 Sets up the `pos` library and a route-attachable playground in the Nx workspace, then wires `[posPopover]` to `@angular/cdk/overlay` for `top`, `right`, `bottom`, and `left` placements.
 
 - Scaffold the `pos-popover` library and a route-attachable playground feature in the latest Nx workspace. [ ]
@@ -10,6 +11,7 @@ Sets up the `pos` library and a route-attachable playground in the Nx workspace,
 - Add a base playground route shell (`posPopoverPlaygroundRoutes`) that can be mounted under any application route. [ ]
 
 ## Phase 2: Dynamic Content & Trigger Modes
+
 Adds runtime rendering for strings, `TemplateRef<unknown>`, and dynamic `Type<unknown>` components alongside `click`, `hover`, `hint`, and `noop` triggers.
 
 - Render plain `string`, `TemplateRef<unknown>` (`TemplatePortal`), and dynamic components (`Type<unknown>` via `ComponentPortal`) with clean runtime swapping and disposal. [ ]
@@ -17,6 +19,7 @@ Adds runtime rendering for strings, `TemplateRef<unknown>`, and dynamic `Type<un
 - Register and link minimal, placement, trigger, manual control, and dynamic content examples inside the route-attachable playground. [ ]
 
 ## Phase 3: Resizable Panel
+
 Adds optional pointer-driven panel resizing bounded by CSS custom properties, viewport limits, and CDK overlay position updates.
 
 - Render resize handles on `PosPopoverSurfaceComponent` when `[posPopoverResizable]="true"` and drive drags via pointer events with `DestroyRef` cleanup. [ ]
@@ -25,6 +28,7 @@ Adds optional pointer-driven panel resizing bounded by CSS custom properties, vi
 - Connect a resizable panel example to the playground. [ ]
 
 ## Phase 4: Standalone CSS Tokens & Theme Modes
+
 Defines standalone `--pos-popover-*` CSS custom properties integrated with Angular Material tokens and supporting `light`, `dark`, and `system` (`auto`) modes.
 
 - Define standalone `--pos-popover-*` custom properties for surface, foreground, border, radius, padding, shadow, z-index, and size limits with Angular Material fallbacks. [ ]
@@ -32,8 +36,8 @@ Defines standalone `--pos-popover-*` CSS custom properties integrated with Angul
 - Connect a theme and CSS token override example to the playground. [ ]
 
 ## Phase 5: Accessibility & Playground Polish
+
 Adds ARIA/keyboard accessibility and completes playground navigation and scenario coverage across all specs.
 
 - Set `aria-expanded` on hosts, appropriate ARIA roles/attributes on the surface, and `Escape` key dismissal where applicable. [ ]
 - Finalize playground routing and example switcher covering every spec and runtime scenario. [ ]
-

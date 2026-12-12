@@ -40,9 +40,9 @@ editorial statement section below it.
     stage, a replay/pause toggle for accessibility, and a static composed frame
     when `prefers-reduced-motion` is enabled.
 - [x] Implement the Editorial Statement section immediately below the hero
-  (`pt-16 md:pt-28 pb-20 md:pb-40`) with oversized `type-landing-headline`
-  copy, interactive colored pill/mark highlights on key verbs, and scroll-triggered
-  masked line reveals.
+      (`pt-16 md:pt-28 pb-20 md:pb-40`) with oversized `type-landing-headline`
+      copy, interactive colored pill/mark highlights on key verbs, and scroll-triggered
+      masked line reveals.
 
 ## Exit Criteria
 

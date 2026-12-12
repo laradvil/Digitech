@@ -4,8 +4,10 @@
   /* Toolbar and navigation drawer */
   --mat-toolbar-standard-height: var(--topbar-h);
   --mat-toolbar-mobile-height: var(--topbar-h);
-  --mat-toolbar-container-background-color: var(--mat-sys-surface-container,
-      var(--pos-sys-surface-container));
+  --mat-toolbar-container-background-color: var(
+    --mat-sys-surface-container,
+    var(--pos-sys-surface-container)
+  );
   --mat-sidenav-container-width: min(82vw, var(--pos-sidenav-w, 18rem));
 
   mat-sidenav {

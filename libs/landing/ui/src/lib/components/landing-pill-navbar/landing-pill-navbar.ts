@@ -12,8 +12,8 @@ import {
 import { RouterLink } from '@angular/router';
 import { LandingLocale, LandingNav } from '@lib/landing-domain';
 
-import { LandingEyeGlyph } from '../landing-eye-glyph/landing-eye-glyph';
 import { LandingCursorZoneDirective } from '../../directives/landing-cursor-zone.directive';
+import { LandingEyeGlyph } from '../landing-eye-glyph/landing-eye-glyph';
 
 export interface LandingLocaleOption {
   readonly code: LandingLocale;
@@ -32,7 +32,8 @@ export interface LandingLocaleOption {
 })
 export class LandingPillNavbar {
   private readonly host = inject(ElementRef<HTMLElement>);
-  private readonly localeButton = viewChild<ElementRef<HTMLButtonElement>>('localeButton');
+  private readonly localeButton =
+    viewChild<ElementRef<HTMLButtonElement>>('localeButton');
 
   protected readonly eyeCursor = {
     variant: 'emoji' as const,

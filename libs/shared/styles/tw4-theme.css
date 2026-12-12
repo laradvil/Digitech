@@ -65,7 +65,10 @@
     var(--pos-sys-on-kaya-container)
   );
 
-  --color-secondary: var(--mat-sys-secondary, var(--pos-sys-on-surface-variant));
+  --color-secondary: var(
+    --mat-sys-secondary,
+    var(--pos-sys-on-surface-variant)
+  );
   --color-on-secondary: var(--mat-sys-on-secondary, var(--pos-sys-surface));
   --color-secondary-container: var(
     --mat-sys-secondary-container,
@@ -177,11 +180,17 @@
 
 /* M3 type roles as utilities: `type-headline`, `type-title`, ... */
 @utility type-display {
-  font: var(--mat-sys-display-medium, 600 2.75rem / 1.15 var(--pos-font-display));
+  font: var(
+    --mat-sys-display-medium,
+    600 2.75rem / 1.15 var(--pos-font-display)
+  );
   letter-spacing: var(--mat-sys-display-medium-tracking, -0.02em);
 }
 @utility type-headline {
-  font: var(--mat-sys-headline-medium, 600 1.75rem / 1.25 var(--pos-font-display));
+  font: var(
+    --mat-sys-headline-medium,
+    600 1.75rem / 1.25 var(--pos-font-display)
+  );
   letter-spacing: var(--mat-sys-headline-medium-tracking, -0.01em);
 }
 @utility type-title {

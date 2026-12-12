@@ -1,15 +1,78 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="1200"
+  height="630"
+  viewBox="0 0 1200 630"
+>
   <defs>
-    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#38BDF8"/><stop offset=".55" stop-color="#5EEAD4"/><stop offset="1" stop-color="#A78BFA"/></linearGradient>
-    <radialGradient id="wash"><stop stop-color="#242424"/><stop offset="1" stop-color="#050505"/></radialGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#38BDF8" />
+      <stop offset=".55" stop-color="#5EEAD4" />
+      <stop offset="1" stop-color="#A78BFA" />
+    </linearGradient>
+    <radialGradient id="wash">
+      <stop stop-color="#242424" />
+      <stop offset="1" stop-color="#050505" />
+    </radialGradient>
   </defs>
-  <rect width="1200" height="630" fill="url(#wash)"/>
-  <circle cx="1000" cy="100" r="400" fill="url(#glow)" opacity=".13"/>
-  <rect x="70" y="66" width="1060" height="498" rx="34" fill="#0A0A0A" stroke="#ffffff" stroke-opacity=".15"/>
-  <path d="M130 190c44-56 96-84 156-84s112 28 156 84c-44 56-96 84-156 84s-112-28-156-84Z" fill="#38BDF8"/>
-  <circle cx="286" cy="190" r="49" fill="#080808"/><circle cx="301" cy="174" r="14" fill="#fff"/>
-  <text x="495" y="220" fill="#fff" font-family="Space Grotesk,Arial,sans-serif" font-size="84" font-weight="700" letter-spacing="-5">POSISU</text>
-  <text x="130" y="390" fill="#fff" font-family="Space Grotesk,Arial,sans-serif" font-size="60" font-weight="600" letter-spacing="-2">Retail operations.</text>
-  <text x="130" y="462" fill="url(#glow)" font-family="Space Grotesk,Arial,sans-serif" font-size="60" font-weight="600" letter-spacing="-2">Together.</text>
-  <text x="132" y="518" fill="#aaa" font-family="Arial,sans-serif" font-size="22">Fast orders · Live reports · Workspace clarity</text>
+  <rect width="1200" height="630" fill="url(#wash)" />
+  <circle cx="1000" cy="100" r="400" fill="url(#glow)" opacity=".13" />
+  <rect
+    x="70"
+    y="66"
+    width="1060"
+    height="498"
+    rx="34"
+    fill="#0A0A0A"
+    stroke="#ffffff"
+    stroke-opacity=".15"
+  />
+  <path
+    d="M130 190c44-56 96-84 156-84s112 28 156 84c-44 56-96 84-156 84s-112-28-156-84Z"
+    fill="#38BDF8"
+  />
+  <circle cx="286" cy="190" r="49" fill="#080808" />
+  <circle cx="301" cy="174" r="14" fill="#fff" />
+  <text
+    x="495"
+    y="220"
+    fill="#fff"
+    font-family="Space Grotesk,Arial,sans-serif"
+    font-size="84"
+    font-weight="700"
+    letter-spacing="-5"
+  >
+    POSISU
+  </text>
+  <text
+    x="130"
+    y="390"
+    fill="#fff"
+    font-family="Space Grotesk,Arial,sans-serif"
+    font-size="60"
+    font-weight="600"
+    letter-spacing="-2"
+  >
+    Retail operations.
+  </text>
+  <text
+    x="130"
+    y="462"
+    fill="url(#glow)"
+    font-family="Space Grotesk,Arial,sans-serif"
+    font-size="60"
+    font-weight="600"
+    letter-spacing="-2"
+  >
+    Together.
+  </text>
+  <text
+    x="132"
+    y="518"
+    fill="#aaa"
+    font-family="Arial,sans-serif"
+    font-size="22"
+  >
+    Fast orders · Live reports · Workspace clarity
+  </text>
 </svg>

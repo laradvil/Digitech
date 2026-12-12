@@ -33,12 +33,14 @@ export function createInitialCropperPosition(
     displaySize.width / naturalSize.width,
     displaySize.height / naturalSize.height,
   );
-  const maxWidth = options.cropperMaxWidth > 0
-    ? Math.min(displaySize.width, options.cropperMaxWidth * scale)
-    : displaySize.width;
-  const maxHeight = options.cropperMaxHeight > 0
-    ? Math.min(displaySize.height, options.cropperMaxHeight * scale)
-    : displaySize.height;
+  const maxWidth =
+    options.cropperMaxWidth > 0
+      ? Math.min(displaySize.width, options.cropperMaxWidth * scale)
+      : displaySize.width;
+  const maxHeight =
+    options.cropperMaxHeight > 0
+      ? Math.min(displaySize.height, options.cropperMaxHeight * scale)
+      : displaySize.height;
   let width: number;
   let height: number;
 
@@ -77,8 +79,16 @@ export function resizeCropperPosition(
   const currentWidth = Math.max(0, current.x2 - current.x1);
   const currentHeight = Math.max(0, current.y2 - current.y1);
   if (direction === 'move' || direction === 'move-image') {
-    const x1 = clamp(current.x1 + deltaX, 0, Math.max(0, bounds.width - currentWidth));
-    const y1 = clamp(current.y1 + deltaY, 0, Math.max(0, bounds.height - currentHeight));
+    const x1 = clamp(
+      current.x1 + deltaX,
+      0,
+      Math.max(0, bounds.width - currentWidth),
+    );
+    const y1 = clamp(
+      current.y1 + deltaY,
+      0,
+      Math.max(0, bounds.height - currentHeight),
+    );
     return { x1, y1, x2: x1 + currentWidth, y2: y1 + currentHeight };
   }
   if (constraints.staticSize) return current;
@@ -92,19 +102,23 @@ export function resizeCropperPosition(
 
   if (fromLeft || fromRight) {
     width = currentWidth + (fromLeft ? -deltaX : deltaX);
-    if (constraints.maintainAspectRatio) height = width / constraints.aspectRatio;
+    if (constraints.maintainAspectRatio)
+      height = width / constraints.aspectRatio;
   }
   if (fromTop || fromBottom) {
     height = currentHeight + (fromTop ? -deltaY : deltaY);
-    if (constraints.maintainAspectRatio) width = height * constraints.aspectRatio;
+    if (constraints.maintainAspectRatio)
+      width = height * constraints.aspectRatio;
   }
   if (
     constraints.maintainAspectRatio &&
     (fromLeft || fromRight) &&
     (fromTop || fromBottom)
   ) {
-    const widthChange = Math.abs(width - currentWidth) / Math.max(currentWidth, 1);
-    const heightChange = Math.abs(height - currentHeight) / Math.max(currentHeight, 1);
+    const widthChange =
+      Math.abs(width - currentWidth) / Math.max(currentWidth, 1);
+    const heightChange =
+      Math.abs(height - currentHeight) / Math.max(currentHeight, 1);
     if (widthChange >= heightChange) height = width / constraints.aspectRatio;
     else width = height * constraints.aspectRatio;
   }
@@ -112,21 +126,36 @@ export function resizeCropperPosition(
   const minWidth = Math.max(1, constraints.minWidth ?? 0);
   const minHeight = Math.max(1, constraints.minHeight ?? 0);
   const maxWidth = Math.min(bounds.width, constraints.maxWidth ?? bounds.width);
-  const maxHeight = Math.min(bounds.height, constraints.maxHeight ?? bounds.height);
+  const maxHeight = Math.min(
+    bounds.height,
+    constraints.maxHeight ?? bounds.height,
+  );
 
   if (constraints.maintainAspectRatio) {
     const ratio = constraints.aspectRatio;
     const minimum = Math.max(minWidth, minHeight * ratio);
     const maximum = Math.min(maxWidth, maxHeight * ratio);
-    width = clamp(width, Math.min(minimum, maximum), Math.max(minimum, maximum));
+    width = clamp(
+      width,
+      Math.min(minimum, maximum),
+      Math.max(minimum, maximum),
+    );
     height = width / ratio;
   } else {
     width = clamp(width, Math.min(minWidth, maxWidth), maxWidth);
     height = clamp(height, Math.min(minHeight, maxHeight), maxHeight);
   }
 
-  let x1 = fromLeft ? current.x2 - width : fromRight ? current.x1 : current.x1 + (currentWidth - width) / 2;
-  let y1 = fromTop ? current.y2 - height : fromBottom ? current.y1 : current.y1 + (currentHeight - height) / 2;
+  let x1 = fromLeft
+    ? current.x2 - width
+    : fromRight
+      ? current.x1
+      : current.x1 + (currentWidth - width) / 2;
+  let y1 = fromTop
+    ? current.y2 - height
+    : fromBottom
+      ? current.y1
+      : current.y1 + (currentHeight - height) / 2;
   x1 = clamp(x1, 0, Math.max(0, bounds.width - width));
   y1 = clamp(y1, 0, Math.max(0, bounds.height - height));
   return { x1, y1, x2: x1 + width, y2: y1 + height };
@@ -141,7 +170,9 @@ export function mapToNaturalPosition(
   const displayWidth = displayedImage.x2 - displayedImage.x1;
   const displayHeight = displayedImage.y2 - displayedImage.y1;
   if (displayWidth <= 0 || displayHeight <= 0) {
-    throw new RangeError('Displayed image bounds must have positive dimensions.');
+    throw new RangeError(
+      'Displayed image bounds must have positive dimensions.',
+    );
   }
 
   const scaleX = naturalSize.width / displayWidth;

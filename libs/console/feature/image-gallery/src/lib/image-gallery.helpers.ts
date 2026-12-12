@@ -52,6 +52,4 @@ export function filterGalleryImages(
   });
 }
 
-export class ImageGalleryUtil {
-
-}
+export class ImageGalleryUtil {}

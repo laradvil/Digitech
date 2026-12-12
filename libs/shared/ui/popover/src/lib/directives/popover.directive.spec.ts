@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { Component, signal, TemplateRef, Type, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
