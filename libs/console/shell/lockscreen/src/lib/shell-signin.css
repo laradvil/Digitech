@@ -1,3 +1,76 @@
+@property --posisu-auth-aurora-x {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 8%;
+}
+
+@property --posisu-auth-aurora-y {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 38%;
+}
+
+@property --posisu-auth-aurora-angle {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 220deg;
+}
+
+@keyframes posisu-auth-backdrop-drift {
+  0%,
+  100% {
+    --posisu-auth-aurora-x: 8%;
+    --posisu-auth-aurora-y: 38%;
+    --posisu-auth-aurora-angle: 220deg;
+  }
+
+  50% {
+    --posisu-auth-aurora-x: 92%;
+    --posisu-auth-aurora-y: 64%;
+    --posisu-auth-aurora-angle: 400deg;
+  }
+}
+
+:host main {
+  animation: posisu-auth-backdrop-drift 36s ease-in-out infinite;
+}
+
+:host main > div:first-of-type {
+  background-position:
+    var(--posisu-auth-aurora-x)
+    var(--posisu-auth-aurora-y);
+}
+
+:host section[aria-label]::after {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      ellipse at var(--posisu-auth-aurora-x) var(--posisu-auth-aurora-y),
+      color-mix(in srgb, var(--pos-sys-primary) 18%, transparent),
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse at
+        calc(100% - var(--posisu-auth-aurora-x))
+        calc(100% - var(--posisu-auth-aurora-y)),
+      color-mix(in srgb, var(--pos-sys-kaya) 15%, transparent),
+      transparent 48%
+    );
+  content: '';
+  opacity: 0.14;
+  pointer-events: none;
+  filter: blur(18px);
+  transition: opacity 700ms ease;
+}
+
+:host section[aria-label]:hover::after,
+:host section[aria-label]:focus-within::after {
+  opacity: 0.38;
+}
+
 :host section[aria-label]::before {
   position: absolute;
   z-index: 20;
@@ -5,7 +78,7 @@
   padding: 1px;
   border-radius: inherit;
   background: conic-gradient(
-    from 220deg,
+    from var(--posisu-auth-aurora-angle),
     color-mix(in srgb, var(--pos-sys-primary) 42%, transparent),
     color-mix(in srgb, var(--pos-sys-kaya) 36%, transparent) 27%,
     color-mix(in srgb, var(--pos-sys-sange) 30%, transparent) 52%,
@@ -36,6 +109,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :host main {
+    animation: none;
+  }
+
+  :host section[aria-label]::after,
   :host section[aria-label]::before {
     transition: none;
   }
