@@ -68,12 +68,59 @@
         <mat-menu
           #accountMenu="matMenu"
           xPosition="before"
+          panelClass="pos-account-menu"
           [aria-label]="t('shell.profile.accountOptions')"
         >
+          <div
+            role="group"
+            [attr.aria-label]="t('shell.profile.accountIdentity')"
+            class="flex items-center gap-3 px-4 pt-3 pb-4"
+          >
+            <span
+              class="border-outline-variant bg-surface-container-high text-on-surface inline-flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full border font-mono text-sm font-bold"
+            >
+              @if (user.avatarUrl && !avatarFailed(user.avatarUrl)) {
+                <img
+                  class="size-full object-cover"
+                  [src]="user.avatarUrl"
+                  alt=""
+                  (error)="onAvatarError(user.avatarUrl)"
+                />
+              } @else {
+                <span aria-hidden="true">{{ userInitials() }}</span>
+              }
+            </span>
+            <div class="min-w-0 flex-1">
+              <p
+                class="text-on-surface m-0 max-w-full truncate text-sm font-semibold"
+              >
+                {{ user.displayName }}
+              </p>
+              <p
+                class="text-on-surface-variant mt-0.5 mb-0 max-w-full truncate text-xs"
+              >
+                {{ user.email }}
+              </p>
+            </div>
+          </div>
+          <div
+            role="separator"
+            class="border-outline-variant/70 mx-3 mb-1 border-t"
+          ></div>
           <button type="button" mat-menu-item (click)="showProfile(user)">
             <mat-icon>account_circle</mat-icon>
-            <span>{{ t('shell.profile.profile') }}</span>
+            <span>{{ t('shell.profile.viewProfile') }}</span>
           </button>
+          @if (access.can('settings:access')) {
+            <button type="button" mat-menu-item (click)="openSettings()">
+              <mat-icon>settings</mat-icon>
+              <span>{{ t('shell.profile.settings') }}</span>
+            </button>
+          }
+          <div
+            role="separator"
+            class="border-outline-variant/70 mx-3 my-1 border-t"
+          ></div>
           <button type="button" mat-menu-item (click)="signOut()">
             <mat-icon>logout</mat-icon>
             <span>{{ t('shell.auth.signOut') }}</span>

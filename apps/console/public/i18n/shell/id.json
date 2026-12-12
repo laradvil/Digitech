@@ -79,9 +79,30 @@
   "profile": {
     "accountOptions": "Opsi akun",
     "profile": "Profil",
+    "accountIdentity": "Akun yang sedang masuk",
+    "viewProfile": "Lihat profil",
+    "settings": "Pengaturan",
+    "eyebrow": "Profil operator",
+    "details": "Detail akun",
+    "email": "Email",
+    "workspace": "Workspace",
+    "globalWorkspace": "Operator global",
+    "memberSince": "Bergabung sejak",
+    "avatarAlt": "Foto profil {{name}}",
+    "done": "Selesai",
     "userId": "ID Pengguna",
     "role": "Peran",
-    "close": "Tutup"
+    "close": "Tutup",
+    "roles": {
+      "ADMIN": "Administrator",
+      "OWNER": "Pemilik workspace",
+      "CASHIER": "Kasir"
+    },
+    "status": {
+      "ACTIVE": "Aktif",
+      "PENDING_ACTIVATION": "Menunggu aktivasi",
+      "SUSPENDED": "Ditangguhkan"
+    }
   },
   "noDestination": {
     "title": "Tidak ada halaman yang tersedia",

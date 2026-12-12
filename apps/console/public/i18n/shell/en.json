@@ -79,9 +79,30 @@
   "profile": {
     "accountOptions": "Account options",
     "profile": "Profile",
+    "accountIdentity": "Signed-in account",
+    "viewProfile": "View profile",
+    "settings": "Settings",
+    "eyebrow": "Operator profile",
+    "details": "Account details",
+    "email": "Email",
+    "workspace": "Workspace",
+    "globalWorkspace": "Global operator",
+    "memberSince": "Member since",
+    "avatarAlt": "{{name}}’s profile photo",
+    "done": "Done",
     "userId": "User ID",
     "role": "Role",
-    "close": "Close"
+    "close": "Close",
+    "roles": {
+      "ADMIN": "Administrator",
+      "OWNER": "Workspace owner",
+      "CASHIER": "Cashier"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "PENDING_ACTIVATION": "Pending activation",
+      "SUSPENDED": "Suspended"
+    }
   },
   "noDestination": {
     "title": "No available destination",

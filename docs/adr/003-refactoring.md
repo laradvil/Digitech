@@ -1,7 +1,7 @@
 # ADR 003: Console Refactoring Audit Checklist
 
 Date: 2026-12-12
-Status: proposed (audit complete; refactoring not started)
+Status: in progress (first P1 item complete)
 
 ## Context
 
@@ -13,7 +13,7 @@ This is a refactoring backlog, not a claim that every item is a runtime defect. 
 
 ### P1 — Resolve architectural and accessibility risks first
 
-- [ ] **Fix or remove the orphan feature scaffolds with mismatched component file references.** The inventory, new-order, and user-profile projects each contain a `terminal-feature-*.ts` component whose `templateUrl` and `styleUrl` point to nonexistent `console-feature-*.html/.css` files. Nx’s project graph shows no consumers for these projects. Decide whether these are real features; if so, repair and route them, otherwise remove the scaffolds, project aliases, and project configuration. Examples: `libs/console/feature/inventory/src/lib/terminal-feature-inventory.ts`, `libs/console/feature/new-order/src/lib/terminal-feature-new-order.ts`, and `libs/console/feature/user-profile/src/lib/terminal-feature-user-profile.ts`.
+- [x] **Resolve the orphan feature scaffolds with mismatched component file references.** The unused inventory and new-order projects were removed. The user-profile placeholder was replaced with a lazily loaded profile dialog owned by `libs/console/feature/user-profile` and exported through its public entry point. The shell opens it through the `@lib/console-feature-user-profile` alias.
 - [ ] **Remove the shell-to-feature dependency for shared layout state.** `ShellLayout` imports `LayoutSmoothScroll` from the settings feature (`libs/console/shell/layout/src/lib/shell-layout.ts`), while that state is consumed by the shell. Move the state to an appropriate shell/core/shared boundary and make feature dependencies point toward shared abstractions, not the other way around.
 - [ ] **Repair interactive product-card semantics.** The product grid uses a focusable `mat-card` with `role="button"` and Enter handling, while placing another button inside that role-button element. This creates nested interactive semantics and omits Space activation. Use a valid interaction structure with Material button semantics, keyboard parity, and visible focus. See `libs/console/feature/products/src/lib/products-grid/products-grid.html`.
 - [ ] **Bring feature form controls into the required Material patterns.** The audit found about 50 native `<input>`, `<textarea>`, and `<select>` elements across console templates. Classify them: use `mat-form-field`/`matInput` for text, number, search, and quantity fields; Material selection controls for selection; and preserve native controls only for browser primitives Material cannot express cleanly (for example file and color pickers). Keep labels, validation, focus, keyboard behavior, and error announcements intact. Examples include dashboard date filtering, order search/quantity, and sign-in/activation fields.

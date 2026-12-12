@@ -1,0 +1,165 @@
+<section class="relative isolate overflow-hidden">
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_10%_0%,color-mix(in_srgb,var(--pos-sys-primary)_10%,transparent),transparent_48%),radial-gradient(ellipse_at_100%_70%,color-mix(in_srgb,var(--pos-sys-kaya)_8%,transparent),transparent_42%)] dark:bg-[radial-gradient(ellipse_at_10%_0%,color-mix(in_srgb,var(--pos-sys-primary)_23%,transparent),transparent_48%),radial-gradient(ellipse_at_100%_70%,color-mix(in_srgb,var(--pos-sys-kaya)_16%,transparent),transparent_42%)]"
+  ></div>
+
+  <header
+    class="flex items-start justify-between gap-4 px-5 pt-5 sm:px-8 sm:pt-7"
+  >
+    <div class="text-primary flex items-center gap-2">
+      <mat-icon aria-hidden="true" class="size-5! text-xl!">
+        account_circle
+      </mat-icon>
+      <span class="font-mono text-xs font-semibold tracking-[0.2em] uppercase">
+        {{ i18n.t('shell.profile.eyebrow') }}
+      </span>
+    </div>
+
+    <button
+      matIconButton
+      type="button"
+      class="-mt-2 -mr-2 shrink-0"
+      [attr.aria-label]="i18n.t('shell.profile.close')"
+      (click)="dialogRef.close()"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  <mat-dialog-content
+    class="m-0! max-h-[min(78dvh,44rem)]! px-5! pt-0! pb-5! sm:px-8!"
+  >
+    <div class="flex items-center gap-6 pt-1 sm:gap-9 sm:pt-2">
+      <div
+        class="from-primary/20 via-surface-container-high to-kaya/15 dark:from-primary/30 dark:to-kaya/25 relative grid size-20 shrink-0 place-items-center rounded-[1.65rem] bg-linear-to-br p-1 shadow-[0_0_1.25rem_color-mix(in_srgb,var(--pos-sys-primary)_8%,transparent)] sm:size-24 sm:rounded-[1.8rem] dark:shadow-[0_0_2.5rem_color-mix(in_srgb,var(--pos-sys-primary)_20%,transparent)]"
+      >
+        <div
+          class="bg-surface-container-high text-primary ring-outline-variant/60 relative grid size-full place-items-center overflow-hidden rounded-[1.45rem] font-mono text-2xl font-bold ring-1 ring-inset sm:rounded-[1.6rem] sm:text-3xl"
+        >
+          @if (user.avatarUrl && !avatarFailed(user.avatarUrl)) {
+            <img
+              class="absolute inset-0 size-full object-cover"
+              [src]="user.avatarUrl"
+              [alt]="
+                i18n.t('shell.profile.avatarAlt', { name: user.displayName })
+              "
+              (error)="onAvatarError(user.avatarUrl)"
+            />
+          } @else {
+            <span aria-hidden="true">{{ initials() }}</span>
+          }
+        </div>
+        <span
+          aria-hidden="true"
+          class="border-surface-container-high bg-kaya absolute -right-1 -bottom-1 size-5 rounded-full border-4 shadow-[0_0_0.65rem_color-mix(in_srgb,var(--pos-sys-kaya)_28%,transparent)] dark:shadow-[0_0_1rem_color-mix(in_srgb,var(--pos-sys-kaya)_55%,transparent)]"
+        ></span>
+      </div>
+
+      <div class="min-w-0 flex-1 text-left">
+        <h2
+          mat-dialog-title
+          class="m-0! max-w-full! p-0! text-2xl leading-tight font-semibold tracking-tight text-balance sm:text-3xl"
+        >
+          {{ user.displayName }}
+        </h2>
+        <p class="text-on-surface-variant mt-1 mb-0 font-mono text-sm">
+          @{{ user.handle }}
+        </p>
+
+        <div class="mt-3 flex flex-wrap items-center justify-start gap-2">
+          <span
+            class="bg-primary/12 text-primary ring-primary/20 inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 font-mono text-[0.65rem] font-semibold tracking-wide uppercase ring-1 ring-inset sm:text-xs"
+          >
+            <mat-icon aria-hidden="true" class="size-4! text-base!"
+              >shield_person</mat-icon
+            >
+            {{ roleLabel() }}
+          </span>
+          <pos-status-badge
+            [tone]="statusTone"
+            size="md"
+            [label]="statusLabel()"
+          />
+        </div>
+      </div>
+    </div>
+
+    @if (user.bio) {
+      <div
+        class="border-outline-variant bg-surface-container/65 relative mt-5 mb-0 overflow-hidden rounded-2xl border px-5 py-3 text-left shadow-sm backdrop-blur-xl sm:px-6 dark:shadow-lg"
+      >
+        <span
+          aria-hidden="true"
+          class="from-primary via-sange to-kaya pointer-events-none absolute inset-y-0 left-0 w-1 bg-linear-to-b"
+        ></span>
+        <p
+          class="text-on-surface m-0 text-sm leading-relaxed whitespace-pre-wrap"
+        >
+          {{ user.bio }}
+        </p>
+      </div>
+    }
+
+    <section class="mt-5" [attr.aria-label]="i18n.t('shell.profile.details')">
+      <h3
+        class="text-on-surface-variant mb-3 font-mono text-[0.65rem] font-semibold tracking-[0.18em] uppercase"
+      >
+        {{ i18n.t('shell.profile.details') }}
+      </h3>
+      <dl
+        class="border-outline-variant/70 bg-surface-container/55 grid grid-cols-1 gap-x-6 rounded-2xl border px-4 backdrop-blur-xl sm:grid-cols-2 sm:px-5"
+      >
+        <div
+          class="border-outline-variant/70 flex min-w-0 flex-col gap-1 border-b py-2.5"
+        >
+          <dt class="text-on-surface-variant font-mono text-xs uppercase">
+            {{ i18n.t('shell.profile.email') }}
+          </dt>
+          <dd class="text-on-surface m-0 text-sm font-medium break-all">
+            {{ user.email }}
+          </dd>
+        </div>
+        <div
+          class="border-outline-variant/70 flex min-w-0 flex-col gap-1 border-b py-2.5"
+        >
+          <dt class="text-on-surface-variant font-mono text-xs uppercase">
+            {{ i18n.t('shell.profile.workspace') }}
+          </dt>
+          <dd class="text-on-surface m-0 text-sm font-medium break-all">
+            {{ workspaceLabel() }}
+          </dd>
+        </div>
+        <div
+          class="border-outline-variant/70 flex min-w-0 flex-col gap-1 border-b py-2.5"
+        >
+          <dt class="text-on-surface-variant font-mono text-xs uppercase">
+            {{ i18n.t('shell.profile.userId') }}
+          </dt>
+          <dd class="text-on-surface m-0 font-mono text-xs break-all">
+            {{ user.id }}
+          </dd>
+        </div>
+        <div class="flex min-w-0 flex-col gap-1 py-2.5">
+          <dt class="text-on-surface-variant font-mono text-xs uppercase">
+            {{ i18n.t('shell.profile.memberSince') }}
+          </dt>
+          <dd class="text-on-surface m-0 text-sm font-medium">
+            {{ i18n.formatDate(user.createdAt, 'longDate') }}
+          </dd>
+        </div>
+      </dl>
+    </section>
+  </mat-dialog-content>
+
+  <footer
+    mat-dialog-actions
+    align="end"
+    class="m-0! px-5! pb-5! sm:px-8! sm:pb-7!"
+  >
+    <button matButton="filled" type="button" (click)="dialogRef.close()">
+      <mat-icon>check</mat-icon>
+      {{ i18n.t('shell.profile.done') }}
+    </button>
+  </footer>
+</section>
