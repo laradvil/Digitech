@@ -2,7 +2,7 @@
   "name": "@app/landing",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
-  "prefix": "pos",
+  "prefix": "lp",
   "sourceRoot": "apps/landing/src",
   "tags": ["type:app", "scope:landing", "platform:web", "surface:landing"],
   "targets": {
@@ -23,6 +23,7 @@
         "styles": [
           "libs/shared/styles/tokens.css",
           "libs/shared/styles/accents.css",
+          "libs/landing/ui/styles/tokens.css",
           "apps/landing/src/tw4.css",
           "apps/landing/src/styles.css"
         ]

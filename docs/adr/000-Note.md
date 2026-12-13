@@ -10,7 +10,7 @@ nx g @nx/js:library \
       --unitTestRunner="none" \
       --bundler="none" \
       --tags="type:domain,scope:shared,platform:agnostic" \
-      --skipImport \
+      --skipTsConfig \
       --linter="eslint"
 ```
 
@@ -18,15 +18,15 @@ nx g @nx/js:library \
 
 ```bash
 nx g @nx/angular:library \
-      --name="@landing/data-access" \
-      --directory="libs/landing/data-access" \
-      --importPath="@landing/data-access" \
+      --name="@lp/ui-cards" \
+      --directory="libs/landing/ui/cards" \
+      --importPath="@lp/ui-cards" \
       --unitTestRunner="none" \
       --publishable=false \
       --buildable=false \
-      --tags="type:data-access,scope:landing,platform:web" \
-      --prefix="pos" \
-      --skipImport \
+      --tags="type:ui,scope:landing,platform:web" \
+      --prefix="lp" \
+      --skipTsConfig \
       --standalone \
       --skipTests \
       --flat

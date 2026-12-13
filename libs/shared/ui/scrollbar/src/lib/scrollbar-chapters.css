@@ -1,0 +1,97 @@
+/* Chapter markers & overflowing labels */
+.pos-ruler__chapter {
+  position: absolute;
+  right: 0;
+  width: 0;
+  height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.pos-ruler__chapter-mark {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: block;
+  transform: translateY(-50%);
+  transition: all var(--pos-ruler-duration) var(--pos-ruler-ease);
+}
+
+.pos-ruler__chapter--notch .pos-ruler__chapter-mark {
+  width: var(--pos-ruler-chapter-mark-length);
+  height: 2px;
+  background: var(--pos-ruler-chapter-mark);
+}
+
+.pos-ruler__chapter--dot .pos-ruler__chapter-mark {
+  right: 0.375rem;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 9999px;
+  background: var(--pos-ruler-chapter-mark);
+}
+
+:host(.pos-ruler--left) .pos-ruler__chapter--dot .pos-ruler__chapter-mark {
+  right: auto;
+  left: 0.375rem;
+}
+
+.pos-ruler__chapter--bracket .pos-ruler__chapter-mark {
+  width: var(--pos-ruler-chapter-mark-length);
+  height: 0.625rem;
+  border-right: 2px solid var(--pos-ruler-chapter-mark);
+  border-top: 1px solid var(--pos-ruler-chapter-mark);
+  border-bottom: 1px solid var(--pos-ruler-chapter-mark);
+}
+
+:host(.pos-ruler--left) .pos-ruler__chapter--bracket .pos-ruler__chapter-mark {
+  border-right: 0;
+  border-left: 2px solid var(--pos-ruler-chapter-mark);
+}
+
+.pos-ruler__chapter.is-active .pos-ruler__chapter-mark,
+.pos-ruler__chapter.is-hovered .pos-ruler__chapter-mark {
+  background: var(--pos-ruler-chapter-active);
+  border-color: var(--pos-ruler-chapter-active);
+}
+
+.pos-ruler__chapter--bracket.is-active .pos-ruler__chapter-mark,
+.pos-ruler__chapter--bracket.is-hovered .pos-ruler__chapter-mark {
+  background: transparent;
+}
+
+.pos-ruler__chapter-tag {
+  position: absolute;
+  top: 0;
+  right: calc(var(--pos-ruler-width) + var(--pos-ruler-chapter-gap));
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: var(--pos-ruler-chapter-padding);
+  border-radius: var(--pos-ruler-chapter-radius);
+  background: var(--pos-ruler-chapter-bg);
+  color: var(--pos-ruler-ink);
+  font: var(--pos-ruler-chapter-font);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  transform: translateY(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--pos-ruler-duration) var(--pos-ruler-ease);
+}
+
+:host(.pos-ruler--left) .pos-ruler__chapter-tag {
+  right: auto;
+  left: calc(var(--pos-ruler-width) + var(--pos-ruler-chapter-gap));
+}
+
+.pos-ruler__chapter.is-label-visible .pos-ruler__chapter-tag {
+  opacity: 1;
+}
+
+.pos-ruler__chapter.is-active .pos-ruler__chapter-tag {
+  color: var(--pos-ruler-chapter-active);
+}

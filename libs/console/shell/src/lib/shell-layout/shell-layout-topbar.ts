@@ -12,7 +12,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router } from '@angular/router';
-import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import {
   GlassViewService,
   LocalizationService,
@@ -26,6 +25,7 @@ import {
 import { CONSOLE_BASE_URL } from '@console/domain';
 import type { User } from '@console/domain';
 import { PosGlassViewDirective } from '@console/ui-glass-view';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 
 const BRAND_LABEL = '✦ P o s i s u';
 

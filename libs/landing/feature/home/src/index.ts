@@ -1,1 +1,1 @@
-export * from './lib/landing-feature-home';
+export * from './lib/home';

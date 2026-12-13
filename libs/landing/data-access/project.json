@@ -1,10 +1,9 @@
 {
-  "name": "@landing/data-access",
+  "name": "@lp/data-access",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/landing/data-access/src",
-  "prefix": "pos",
   "projectType": "library",
   "tags": ["type:data-access", "scope:landing", "platform:web"],
-  "// targets": "to see all targets run: nx show project @landing/data-access --web",
+  "// targets": "to see all targets run: nx show project @lp/data-access --web",
   "targets": {}
 }

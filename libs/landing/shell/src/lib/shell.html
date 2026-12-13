@@ -5,7 +5,7 @@
   Skip to content
 </a>
 
-<pos-landing-shell-pill-navbar
+<lp-shell-pill-navbar
   [nav]="store.nav()"
   [locale]="store.locale()"
   [locales]="store.footer().locales"
@@ -13,9 +13,9 @@
   (navigateAnchor)="handleAnchor($event)"
 />
 
-<pos-landing-shell-grain-overlay />
+<lp-shell-grain-overlay />
 
-<pos-landing-shell-buddy-cursors />
+<ui-buddy-cursor />
 
 <main
   id="main-content"
@@ -40,7 +40,7 @@
   </ng-template>
 </pos-shared-ui-scroll-ruler>
 
-<pos-landing-shell-footer
+<lp-shell-footer
   [footerContent]="store.footer()"
   [locale]="store.locale()"
   (localeChange)="store.setLocale($event)"

@@ -6,10 +6,10 @@ import {
   MatDialogRef,
 } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
-import { provideTranslocoScope } from '@jsverse/transloco';
 import { LocalizationService, NotificationService } from '@console/core';
 import type { ISODate, User } from '@console/domain';
 import { DialogShell } from '@console/ui-dialog-shell';
+import { provideTranslocoScope } from '@jsverse/transloco';
 import { PosCyberSurfaceDirective, StatusBadge } from '@shared/ui-common';
 
 export interface ActivationCodeDialogData {

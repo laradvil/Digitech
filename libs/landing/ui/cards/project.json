@@ -1,0 +1,10 @@
+{
+  "name": "@lp/ui-cards",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/landing/ui/cards/src",
+  "prefix": "ui",
+  "projectType": "library",
+  "tags": ["type:ui", "scope:landing", "platform:web"],
+  "// targets": "to see all targets run: nx show project @lp/ui-cards --web",
+  "targets": {}
+}

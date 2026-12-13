@@ -13,7 +13,6 @@ import { MatIcon } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
-import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { LocalizationService, NotificationService } from '@console/core';
 import { TranslationCatalogRepo } from '@console/data-access';
 import {
@@ -27,6 +26,7 @@ import {
 import type { ConfirmDialogData } from '@console/ui-confirmation-dialog';
 import { ConfirmationDialog } from '@console/ui-confirmation-dialog';
 import { SimpleTabs, type TabOptions } from '@console/ui-simple-tabs';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { PosCyberSurfaceDirective } from '@shared/ui-common';
 import { firstValueFrom } from 'rxjs';
 

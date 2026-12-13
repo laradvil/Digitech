@@ -6,9 +6,9 @@ import {
   MatDialogRef,
 } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { provideTranslocoScope } from '@jsverse/transloco';
 import { LocalizationService } from '@console/core';
 import type { User } from '@console/domain';
+import { provideTranslocoScope } from '@jsverse/transloco';
 import { StatusBadge, type PosTone } from '@shared/ui-common';
 
 const ROLE_LABEL_KEYS: Record<User['role'], string> = {

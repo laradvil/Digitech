@@ -1,0 +1,10 @@
+{
+  "name": "@lp/ui-eye-glyph",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/landing/ui/eye-glyph/src",
+  "prefix": "lp",
+  "projectType": "library",
+  "tags": ["type:ui", "scope:landing", "platform:web"],
+  "// targets": "to see all targets run: nx show project @lp/ui-eye-glyph --web",
+  "targets": {}
+}

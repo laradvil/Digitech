@@ -1,0 +1,10 @@
+{
+  "name": "@lp/ui-buddy-cursor",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/landing/ui/buddy-cursor/src",
+  "prefix": "ui",
+  "projectType": "library",
+  "tags": ["type:ui", "scope:landing", "platform:web"],
+  "// targets": "to see all targets run: nx show project @landing/ui-buddy-cursor --web",
+  "targets": {}
+}

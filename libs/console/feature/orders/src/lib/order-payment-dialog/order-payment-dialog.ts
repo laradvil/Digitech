@@ -37,10 +37,7 @@ import type {
   ConfirmDialogData,
 } from '@console/ui-confirmation-dialog';
 import { DialogShell } from '@console/ui-dialog-shell';
-import {
-  PosCyberSurfaceDirective,
-  PosToneDirective,
-} from '@shared/ui-common';
+import { PosCyberSurfaceDirective, PosToneDirective } from '@shared/ui-common';
 import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
 import { firstValueFrom } from 'rxjs';
 

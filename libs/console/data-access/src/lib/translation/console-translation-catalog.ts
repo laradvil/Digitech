@@ -1,11 +1,11 @@
 import { Service, inject } from '@angular/core';
-import { TranslocoService, type Translation } from '@jsverse/transloco';
 import { LocalizationService } from '@console/core';
 import type {
   PublishedTranslationCatalogOverride,
   TranslationCatalogData,
   WorkspaceId,
 } from '@console/domain';
+import { TranslocoService, type Translation } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 
 import { AuthRepo, TranslationCatalogRepo } from '../repos';

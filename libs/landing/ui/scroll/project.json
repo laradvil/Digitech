@@ -1,0 +1,10 @@
+{
+  "name": "@lp/ui-scroll",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/landing/ui-scroll/src",
+  "prefix": "ui",
+  "projectType": "library",
+  "tags": ["type:ui", "scope:landing", "platform:web"],
+  "// targets": "to see all targets run: nx show project @lp/ui-scroll --web",
+  "targets": {}
+}

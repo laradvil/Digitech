@@ -4,7 +4,6 @@
 @import '../../../libs/shared/styles/base.css';
 @import '../../../libs/shared/styles/animations.css';
 @import '../../../libs/shared/styles/cyber-effects.css';
-@import '../../../libs/landing/ui/src/lib/styles/landing-tokens.css';
 
 html {
   color-scheme: dark;

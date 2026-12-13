@@ -6,9 +6,9 @@ import {
   MAT_DIALOG_DATA,
 } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
-import { provideTranslocoScope } from '@jsverse/transloco';
 import { LocalizationService } from '@console/core';
 import { DialogShell } from '@console/ui-dialog-shell';
+import { provideTranslocoScope } from '@jsverse/transloco';
 
 @Component({
   selector: 'pos-console-feature-workspace-activation-code-dialog',

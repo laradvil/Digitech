@@ -4,7 +4,6 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIcon } from '@angular/material/icon';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTooltip } from '@angular/material/tooltip';
-import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import {
   BreakpointService,
   ACCENT_PRESETS,
@@ -29,6 +28,7 @@ import {
 } from '@console/data-access';
 import type { UserPreferencesPatch, UserWidgetId } from '@console/domain';
 import { SimpleTabs, type TabOptions } from '@console/ui-simple-tabs';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import {
   PageHeader,
   PosCyberSurfaceDirective,

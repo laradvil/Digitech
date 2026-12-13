@@ -13,7 +13,7 @@ export default [
         'error',
         {
           type: 'attribute',
-          prefix: 'pos',
+          prefix: 'lp',
           style: 'camelCase',
         },
       ],
@@ -21,7 +21,7 @@ export default [
         'error',
         {
           type: 'element',
-          prefix: 'pos',
+          prefix: 'lp',
           style: 'kebab-case',
         },
       ],

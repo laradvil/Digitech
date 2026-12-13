@@ -5,8 +5,8 @@ import { Component } from '@angular/core';
  * Pointer-events are disabled and animation stops under reduced motion.
  */
 @Component({
-  selector: 'pos-landing-shell-grain-overlay',
+  selector: 'lp-shell-grain-overlay',
   styleUrl: './shell-grain-overlay.css',
-  template: `<div class="pos-landing-grain" aria-hidden="true"></div>`,
+  template: `<div class="lp-shell-grain" aria-hidden="true"></div>`,
 })
-export class ShellGrainOverlay {}
+export class LpShellGrainOverlay {}

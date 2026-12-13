@@ -1,0 +1,387 @@
+<div
+  class="relative flex min-h-[320px] w-full flex-col overflow-hidden rounded-[28px] border border-white/10 bg-[#07070A] shadow-[0_28px_80px_rgba(0,0,0,0.85)] lg:min-h-[440px]"
+>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 transition-opacity duration-500"
+    [style.background]="accentGlow()"
+  ></div>
+
+  <!-- Stage header bar -->
+  <div
+    class="relative z-10 flex items-center justify-between border-b border-white/10 bg-black/55 px-4 py-3 backdrop-blur-sm"
+  >
+    <div class="flex items-center gap-1.5">
+      <span class="size-2.5 rounded-full bg-white/25"></span>
+      <span class="size-2.5 rounded-full bg-white/15"></span>
+      <span class="size-2.5 rounded-full bg-white/15"></span>
+    </div>
+
+    <span
+      class="rounded-full border border-white/10 bg-white/[0.04] px-3 py-0.5 font-mono text-[11px] text-white/65"
+    >
+      /terminal
+    </span>
+
+    <span
+      class="size-2.5 rounded-full"
+      [style.backgroundColor]="item().accentHex"
+    ></span>
+  </div>
+
+  <!-- 7 use-case vignettes -->
+  <div class="relative z-10 flex flex-1 items-center justify-center p-5 md:p-8">
+    @for (renderSlug of [item().slug]; track renderSlug) {
+      <div class="lp-uc-enter w-full max-w-[440px]">
+        @switch (item().slug) {
+          @case ('fast-counter') {
+            <div
+              class="space-y-3 rounded-2xl border border-white/12 bg-[#0D0D12] p-4"
+            >
+              <div class="flex items-center justify-between">
+                <span
+                  class="font-mono text-[10px] tracking-wider text-white/55"
+                >
+                  {{ isId() ? 'KISI PRODUK' : 'PRODUCT GRID' }}
+                </span>
+                <span
+                  class="rounded-full px-2.5 py-0.5 text-[10px] font-bold text-black"
+                >
+                  {{ isId() ? 'MODE LONGGAR' : 'LOOSE DENSITY' }}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="border-landing-solo/60 /12 rounded-xl border p-3">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-white"
+                      >Nasi Goreng Spesial</span
+                    >
+                    <span class="text-landing-solo font-mono text-[11px]"
+                      >Rp 25.000</span
+                    >
+                  </div>
+                  <p
+                    class="mt-2 inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold text-black"
+                  >
+                    {{ isId() ? 'Fokus keyboard' : 'Keyboard focus' }}
+                  </p>
+                </div>
+                <div
+                  class="rounded-xl border border-white/10 bg-white/[0.03] p-3"
+                >
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-white/85"
+                      >Meat Ball Ramen</span
+                    >
+                    <span class="font-mono text-[11px] text-white/60"
+                      >Rp 20.000</span
+                    >
+                  </div>
+                  <p class="mt-2 text-[10px] text-white/45">
+                    {{ isId() ? 'Tambah ke pesanan' : 'Add to order' }}
+                  </p>
+                </div>
+              </div>
+            </div>
+          }
+
+          @case ('multi-store') {
+            <div
+              class="space-y-2.5 rounded-2xl border border-white/12 bg-[#0D0D12] p-4"
+            >
+              <div class="flex items-center justify-between pb-1">
+                <span class="font-mono text-[10px] text-white/55">{{
+                  isId() ? 'PILIH WORKSPACE' : 'WORKSPACE SELECTOR'
+                }}</span>
+                <span
+                  class="rounded-full bg-[#55EFC4]/15 px-2.5 py-0.5 font-mono text-[10px] text-[#55EFC4]"
+                >
+                  {{ isId() ? '2 WORKSPACE' : '2 WORKSPACES' }}
+                </span>
+              </div>
+
+              <div
+                class="flex items-center justify-between rounded-xl border border-[#55EFC4]/55 bg-[#55EFC4]/12 px-3.5 py-2.5"
+              >
+                <div>
+                  <p class="text-xs font-semibold text-white">
+                    Default Workspace
+                  </p>
+                  <p class="font-mono text-[10px] text-white/60">
+                    ws-default · {{ isId() ? 'Data terpisah' : 'Scoped data' }}
+                  </p>
+                </div>
+                <span
+                  class="rounded-full bg-[#55EFC4] px-2.5 py-0.5 text-[10px] font-bold text-black"
+                >
+                  {{ isId() ? 'AKTIF' : 'ACTIVE' }}
+                </span>
+              </div>
+
+              <div
+                class="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2"
+              >
+                <span class="text-xs text-white/75">Harbor Cafe</span>
+                <span class="font-mono text-[10px] text-white/45"
+                  >ws-harbor</span
+                >
+              </div>
+            </div>
+          }
+
+          @case ('shift-reports') {
+            <div
+              class="space-y-3 rounded-2xl border border-white/12 bg-[#0D0D12] p-4"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 font-mono text-[10px]">
+                  <span
+                    class="rounded-full bg-[#60A5FA] px-2.5 py-0.5 font-bold text-black"
+                    >{{ isId() ? 'SEMUA' : 'ALL DATES' }}</span
+                  >
+                  <span
+                    class="rounded-full bg-white/[0.06] px-2.5 py-0.5 text-white/65"
+                    >{{ isId() ? 'Hari ini' : 'Today' }}</span
+                  >
+                </div>
+                <span class="font-mono text-[11px] font-semibold text-[#60A5FA]"
+                  >27 {{ isId() ? 'pesanan' : 'orders' }}</span
+                >
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div
+                  class="rounded-xl border border-white/10 bg-black/50 p-2.5"
+                >
+                  <p class="font-mono text-[10px] text-white/45">
+                    {{ isId() ? 'LUNAS' : 'PAID' }}
+                  </p>
+                  <p class="mt-1 text-sm font-semibold text-white">9</p>
+                </div>
+                <div
+                  class="rounded-xl border border-white/10 bg-black/50 p-2.5"
+                >
+                  <p class="font-mono text-[10px] text-white/45">
+                    {{ isId() ? 'TERTUNDA' : 'PENDING' }}
+                  </p>
+                  <p class="mt-1 text-sm font-semibold text-white">14</p>
+                </div>
+                <div
+                  class="rounded-xl border border-white/10 bg-black/50 p-2.5"
+                >
+                  <p class="font-mono text-[10px] text-white/45">
+                    {{ isId() ? 'BATAL' : 'CANCELED' }}
+                  </p>
+                  <p class="mt-1 text-sm font-semibold text-[#F9A8D4]">4</p>
+                </div>
+              </div>
+            </div>
+          }
+
+          @case ('custom-access') {
+            <div
+              class="space-y-2 rounded-2xl border border-white/12 bg-[#0D0D12] p-4"
+            >
+              <div class="flex items-center justify-between pb-1">
+                <span class="text-xs font-semibold text-white"
+                  >Custom Role Builder</span
+                >
+                <span
+                  class="rounded-full bg-[#A78BFA]/20 px-2.5 py-0.5 font-mono text-[10px] text-[#A78BFA]"
+                >
+                  Allow-Only
+                </span>
+              </div>
+
+              <div
+                class="flex items-center justify-between rounded-xl border border-[#A78BFA]/45 bg-[#A78BFA]/10 px-3 py-2 text-xs"
+              >
+                <span class="font-mono text-white">orders:write</span>
+                <span
+                  class="rounded-full bg-[#A78BFA] px-2 py-0.5 text-[10px] font-bold text-black"
+                  >CASHIER</span
+                >
+              </div>
+              <div
+                class="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs"
+              >
+                <span class="font-mono text-white/80">reports:read</span>
+                <span
+                  class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] text-white"
+                  >OWNER</span
+                >
+              </div>
+              <div
+                class="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs"
+              >
+                <span class="font-mono text-white/70">catalog:manage</span>
+                <span
+                  class="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-white/75"
+                  >OWNER</span
+                >
+              </div>
+            </div>
+          }
+
+          @case ('visual-catalogs') {
+            <div
+              class="space-y-3 rounded-2xl border border-white/12 bg-[#0D0D12] p-4"
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-white">{{
+                  isId() ? 'Katalog produk' : 'Product catalog'
+                }}</span>
+                <span
+                  class="rounded-full border border-[#F9A8D4]/45 bg-[#F9A8D4]/15 px-2.5 py-0.5 font-mono text-[10px] text-[#F9A8D4]"
+                >
+                  {{ isId() ? 'Kisi · Tabel' : 'Grid · Table' }}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div
+                  class="rounded-xl border border-[#F9A8D4]/45 bg-[#F9A8D4]/10 p-2.5 text-center"
+                >
+                  <div
+                    class="mx-auto flex size-10 items-center justify-center rounded-lg border border-dashed border-[#F9A8D4] bg-black/50 text-base"
+                  >
+                    🍛
+                  </div>
+                  <p class="mt-2 truncate text-[11px] font-medium text-white">
+                    {{ isId() ? 'Makanan' : 'Foods' }}
+                  </p>
+                </div>
+                <div
+                  class="rounded-xl border border-white/10 bg-white/[0.03] p-2.5 text-center"
+                >
+                  <div
+                    class="mx-auto flex size-10 items-center justify-center rounded-lg bg-white/[0.06] text-base"
+                  >
+                    ☕
+                  </div>
+                  <p
+                    class="mt-2 truncate text-[11px] font-medium text-white/80"
+                  >
+                    {{ isId() ? 'Kopi' : 'Coffee' }}
+                  </p>
+                </div>
+                <div
+                  class="rounded-xl border border-white/10 bg-white/[0.03] p-2.5 text-center"
+                >
+                  <div
+                    class="mx-auto flex size-10 items-center justify-center rounded-lg bg-white/[0.06] text-base"
+                  >
+                    🧋
+                  </div>
+                  <p
+                    class="mt-2 truncate text-[11px] font-medium text-white/80"
+                  >
+                    {{ isId() ? 'Minuman' : 'Drinks' }}
+                  </p>
+                </div>
+              </div>
+            </div>
+          }
+
+          @case ('bilingual-ops') {
+            <div
+              class="space-y-3 rounded-2xl border border-white/12 bg-[#0D0D12] p-4"
+            >
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[10px] text-white/55"
+                  >LOCALE &amp; CURRENCY ENGINE</span
+                >
+                <span
+                  class="rounded-full bg-[#5EEAD4] px-2.5 py-0.5 font-mono text-[10px] font-bold text-black"
+                >
+                  EN / ID · IDR / USD
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="rounded-xl border border-white/10 bg-black/50 p-3">
+                  <span class="font-mono text-[10px] text-white/45"
+                    >INDONESIA · IDR</span
+                  >
+                  <p class="mt-1 text-xs font-semibold text-white">
+                    Bayar Sekarang
+                  </p>
+                  <p class="mt-1 font-mono text-sm text-[#5EEAD4]">Rp 48.000</p>
+                </div>
+                <div
+                  class="rounded-xl border border-[#5EEAD4]/45 bg-[#5EEAD4]/10 p-3"
+                >
+                  <span class="font-mono text-[10px] text-[#5EEAD4]"
+                    >ENGLISH · USD</span
+                  >
+                  <p class="mt-1 text-xs font-semibold text-white">Pay Now</p>
+                  <p class="mt-1 font-mono text-sm text-white">$3.00</p>
+                </div>
+              </div>
+            </div>
+          }
+
+          @case ('cyber-ergonomics') {
+            <div
+              class="space-y-3 rounded-2xl border border-white/12 bg-[#0D0D12] p-4"
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-white"
+                  >Console Ergonomics</span
+                >
+                <span
+                  class="rounded-full bg-[#FF5A1F] px-2.5 py-0.5 font-mono text-[10px] font-bold text-white"
+                >
+                  Live Tokens
+                </span>
+              </div>
+
+              <div class="space-y-2 text-xs">
+                <div
+                  class="flex items-center justify-between rounded-xl border border-white/10 bg-black/55 px-3 py-2"
+                >
+                  <span class="text-white/80">Density</span>
+                  <span class="font-mono text-[#FF5A1F]">Loose ↔ Compact</span>
+                </div>
+                <div
+                  class="flex items-center justify-between rounded-xl border border-white/10 bg-black/55 px-3 py-2"
+                >
+                  <span class="text-white/80">Glass View</span>
+                  <span class="font-mono text-[#55EFC4]">Aurora Active</span>
+                </div>
+                <div
+                  class="flex items-center justify-between rounded-xl border border-white/10 bg-black/55 px-3 py-2"
+                >
+                  <span class="text-white/80">Scroll Physics</span>
+                  <span class="font-mono text-white/75">Lenis Smooth</span>
+                </div>
+              </div>
+            </div>
+          }
+
+          @default {
+            <div
+              class="rounded-2xl border border-white/12 bg-[#0D0D12] p-5 text-center"
+            >
+              <p class="text-sm font-semibold text-white">{{ item().title }}</p>
+              <p class="mt-2 text-xs text-white/65">{{ item().description }}</p>
+            </div>
+          }
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Visual stage footer bar -->
+  <div
+    class="relative z-10 flex items-center justify-between border-t border-white/10 bg-black/70 px-5 py-3.5"
+  >
+    <p class="text-sm font-medium text-white">{{ item().title }}</p>
+    <span
+      class="rounded-full border border-white/15 px-2.5 py-0.5 font-mono text-[10px] text-white/70"
+    >
+      {{ item().readMoreLabel }}
+    </span>
+  </div>
+</div>

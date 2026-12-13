@@ -1,24 +1,6 @@
 import { LocaleSchema } from '@shared/domain';
 import { z } from 'zod';
 
-export const CursorConfigSchema = z.object({
-  variant: z.enum(['emoji', 'chat', 'name']),
-  label: z.string().trim().min(1),
-  color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
-  textColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
-});
-
-export type CursorConfig = z.infer<typeof CursorConfigSchema>;
-
-export const BuddyPersonaSchema = z.object({
-  name: z.string().trim().min(1),
-  emoji: z.string().trim().min(1),
-  message: z.string().trim().min(1),
-  color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
-});
-
-export type BuddyPersona = z.infer<typeof BuddyPersonaSchema>;
-
 export const LinkTargetSchema = z.enum(['anchor', 'route', 'external']);
 
 export type LinkTarget = z.infer<typeof LinkTargetSchema>;

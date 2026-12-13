@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
-import { LandingShell } from '@landing/shell';
+import { LpShell } from '@lp/shell';
 
 @Component({
-  selector: 'pos-root',
-  imports: [LandingShell],
-  template: `<pos-landing-shell />`,
+  selector: 'lp-root',
+  imports: [LpShell],
+  template: `<lp-shell />`,
 })
 export class App {}

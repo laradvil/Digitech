@@ -1,16 +1,17 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { ARTICLES, LandingContentStore } from '@landing/domain';
+import { LpContentStore } from '@lp/data-access';
+import { ARTICLES } from '@lp/domain';
 import { ObjectUtil } from '@shared/utils';
 
-import { EditorialJournal } from './editorial-journal';
-import { EditorialJournalArticle } from './editorial-journal-article';
-import { editorialPageTranslations } from './editorial-page-translation';
-import { EditorialPrivacy } from './editorial-privacy';
-import { EditorialSupport } from './editorial-support';
-import { EditorialUseCaseDetail } from './editorial-use-case-detail';
-import { EditorialUseCases } from './editorial-use-cases';
+import { LpEditorialJournal } from './journal-article/journal';
+import { LpEditorialJournalArticle } from './journal-article/journal-article';
+import { editorialPageTranslations } from './page-translation';
+import { LpEditorialPrivacy } from './privacy';
+import { LpEditorialSupport } from './support';
+import { LpEditorialUseCaseDetail } from './use-case/use-case-detail';
+import { LpEditorialUseCases } from './use-case/use-cases';
 
-export type LandingPageKind =
+export type LpPageKind =
   | 'use-cases'
   | 'use-case-detail'
   | 'journal'
@@ -19,14 +20,14 @@ export type LandingPageKind =
   | 'privacy';
 
 @Component({
-  selector: 'pos-landing-editorial-page',
+  selector: 'lp-editorial-page',
   imports: [
-    EditorialJournal,
-    EditorialUseCaseDetail,
-    EditorialJournalArticle,
-    EditorialUseCases,
-    EditorialSupport,
-    EditorialPrivacy,
+    LpEditorialJournal,
+    LpEditorialJournalArticle,
+    LpEditorialUseCaseDetail,
+    LpEditorialUseCases,
+    LpEditorialSupport,
+    LpEditorialPrivacy,
   ],
   template: `
     @let transcript = translations();
@@ -34,36 +35,33 @@ export type LandingPageKind =
     @let items = store.useCases().items;
     @switch (displayKind()) {
       @case ('use-case-detail') {
-        <pos-editorial-use-case-detail
+        <lp-editorial-use-case-detail
           [items]="items"
           [locale]="locale"
           [slug]="slug()"
         />
       }
       @case ('use-cases') {
-        <pos-editorial-use-cases [items]="items" [locale]="locale" />
+        <lp-editorial-use-cases [items]="items" [locale]="locale" />
       }
       @case ('journal') {
-        <pos-editorial-journal
+        <lp-editorial-journal
           [locale]="locale"
           [posts]="store.journal().posts"
         />
       }
       @case ('journal-article') {
-        <pos-editorial-journal-article
-          [locale]="locale"
-          [article]="article()"
-        />
+        <lp-editorial-journal-article [locale]="locale" [article]="article()" />
       }
       @case ('support') {
-        <pos-editorial-support
+        <lp-editorial-support
           [locale]="locale"
           [issues]="transcript.supportIssues"
           [supportSteps]="transcript.supportSteps"
         />
       }
       @case ('privacy') {
-        <pos-editorial-privacy
+        <lp-editorial-privacy
           [locale]="locale"
           [items]="transcript.privacySection"
         />
@@ -71,10 +69,10 @@ export type LandingPageKind =
     }
   `,
 })
-export class LandingEditorialPage {
-  readonly store = inject(LandingContentStore);
+export class LpEditorialPage {
+  readonly store = inject(LpContentStore);
   readonly slug = input<string>('');
-  readonly displayKind = input.required<LandingPageKind>();
+  readonly displayKind = input.required<LpPageKind>();
 
   readonly article = computed(() => {
     const locale = this.store.locale();

@@ -1,10 +1,10 @@
 {
-  "name": "@landing/feature-home",
+  "name": "@lp/feature-home",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/landing/feature/home/src",
-  "prefix": "pos",
+  "prefix": "lp",
   "projectType": "library",
   "tags": ["scope:landing", "type:feature", "platform:web", "surface:landing"],
-  "// targets": "to see all targets run: nx show project @landing/feature-home --web",
+  "// targets": "to see all targets run: nx show project @lp/feature-home --web",
   "targets": {}
 }

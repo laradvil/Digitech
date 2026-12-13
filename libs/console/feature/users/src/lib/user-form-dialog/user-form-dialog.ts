@@ -15,7 +15,6 @@ import { MatIcon } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
-import { provideTranslocoScope } from '@jsverse/transloco';
 import { LocalizationService } from '@console/core';
 import {
   ProvisionedUserResult,
@@ -23,10 +22,8 @@ import {
 } from '@console/data-access';
 import type { AccessRole, User, WorkspaceId } from '@console/domain';
 import { DialogShell } from '@console/ui-dialog-shell';
-import {
-  PosCyberSurfaceDirective,
-  PosToneDirective,
-} from '@shared/ui-common';
+import { provideTranslocoScope } from '@jsverse/transloco';
+import { PosCyberSurfaceDirective, PosToneDirective } from '@shared/ui-common';
 
 export interface UserFormDialogData {
   readonly mode: 'create' | 'edit';

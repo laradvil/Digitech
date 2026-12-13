@@ -22,13 +22,18 @@
       /**
       * @landing libs
       */
-      "@landing/data-access": ["./libs/landing/data-access/src/index.ts"],
-      "@landing/domain": ["./libs/landing/domain/src/index.ts"],
-      "@landing/feature-home": ["./libs/landing/feature/home/src/index.ts"],
-      "@landing/feature-about": ["./libs/landing/feature/about/src/index.ts"],
-      "@landing/feature-editorial": ["./libs/landing/feature/editorial/src/index.ts"],
-      "@landing/shell": ["./libs/landing/shell/src/index.ts"],
-      "@landing/ui": ["./libs/landing/ui/src/index.ts"],
+      "@lp/data-access": ["./libs/landing/data-access/src/index.ts"],
+      "@lp/domain": ["./libs/landing/domain/src/index.ts"],
+      "@lp/feature-home": ["./libs/landing/feature/home/src/index.ts"],
+      "@lp/feature-about": ["./libs/landing/feature/about/src/index.ts"],
+      "@lp/feature-editorial": ["./libs/landing/feature/editorial/src/index.ts"],
+      "@lp/shell": ["./libs/landing/shell/src/index.ts"],
+      "@lp/ui-buddy-cursor": ["./libs/landing/ui/buddy-cursor/src/index.ts"],
+      "@lp/ui-cards": ["./libs/landing/ui/cards/src/index.ts"],
+      "@lp/ui-common": ["./libs/landing/ui/common/src/index.ts"],
+      "@lp/ui-eye-glyph": ["./libs/landing/ui/eye-glyph/src/index.ts"],
+      "@lp/ui-scroll": ["./libs/landing/ui/scroll/src/index.ts"],
+      "@lp/ui-visual-stage": ["./libs/landing/ui/visual-stage/src/index.ts"],
 
       /**
       * @shared libs

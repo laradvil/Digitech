@@ -12,7 +12,6 @@ import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router, RouterLink } from '@angular/router';
-import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { LocalizationService, ThemeService } from '@console/core';
 import {
   AuthRepo,
@@ -20,6 +19,7 @@ import {
   QA_ACCOUNTS_CONFIG,
   RoleAccessService,
 } from '@console/data-access';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 
 import { applyCachedAppearance } from '../cached-appearance';
 import { enterConsole } from '../enter-console';

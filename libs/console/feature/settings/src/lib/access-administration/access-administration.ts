@@ -10,7 +10,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
-import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { LocalizationService, NotificationService } from '@console/core';
 import {
   AccessAuditRepo,
@@ -33,6 +32,7 @@ import {
   type ConfirmDialogData,
 } from '@console/ui-confirmation-dialog';
 import { SimpleTabs, type TabOptions } from '@console/ui-simple-tabs';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import {
   EmptyState,
   LoadingState,

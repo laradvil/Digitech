@@ -17,6 +17,11 @@
     "strictInputAccessModifiers": true,
     "strictTemplates": true
   },
+  "references": [
+    {
+      "path": "./tsconfig.lib.json"
+    }
+  ],
   "files": [],
   "include": []
 }

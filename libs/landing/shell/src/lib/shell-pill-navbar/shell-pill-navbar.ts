@@ -10,8 +10,9 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { NavContent } from '@landing/domain';
-import { LandingEyeGlyph, LandingCursorZoneDirective } from '@landing/ui';
+import { NavContent } from '@lp/domain';
+import { UiBuddyCursorZone } from '@lp/ui-buddy-cursor';
+import { UiEyeGlyph } from '@lp/ui-eye-glyph';
 import { Locale } from '@shared/domain';
 
 export interface LocaleOption {
@@ -25,11 +26,11 @@ export interface LocaleOption {
  * and high-contrast primary CTA pill.
  */
 @Component({
-  selector: 'pos-landing-shell-pill-navbar',
+  selector: 'lp-shell-pill-navbar',
   templateUrl: './shell-pill-navbar.html',
-  imports: [RouterLink, LandingEyeGlyph, LandingCursorZoneDirective],
+  imports: [RouterLink, UiEyeGlyph, UiBuddyCursorZone],
 })
-export class ShellPillNavbar {
+export class LpShellPillNavbar {
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly localeButton =
     viewChild<ElementRef<HTMLButtonElement>>('localeButton');

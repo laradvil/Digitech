@@ -1,0 +1,10 @@
+{
+  "name": "@lp/ui-visual-stage",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/landing/ui/visual-stage/src",
+  "prefix": "ui",
+  "projectType": "library",
+  "tags": ["type:ui", "scope:landing", "platform:web"],
+  "// targets": "to see all targets run: nx show project @lp/ui-visual-stage --web",
+  "targets": {}
+}

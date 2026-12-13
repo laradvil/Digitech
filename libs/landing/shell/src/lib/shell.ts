@@ -1,38 +1,38 @@
 import { DOCUMENT } from '@angular/common';
 import { afterNextRender, Component, inject } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
-import { ContentStore } from '@landing/data-access';
+import { LpContentStore } from '@lp/data-access';
+import { UiBuddyCursor } from '@lp/ui-buddy-cursor';
+import { UiSmoothScroll } from '@lp/ui-scroll';
 import {
   ScrollRuler,
   ScrollRulerConfig,
   ScrollRulerChapterLabel,
 } from '@shared/ui-scrollbar';
 
-import { ShellBuddyCursors } from './shell-buddy-cursors/shell-buddy-cursors';
-import { ShellFooter } from './shell-footer/shell-footer';
-import { ShellGrainOverlay } from './shell-grain-overlay/shell-grain-overlay';
-import { ShellPillNavbar } from './shell-pill-navbar/shell-pill-navbar';
-import { ShellSmoothScrollService } from './shell-smooth-scroll';
+import { LpShellFooter } from './shell-footer/shell-footer';
+import { LpShellGrainOverlay } from './shell-grain-overlay/shell-grain-overlay';
+import { LpShellPillNavbar } from './shell-pill-navbar/shell-pill-navbar';
 
 @Component({
-  selector: 'pos-landing-shell',
+  selector: 'lp-shell',
   templateUrl: './shell.html',
   imports: [
     RouterModule,
-    ShellGrainOverlay,
-    ShellBuddyCursors,
-    ShellPillNavbar,
-    ShellFooter,
+    UiBuddyCursor,
     ScrollRuler,
     ScrollRulerChapterLabel,
+    LpShellPillNavbar,
+    LpShellGrainOverlay,
+    LpShellFooter,
   ],
 })
-export class LandingShell {
+export class LpShell {
   readonly #doc = inject(DOCUMENT);
   readonly #router = inject(Router);
-  readonly #smoothScroll = inject(ShellSmoothScrollService);
+  readonly #smoothScroll = inject(UiSmoothScroll);
 
-  protected readonly store = inject(ContentStore);
+  protected readonly store = inject(LpContentStore);
   protected readonly rulerConfig: ScrollRulerConfig = {
     root: {
       side: 'right',

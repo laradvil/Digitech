@@ -1,10 +1,10 @@
 {
-  "name": "@landing/shell",
+  "name": "@lp/shell",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/landing/shell/src",
-  "prefix": "pos",
+  "prefix": "lp",
   "projectType": "library",
   "tags": ["type:shell", "scope:landing", "platform:web"],
-  "// targets": "to see all targets run: nx show project @landing/shell --web",
+  "// targets": "to see all targets run: nx show project @lp/shell --web",
   "targets": {}
 }

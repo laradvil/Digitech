@@ -9,7 +9,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { provideTranslocoScope } from '@jsverse/transloco';
 import { LocalizationService } from '@console/core';
 import { AuthRepo, WorkspaceRepo } from '@console/data-access';
 import type { Workspace } from '@console/domain';
@@ -17,6 +16,7 @@ import {
   MetricSummary,
   type MetricSummaryItem,
 } from '@console/ui-metric-summary';
+import { provideTranslocoScope } from '@jsverse/transloco';
 import {
   EmptyState,
   LoadingState,

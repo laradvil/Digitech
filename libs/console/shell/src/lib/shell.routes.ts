@@ -1,8 +1,5 @@
 import { Routes } from '@angular/router';
-import {
-  lockedSessionGuard,
-  signedOutOnlyGuard,
-} from '@console/data-access';
+import { lockedSessionGuard, signedOutOnlyGuard } from '@console/data-access';
 
 export const shellRoutes: Routes = [
   {

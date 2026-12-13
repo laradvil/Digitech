@@ -14,20 +14,12 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
-import { provideTranslocoScope } from '@jsverse/transloco';
 import { LocalizationService } from '@console/core';
 import { UserManagementRepo } from '@console/data-access';
-import type {
-  AccessRole,
-  Id,
-  User,
-  UserRoleAssignment,
-} from '@console/domain';
+import type { AccessRole, Id, User, UserRoleAssignment } from '@console/domain';
 import { DialogShell } from '@console/ui-dialog-shell';
-import {
-  PosCyberSurfaceDirective,
-  PosToneDirective,
-} from '@shared/ui-common';
+import { provideTranslocoScope } from '@jsverse/transloco';
+import { PosCyberSurfaceDirective, PosToneDirective } from '@shared/ui-common';
 
 export interface UserRoleDialogData {
   readonly user: User;

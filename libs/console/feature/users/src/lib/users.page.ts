@@ -11,7 +11,6 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltip } from '@angular/material/tooltip';
-import { provideTranslocoScope } from '@jsverse/transloco';
 import {
   BreakpointService,
   LocalizationService,
@@ -44,6 +43,7 @@ import {
 } from '@console/ui-metric-summary';
 import { SimpleSearch } from '@console/ui-simple-search';
 import { SimpleTabs, type TabOptions } from '@console/ui-simple-tabs';
+import { provideTranslocoScope } from '@jsverse/transloco';
 import {
   EmptyState,
   LoadingState,

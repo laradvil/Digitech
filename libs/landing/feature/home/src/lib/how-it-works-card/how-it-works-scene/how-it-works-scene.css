@@ -1,0 +1,69 @@
+@keyframes lpScenePop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.88);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(0) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes lpSceneRipple {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@keyframes lpSceneFloat {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.85);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0.95;
+    transform: translateY(-8px) scale(1);
+  }
+}
+
+.lp-scene-cursor {
+  transition: transform 650ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.lp-scene-pop {
+  animation: lpScenePop 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.lp-scene-ripple {
+  animation: lpSceneRipple 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.lp-scene-float {
+  animation: lpSceneFloat 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-scene-cursor {
+    transition: none;
+  }
+
+  .lp-scene-pop,
+  .lp-scene-ripple,
+  .lp-scene-float {
+    animation: none;
+  }
+}

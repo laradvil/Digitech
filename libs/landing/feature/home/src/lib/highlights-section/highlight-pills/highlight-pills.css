@@ -1,0 +1,20 @@
+@keyframes lpPillFill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.lp-pill-fill {
+  background: rgba(10, 10, 10, 0.14);
+  transform-origin: left center;
+  animation: lpPillFill var(--lp-pill-duration, 4200ms) linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-pill-fill {
+    display: none;
+  }
+}

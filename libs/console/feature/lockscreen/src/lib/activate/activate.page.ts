@@ -4,13 +4,13 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router, RouterLink } from '@angular/router';
-import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { LocalizationService, ThemeService } from '@console/core';
 import {
   AuthRepo,
   ConsoleTranslationCatalog,
   RoleAccessService,
 } from '@console/data-access';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 
 import { applyCachedAppearance } from '../cached-appearance';
 import { enterConsole } from '../enter-console';

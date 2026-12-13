@@ -1,13 +1,13 @@
 import { DOCUMENT } from '@angular/common';
 import { computed, effect, inject, Service, signal } from '@angular/core';
-import { Content, CONTENT_BY_LOCALE, parseContent } from '@landing/domain';
+import { Content, CONTENT_BY_LOCALE, parseContent } from '@lp/domain';
 import { Locale, LocaleSchema } from '@shared/domain';
 
 /**
  * Reactive, Zod-validated content store for `@app/landing`.
  */
 @Service()
-export class ContentStore {
+export class LpContentStore {
   private readonly doc = inject(DOCUMENT);
 
   readonly supportedLocales: readonly Locale[] = ['en', 'id'];

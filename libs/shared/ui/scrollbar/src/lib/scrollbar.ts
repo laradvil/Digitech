@@ -57,7 +57,11 @@ function clamp(value: number, min = 0, max = 1): number {
 @Component({
   selector: 'pos-shared-ui-scroll-ruler',
   templateUrl: './scrollbar.html',
-  styleUrl: './scrollbar.css',
+  styleUrls: [
+    './scrollbar.css',
+    './scrollbar-chapters.css',
+    './scrollbar-indicators.css',
+  ],
   imports: [NgTemplateOutlet],
   host: {
     tabindex: '0',

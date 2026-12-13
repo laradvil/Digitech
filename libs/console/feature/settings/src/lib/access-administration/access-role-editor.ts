@@ -14,8 +14,8 @@ import {
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import type { AccessPermission, AccessRole } from '@console/domain';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { PosCyberSurfaceDirective } from '@shared/ui-common';
 
 import { ACCESS_PERMISSION_OPTIONS } from './access-permissions';

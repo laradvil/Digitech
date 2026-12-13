@@ -1,0 +1,111 @@
+<lp-hero
+  [hero]="hero()"
+  (navigateAnchor)="onNavigateAnchor($event)"
+  posRulerChapter="Welcome"
+>
+  <lp-hero-story-stage
+    [uiBuddyCursorTrigger]="buddyPersona"
+    [personas]="hero().personas"
+    [caption]="hero().caption"
+    [stageAriaLabel]="hero().stageAriaLabel"
+  />
+</lp-hero>
+
+<!-- Editorial Statement -->
+<section
+  posRulerChapter="Statement"
+  class="relative z-20 px-6 pt-16 pb-20 md:px-12 md:pt-28 md:pb-40"
+>
+  <div class="mx-auto max-w-[1040px]">
+    <p uiReveal class="type-landing-headline text-balance text-white">
+      {{ statement().lead }}
+      <span
+        class="border-landing-solo/50 bg-landing-solo/15 text-landing-solo hover:bg-landing-solo inline-block rounded-xl border px-3 py-0.5 transition-colors duration-200 hover:text-black"
+      >
+        {{ statement().highlightPhrase }}
+      </span>
+      {{ statement().tail }}
+    </p>
+
+    <p
+      uiReveal
+      [uiRevealDelay]="120"
+      class="type-landing-headline mt-6 text-balance text-white/45 md:mt-10"
+    >
+      {{ statement().secondaryLine }}
+    </p>
+  </div>
+</section>
+
+<!-- How It Works 3-Card Interactive Showcase -->
+<section
+  id="how-it-works"
+  posRulerChapter="How it works"
+  class="relative z-20 px-6 pt-12 pb-24 md:px-12 md:pt-16 md:pb-36"
+>
+  <div class="mx-auto max-w-[1240px] text-center">
+    <div class="overflow-hidden">
+      <h2 uiReveal class="type-landing-headline text-balance text-white">
+        {{ howItWorks().title }}
+      </h2>
+    </div>
+    <div
+      class="mt-12 grid grid-cols-1 justify-items-center gap-6 md:mt-16 md:gap-8 lg:grid-cols-3"
+    >
+      @for (step of howItWorks().steps; track step.stepNumber) {
+        <div
+          uiReveal
+          [uiRevealDelay]="$index * 90"
+          class="flex w-full justify-center"
+        >
+          <lp-how-it-works-card
+            [posCascadeItem]="$index"
+            [posCascadeStepMs]="90"
+            [step]="step"
+          />
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Highlights Multi-Slide Showcase -->
+<section
+  id="highlights"
+  posRulerChapter="Highlights"
+  class="relative z-20 overflow-hidden"
+>
+  <lp-highlights-section [slides]="highlights()" />
+</section>
+
+<!-- Possibilities Sticky Visual & Progress Accordion -->
+<section id="use-cases" posRulerChapter="Possibilities" class="relative z-20">
+  <lp-possibilities-section [useCases]="useCases()" />
+</section>
+
+<!-- Journal 3-Card Showcase -->
+<section
+  id="journal"
+  posRulerChapter="Showcase"
+  class="relative z-20 overflow-hidden"
+>
+  <lp-journal-section [journal]="journal()" />
+</section>
+
+<!-- FAQ Accordion -->
+<section id="faq" posRuleChapter="FAQ" uiBuddyCursorZone class="relative z-20">
+  <ui-faq-accordion [faq]="faq()" />
+</section>
+
+<!-- Final CTA (#download) -->
+<section
+  id="download"
+  posRulerChapter="CTA"
+  uiBuddyCursorZone
+  class="relative z-20"
+>
+  <lp-final-cta-section
+    [cta]="finalCta()"
+    (navigateAnchor)="onNavigateAnchor($event)"
+  />
+</section>

@@ -7,12 +7,12 @@
   >
     <a
       href="#top"
-      [posCursorZone]="eyeCursor"
+      [uiBuddyCursorZone]="eyeCursor"
       [attr.aria-label]="nav().brandLabel"
       (click)="onAnchorClick($event, '#top')"
       class="shrink-0 rounded-full p-1 transition-colors hover:bg-white/10 focus-visible:bg-white/10 focus-visible:outline-none"
     >
-      <pos-landing-eye-glyph [size]="28" />
+      <ui-eye-glyph [size]="28" />
     </a>
 
     <div class="flex items-center">

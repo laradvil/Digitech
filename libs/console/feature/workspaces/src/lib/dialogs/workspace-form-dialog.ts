@@ -14,18 +14,12 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
-import { provideTranslocoScope } from '@jsverse/transloco';
 import { LocalizationService } from '@console/core';
-import {
-  WorkspaceRepo,
-  type WorkspaceSetupResult,
-} from '@console/data-access';
+import { WorkspaceRepo, type WorkspaceSetupResult } from '@console/data-access';
 import type { Workspace } from '@console/domain';
 import { DialogShell } from '@console/ui-dialog-shell';
-import {
-  PosCyberSurfaceDirective,
-  PosToneDirective,
-} from '@shared/ui-common';
+import { provideTranslocoScope } from '@jsverse/transloco';
+import { PosCyberSurfaceDirective, PosToneDirective } from '@shared/ui-common';
 
 export type WorkspaceFormDialogData =
   | { readonly mode: 'create' }

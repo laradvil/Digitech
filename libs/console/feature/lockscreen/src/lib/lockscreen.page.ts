@@ -11,7 +11,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
-import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import {
   LockScreenService,
   LocalizationService,
@@ -26,6 +25,7 @@ import {
 } from '@console/data-access';
 import type { LockScreenWidgetData } from '@console/data-access';
 import { Lockscreen, LockscreenConfig } from '@console/ui-lockscreen';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { CyberGlobe, CyberGlobeConfig } from '@shared/ui-cyber-globe';
 import { CyberGridBg, CyberGridBgConfig } from '@shared/ui-cyber-grid-bg';
 

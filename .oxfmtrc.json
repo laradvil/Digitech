@@ -5,9 +5,7 @@
   "sortPackageJson": true,
   "sortImports": true,
   "sortTailwindcss": true,
-  "ignorePatterns": [
-    "module-boundaries.js",
-  ],
+  "ignorePatterns": ["module-boundaries.js"],
   "associations": [
     {
       "files": ["*.svg", "*.wxml"],

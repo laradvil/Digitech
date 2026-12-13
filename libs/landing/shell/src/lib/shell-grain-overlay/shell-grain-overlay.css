@@ -1,4 +1,4 @@
-.pos-landing-grain {
+.lp-shell-grain {
   position: fixed;
   inset: -12%;
   z-index: 40;
@@ -10,7 +10,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pos-landing-grain {
+  .lp-shell-grain {
     animation: none;
     opacity: 0.025;
   }

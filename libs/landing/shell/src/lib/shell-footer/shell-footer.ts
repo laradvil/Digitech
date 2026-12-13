@@ -1,6 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { FooterContent } from '@landing/domain';
+import { FooterContent } from '@lp/domain';
 import { Locale } from '@shared/domain';
 
 /**
@@ -8,11 +8,11 @@ import { Locale } from '@shared/domain';
  * copyright + animated-underline links on top, tracked language selector below.
  */
 @Component({
-  selector: 'pos-landing-shell-footer',
+  selector: 'lp-shell-footer',
   templateUrl: './shell-footer.html',
   imports: [RouterLink],
 })
-export class ShellFooter {
+export class LpShellFooter {
   readonly footerContent = input.required<FooterContent>();
   readonly locale = input.required<Locale>();
   readonly localeChange = output<Locale>();

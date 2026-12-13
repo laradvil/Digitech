@@ -19,7 +19,6 @@ import {
   RouterLinkActive,
   RouterOutlet,
 } from '@angular/router';
-import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import {
   BreakpointService,
   GlassViewService,
@@ -48,6 +47,7 @@ import {
   type AccessPermission,
   type UserPreferences,
 } from '@console/domain';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import {
   ShellLoader,
   ShellLoaderService,

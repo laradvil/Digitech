@@ -14,14 +14,14 @@ import {
   SCROLL_RULER_PRESETS,
 } from '@shared/ui-scrollbar';
 
-import { landingShellRoutes } from './shell.routes';
+import { lpShellRoutes } from './shell.routes';
 
-export const landingShellConfig: ApplicationConfig = {
+export const lpShellConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(),
     provideRouter(
-      landingShellRoutes,
+      lpShellRoutes,
       withComponentInputBinding(),
       withViewTransitions({ skipInitialTransition: true }),
       withInMemoryScrolling({

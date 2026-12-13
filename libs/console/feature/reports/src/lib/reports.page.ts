@@ -18,10 +18,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
 import { LocalizationService } from '@console/core';
-import {
-  RoleAccessService,
-  TransactionReportRepo,
-} from '@console/data-access';
+import { RoleAccessService, TransactionReportRepo } from '@console/data-access';
 import {
   localCalendarDate,
   transactionReportDateBounds,
