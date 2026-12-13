@@ -2,7 +2,7 @@ import type {
   AccessAuditEvent,
   AccessAuditQuery,
   RecordAccessAuditInput,
-} from '@lib/console-domain';
+} from '@console/domain';
 
 import type { RepoRequestOptions } from '../models/repo-options';
 

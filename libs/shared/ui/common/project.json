@@ -1,10 +1,10 @@
 {
-  "name": "shared-ui-common",
+  "name": "@shared/ui-common",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/ui/common/src",
   "prefix": "pos",
   "projectType": "library",
   "tags": ["type:ui", "scope:shared", "platform:web"],
-  "// targets": "to see all targets run: nx show project shared-ui-common --web",
+  "// targets": "to see all targets run: nx show project @shared/ui-common --web",
   "targets": {}
 }

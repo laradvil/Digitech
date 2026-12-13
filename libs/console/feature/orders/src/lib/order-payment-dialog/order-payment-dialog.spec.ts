@@ -6,9 +6,9 @@ import {
   MatDialogRef,
   MAT_DIALOG_DATA,
 } from '@angular/material/dialog';
-import { LocalizationService, NotificationService } from '@lib/console-core';
-import { AuthRepo, OrderStore } from '@lib/console-data-access';
-import type { Order, PaymentCompletion } from '@lib/console-domain';
+import { LocalizationService, NotificationService } from '@console/core';
+import { AuthRepo, OrderStore } from '@console/data-access';
+import type { Order, PaymentCompletion } from '@console/domain';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 

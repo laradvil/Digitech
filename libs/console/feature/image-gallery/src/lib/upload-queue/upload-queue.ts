@@ -10,8 +10,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { LocalizationService } from '@lib/console-core';
-import { PosCascadeItemDirective } from '@lib/shared-ui-common';
+import { LocalizationService } from '@console/core';
+import { PosCascadeItemDirective } from '@shared/ui-common';
 
 export type UploadQueueStatus =
   | 'queued'

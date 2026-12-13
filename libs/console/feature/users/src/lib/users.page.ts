@@ -16,15 +16,15 @@ import {
   BreakpointService,
   LocalizationService,
   NotificationService,
-} from '@lib/console-core';
+} from '@console/core';
 import {
   AccessAuditRepo,
   AccessControlRepo,
   AuthRepo,
   RoleAccessService,
   UserManagementRepo,
-} from '@lib/console-data-access';
-import { canActorAssignRole } from '@lib/console-domain';
+} from '@console/data-access';
+import { canActorAssignRole } from '@console/domain';
 import {
   type AccessAuditEvent,
   type AccessPermission,
@@ -33,17 +33,17 @@ import {
   type Id,
   type User,
   type UserStatus,
-} from '@lib/console-domain';
+} from '@console/domain';
 import {
   ConfirmationDialog,
   type ConfirmDialogData,
-} from '@lib/console-ui-confirmation-dialog';
+} from '@console/ui-confirmation-dialog';
 import {
   MetricSummary,
   type MetricSummaryItem,
-} from '@lib/console-ui-metric-summary';
-import { SimpleSearch } from '@lib/console-ui-simple-search';
-import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
+} from '@console/ui-metric-summary';
+import { SimpleSearch } from '@console/ui-simple-search';
+import { SimpleTabs, type TabOptions } from '@console/ui-simple-tabs';
 import {
   EmptyState,
   LoadingState,
@@ -51,7 +51,7 @@ import {
   PosCyberSurfaceDirective,
   PosTone,
   StatusBadge,
-} from '@lib/shared-ui-common';
+} from '@shared/ui-common';
 import { firstValueFrom } from 'rxjs';
 
 import {

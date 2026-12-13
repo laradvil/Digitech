@@ -1,5 +1,5 @@
 {
-  "name": "@lib/shared-ui-image-cropper",
+  "name": "@shared/ui-image-cropper",
   "version": "0.0.1",
   "private": true,
   "sideEffects": false,

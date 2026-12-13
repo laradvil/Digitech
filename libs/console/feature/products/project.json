@@ -1,5 +1,5 @@
 {
-  "name": "console-feature-products",
+  "name": "@console/feature-products",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/console/feature/products/src",
   "prefix": "pos",

@@ -15,10 +15,10 @@ import {
   BreakpointService,
   LocalizationService,
   NotificationService,
-} from '@lib/console-core';
-import { ImagePresetsStore, ImageTagRepo } from '@lib/console-data-access';
-import { DEFAULT_IMAGE_TAG_COLOR, ImageTag } from '@lib/console-domain';
-import { PosCyberSurfaceDirective } from '@lib/shared-ui-common';
+} from '@console/core';
+import { ImagePresetsStore, ImageTagRepo } from '@console/data-access';
+import { DEFAULT_IMAGE_TAG_COLOR, ImageTag } from '@console/domain';
+import { PosCyberSurfaceDirective } from '@shared/ui-common';
 
 import {
   GalleryTagSelection,

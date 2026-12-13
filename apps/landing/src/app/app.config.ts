@@ -12,7 +12,7 @@ import {
 import {
   provideScrollRulerOptions,
   SCROLL_RULER_PRESETS,
-} from '@lib/shared-ui-scrollbar';
+} from '@shared/ui-scrollbar';
 
 import { appRoutes } from './app.routes';
 

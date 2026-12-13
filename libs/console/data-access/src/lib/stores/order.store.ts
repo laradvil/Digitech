@@ -16,7 +16,7 @@ import {
   PaymentCompletion,
   PaymentRequest,
   UpdateOrdersStatus,
-} from '@lib/console-domain';
+} from '@console/domain';
 
 import { AuthRepo } from '../repos/auth.repo';
 import { OrderRepo } from '../repos/order.repo';

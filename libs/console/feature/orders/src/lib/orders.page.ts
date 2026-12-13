@@ -18,25 +18,25 @@ import {
   LocalizationService,
   NotificationService,
   RouteTransitionService,
-} from '@lib/console-core';
+} from '@console/core';
 import {
   AuthRepo,
   OrderStore,
   PosAccessForDirective,
   RoleAccessService,
-} from '@lib/console-data-access';
+} from '@console/data-access';
 import {
   CONSOLE_BASE_URL,
   type Id,
   type Order,
   type OrderQuery,
   type OrderStatus,
-} from '@lib/console-domain';
+} from '@console/domain';
 import type {
   ConfirmationDialog,
   ConfirmDialogData,
-} from '@lib/console-ui-confirmation-dialog';
-import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
+} from '@console/ui-confirmation-dialog';
+import { SimpleTabs, type TabOptions } from '@console/ui-simple-tabs';
 import {
   EmptyState,
   LoadingState,
@@ -44,7 +44,7 @@ import {
   PosCyberSurfaceDirective,
   ShellLoaderService,
   type ViewLayout,
-} from '@lib/shared-ui-common';
+} from '@shared/ui-common';
 import { firstValueFrom } from 'rxjs';
 
 import type {
@@ -450,7 +450,7 @@ export class OrdersPage {
 
     try {
       const { ConfirmationDialog } =
-        await import('@lib/console-ui-confirmation-dialog');
+        await import('@console/ui-confirmation-dialog');
       const isBatch = orderIds.length > 1;
       const firstOrderId = orderIds[0];
       const orderLabel =

@@ -9,15 +9,15 @@ import {
   LocalizationService,
   NotificationService,
   PosCurrencyPipe,
-} from '@lib/console-core';
-import { ProductCategoriesStore, ProductStore } from '@lib/console-data-access';
-import { Product } from '@lib/console-domain';
+} from '@console/core';
+import { ProductCategoriesStore, ProductStore } from '@console/data-access';
+import { Product } from '@console/domain';
 import {
   PosCascadeItemDirective,
   PosInteractiveCardDirective,
   PosToneDirective,
   StatusBadge,
-} from '@lib/shared-ui-common';
+} from '@shared/ui-common';
 
 @Component({
   selector: 'pos-console-feature-products-grid',

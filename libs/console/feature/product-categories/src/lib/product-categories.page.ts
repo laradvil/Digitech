@@ -14,15 +14,15 @@ import {
   LocalizationService,
   NotificationService,
   RouteTransitionService,
-} from '@lib/console-core';
-import { ProductCategoriesStore } from '@lib/console-data-access';
+} from '@console/core';
+import { ProductCategoriesStore } from '@console/data-access';
 import type {
   ProductCategory,
   ProductCategoryVisibility,
-} from '@lib/console-domain';
-import { FilterPill } from '@lib/console-ui-filter-pill';
-import { SimpleSearch } from '@lib/console-ui-simple-search';
-import { SimpleTabs, TabOptions } from '@lib/console-ui-simple-tabs';
+} from '@console/domain';
+import { FilterPill } from '@console/ui-filter-pill';
+import { SimpleSearch } from '@console/ui-simple-search';
+import { SimpleTabs, TabOptions } from '@console/ui-simple-tabs';
 import {
   EmptyState,
   LoadingState,
@@ -30,7 +30,7 @@ import {
   PosCyberSurfaceDirective,
   StatusBadge,
   ViewLayout,
-} from '@lib/shared-ui-common';
+} from '@shared/ui-common';
 
 import { CategoriesGrid } from './categories-grid/categories-grid';
 import { CategoriesTable } from './categories-table/categories-table';

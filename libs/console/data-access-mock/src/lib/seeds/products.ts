@@ -1,5 +1,5 @@
-import { ProductSchema, SchemaInput } from '@lib/console-domain';
-import { TimeUtil } from '@lib/shared-utils';
+import { ProductSchema, SchemaInput } from '@console/domain';
+import { TimeUtil } from '@shared/utils';
 
 import { imagePresets } from './image-presets';
 

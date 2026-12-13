@@ -1,7 +1,7 @@
-import { formatPosDate } from '@lib/console-core';
-import { Order, OrderStatus } from '@lib/console-domain';
-import { PosTone } from '@lib/shared-ui-common';
-import { TimeUtil } from '@lib/shared-utils';
+import { formatPosDate } from '@console/core';
+import { Order, OrderStatus } from '@console/domain';
+import { PosTone } from '@shared/ui-common';
+import { TimeUtil } from '@shared/utils';
 
 import { OrderToolbarTabDateFilter } from './orders-toolbar/orders-toolbar.interface';
 

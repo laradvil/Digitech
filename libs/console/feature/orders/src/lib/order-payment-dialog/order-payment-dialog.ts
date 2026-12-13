@@ -24,23 +24,23 @@ import {
   LocalizationService,
   NotificationService,
   PosCurrencyPipe,
-} from '@lib/console-core';
-import { AuthRepo, OrderStore } from '@lib/console-data-access';
+} from '@console/core';
+import { AuthRepo, OrderStore } from '@console/data-access';
 import type {
   Order,
   PaymentCompletion,
   PaymentMethod,
   PaymentRequest,
-} from '@lib/console-domain';
+} from '@console/domain';
 import type {
   ConfirmationDialog,
   ConfirmDialogData,
-} from '@lib/console-ui-confirmation-dialog';
-import { DialogShell } from '@lib/console-ui-dialog-shell';
+} from '@console/ui-confirmation-dialog';
+import { DialogShell } from '@console/ui-dialog-shell';
 import {
   PosCyberSurfaceDirective,
   PosToneDirective,
-} from '@lib/shared-ui-common';
+} from '@shared/ui-common';
 import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
 import { firstValueFrom } from 'rxjs';
 
@@ -383,7 +383,7 @@ export class OrderPaymentDialog {
 
   private async openConfirmation(data: ConfirmDialogData): Promise<boolean> {
     const { ConfirmationDialog } =
-      await import('@lib/console-ui-confirmation-dialog');
+      await import('@console/ui-confirmation-dialog');
     const ref = this.dialog.open<
       ConfirmationDialog,
       ConfirmDialogData,

@@ -17,15 +17,15 @@ import {
   GlassViewService,
   LocalizationService,
   ThemeService,
-} from '@lib/console-core';
+} from '@console/core';
 import {
   AuthRepo,
   RoleAccessService,
   UserPreferencesRepo,
-} from '@lib/console-data-access';
-import { CONSOLE_BASE_URL } from '@lib/console-domain';
-import type { User } from '@lib/console-domain';
-import { PosGlassViewDirective } from '@lib/console-ui-glass-view';
+} from '@console/data-access';
+import { CONSOLE_BASE_URL } from '@console/domain';
+import type { User } from '@console/domain';
+import { PosGlassViewDirective } from '@console/ui-glass-view';
 
 const BRAND_LABEL = '✦ P o s i s u';
 
@@ -88,8 +88,7 @@ export class ShellLayoutTopbar {
   }
 
   protected async showProfile(user: User): Promise<void> {
-    const { UserProfileDialog } =
-      await import('@lib/console-feature-user-profile');
+    const { UserProfileDialog } = await import('@console/feature-user-profile');
     this.dialog.open(UserProfileDialog, {
       data: user,
       viewContainerRef: this.viewContainerRef,

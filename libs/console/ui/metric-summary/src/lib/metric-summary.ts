@@ -6,7 +6,7 @@ import {
   PosCyberSurfaceDirective,
   PosToneDirective,
   type PosTone,
-} from '@lib/shared-ui-common';
+} from '@shared/ui-common';
 
 export interface MetricSummaryItem {
   readonly label: string;

@@ -1,6 +1,6 @@
-import { RepoError } from '@lib/console-data-access';
-import type { AccessGrant, AccessRole } from '@lib/console-domain';
-import { AccessGrantSchema, AccessRoleSchema } from '@lib/console-domain';
+import { RepoError } from '@console/data-access';
+import type { AccessGrant, AccessRole } from '@console/domain';
+import { AccessGrantSchema, AccessRoleSchema } from '@console/domain';
 
 /** Owns the role/grant relationship and its collection-level invariants. */
 export class MockAccessControlCollection {

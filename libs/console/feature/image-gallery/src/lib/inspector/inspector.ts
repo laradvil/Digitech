@@ -14,12 +14,12 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { LocalizationService } from '@lib/console-core';
-import type { ImagePreset, ImageTag } from '@lib/console-domain';
+import { LocalizationService } from '@console/core';
+import type { ImagePreset, ImageTag } from '@console/domain';
 import {
   PosCascadeItemDirective,
   PosCyberSurfaceDirective,
-} from '@lib/shared-ui-common';
+} from '@shared/ui-common';
 
 import { getGalleryImageName } from '../image-gallery.helpers';
 

@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 import {
   lockedSessionGuard,
   signedOutOnlyGuard,
-} from '@lib/console-data-access';
+} from '@console/data-access';
 
 export const shellRoutes: Routes = [
   {
@@ -10,7 +10,7 @@ export const shellRoutes: Routes = [
     title: 'Activate account',
     canActivate: [signedOutOnlyGuard],
     loadComponent: async () =>
-      (await import('@lib/console-feature/lockscreen'))
+      (await import('@console/feature-lockscreen'))
         .ConsoleLockscreenActivatePage,
   },
   {
@@ -18,15 +18,14 @@ export const shellRoutes: Routes = [
     title: 'Sign in',
     canActivate: [signedOutOnlyGuard],
     loadComponent: async () =>
-      (await import('@lib/console-feature/lockscreen'))
-        .ConsoleLockscreenSigninPage,
+      (await import('@console/feature-lockscreen')).ConsoleLockscreenSigninPage,
   },
   {
     path: 'signin:lock',
     title: 'Locked session',
     canActivate: [lockedSessionGuard],
     loadComponent: async () =>
-      (await import('@lib/console-feature/lockscreen')).ConsoleLockscreenPage,
+      (await import('@console/feature-lockscreen')).ConsoleLockscreenPage,
   },
   {
     path: 'lock',
@@ -43,7 +42,8 @@ export const shellRoutes: Routes = [
   {
     path: 'console',
     title: 'Console',
-    loadChildren: async () => (await import('./shell-console.routes')).shellConsoleRoutes,
+    loadChildren: async () =>
+      (await import('./shell-console.routes')).shellConsoleRoutes,
   },
   {
     path: '**',

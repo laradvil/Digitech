@@ -4,14 +4,14 @@ import {
   parseOrThrowRepoError,
   RepoRequestOptions,
   RepoError,
-} from '@lib/console-data-access';
+} from '@console/data-access';
 import {
   AccessAuditEvent,
   AccessAuditQuery,
   AccessAuditQuerySchema,
   RecordAccessAuditInput,
-} from '@lib/console-domain';
-import { ObjectUtil } from '@lib/shared-utils';
+} from '@console/domain';
+import { ObjectUtil } from '@shared/utils';
 
 import { MockBaseRepo } from '../repos/mock-base.repo';
 

@@ -4,11 +4,11 @@ import {
   parseOrThrowRepoError,
   RepoError,
   RepoRequestOptions,
-} from '@lib/console-data-access';
+} from '@console/data-access';
 import {
   evaluateUserPermissions,
   missingSubsetPermissions,
-} from '@lib/console-domain';
+} from '@console/domain';
 import {
   ACCESS_PERMISSION_SPECS,
   AccessGrant,
@@ -26,8 +26,8 @@ import {
   User,
   UserRoleAssignment,
   WorkspaceId,
-} from '@lib/console-domain';
-import { ObjectUtil } from '@lib/shared-utils';
+} from '@console/domain';
+import { ObjectUtil } from '@shared/utils';
 
 import { MockBaseRepo } from './mock-base.repo';
 

@@ -1,9 +1,9 @@
 {
-  "name": "console-domain",
+  "name": "@console/domain",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/console/domain/src",
   "projectType": "library",
   "tags": ["type:domain", "scope:console", "platform:agnostic"],
-  "// targets": "to see all targets run: nx show project console-domain --web",
+  "// targets": "to see all targets run: nx show project @console/domain --web",
   "targets": {}
 }

@@ -20,24 +20,24 @@ import {
   BreakpointService,
   LocalizationService,
   RouteTransitionService,
-} from '@lib/console-core';
+} from '@console/core';
 import {
   ProductCategoriesStore as CategoryStore,
   ImagePresetsStore,
   ProductStore,
-} from '@lib/console-data-access';
-import { Product } from '@lib/console-domain';
-import { FilterPill, FilterPillOptions } from '@lib/console-ui-filter-pill';
-import { SimpleSearch } from '@lib/console-ui-simple-search';
-import { SimpleTabs, TabOptions } from '@lib/console-ui-simple-tabs';
+} from '@console/data-access';
+import { Product } from '@console/domain';
+import { FilterPill, FilterPillOptions } from '@console/ui-filter-pill';
+import { SimpleSearch } from '@console/ui-simple-search';
+import { SimpleTabs, TabOptions } from '@console/ui-simple-tabs';
 import {
   EmptyState,
   LoadingState,
   PageHeader,
   PosCyberSurfaceDirective,
   ViewLayout,
-} from '@lib/shared-ui-common';
-import { ObjectUtil } from '@lib/shared-utils';
+} from '@shared/ui-common';
+import { ObjectUtil } from '@shared/utils';
 
 import type {
   ProductDetailDialog,

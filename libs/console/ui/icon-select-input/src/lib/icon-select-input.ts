@@ -10,16 +10,16 @@ import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
-import { LocalizationService } from '@lib/console-core';
-import { PosIcon } from '@lib/console-domain';
+import { LocalizationService } from '@console/core';
+import { PosIcon } from '@console/domain';
 import {
   ConfirmationDialog,
   ConfirmDialogData,
-} from '@lib/console-ui-confirmation-dialog';
+} from '@console/ui-confirmation-dialog';
 import {
   IconPickerDialog,
   type IconPickerDialogData,
-} from '@lib/console-ui-icon-picker-dialog';
+} from '@console/ui-icon-picker-dialog';
 
 @Component({
   selector: 'pos-console-ui-icon-select-input',

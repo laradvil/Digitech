@@ -6,7 +6,7 @@ import {
   TemplateRef,
   ViewContainerRef,
 } from '@angular/core';
-import type { ConsolePermissionInput } from '@lib/console-domain';
+import type { ConsolePermissionInput } from '@console/domain';
 
 import { RoleAccessService } from './role-access.service';
 

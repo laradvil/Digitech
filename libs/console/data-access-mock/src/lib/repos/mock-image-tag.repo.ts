@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
-import { ImageTagRepo } from '@lib/console-data-access';
+import { ImageTagRepo } from '@console/data-access';
 import type {
   Id,
   ImageTag,
   ImageTagColorInput,
   ImageTagInput,
-} from '@lib/console-domain';
+} from '@console/domain';
 
 import { MockBaseRepo } from './mock-base.repo';
 

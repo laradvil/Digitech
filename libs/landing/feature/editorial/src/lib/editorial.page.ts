@@ -1,6 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { ARTICLES, LandingContentStore } from '@lib/landing-domain';
-import { ObjectUtil } from '@lib/shared-utils';
+import { ARTICLES, LandingContentStore } from '@landing/domain';
+import { ObjectUtil } from '@shared/utils';
 
 import { EditorialJournal } from './editorial-journal';
 import { EditorialJournalArticle } from './editorial-journal-article';

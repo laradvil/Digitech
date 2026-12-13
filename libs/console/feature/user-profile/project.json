@@ -1,5 +1,5 @@
 {
-  "name": "console-feature-user-profile",
+  "name": "@console/feature-user-profile",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/console/feature/user-profile/src",
   "prefix": "pos",

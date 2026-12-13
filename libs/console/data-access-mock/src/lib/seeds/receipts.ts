@@ -1,5 +1,5 @@
-import { ReceiptSchema, SchemaInput } from '@lib/console-domain';
-import { TimeUtil } from '@lib/shared-utils';
+import { ReceiptSchema, SchemaInput } from '@console/domain';
+import { TimeUtil } from '@shared/utils';
 
 export const receipts: SchemaInput<typeof ReceiptSchema>[] = [
   {

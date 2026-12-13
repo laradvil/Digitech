@@ -7,32 +7,32 @@ import {
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTableModule } from '@angular/material/table';
-import { LocalizationService } from '@lib/console-core';
+import { LocalizationService } from '@console/core';
 import {
   AuthRepo,
   RoleAccessService,
   TransactionReportRepo,
-} from '@lib/console-data-access';
+} from '@console/data-access';
 import {
   localCalendarDate,
   transactionReportDateBounds,
-} from '@lib/console-domain';
-import type { TransactionReportDateWindow } from '@lib/console-domain';
+} from '@console/domain';
+import type { TransactionReportDateWindow } from '@console/domain';
 import type {
   TransactionReportQueryInput,
   TransactionReportTotals,
-} from '@lib/console-domain';
+} from '@console/domain';
 import {
   MetricSummary,
   type MetricSummaryItem,
-} from '@lib/console-ui-metric-summary';
+} from '@console/ui-metric-summary';
 import {
   EmptyState,
   LoadingState,
   PageHeader,
   PosCyberSurfaceDirective,
   PosToneDirective,
-} from '@lib/shared-ui-common';
+} from '@shared/ui-common';
 
 const RANGE_LABELS: Record<TransactionReportDateWindow, string> = {
   selected: 'dashboard.selectedDate',

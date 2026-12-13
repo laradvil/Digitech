@@ -21,21 +21,21 @@ import {
   ThemeMode,
   ThemeSeedRole,
   ThemeService,
-} from '@lib/console-core';
+} from '@console/core';
 import {
   AuthRepo,
   RoleAccessService,
   UserPreferencesRepo,
-} from '@lib/console-data-access';
-import type { UserPreferencesPatch, UserWidgetId } from '@lib/console-domain';
-import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
+} from '@console/data-access';
+import type { UserPreferencesPatch, UserWidgetId } from '@console/domain';
+import { SimpleTabs, type TabOptions } from '@console/ui-simple-tabs';
 import {
   PageHeader,
   PosCyberSurfaceDirective,
   PosTone,
   PosToneDirective,
   StatusBadge,
-} from '@lib/shared-ui-common';
+} from '@shared/ui-common';
 
 import { AccessAdministration } from './access-administration/access-administration';
 import { TranslationCatalogEditor } from './translation-catalog-editor/translation-catalog-editor';

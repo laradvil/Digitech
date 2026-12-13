@@ -1,5 +1,5 @@
-import { SchemaInput, TransactionSchema } from '@lib/console-domain';
-import { TimeUtil } from '@lib/shared-utils';
+import { SchemaInput, TransactionSchema } from '@console/domain';
+import { TimeUtil } from '@shared/utils';
 
 export const transactions: SchemaInput<typeof TransactionSchema>[] = [
   {

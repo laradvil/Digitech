@@ -12,7 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LandingUseCases } from '@lib/landing-domain';
+import { LandingUseCases } from '@landing/domain';
 
 import { LandingRevealDirective } from '../../directives/landing-reveal.directive';
 import { LandingMarqueeEyebrow } from '../landing-marquee-eyebrow/landing-marquee-eyebrow';

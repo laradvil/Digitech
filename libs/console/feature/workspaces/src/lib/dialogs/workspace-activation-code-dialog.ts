@@ -7,8 +7,8 @@ import {
 } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { provideTranslocoScope } from '@jsverse/transloco';
-import { LocalizationService } from '@lib/console-core';
-import { DialogShell } from '@lib/console-ui-dialog-shell';
+import { LocalizationService } from '@console/core';
+import { DialogShell } from '@console/ui-dialog-shell';
 
 @Component({
   selector: 'pos-console-feature-workspace-activation-code-dialog',

@@ -19,127 +19,75 @@
       "@pos/popover/playground": [
         "./libs/shared/ui/popover/playground/index.ts"
       ],
-      "@lib/console-domain": ["./libs/console/domain/src/index.ts"],
-      "@lib/console-core": ["./libs/console/core/src/index.ts"],
-      "@lib/console-data-access": ["./libs/console/data-access/src/index.ts"],
-      "@lib/console-ui-simple-tabs": [
-        "./libs/console/ui/simple-tabs/src/index.ts"
-      ],
-      "@lib/console-ui-metric-summary": [
-        "./libs/console/ui/metric-summary/src/index.ts"
-      ],
-      "@lib/console-ui-receipt": ["./libs/console/ui/receipt/src/index.ts"],
-      "@lib/console-ui-lockscreen": [
-        "./libs/console/ui/lockscreen/src/index.ts"
-      ],
-      "@lib/console-ui-image-presets": [
-        "./libs/console/ui/image-presets/src/index.ts"
-      ],
-      "@lib/console-ui-filter-pill": [
-        "./libs/console/ui/filter-pill/src/index.ts"
-      ],
-      "@lib/console-ui-simple-search": [
-        "./libs/console/ui/simple-search/src/index.ts"
-      ],
-      "@lib/console-ui-glass-view": [
-        "./libs/console/ui/glass-view/src/index.ts"
-      ],
-      "@lib/console-ui-simple-item-card": [
-        "./libs/console/ui/simple-item-card/src/index.ts"
-      ],
-      "@lib/console-ui-image-select-input": [
-        "./libs/console/ui/image-select-input/src/index.ts"
-      ],
-      "@lib/console-ui-confirmation-dialog": [
-        "./libs/console/ui/confirmation-dialog/src/index.ts"
-      ],
-      "@lib/console-ui-single-input-dialog": [
-        "./libs/console/ui/single-input-dialog/src/index.ts"
-      ],
-      "@lib/console-ui-color-input": [
-        "./libs/console/ui/color-input/src/index.ts"
-      ],
-      "@lib/console-ui-dialog-shell": [
-        "./libs/console/ui/dialog-shell/src/index.ts"
-      ],
-      "@lib/console-ui-color-picker-dialog": [
-        "./libs/console/ui/color-picker-dialog/src/index.ts"
-      ],
-      "@lib/console-ui-icon-select-input": [
-        "./libs/console/ui/icon-select-input/src/index.ts"
-      ],
-      "@lib/console-ui-icon-picker-dialog": [
-        "./libs/console/ui/icon-picker-dialog/src/index.ts"
-      ],
-      "@lib/console-feature-orders": [
-        "./libs/console/feature/orders/src/index.ts"
-      ],
-      "@lib/console-feature-products": [
-        "./libs/console/feature/products/src/index.ts"
-      ],
-      "@lib/console-feature-product-categories": [
-        "./libs/console/feature/product-categories/src/index.ts"
-      ],
-      "@lib/console-feature-user-profile": [
-        "./libs/console/feature/user-profile/src/index.ts"
-      ],
-      "@lib/console-feature-dashboard": [
-        "./libs/console/feature/dashboard/src/index.ts"
-      ],
-      "@lib/console-feature-settings": [
-        "./libs/console/feature/settings/src/index.ts"
-      ],
-      "@lib/console-feature-reports": [
-        "./libs/console/feature/reports/src/index.ts"
-      ],
-      "@lib/console-feature-image-gallery": [
-        "./libs/console/feature/image-gallery/src/index.ts"
-      ],
-      "@lib/console-feature-users": [
-        "./libs/console/feature/users/src/index.ts"
-      ],
-      "@lib/shared-utils": ["./libs/shared/utils/src/index.ts"],
-      "@lib/shared-ui-image-cropper": [
-        "./libs/shared/ui/image-cropper/src/index.ts"
-      ],
-      "@lib/shared-ui-qrcode": ["./libs/shared/ui/qrcode/src/index.ts"],
-      "@lib/shared-ui-scroll-ruler": [
-        "./libs/shared/ui/scroll-ruler/src/index.ts"
-      ],
-      "@lib/shared-ui-cyber-globe": [
-        "./libs/shared/ui/cyber-globe/src/index.ts"
-      ],
-      "@lib/shared-ui-cyber-grid-bg": [
-        "./libs/shared/ui/cyber-grid-bg/src/index.ts"
-      ],
-      "@lib/shared-ui-common": ["./libs/shared/ui/common/src/index.ts"],
-      "@lib/landing-ui": ["./libs/landing/ui/src/index.ts"],
-      "@lib/landing-ui/shell": ["./libs/landing/ui/src/shell.ts"],
-      "@lib/landing-domain": ["./libs/landing/domain/src/index.ts"],
-      "@lib/landing-feature-home": ["./libs/landing/feature/home/src/index.ts"],
-      "@lib/landing-feature-about": [
-        "./libs/landing/feature/about/src/index.ts"
-      ],
-      "@lib/landing-feature-editorial": [
-        "./libs/landing/feature/editorial/src/index.ts"
-      ],
-      "@lib/shared-ui-scrollbar": ["./libs/shared/ui/scrollbar/src/index.ts"],
-      "@lib/console-data-access-mock": [
-        "./libs/console/data-access-mock/src/index.ts"
-      ],
-      "@lib/console-ui-image-cropper-dialog": [
-        "./libs/console/ui/image-cropper-dialog/src/index.ts"
-      ],
-      "@lib/console-feature-workspaces": [
-        "./libs/console/feature/workspaces/src/index.ts"
-      ],
-      "@lib/console-feature/lockscreen": [
-        "./libs/console/feature/lockscreen/src/index.ts"
-      ],
-      "@lib/console-feature/fallback": [
-        "./libs/console/feature/fallback/src/index.ts"
-      ],
-      "@console/shell": ["./libs/console/shell/src/index.ts"]
+
+      /**
+      * @landing libs
+      */
+      "@landing/domain": ["./libs/landing/domain/src/index.ts"],
+      "@landing/feature-home": ["./libs/landing/feature/home/src/index.ts"],
+      "@landing/feature-about": ["./libs/landing/feature/about/src/index.ts"],
+      "@landing/feature-editorial": ["./libs/landing/feature/editorial/src/index.ts"],
+      "@landing/ui": ["./libs/landing/ui/src/index.ts"],
+      "@landing/ui-shell": ["./libs/landing/ui/src/shell.ts"],
+
+      /**
+      * @shared libs
+      */
+      "@shared/ui-scrollbar": ["./libs/shared/ui/scrollbar/src/index.ts"],
+      "@shared/ui-common": ["./libs/shared/ui/common/src/index.ts"],
+      "@shared/ui-image-cropper": ["./libs/shared/ui/image-cropper/src/index.ts"],
+      "@shared/ui-qrcode": ["./libs/shared/ui/qrcode/src/index.ts"],
+      "@shared/ui-scroll-ruler": ["./libs/shared/ui/scroll-ruler/src/index.ts"],
+      "@shared/ui-cyber-globe": ["./libs/shared/ui/cyber-globe/src/index.ts"],
+      "@shared/ui-cyber-grid-bg": ["./libs/shared/ui/cyber-grid-bg/src/index.ts"],
+      "@shared/utils": ["./libs/shared/utils/src/index.ts"],
+
+      /**
+      * @console main libs
+      */
+      "@console/core": ["./libs/console/core/src/index.ts"],
+      "@console/data-access": ["./libs/console/data-access/src/index.ts"],
+      "@console/data-access-mock": ["./libs/console/data-access-mock/src/index.ts"],
+      "@console/domain": ["./libs/console/domain/src/index.ts"],
+      "@console/shell": ["./libs/console/shell/src/index.ts"],
+
+      /**
+      * @console feature libs
+      */
+      "@console/feature-dashboard": ["./libs/console/feature/dashboard/src/index.ts"],
+      "@console/feature-fallback": ["./libs/console/feature/fallback/src/index.ts"],
+      "@console/feature-image-gallery": ["./libs/console/feature/image-gallery/src/index.ts"],
+      "@console/feature-lockscreen": ["./libs/console/feature/lockscreen/src/index.ts"],
+      "@console/feature-orders": ["./libs/console/feature/orders/src/index.ts"],
+      "@console/feature-products": ["./libs/console/feature/products/src/index.ts"],
+      "@console/feature-product-categories": ["./libs/console/feature/product-categories/src/index.ts"],
+      "@console/feature-reports": ["./libs/console/feature/reports/src/index.ts"],
+      "@console/feature-settings": ["./libs/console/feature/settings/src/index.ts"],
+      "@console/feature-user-profile": ["./libs/console/feature/user-profile/src/index.ts"],
+      "@console/feature-users": ["./libs/console/feature/users/src/index.ts"],
+      "@console/feature-workspaces": ["./libs/console/feature/workspaces/src/index.ts"],
+
+      /**
+      * @console ui libs
+      */
+      "@console/ui-color-input": ["./libs/console/ui/color-input/src/index.ts"],
+      "@console/ui-color-picker-dialog": ["./libs/console/ui/color-picker-dialog/src/index.ts"],
+      "@console/ui-confirmation-dialog": ["./libs/console/ui/confirmation-dialog/src/index.ts"],
+      "@console/ui-dialog-shell": ["./libs/console/ui/dialog-shell/src/index.ts"],
+      "@console/ui-filter-pill": ["./libs/console/ui/filter-pill/src/index.ts"],
+      "@console/ui-glass-view": ["./libs/console/ui/glass-view/src/index.ts"],
+      "@console/ui-icon-picker-dialog": ["./libs/console/ui/icon-picker-dialog/src/index.ts"],
+      "@console/ui-icon-select-input": ["./libs/console/ui/icon-select-input/src/index.ts"],
+      "@console/ui-image-cropper-dialog": ["./libs/console/ui/image-cropper-dialog/src/index.ts"],
+      "@console/ui-image-presets": ["./libs/console/ui/image-presets/src/index.ts"],
+      "@console/ui-image-select-input": ["./libs/console/ui/image-select-input/src/index.ts"],
+      "@console/ui-lockscreen": ["./libs/console/ui/lockscreen/src/index.ts"],
+      "@console/ui-metric-summary": ["./libs/console/ui/metric-summary/src/index.ts"],
+      "@console/ui-receipt": ["./libs/console/ui/receipt/src/index.ts"],
+      "@console/ui-simple-tabs": [ "./libs/console/ui/simple-tabs/src/index.ts" ],
+      "@console/ui-simple-item-card": ["./libs/console/ui/simple-item-card/src/index.ts"],
+      "@console/ui-simple-search": ["./libs/console/ui/simple-search/src/index.ts"],
+      "@console/ui-single-input-dialog": ["./libs/console/ui/single-input-dialog/src/index.ts"],
     }
   },
   "exclude": ["node_modules", "tmp"]

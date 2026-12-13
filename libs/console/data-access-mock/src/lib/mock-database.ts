@@ -1,10 +1,10 @@
 import { InjectionToken } from '@angular/core';
-import { parseOrThrowRepoError, RepoError } from '@lib/console-data-access';
+import { parseOrThrowRepoError, RepoError } from '@console/data-access';
 import {
   type ConsolePermissionInput,
   createUserRoleAssignmentSeed,
   resolveTransactionReportScope,
-} from '@lib/console-domain';
+} from '@console/domain';
 import type {
   AccessAuditEvent,
   AccessGrant,
@@ -56,7 +56,7 @@ import type {
   Workspace,
   WorkspaceId,
   WorkspacePosIcon,
-} from '@lib/console-domain';
+} from '@console/domain';
 import {
   AccessAuditEventSchema,
   ActivationProofMetadataSchema,
@@ -91,8 +91,8 @@ import {
   UserPreferencesSchema,
   WorkspacePosIconSchema,
   WorkspaceSchema,
-} from '@lib/console-domain';
-import { ObjectUtil } from '@lib/shared-utils';
+} from '@console/domain';
+import { ObjectUtil } from '@shared/utils';
 
 import { MockAccessControlCollection } from './collections/access-control.collection';
 import { MockImageTagsCollection } from './collections/image-tags.collection';

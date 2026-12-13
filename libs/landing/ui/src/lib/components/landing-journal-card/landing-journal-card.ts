@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LandingJournalPost } from '@lib/landing-domain';
+import { LandingJournalPost } from '@landing/domain';
 
 /**
  * High-saturation editorial journal card with bespoke 620:388 top artwork,

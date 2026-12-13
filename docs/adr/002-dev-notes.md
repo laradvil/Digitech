@@ -13,7 +13,7 @@
 
 **No — keep Nx when you need a monorepo** (multiple apps/APIs, enforced module boundaries, shared domain/utils, caching). Just adjust the structure:
 
-- **Group small UI primitives into 1–2 cohesive libraries** (e.g. `@lib/shared-ui` or `@lib/console-ui`) instead of 1 Nx library per component.
+- **Group small UI primitives into 1–2 cohesive libraries** (e.g. `@shared/ui` or `@console/ui`) instead of 1 Nx library per component.
 - **Reserve separate Nx libraries for real boundaries**: `domain`, `utils`, `data-access`, `core`, `ui`, and coarse `feature/*` slices.
 - **Consider inline templates/styles** for tiny <50-line components (1 file read/edit instead of 3).
 

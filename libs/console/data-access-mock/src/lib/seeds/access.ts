@@ -4,7 +4,7 @@ import {
   DEFAULT_WORKSPACE_ID,
   PinCredentialMetadata,
   PinCredentialMetadataSchema,
-} from '@lib/console-domain';
+} from '@console/domain';
 
 const SEED_TIMESTAMP = '2026-01-20T00:00:00Z';
 const SEED_ACTIVATION_EXPIRY = '2027-12-31T23:59:59Z';

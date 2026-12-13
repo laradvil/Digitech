@@ -3,7 +3,7 @@ import {
   ProductCategoryRepo,
   ImageStorageRepo,
   type RepoRequestOptions,
-} from '@lib/console-data-access';
+} from '@console/data-access';
 import type {
   AddProductCategory,
   Id,
@@ -11,7 +11,7 @@ import type {
   PatchProductCategory,
   ProductCategory,
   ProductCategoryQuery,
-} from '@lib/console-domain';
+} from '@console/domain';
 
 import { MockBaseRepo } from './mock-base.repo';
 

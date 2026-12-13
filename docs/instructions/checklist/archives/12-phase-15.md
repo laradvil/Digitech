@@ -9,7 +9,7 @@ copy.
 ## Component contract
 
 - Add a console UI library for the metrics summary and expose it through the
-  library index and a stable `@lib/console-ui-*` path alias.
+  library index and a stable `@console/ui-*` path alias.
 - Keep the component presentation-only. It receives a translated summary
   heading, a translated date-window label, and an immutable list of metric
   items. Each item carries a translated label and formatted value, an icon, and

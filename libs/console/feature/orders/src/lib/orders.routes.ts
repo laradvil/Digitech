@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { roleGuard } from '@lib/console-data-access';
+import { roleGuard } from '@console/data-access';
 
 import { confirmNewOrderLeave } from './new-order-page/new-order-page.guard';
 

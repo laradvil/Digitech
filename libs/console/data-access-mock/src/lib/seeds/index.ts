@@ -3,7 +3,7 @@ import {
   createBuiltInRolesAndGrantsSeed,
   createDefaultWorkspaceSeed,
   createUserRoleAssignmentSeed,
-} from '@lib/console-domain';
+} from '@console/domain';
 import type {
   AccessAuditEvent,
   AccessGrant,
@@ -25,7 +25,7 @@ import type {
   Workspace,
   WorkspaceId,
   WorkspacePosIcon,
-} from '@lib/console-domain';
+} from '@console/domain';
 import {
   ACCESS_PERMISSION_SPECS,
   AccessAuditEventSchema,
@@ -49,8 +49,8 @@ import {
   UserSchema,
   UserRoleAssignmentSchema,
   WorkspaceSchema,
-} from '@lib/console-domain';
-import { TimeUtil } from '@lib/shared-utils';
+} from '@console/domain';
+import { TimeUtil } from '@shared/utils';
 
 import { activationProofs, pinCredentials } from './access';
 import { imagePresets } from './image-presets';

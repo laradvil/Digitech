@@ -1,5 +1,5 @@
-import type { Paginated } from '@lib/console-domain';
-import { ObjectUtil } from '@lib/shared-utils';
+import type { Paginated } from '@console/domain';
+import { ObjectUtil } from '@shared/utils';
 
 export function paginate<T>(
   sortedItems: readonly T[],

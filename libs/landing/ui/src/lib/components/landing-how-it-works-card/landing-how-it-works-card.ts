@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
-import { LandingHowItWorksStep } from '@lib/landing-domain';
-import { PosInteractiveCardDirective } from '@lib/shared-ui-common';
+import { LandingHowItWorksStep } from '@landing/domain';
+import { PosInteractiveCardDirective } from '@shared/ui-common';
 
 import { LandingHowItWorksScene } from '../landing-how-it-works-scene/landing-how-it-works-scene';
 

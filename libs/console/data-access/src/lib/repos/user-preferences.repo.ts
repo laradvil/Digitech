@@ -2,7 +2,7 @@ import type {
   Id,
   UserPreferences,
   UserPreferencesPatch,
-} from '@lib/console-domain';
+} from '@console/domain';
 
 import type { RepoRequestOptions } from '../models/repo-options';
 

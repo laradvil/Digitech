@@ -4,7 +4,7 @@ import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { MatTooltip } from '@angular/material/tooltip';
-import { OutputFormat } from '@lib/shared-ui-image-cropper';
+import { OutputFormat } from '@shared/ui-image-cropper';
 
 import { ImageCropperDialogTranslations } from './interfaces';
 

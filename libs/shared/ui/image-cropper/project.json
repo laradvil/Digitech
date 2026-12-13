@@ -1,5 +1,5 @@
 {
-  "name": "shared-ui-image-cropper",
+  "name": "@shared/ui-image-cropper",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/ui/image-cropper/src",
   "prefix": "pos",

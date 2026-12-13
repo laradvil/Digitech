@@ -1,17 +1,17 @@
-import { RepoError, parseOrThrowRepoError } from '@lib/console-data-access';
+import { RepoError, parseOrThrowRepoError } from '@console/data-access';
 import type {
   Id,
   ImageTag,
   ImageTagColorInput,
   ImageTagInput,
   User,
-} from '@lib/console-domain';
+} from '@console/domain';
 import {
   ImageTagColorInputSchema,
   ImageTagInputSchema,
   ImageTagSchema,
-} from '@lib/console-domain';
-import { ObjectUtil } from '@lib/shared-utils';
+} from '@console/domain';
+import { ObjectUtil } from '@shared/utils';
 
 import { MockDataStoreContext } from './mock-data-store-context';
 

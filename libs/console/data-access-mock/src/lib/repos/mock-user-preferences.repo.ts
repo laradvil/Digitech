@@ -4,11 +4,11 @@ import {
   RepoRequestOptions,
   parseOrThrowRepoError,
   RepoError,
-} from '@lib/console-data-access';
+} from '@console/data-access';
 import {
   LEGACY_GLOBAL_SETTINGS_KEYS,
   readLegacyGlobalPreferencesSnapshot,
-} from '@lib/console-domain';
+} from '@console/domain';
 import {
   GUEST_LOCKSCREEN_DEFAULTS,
   Id,
@@ -16,8 +16,8 @@ import {
   UserPreferencesPatch,
   UserPreferencesPatchSchema,
   UserPreferencesSchema,
-} from '@lib/console-domain';
-import { ObjectUtil } from '@lib/shared-utils';
+} from '@console/domain';
+import { ObjectUtil } from '@shared/utils';
 
 import { MockBaseRepo } from './mock-base.repo';
 

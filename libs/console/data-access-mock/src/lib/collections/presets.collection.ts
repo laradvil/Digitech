@@ -1,4 +1,4 @@
-import { parseOrThrowRepoError, RepoError } from '@lib/console-data-access';
+import { parseOrThrowRepoError, RepoError } from '@console/data-access';
 import type {
   ColorPreset,
   Id,
@@ -11,7 +11,7 @@ import type {
   Query,
   User,
   WorkspacePosIcon,
-} from '@lib/console-domain';
+} from '@console/domain';
 import {
   ColorPresetSchema,
   IdSchema,
@@ -20,8 +20,8 @@ import {
   ImagePresetTagsInputSchema,
   PosIconSchema,
   QuerySchema,
-} from '@lib/console-domain';
-import { ObjectUtil } from '@lib/shared-utils';
+} from '@console/domain';
+import { ObjectUtil } from '@shared/utils';
 
 import { MockDataStoreContext } from './mock-data-store-context';
 import { paginate } from './paginate';

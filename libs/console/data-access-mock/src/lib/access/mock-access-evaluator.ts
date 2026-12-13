@@ -1,12 +1,12 @@
 import { inject, Injectable } from '@angular/core';
-import { AccessEvaluator } from '@lib/console-data-access';
+import { AccessEvaluator } from '@console/data-access';
 import {
   ConsolePermissionInput,
   evaluateUserPermissions,
   hasEvaluatedPermission,
   resolveLandingRoute,
-} from '@lib/console-domain';
-import type { AccessPermission, User, WorkspaceId } from '@lib/console-domain';
+} from '@console/domain';
+import type { AccessPermission, User, WorkspaceId } from '@console/domain';
 
 import { MOCK_DATABASE } from '../mock-database';
 

@@ -1,8 +1,8 @@
 import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LandingHero as LandingHeroModel } from '@lib/landing-domain';
-import { CyberGlobe } from '@lib/shared-ui-cyber-globe';
-import type { CyberGlobeConfig } from '@lib/shared-ui-cyber-globe';
+import { LandingHero as LandingHeroModel } from '@landing/domain';
+import { CyberGlobe } from '@shared/ui-cyber-globe';
+import type { CyberGlobeConfig } from '@shared/ui-cyber-globe';
 
 import { LandingCloudOverlay } from '../landing-cloud-overlay/landing-cloud-overlay';
 import { LandingEyeGlyph } from '../landing-eye-glyph/landing-eye-glyph';

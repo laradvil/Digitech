@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LandingContentStore } from '@lib/landing-domain';
+import { LandingContentStore } from '@landing/domain';
 
 const dataTranslation = {
   id: [

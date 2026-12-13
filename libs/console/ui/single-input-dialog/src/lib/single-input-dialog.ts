@@ -9,8 +9,8 @@ import {
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { LocalizationService } from '@lib/console-core';
-import { DialogShell } from '@lib/console-ui-dialog-shell';
+import { LocalizationService } from '@console/core';
+import { DialogShell } from '@console/ui-dialog-shell';
 
 export interface SingleInputDialogData {
   title: string;

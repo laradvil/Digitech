@@ -10,7 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { LandingContentStore, LandingHeroPersona } from '@lib/landing-domain';
+import { LandingContentStore, LandingHeroPersona } from '@landing/domain';
 
 export interface StageProductCard {
   readonly id: string;

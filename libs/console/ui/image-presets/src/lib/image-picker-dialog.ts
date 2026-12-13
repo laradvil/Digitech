@@ -2,10 +2,10 @@ import { Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
-import { LocalizationService } from '@lib/console-core';
-import { ImagePreset } from '@lib/console-domain';
-import { DialogShell } from '@lib/console-ui-dialog-shell';
-import { ImageSelectInput } from '@lib/console-ui-image-select-input';
+import { LocalizationService } from '@console/core';
+import { ImagePreset } from '@console/domain';
+import { DialogShell } from '@console/ui-dialog-shell';
+import { ImageSelectInput } from '@console/ui-image-select-input';
 
 export interface ImagePickerDialogResult {
   readonly selectedImagePath: string;

@@ -5,7 +5,7 @@ import type {
   PatchProductCategory,
   ProductCategory,
   ProductCategoryQuery,
-} from '@lib/console-domain';
+} from '@console/domain';
 
 import type { RepoRequestOptions } from '../models/repo-options';
 

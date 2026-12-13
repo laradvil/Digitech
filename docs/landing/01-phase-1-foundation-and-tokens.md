@@ -43,7 +43,7 @@ monorepo rules.
       no-oping when `prefers-reduced-motion: reduce` is active.
 - [x] Add an optional subtle `LandingGrainOverlay` component in `libs/landing/ui`
       (using `grain-shift` keyframes) and evaluate pairing with `CyberGridBg` from
-      `@lib/shared-ui` at ultra-low opacity for subtle Posisu depth without
+      `@shared/ui` at ultra-low opacity for subtle Posisu depth without
       cluttering the `#000` canvas.
 - [x] Build the Zod-validated content domain and typed data-access layer in
       `libs/landing/data-access` (`LandingContentSchema`, `HeroStorySchema`,

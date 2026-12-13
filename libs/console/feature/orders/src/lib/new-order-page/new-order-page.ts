@@ -33,24 +33,24 @@ import {
   LocalizationService,
   NotificationService,
   PosCurrencyPipe,
-} from '@lib/console-core';
+} from '@console/core';
 import {
   OrderStore,
   ProductCategoryRepo,
   ProductRepo,
   RepoError,
-} from '@lib/console-data-access';
+} from '@console/data-access';
 import {
   CONSOLE_BASE_URL,
   type CreateOrder,
   type Order,
   type Product,
   type ProductCategory,
-} from '@lib/console-domain';
+} from '@console/domain';
 import type {
   ConfirmationDialog,
   ConfirmDialogData,
-} from '@lib/console-ui-confirmation-dialog';
+} from '@console/ui-confirmation-dialog';
 import {
   PageHeader,
   PosCascadeItemDirective,
@@ -58,7 +58,7 @@ import {
   PosInteractiveCardDirective,
   PosToneDirective,
   ShellLoaderService,
-} from '@lib/shared-ui-common';
+} from '@shared/ui-common';
 import { firstValueFrom } from 'rxjs';
 
 import {
@@ -354,7 +354,7 @@ export class NewOrderPage {
     let confirmed: boolean;
     try {
       const { ConfirmationDialog } =
-        await import('@lib/console-ui-confirmation-dialog');
+        await import('@console/ui-confirmation-dialog');
       const confirmationRef = this.dialog.open<
         ConfirmationDialog,
         ConfirmDialogData,
@@ -418,7 +418,7 @@ export class NewOrderPage {
     this.confirmationPending.set(true);
     try {
       const { ConfirmationDialog } =
-        await import('@lib/console-ui-confirmation-dialog');
+        await import('@console/ui-confirmation-dialog');
       const ref = this.dialog.open<
         ConfirmationDialog,
         ConfirmDialogData,

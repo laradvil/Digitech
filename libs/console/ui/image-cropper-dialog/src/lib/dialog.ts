@@ -14,14 +14,14 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
-import { DialogShell } from '@lib/console-ui-dialog-shell';
+import { DialogShell } from '@console/ui-dialog-shell';
 import {
   type CropperPosition,
   type ImageCroppedEvent,
   ImageCropper,
   type ImageTransform,
   type OutputFormat,
-} from '@lib/shared-ui-image-cropper';
+} from '@shared/ui-image-cropper';
 
 import { DEFAULT_TRANSLATIONS, OUTPUT_FORMATS } from './constants';
 import { type AspectRatioChoice, EditorToolbar } from './editor-toolbar';
@@ -56,7 +56,7 @@ export class Dialog {
   readonly cropper = viewChild(ImageCropper);
   readonly workspace = viewChild<ElementRef<HTMLElement>>('workspace');
   readonly shortcutsHintDialog = injectAsync(async () => {
-    return (await import('@lib/shared-ui-common')).ShortcutsHintDialog;
+    return (await import('@shared/ui-common')).ShortcutsHintDialog;
   });
 
   protected readonly labels: ImageCropperDialogTranslations = {

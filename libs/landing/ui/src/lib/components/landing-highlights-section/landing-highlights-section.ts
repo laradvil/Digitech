@@ -11,7 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { LandingHighlightSlide } from '@lib/landing-domain';
+import { LandingHighlightSlide } from '@landing/domain';
 
 import { LandingHighlightPills } from '../landing-highlight-pills/landing-highlight-pills';
 import { LandingHighlightStage } from '../landing-highlight-stage/landing-highlight-stage';

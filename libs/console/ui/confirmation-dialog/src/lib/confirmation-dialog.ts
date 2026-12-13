@@ -7,9 +7,9 @@ import {
 } from '@angular/material/dialog';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatIcon } from '@angular/material/icon';
-import { LocalizationService } from '@lib/console-core';
-import { DialogShell } from '@lib/console-ui-dialog-shell';
-import { PosTone, PosToneDirective } from '@lib/shared-ui-common';
+import { LocalizationService } from '@console/core';
+import { DialogShell } from '@console/ui-dialog-shell';
+import { PosTone, PosToneDirective } from '@shared/ui-common';
 
 export interface ConfirmDialogData {
   title: string;

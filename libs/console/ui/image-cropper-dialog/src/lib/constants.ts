@@ -1,4 +1,4 @@
-import { OutputFormat } from '@lib/shared-ui-image-cropper';
+import { OutputFormat } from '@shared/ui-image-cropper';
 
 import { ImageCropperDialogTranslations } from './interfaces';
 

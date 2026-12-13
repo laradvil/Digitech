@@ -1,13 +1,13 @@
 import { ViewContainerRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
-import { LocalizationService, NotificationService } from '@lib/console-core';
+import { LocalizationService, NotificationService } from '@console/core';
 import {
   AuthRepo,
   provideConsoleData,
   UserManagementRepo,
-} from '@lib/console-data-access';
-import { DEFAULT_WORKSPACE_ID } from '@lib/console-domain';
+} from '@console/data-access';
+import { DEFAULT_WORKSPACE_ID } from '@console/domain';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 

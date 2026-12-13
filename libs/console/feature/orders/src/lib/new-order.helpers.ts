@@ -2,7 +2,7 @@ import {
   calculateOrderTotals,
   CreateOrderSchema,
   type Product,
-} from '@lib/console-domain';
+} from '@console/domain';
 
 export interface NewOrderCartLine {
   readonly product: Product;

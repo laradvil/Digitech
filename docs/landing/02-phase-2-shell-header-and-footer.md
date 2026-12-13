@@ -35,7 +35,7 @@ navigation, subpages, and language switching work from day one.
       `LandingPillNavbar`, `<router-outlet />`, and `LandingFooter`, with skip-to-content
       keyboard link (`sr-only focus:not-sr-only`).
 - [x] Register lazy routes in `apps/landing/src/app/app.routes.ts` for `/`
-      (`@lib/landing-feature-home`), `/about` (`@lib/landing-feature-about`), and
+      (`@landing/feature-home`), `/about` (`@landing/feature-about`), and
       placeholder lazy routes for `/use-cases`, `/journal`, `/journal/:slug`,
       `/support`, and `/privacy` (to be fleshed out in Phase 8), with wildcard
       fallback to `/`.

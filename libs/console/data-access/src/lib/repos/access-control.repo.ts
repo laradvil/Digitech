@@ -8,7 +8,7 @@ import type {
   UpdateRoleGrantsInput,
   UserRoleAssignment,
   WorkspaceId,
-} from '@lib/console-domain';
+} from '@console/domain';
 
 import type { RepoRequestOptions } from '../models/repo-options';
 

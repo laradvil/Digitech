@@ -5,6 +5,6 @@
   "prefix": "pos",
   "projectType": "library",
   "tags": ["type:shell", "scope:console", "platform:web"],
-  "// targets": "to see all targets run: nx show project console-shell --web",
+  "// targets": "to see all targets run: nx show project @console/shell --web",
   "targets": {}
 }

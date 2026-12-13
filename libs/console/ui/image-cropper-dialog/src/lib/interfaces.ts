@@ -1,4 +1,4 @@
-import { OutputFormat, ResizeDirection } from '@lib/shared-ui-image-cropper';
+import { OutputFormat, ResizeDirection } from '@shared/ui-image-cropper';
 
 export interface ImageCropperDialogTranslations {
   readonly dialog: string;

@@ -13,13 +13,13 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router, RouterLink } from '@angular/router';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
-import { LocalizationService, ThemeService } from '@lib/console-core';
+import { LocalizationService, ThemeService } from '@console/core';
 import {
   AuthRepo,
   ConsoleTranslationCatalog,
   QA_ACCOUNTS_CONFIG,
   RoleAccessService,
-} from '@lib/console-data-access';
+} from '@console/data-access';
 
 import { applyCachedAppearance } from '../cached-appearance';
 import { enterConsole } from '../enter-console';

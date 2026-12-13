@@ -19,7 +19,7 @@ The Playground has independent `--pos-ic-playground-*` tokens, including
 ```ts
 import { inject } from '@angular/core';
 import { Component } from '@angular/core';
-import { ImageCropperDialogService } from '@lib/shared-ui-image-cropper/dialog';
+import { ImageCropperDialogService } from '@shared/ui-image-cropper/dialog';
 
 @Component({ selector: 'pos-product-editor', standalone: true, template: '' })
 export class ProductEditor {

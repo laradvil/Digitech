@@ -3,7 +3,7 @@ import {
   LandingContentStore,
   LandingHighlightPill,
   LandingHighlightSlide,
-} from '@lib/landing-domain';
+} from '@landing/domain';
 
 /**
  * Interactive visual preview frame for all 16 highlight pills across Solo,

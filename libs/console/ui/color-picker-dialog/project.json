@@ -1,10 +1,10 @@
 {
-  "name": "console-ui-color-picker-dialog",
+  "name": "@console/ui-color-picker-dialog",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/console/ui/color-picker-dialog/src",
   "prefix": "pos",
   "projectType": "library",
   "tags": ["type:ui", "scope:console", "platform:web", "surface:console"],
-  "// targets": "to see all targets run: nx show project console-ui-color-picker-dialog --web",
+  "// targets": "to see all targets run: nx show project @console/ui-color-picker-dialog --web",
   "targets": {}
 }

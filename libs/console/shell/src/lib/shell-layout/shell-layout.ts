@@ -29,7 +29,7 @@ import {
   SmoothScrollPreferenceService,
   ThemeSeedRole,
   ThemeService,
-} from '@lib/console-core';
+} from '@console/core';
 import {
   AuthRepo,
   consoleDataScopeTransition,
@@ -41,23 +41,23 @@ import {
   RoleAccessService,
   SessionReturnRouteService,
   UserPreferencesRepo,
-} from '@lib/console-data-access';
+} from '@console/data-access';
 import {
   CONSOLE_BASE_URL,
   GUEST_LOCKSCREEN_DEFAULTS,
   type AccessPermission,
   type UserPreferences,
-} from '@lib/console-domain';
+} from '@console/domain';
 import {
   ShellLoader,
   ShellLoaderService,
   SmoothScroll,
   SmoothScrollViewport,
-} from '@lib/shared-ui-common';
+} from '@shared/ui-common';
 import {
   ScrollRuler,
   type ScrollRulerController,
-} from '@lib/shared-ui-scroll-ruler';
+} from '@shared/ui-scroll-ruler';
 
 import { ShellLayoutTopbar } from './shell-layout-topbar';
 

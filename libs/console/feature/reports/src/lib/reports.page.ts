@@ -17,25 +17,25 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
-import { LocalizationService } from '@lib/console-core';
+import { LocalizationService } from '@console/core';
 import {
   RoleAccessService,
   TransactionReportRepo,
-} from '@lib/console-data-access';
+} from '@console/data-access';
 import {
   localCalendarDate,
   transactionReportDateBounds,
-} from '@lib/console-domain';
-import type { TransactionReportDateWindow } from '@lib/console-domain';
+} from '@console/domain';
+import type { TransactionReportDateWindow } from '@console/domain';
 import type {
   TransactionReportQueryInput,
   TransactionReportRow,
-} from '@lib/console-domain';
+} from '@console/domain';
 import {
   MetricSummary,
   type MetricSummaryItem,
-} from '@lib/console-ui-metric-summary';
-import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
+} from '@console/ui-metric-summary';
+import { SimpleTabs, type TabOptions } from '@console/ui-simple-tabs';
 import {
   EmptyState,
   LoadingState,
@@ -44,7 +44,7 @@ import {
   PosToneDirective,
   ShellLoaderService,
   StatusBadge,
-} from '@lib/shared-ui-common';
+} from '@shared/ui-common';
 
 type StatusFilter = 'ALL' | 'CANCELED' | 'SUCCEEDED';
 const PAGE_SIZES = [10, 25, 50, 100] as const;

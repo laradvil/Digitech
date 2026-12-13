@@ -13,12 +13,12 @@ import {
   withComponentInputBinding,
   withViewTransitions,
 } from '@angular/router';
-import { RouteTransitionService } from '@lib/console-core';
+import { RouteTransitionService } from '@console/core';
 import {
   provideConsoleTranslationData,
   provideQAAccountsConfig,
-} from '@lib/console-data-access';
-import { provideConsoleDataAccessMock } from '@lib/console-data-access-mock';
+} from '@console/data-access';
+import { provideConsoleDataAccessMock } from '@console/data-access-mock';
 
 import { shellRoutes } from './shell.routes';
 

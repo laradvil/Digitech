@@ -1,5 +1,5 @@
 {
-  "name": "console-feature-reports",
+  "name": "@console/feature-reports",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/console/feature/reports/src",
   "prefix": "pos",

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { OrderRepo, RepoRequestOptions } from '@lib/console-data-access';
+import { OrderRepo, RepoRequestOptions } from '@console/data-access';
 import type {
   CreateOrder,
   Id,
@@ -10,7 +10,7 @@ import type {
   PaymentRequest,
   PaginatedOrder,
   UpdateOrdersStatus,
-} from '@lib/console-domain';
+} from '@console/domain';
 
 import { MockBaseRepo } from './mock-base.repo';
 

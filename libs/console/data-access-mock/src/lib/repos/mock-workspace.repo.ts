@@ -3,11 +3,11 @@ import {
   WorkspaceRepo,
   CreateWorkspaceSetupInput,
   RepoError,
-} from '@lib/console-data-access';
+} from '@console/data-access';
 import {
   createBuiltInRolesAndGrantsSeed,
   createUserRoleAssignmentSeed,
-} from '@lib/console-domain';
+} from '@console/domain';
 import {
   ACTIVATION_CODE_TTL_HOURS,
   ActivationProofMetadataSchema,
@@ -15,8 +15,8 @@ import {
   Workspace,
   WorkspaceId,
   WorkspaceSchema,
-} from '@lib/console-domain';
-import { ObjectUtil } from '@lib/shared-utils';
+} from '@console/domain';
+import { ObjectUtil } from '@shared/utils';
 
 import {
   generateActivationCode,

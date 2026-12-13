@@ -4,7 +4,7 @@ import { Translation, TranslocoLoader } from '@jsverse/transloco';
 import type {
   PublishedTranslationCatalogOverride,
   TranslationCatalogScope,
-} from '@lib/console-domain';
+} from '@console/domain';
 import {
   catchError,
   defer,

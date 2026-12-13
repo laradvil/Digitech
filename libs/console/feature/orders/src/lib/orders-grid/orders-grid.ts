@@ -1,15 +1,15 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, input, output } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
-import { LocalizationService, PosCurrencyPipe } from '@lib/console-core';
-import { Order } from '@lib/console-domain';
+import { LocalizationService, PosCurrencyPipe } from '@console/core';
+import { Order } from '@console/domain';
 import {
   PosCascadeItemDirective,
   PosCyberSurfaceDirective,
   PosInteractiveCardDirective,
   PosToneDirective,
   StatusBadge,
-} from '@lib/shared-ui-common';
+} from '@shared/ui-common';
 
 import {
   getDisplayOrderId,

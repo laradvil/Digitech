@@ -1,5 +1,5 @@
 import { Component, input, output } from '@angular/core';
-import { LandingHighlightPill } from '@lib/landing-domain';
+import { LandingHighlightPill } from '@landing/domain';
 
 /**
  * Interactive wrap-friendly pill selector with an internal `scaleX(0 -> 1)`

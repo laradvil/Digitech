@@ -1,7 +1,7 @@
 import { Component, computed, input, model, output } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { PosTone, PosToneDirective, StatusBadge } from '@lib/shared-ui-common';
+import { PosTone, PosToneDirective, StatusBadge } from '@shared/ui-common';
 
 export type DialogShellTone = 'danger' | 'warning' | 'info' | PosTone;
 

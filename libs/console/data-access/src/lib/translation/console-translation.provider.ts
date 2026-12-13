@@ -1,6 +1,6 @@
 import { isDevMode } from '@angular/core';
 import { provideTransloco } from '@jsverse/transloco';
-import { getInitialLanguage } from '@lib/console-core';
+import { getInitialLanguage } from '@console/core';
 
 import { ConsoleTranslationLoader } from './console-translation-loader';
 

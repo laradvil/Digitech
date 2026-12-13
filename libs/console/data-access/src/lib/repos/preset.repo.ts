@@ -1,4 +1,4 @@
-import type { ColorPreset, PosIcon } from '@lib/console-domain';
+import type { ColorPreset, PosIcon } from '@console/domain';
 
 import type { RepoRequestOptions } from '../models/repo-options';
 

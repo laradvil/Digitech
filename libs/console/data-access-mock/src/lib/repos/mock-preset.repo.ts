@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { PresetRepo, type RepoRequestOptions } from '@lib/console-data-access';
-import type { ColorPreset, PosIcon } from '@lib/console-domain';
+import { PresetRepo, type RepoRequestOptions } from '@console/data-access';
+import type { ColorPreset, PosIcon } from '@console/domain';
 
 import { MockBaseRepo } from './mock-base.repo';
 

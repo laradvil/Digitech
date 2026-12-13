@@ -7,7 +7,7 @@ import {
   anyAccessGuard,
   roleGuard,
   globalAdminGuard,
-} from '@lib/console-data-access';
+} from '@console/data-access';
 
 export const shellConsoleRoutes: Routes = [
   {
@@ -27,8 +27,7 @@ export const shellConsoleRoutes: Routes = [
         title: (route) => `${route.title} / No available destination`,
         canActivate: [anyAccessGuard],
         loadComponent: async () =>
-          (await import('@lib/console-feature/fallback'))
-            .FallbackNoDestinationPage,
+          (await import('@console/feature-fallback')).FallbackNoDestinationPage,
       },
       {
         path: 'orders',
@@ -36,7 +35,7 @@ export const shellConsoleRoutes: Routes = [
         data: { 'transition-order': 1 },
         canActivate: [roleGuard('orders:read')],
         loadChildren: async () =>
-          (await import('@lib/console-feature-orders')).ordersRoutes,
+          (await import('@console/feature-orders')).ordersRoutes,
       },
       {
         path: 'reports',
@@ -44,7 +43,7 @@ export const shellConsoleRoutes: Routes = [
         data: { 'transition-order': 7 },
         canActivate: [roleGuard('reports:read')],
         loadChildren: async () =>
-          (await import('@lib/console-feature-reports')).reportsRoutes,
+          (await import('@console/feature-reports')).reportsRoutes,
       },
       {
         path: 'dashboard',
@@ -52,7 +51,7 @@ export const shellConsoleRoutes: Routes = [
         data: { 'transition-order': 8 },
         canActivate: [roleGuard('reports:read')],
         loadChildren: async () =>
-          (await import('@lib/console-feature-dashboard')).dashboardRoutes,
+          (await import('@console/feature-dashboard')).dashboardRoutes,
       },
       {
         path: 'products',
@@ -60,16 +59,17 @@ export const shellConsoleRoutes: Routes = [
         data: { 'transition-order': 2 },
         canActivate: [roleGuard('catalog:manage')],
         loadChildren: async () =>
-          (await import('@lib/console-feature-products')).productsRoutes,
+          (await import('@console/feature-products')).productsRoutes,
       },
       {
         path: 'product-categories',
         title: (route) => `${route.title} / Categories`,
         data: { 'transition-order': 3 },
         canActivate: [roleGuard('catalog:manage')],
-        loadChildren: async () =>
-          (await import('@lib/console-feature-product-categories'))
-            .productCategoriesRoutes,
+        loadChildren: async () => {
+          const mod = await import('@console/feature-product-categories');
+          return mod.productCategoriesRoutes;
+        },
       },
       {
         path: 'image-gallery',
@@ -77,8 +77,7 @@ export const shellConsoleRoutes: Routes = [
         data: { 'transition-order': 4 },
         canActivate: [roleGuard('images:manage')],
         loadChildren: async () =>
-          (await import('@lib/console-feature-image-gallery'))
-            .imageGalleryRoutes,
+          (await import('@console/feature-image-gallery')).imageGalleryRoutes,
       },
       {
         path: 'users',
@@ -86,14 +85,14 @@ export const shellConsoleRoutes: Routes = [
         data: { 'transition-order': 5 },
         canActivate: [roleGuard('users:manage')],
         loadChildren: async () =>
-          (await import('@lib/console-feature-users')).usersRoutes,
+          (await import('@console/feature-users')).usersRoutes,
       },
       {
         path: 'workspaces',
         title: (route) => `${route.title} / Workspaces`,
         canActivate: [globalAdminGuard],
         loadChildren: async () =>
-          (await import('@lib/console-feature-workspaces')).workspacesRoutes,
+          (await import('@console/feature-workspaces')).workspacesRoutes,
       },
       {
         path: 'settings',
@@ -101,7 +100,7 @@ export const shellConsoleRoutes: Routes = [
         data: { 'transition-order': 6 },
         canActivate: [roleGuard('settings:access')],
         loadChildren: async () =>
-          (await import('@lib/console-feature-settings')).settingsRoutes,
+          (await import('@console/feature-settings')).settingsRoutes,
       },
       {
         path: '',

@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { LandingLocale } from '@lib/landing-domain';
+import { LandingLocale } from '@landing/domain';
 
 @Component({
   selector: 'pos-editorial-support',

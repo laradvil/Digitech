@@ -6,8 +6,8 @@ import {
   RouterStateSnapshot,
   UrlTree,
 } from '@angular/router';
-import type { ConsolePermissionInput } from '@lib/console-domain';
-import { DEFAULT_WORKSPACE_ID } from '@lib/console-domain';
+import type { ConsolePermissionInput } from '@console/domain';
+import { DEFAULT_WORKSPACE_ID } from '@console/domain';
 
 import { AuthRepo } from '../repos/auth.repo';
 import { AccessEvaluator } from './access-evaluator.service';

@@ -4,13 +4,13 @@ export const appRoutes: Route[] = [
   {
     path: 'about',
     loadComponent: () =>
-      import('@lib/landing-feature-about').then((m) => m.LandingFeatureAbout),
+      import('@landing/feature-about').then((m) => m.LandingFeatureAbout),
   },
   {
     path: 'use-cases/:slug',
     data: { displayKind: 'use-cases' },
     loadComponent: async () => {
-      return (await import('@lib/landing-feature-editorial'))
+      return (await import('@landing/feature-editorial'))
         .LandingEditorialPage;
     },
   },
@@ -18,7 +18,7 @@ export const appRoutes: Route[] = [
     path: 'use-cases',
     data: { displayKind: 'use-cases' },
     loadComponent: async () => {
-      return (await import('@lib/landing-feature-editorial'))
+      return (await import('@landing/feature-editorial'))
         .LandingEditorialPage;
     },
   },
@@ -26,7 +26,7 @@ export const appRoutes: Route[] = [
     path: 'support',
     data: { displayKind: 'support' },
     loadComponent: async () => {
-      return (await import('@lib/landing-feature-editorial'))
+      return (await import('@landing/feature-editorial'))
         .LandingEditorialPage;
     },
   },
@@ -34,14 +34,14 @@ export const appRoutes: Route[] = [
     path: 'privacy',
     data: { displayKind: 'privacy' },
     loadComponent: async () => {
-      return (await import('@lib/landing-feature-editorial'))
+      return (await import('@landing/feature-editorial'))
         .LandingEditorialPage;
     },
   },
   {
     path: '',
     loadComponent: () =>
-      import('@lib/landing-feature-home').then((m) => m.LandingFeatureHome),
+      import('@landing/feature-home').then((m) => m.LandingFeatureHome),
   },
   {
     path: '**',

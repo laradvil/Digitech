@@ -1,5 +1,5 @@
 {
-  "name": "console-feature-settings",
+  "name": "@console/feature-settings",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/console/feature/settings/src",
   "prefix": "pos",

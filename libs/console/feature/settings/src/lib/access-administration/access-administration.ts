@@ -11,13 +11,13 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
-import { LocalizationService, NotificationService } from '@lib/console-core';
+import { LocalizationService, NotificationService } from '@console/core';
 import {
   AccessAuditRepo,
   AccessControlRepo,
   AuthRepo,
   RoleAccessService,
-} from '@lib/console-data-access';
+} from '@console/data-access';
 import {
   ACCESS_PERMISSION_SPECS,
   ACCESS_PERMISSIONS,
@@ -27,18 +27,18 @@ import {
   type AccessRole,
   DEFAULT_WORKSPACE_ID,
   type Id,
-} from '@lib/console-domain';
+} from '@console/domain';
 import {
   ConfirmationDialog,
   type ConfirmDialogData,
-} from '@lib/console-ui-confirmation-dialog';
-import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
+} from '@console/ui-confirmation-dialog';
+import { SimpleTabs, type TabOptions } from '@console/ui-simple-tabs';
 import {
   EmptyState,
   LoadingState,
   PosCyberSurfaceDirective,
   StatusBadge,
-} from '@lib/shared-ui-common';
+} from '@shared/ui-common';
 import { firstValueFrom } from 'rxjs';
 
 import { ACCESS_PERMISSION_OPTIONS } from './access-permissions';

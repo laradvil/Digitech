@@ -11,8 +11,8 @@ import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltip } from '@angular/material/tooltip';
-import { LocalizationService } from '@lib/console-core';
-import type { ImagePreset } from '@lib/console-domain';
+import { LocalizationService } from '@console/core';
+import type { ImagePreset } from '@console/domain';
 
 @Component({
   selector: 'pos-console-ui-image-select-input',

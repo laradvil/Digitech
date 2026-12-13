@@ -3,7 +3,7 @@ import {
   SchemaInput,
   UserRoleSchema,
   UserSchema,
-} from '@lib/console-domain';
+} from '@console/domain';
 
 export const user = (
   id: string,

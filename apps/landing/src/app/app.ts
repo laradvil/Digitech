@@ -5,19 +5,19 @@ import {
   inject,
 } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
-import { LandingContentStore } from '@lib/landing-domain';
+import { LandingContentStore } from '@landing/domain';
 import {
   LandingBuddyCursors,
   LandingFooter,
   LandingGrainOverlay,
   LandingPillNavbar,
   LandingSmoothScrollService,
-} from '@lib/landing-ui/shell';
+} from '@landing/ui-shell';
 import {
   ScrollRuler,
   ScrollRulerConfig,
   ScrollRulerChapterLabel,
-} from '@lib/shared-ui-scrollbar';
+} from '@shared/ui-scrollbar';
 
 @Component({
   selector: 'pos-root',

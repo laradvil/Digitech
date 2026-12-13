@@ -8,7 +8,7 @@ import {
 import {
   LandingBuddyPersona,
   LandingBuddyPersonaSchema,
-} from '@lib/landing-domain';
+} from '@landing/domain';
 
 import { LandingCursorService } from '../services/landing-cursor.service';
 

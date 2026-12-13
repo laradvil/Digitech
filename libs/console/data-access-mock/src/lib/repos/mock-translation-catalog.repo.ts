@@ -4,7 +4,7 @@ import {
   TranslationCatalogRepo,
   parseOrThrowRepoError,
   RepoError,
-} from '@lib/console-data-access';
+} from '@console/data-access';
 import {
   TranslationCatalogData,
   TranslationCatalogDataSchema,
@@ -24,8 +24,8 @@ import {
   User,
   WorkspaceId,
   validateTranslationCatalogPlaceholders,
-} from '@lib/console-domain';
-import { ObjectUtil } from '@lib/shared-utils';
+} from '@console/domain';
+import { ObjectUtil } from '@shared/utils';
 import { firstValueFrom } from 'rxjs';
 
 import { MockBaseRepo } from './mock-base.repo';

@@ -1,10 +1,10 @@
 {
-  "name": "console-ui-dialog-shell",
+  "name": "@console/ui-dialog-shell",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/console/ui/dialog-shell/src",
   "prefix": "pos",
   "projectType": "library",
   "tags": ["type:ui", "scope:console", "platform:web", "surface:console"],
-  "// targets": "to see all targets run: nx show project console-ui-dialog-shell --web",
+  "// targets": "to see all targets run: nx show project @console/ui-dialog-shell --web",
   "targets": {}
 }

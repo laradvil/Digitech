@@ -1,5 +1,5 @@
-import { ImagePresetSchema, SchemaInput } from '@lib/console-domain';
-import { TimeUtil } from '@lib/shared-utils';
+import { ImagePresetSchema, SchemaInput } from '@console/domain';
+import { TimeUtil } from '@shared/utils';
 
 function makeUrl(name: string): string {
   return `https://images.unsplash.com/${name}?auto=format&fit=crop&w=360&q=80`;

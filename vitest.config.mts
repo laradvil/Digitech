@@ -5,40 +5,40 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   resolve: {
     alias: {
-      '@lib/console-core': fileURLToPath(
+      '@console/core': fileURLToPath(
         new URL('./libs/console/core/src/index.ts', import.meta.url),
       ),
-      '@lib/console-data-access': fileURLToPath(
+      '@console/data-access': fileURLToPath(
         new URL('./libs/console/data-access/src/index.ts', import.meta.url),
       ),
-      '@lib/console-domain': fileURLToPath(
+      '@console/domain': fileURLToPath(
         new URL('./libs/console/domain/src/index.ts', import.meta.url),
       ),
       '@lib/console-feature-orders': fileURLToPath(
         new URL('./libs/console/feature/orders/src/index.ts', import.meta.url),
       ),
-      '@lib/console-ui-confirmation-dialog': fileURLToPath(
+      '@console/ui-confirmation-dialog': fileURLToPath(
         new URL(
           './libs/console/ui/confirmation-dialog/src/index.ts',
           import.meta.url,
         ),
       ),
-      '@lib/console-ui-dialog-shell': fileURLToPath(
+      '@console/ui-dialog-shell': fileURLToPath(
         new URL('./libs/console/ui/dialog-shell/src/index.ts', import.meta.url),
       ),
-      '@lib/console-ui-metric-summary': fileURLToPath(
+      '@console/ui-metric-summary': fileURLToPath(
         new URL(
           './libs/console/ui/metric-summary/src/index.ts',
           import.meta.url,
         ),
       ),
-      '@lib/console-ui-simple-search': fileURLToPath(
+      '@console/ui-simple-search': fileURLToPath(
         new URL(
           './libs/console/ui/simple-search/src/index.ts',
           import.meta.url,
         ),
       ),
-      '@lib/console-ui-simple-tabs': fileURLToPath(
+      '@console/ui-simple-tabs': fileURLToPath(
         new URL('./libs/console/ui/simple-tabs/src/index.ts', import.meta.url),
       ),
       '@lib/console-feature-product-categories': fileURLToPath(
@@ -74,13 +74,13 @@ export default defineConfig({
       '@lib/shared-data-access': fileURLToPath(
         new URL('./libs/shared/data-access/src/index.ts', import.meta.url),
       ),
-      '@lib/console-domain': fileURLToPath(
+      '@console/domain': fileURLToPath(
         new URL('./libs/shared/domain/src/index.ts', import.meta.url),
       ),
-      '@lib/shared-ui': fileURLToPath(
+      '@shared/ui': fileURLToPath(
         new URL('./libs/shared/ui/src/index.ts', import.meta.url),
       ),
-      '@lib/shared-utils': fileURLToPath(
+      '@shared/utils': fileURLToPath(
         new URL('./libs/shared/utils/src/index.ts', import.meta.url),
       ),
       '@pos/popover': fileURLToPath(

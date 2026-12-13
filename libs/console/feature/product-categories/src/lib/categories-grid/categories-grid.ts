@@ -1,14 +1,14 @@
 import { Component, inject, input, model, output } from '@angular/core';
 import { MatCard } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
-import { LocalizationService } from '@lib/console-core';
-import { ProductCategory } from '@lib/console-domain';
+import { LocalizationService } from '@console/core';
+import { ProductCategory } from '@console/domain';
 import {
   PosCascadeItemDirective,
   PosInteractiveCardDirective,
   StatusBadge,
-} from '@lib/shared-ui-common';
-import { StringUtil } from '@lib/shared-utils';
+} from '@shared/ui-common';
+import { StringUtil } from '@shared/utils';
 
 @Component({
   selector: 'pos-console-feature-product-categories-grid',

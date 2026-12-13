@@ -1,5 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import { StringUtil } from '@lib/shared-utils';
+import { StringUtil } from '@shared/utils';
 
 @Pipe({
   standalone: true,

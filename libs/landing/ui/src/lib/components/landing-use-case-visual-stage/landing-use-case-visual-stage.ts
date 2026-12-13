@@ -1,5 +1,5 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { LandingContentStore, LandingUseCaseItem } from '@lib/landing-domain';
+import { LandingContentStore, LandingUseCaseItem } from '@landing/domain';
 
 /**
  * Interactive 7-vignette visual stage synchronized with the active

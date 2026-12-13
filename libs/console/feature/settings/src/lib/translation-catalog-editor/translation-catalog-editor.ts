@@ -14,8 +14,8 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
-import { LocalizationService, NotificationService } from '@lib/console-core';
-import { TranslationCatalogRepo } from '@lib/console-data-access';
+import { LocalizationService, NotificationService } from '@console/core';
+import { TranslationCatalogRepo } from '@console/data-access';
 import {
   TranslationCatalogDataSchema,
   TranslationCatalogHistoryEvent,
@@ -23,11 +23,11 @@ import {
   TranslationCatalogScope,
   TRANSLATION_CATALOG_LOCALES,
   TRANSLATION_CATALOG_SCOPES,
-} from '@lib/console-domain';
-import type { ConfirmDialogData } from '@lib/console-ui-confirmation-dialog';
-import { ConfirmationDialog } from '@lib/console-ui-confirmation-dialog';
-import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
-import { PosCyberSurfaceDirective } from '@lib/shared-ui-common';
+} from '@console/domain';
+import type { ConfirmDialogData } from '@console/ui-confirmation-dialog';
+import { ConfirmationDialog } from '@console/ui-confirmation-dialog';
+import { SimpleTabs, type TabOptions } from '@console/ui-simple-tabs';
+import { PosCyberSurfaceDirective } from '@shared/ui-common';
 import { firstValueFrom } from 'rxjs';
 
 interface CatalogOption {

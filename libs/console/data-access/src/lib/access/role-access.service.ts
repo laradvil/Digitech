@@ -2,13 +2,13 @@ import { computed, inject, Service } from '@angular/core';
 import {
   type ConsolePermissionInput,
   toAccessPermission,
-} from '@lib/console-domain';
+} from '@console/domain';
 import {
   type AccessPermission,
   DEFAULT_WORKSPACE_ID,
   type UserRole,
   type WorkspaceId,
-} from '@lib/console-domain';
+} from '@console/domain';
 
 import { AuthRepo } from '../repos/auth.repo';
 import { AccessEvaluator } from './access-evaluator.service';

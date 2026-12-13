@@ -16,18 +16,18 @@ import {
   LockScreenService,
   LocalizationService,
   ThemeService,
-} from '@lib/console-core';
+} from '@console/core';
 import {
   AuthRepo,
   ConsoleTranslationCatalog,
   LockScreenWidgetRepo,
   RoleAccessService,
   SessionReturnRouteService,
-} from '@lib/console-data-access';
-import type { LockScreenWidgetData } from '@lib/console-data-access';
-import { Lockscreen, LockscreenConfig } from '@lib/console-ui-lockscreen';
-import { CyberGlobe, CyberGlobeConfig } from '@lib/shared-ui-cyber-globe';
-import { CyberGridBg, CyberGridBgConfig } from '@lib/shared-ui-cyber-grid-bg';
+} from '@console/data-access';
+import type { LockScreenWidgetData } from '@console/data-access';
+import { Lockscreen, LockscreenConfig } from '@console/ui-lockscreen';
+import { CyberGlobe, CyberGlobeConfig } from '@shared/ui-cyber-globe';
+import { CyberGridBg, CyberGridBgConfig } from '@shared/ui-cyber-grid-bg';
 
 import { applyCachedAppearance } from './cached-appearance';
 import { enterConsole } from './enter-console';

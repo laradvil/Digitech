@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LandingUseCaseItem } from '@lib/landing-domain';
+import { LandingUseCaseItem } from '@landing/domain';
 
 @Component({
   selector: 'pos-editorial-use-cases',

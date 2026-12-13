@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { LandingContentStore } from '@lib/landing-domain';
+import { LandingContentStore } from '@landing/domain';
 import {
   LandingBuddyTriggerDirective,
   LandingCursorZoneDirective,
@@ -13,9 +13,9 @@ import {
   LandingPossibilitiesSection,
   LandingRevealDirective,
   LandingSmoothScrollService,
-} from '@lib/landing-ui';
-import { PosCascadeItemDirective } from '@lib/shared-ui-common';
-import { ScrollRulerChapterDirective } from '@lib/shared-ui-scrollbar';
+} from '@landing/ui';
+import { PosCascadeItemDirective } from '@shared/ui-common';
+import { ScrollRulerChapterDirective } from '@shared/ui-scrollbar';
 
 @Component({
   selector: 'pos-landing-feature-home',

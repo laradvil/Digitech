@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import type { AppLocale } from '@lib/console-core';
+import type { AppLocale } from '@console/core';
 
 export type LockscreenAppearance = 'dark' | 'light';
 

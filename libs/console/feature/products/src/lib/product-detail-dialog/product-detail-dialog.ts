@@ -24,25 +24,25 @@ import {
   LocalizationService,
   NotificationService,
   PosCurrencyPipe,
-} from '@lib/console-core';
+} from '@console/core';
 import {
   ImagePresetsStore,
   ProductCategoriesStore,
   ProductStore,
-} from '@lib/console-data-access';
-import type { Product, AddProduct, Id } from '@lib/console-domain';
+} from '@console/data-access';
+import type { Product, AddProduct, Id } from '@console/domain';
 import type {
   ConfirmationDialog,
   ConfirmDialogData,
-} from '@lib/console-ui-confirmation-dialog';
-import { DialogShell } from '@lib/console-ui-dialog-shell';
+} from '@console/ui-confirmation-dialog';
+import { DialogShell } from '@console/ui-dialog-shell';
 import type {
   ImagePickerDialog,
   ImagePickerDialogData,
   ImagePickerDialogResult,
-} from '@lib/console-ui-image-presets';
-import { PosToneDirective } from '@lib/shared-ui-common';
-import { StringUtil, TimeUtil } from '@lib/shared-utils';
+} from '@console/ui-image-presets';
+import { PosToneDirective } from '@shared/ui-common';
+import { StringUtil, TimeUtil } from '@shared/utils';
 import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
 
 export interface ProductDetailDialogData {
@@ -198,7 +198,7 @@ export class ProductDetailDialog {
       tone: 'danger',
     };
     const { ConfirmationDialog: Dialog } =
-      await import('@lib/console-ui-confirmation-dialog');
+      await import('@console/ui-confirmation-dialog');
     const ref = this.dialog.open<
       ConfirmationDialog,
       ConfirmDialogData,
@@ -228,7 +228,7 @@ export class ProductDetailDialog {
         .find((image) => image.imagePath === selectedImagePath)?.url ||
       selectedImagePath;
     const { ImagePickerDialog: Dialog } =
-      await import('@lib/console-ui-image-presets');
+      await import('@console/ui-image-presets');
     this.dialog
       .open<ImagePickerDialog, ImagePickerDialogData, ImagePickerDialogResult>(
         Dialog,

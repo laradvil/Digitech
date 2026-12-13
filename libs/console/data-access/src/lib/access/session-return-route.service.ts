@@ -1,5 +1,5 @@
 import { Service, signal } from '@angular/core';
-import { CONSOLE_BASE_URL } from '@lib/console-domain';
+import { CONSOLE_BASE_URL } from '@console/domain';
 
 @Service()
 export class SessionReturnRouteService {

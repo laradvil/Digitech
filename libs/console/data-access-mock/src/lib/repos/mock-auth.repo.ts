@@ -6,8 +6,8 @@ import {
   SessionInvalidationReason,
   parseOrThrowRepoError,
   RepoError,
-} from '@lib/console-data-access';
-import { evaluateUserPermissions } from '@lib/console-domain';
+} from '@console/data-access';
+import { evaluateUserPermissions } from '@console/domain';
 import {
   AccountIdentifier,
   ActivateAccountInput,
@@ -24,8 +24,8 @@ import {
   UnlockSessionInputSchema,
   User,
   WorkspaceId,
-} from '@lib/console-domain';
-import { ObjectUtil } from '@lib/shared-utils';
+} from '@console/domain';
+import { ObjectUtil } from '@shared/utils';
 import { z } from 'zod';
 
 import { MOCK_DATA_OPTIONS } from '../mock-data-options';

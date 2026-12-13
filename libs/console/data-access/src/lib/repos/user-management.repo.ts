@@ -7,7 +7,7 @@ import type {
   User,
   UserListQuery,
   UserRoleAssignment,
-} from '@lib/console-domain';
+} from '@console/domain';
 
 import type { RepoRequestOptions } from '../models/repo-options';
 

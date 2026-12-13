@@ -48,7 +48,7 @@ stage.
     - Pills (`3`): `Public space`, `Your Spot`, `I know a spot`.
     - Interactive stage: interactive room-mode switcher toggling between an
       open public page crowd, a locked friends-only Spot, and curated public
-      "spots" — optionally integrating `CyberGlobe` from `@lib/shared-ui` as a
+      "spots" — optionally integrating `CyberGlobe` from `@shared/ui` as a
       subtle ambient backdrop or interactive room-discovery visualization.
 - [x] Add slide navigation dots (`data-dots`) and swipe/keyboard arrow navigation
       between slides on mobile and desktop, ensuring no nested scroll traps.

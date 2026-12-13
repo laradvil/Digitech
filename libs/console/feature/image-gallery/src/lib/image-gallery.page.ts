@@ -20,7 +20,7 @@ import {
   BreakpointService,
   LocalizationService,
   NotificationService,
-} from '@lib/console-core';
+} from '@console/core';
 import {
   AuthRepo,
   ImagePresetsStore,
@@ -28,7 +28,7 @@ import {
   ImageTagRepo,
   ProductCategoryRepo,
   ProductRepo,
-} from '@lib/console-data-access';
+} from '@console/data-access';
 import {
   DEFAULT_IMAGE_EDITOR_CONFIG,
   ImageEditorConfigSchema,
@@ -40,14 +40,14 @@ import {
   type ImageUploadProgress,
   type ProductCategoryQuery,
   type ProductQuery,
-} from '@lib/console-domain';
-import type { ConfirmDialogData } from '@lib/console-ui-confirmation-dialog';
+} from '@console/domain';
+import type { ConfirmDialogData } from '@console/ui-confirmation-dialog';
 import {
   ImageCropperDialog,
   type ImageCropperDialogTranslations,
-} from '@lib/console-ui-image-cropper-dialog';
-import { SimpleSearch } from '@lib/console-ui-simple-search';
-import { SimpleTabs, type TabOptions } from '@lib/console-ui-simple-tabs';
+} from '@console/ui-image-cropper-dialog';
+import { SimpleSearch } from '@console/ui-simple-search';
+import { SimpleTabs, type TabOptions } from '@console/ui-simple-tabs';
 import {
   EmptyState,
   LoadingState,
@@ -56,7 +56,7 @@ import {
   PosCyberSurfaceDirective,
   PosInteractiveCardDirective,
   ViewLayout,
-} from '@lib/shared-ui-common';
+} from '@shared/ui-common';
 import { firstValueFrom } from 'rxjs';
 
 import {
@@ -354,7 +354,7 @@ export class ImageGalleryPage {
       const isStoredUpload =
         image.imagePath?.startsWith('mock/images/') ?? false;
       const { ConfirmationDialog } =
-        await import('@lib/console-ui-confirmation-dialog');
+        await import('@console/ui-confirmation-dialog');
       const data: ConfirmDialogData = {
         title: this.i18n.t('console.gallery.removeConfirmationTitle'),
         subtitle: this.i18n.t('console.gallery.removeConfirmationSubtitle'),

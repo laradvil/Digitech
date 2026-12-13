@@ -6,12 +6,12 @@ import {
 } from '@angular/material/datepicker';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import { LocalizationService, PosCurrencyPipe } from '@lib/console-core';
-import type { OrderStatus } from '@lib/console-domain';
+import { LocalizationService, PosCurrencyPipe } from '@console/core';
+import type { OrderStatus } from '@console/domain';
 import {
   PosCyberSurfaceDirective,
   PosToneDirective,
-} from '@lib/shared-ui-common';
+} from '@shared/ui-common';
 
 import type {
   OrdersToolbarTabActiveSort,

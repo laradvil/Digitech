@@ -10,13 +10,13 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { provideTranslocoScope } from '@jsverse/transloco';
-import { LocalizationService } from '@lib/console-core';
-import { AuthRepo, WorkspaceRepo } from '@lib/console-data-access';
-import type { Workspace } from '@lib/console-domain';
+import { LocalizationService } from '@console/core';
+import { AuthRepo, WorkspaceRepo } from '@console/data-access';
+import type { Workspace } from '@console/domain';
 import {
   MetricSummary,
   type MetricSummaryItem,
-} from '@lib/console-ui-metric-summary';
+} from '@console/ui-metric-summary';
 import {
   EmptyState,
   LoadingState,
@@ -24,7 +24,7 @@ import {
   PosCyberSurfaceDirective,
   PosToneDirective,
   StatusBadge,
-} from '@lib/shared-ui-common';
+} from '@shared/ui-common';
 import { firstValueFrom } from 'rxjs';
 
 import { WorkspaceActivationCodeDialog } from './dialogs/workspace-activation-code-dialog';

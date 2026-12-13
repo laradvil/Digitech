@@ -16,17 +16,17 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { provideTranslocoScope } from '@jsverse/transloco';
-import { LocalizationService } from '@lib/console-core';
+import { LocalizationService } from '@console/core';
 import {
   ProvisionedUserResult,
   UserManagementRepo,
-} from '@lib/console-data-access';
-import type { AccessRole, User, WorkspaceId } from '@lib/console-domain';
-import { DialogShell } from '@lib/console-ui-dialog-shell';
+} from '@console/data-access';
+import type { AccessRole, User, WorkspaceId } from '@console/domain';
+import { DialogShell } from '@console/ui-dialog-shell';
 import {
   PosCyberSurfaceDirective,
   PosToneDirective,
-} from '@lib/shared-ui-common';
+} from '@shared/ui-common';
 
 export interface UserFormDialogData {
   readonly mode: 'create' | 'edit';

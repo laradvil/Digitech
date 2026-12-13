@@ -1,11 +1,11 @@
-import { RepoError } from '@lib/console-data-access';
+import { RepoError } from '@console/data-access';
 import {
   AuthorizationSnapshot,
   ConsolePermissionInput,
   evaluateUserPermissions,
   hasEvaluatedPermission,
   isActorWorkspaceAuthorized,
-} from '@lib/console-domain';
+} from '@console/domain';
 import {
   AccessPermission,
   DEFAULT_WORKSPACE_ID,
@@ -13,8 +13,8 @@ import {
   Order,
   User,
   WorkspaceId,
-} from '@lib/console-domain';
-import { ObjectUtil, TimeUtil } from '@lib/shared-utils';
+} from '@console/domain';
+import { ObjectUtil, TimeUtil } from '@shared/utils';
 
 /** Shared mock runtime services for identity, authorization, IDs, time, and persistence. */
 export class MockDataStoreContext {

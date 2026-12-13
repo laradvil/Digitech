@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { ImageCropperDialogService } from '@lib/shared-ui-image-cropper/dialog';
+import { ImageCropperDialogService } from '@shared/ui-image-cropper/dialog';
 
 import { ImageCropperPlayground } from './image-cropper-playground';
 

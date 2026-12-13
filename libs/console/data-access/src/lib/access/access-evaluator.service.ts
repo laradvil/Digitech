@@ -1,5 +1,5 @@
-import type { ConsolePermissionInput } from '@lib/console-domain';
-import type { AccessPermission, User, WorkspaceId } from '@lib/console-domain';
+import type { ConsolePermissionInput } from '@console/domain';
+import type { AccessPermission, User, WorkspaceId } from '@console/domain';
 
 export abstract class AccessEvaluator {
   abstract permissionsFor(

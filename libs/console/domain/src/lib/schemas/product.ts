@@ -1,4 +1,4 @@
-import { TimeUtil } from '@lib/shared-utils';
+import { TimeUtil } from '@shared/utils';
 import { z } from 'zod';
 
 import { ISODateSchema } from './date';

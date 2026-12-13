@@ -5,8 +5,8 @@ import {
   ImagePresetInput,
   ImagePresetTagsInput,
   Query,
-} from '@lib/console-domain';
-import { EntityMap, ObjectUtil } from '@lib/shared-utils';
+} from '@console/domain';
+import { EntityMap, ObjectUtil } from '@shared/utils';
 
 import { ImagePresetRepo } from '../repos/image-preset.repo';
 import { ItemsStore } from './items.store';

@@ -3,7 +3,7 @@ import {
   ImageStorageRepo,
   ImagePresetRepo,
   type RepoRequestOptions,
-} from '@lib/console-data-access';
+} from '@console/data-access';
 import type {
   Id,
   ImagePreset,
@@ -11,7 +11,7 @@ import type {
   ImagePresetTagsInput,
   Paginated,
   Query,
-} from '@lib/console-domain';
+} from '@console/domain';
 
 import { MockBaseRepo } from './mock-base.repo';
 

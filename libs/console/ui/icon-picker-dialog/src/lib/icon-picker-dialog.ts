@@ -5,9 +5,9 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
-import { LocalizationService } from '@lib/console-core';
-import { PosIcon } from '@lib/console-domain';
-import { DialogShell } from '@lib/console-ui-dialog-shell';
+import { LocalizationService } from '@console/core';
+import { PosIcon } from '@console/domain';
+import { DialogShell } from '@console/ui-dialog-shell';
 
 export interface IconPickerDialogData {
   dialogTitle: string;

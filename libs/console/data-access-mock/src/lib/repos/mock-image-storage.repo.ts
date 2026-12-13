@@ -3,7 +3,7 @@ import {
   ImageStorageRepo,
   parseOrThrowRepoError,
   RepoError,
-} from '@lib/console-data-access';
+} from '@console/data-access';
 import {
   ImageAsset,
   ImageUploadInput,
@@ -11,7 +11,7 @@ import {
   ImageUploadOptions,
   ImageUploadProgress,
   ImageUploadProgressSchema,
-} from '@lib/console-domain';
+} from '@console/domain';
 
 import { MockBaseRepo, wait } from './mock-base.repo';
 

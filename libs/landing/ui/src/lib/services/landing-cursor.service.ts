@@ -1,5 +1,5 @@
 import { computed, Service, signal } from '@angular/core';
-import { LandingBuddyPersona, LandingCursorConfig } from '@lib/landing-domain';
+import { LandingBuddyPersona, LandingCursorConfig } from '@landing/domain';
 
 @Service()
 export class LandingCursorService {

@@ -16,31 +16,31 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { LocalizationService, NotificationService } from '@lib/console-core';
+import { LocalizationService, NotificationService } from '@console/core';
 import {
   ImagePresetsStore,
   ProductCategoriesStore,
-} from '@lib/console-data-access';
+} from '@console/data-access';
 import {
   type AddProductCategory,
   type ColorPreset,
   type ProductCategory,
   PosIcon,
   PRODUCT_CATEGORY_COLOR_PRESETS,
-} from '@lib/console-domain';
-import { ColorInput } from '@lib/console-ui-color-input';
+} from '@console/domain';
+import { ColorInput } from '@console/ui-color-input';
 import {
   ConfirmationDialog,
   ConfirmDialogData,
-} from '@lib/console-ui-confirmation-dialog';
-import { IconSelectInput } from '@lib/console-ui-icon-select-input';
-import { ImageSelectInput } from '@lib/console-ui-image-select-input';
+} from '@console/ui-confirmation-dialog';
+import { IconSelectInput } from '@console/ui-icon-select-input';
+import { ImageSelectInput } from '@console/ui-image-select-input';
 import {
   SimpleItemCard,
   SimpleItemCardConfig,
-} from '@lib/console-ui-simple-item-card';
-import { PosToneDirective } from '@lib/shared-ui-common';
-import { ObjectUtil } from '@lib/shared-utils';
+} from '@console/ui-simple-item-card';
+import { PosToneDirective } from '@shared/ui-common';
+import { ObjectUtil } from '@shared/utils';
 
 type FormValue = AddProductCategory;
 

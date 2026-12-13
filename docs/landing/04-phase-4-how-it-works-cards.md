@@ -8,7 +8,7 @@ explain the 3-step onboarding flow through crisp looping micro-animations.
 
 - [x] Build `LandingHowItWorksCard` in `libs/landing/ui`:
   - Aspect-locked `3:4` dark container (`rounded-[28px] bg-black border border-white/10 overflow-hidden flex flex-col`)
-    reusing `PosInteractiveCardDirective` (from `@lib/shared-ui`) for subtle
+    reusing `PosInteractiveCardDirective` (from `@shared/ui`) for subtle
     Steam-Big-Picture hover/focus lift without breaking the minimal `#000` card
     frame.
   - Fixed-height bottom copy area with consistent `min-height` alignment across

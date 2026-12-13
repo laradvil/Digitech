@@ -6,11 +6,11 @@ import {
   type RepoRequestOptions,
   parseOrThrowRepoError,
   RepoError,
-} from '@lib/console-data-access';
+} from '@console/data-access';
 import {
   canActorAssignRole,
   countActiveWorkspaceOwners,
-} from '@lib/console-domain';
+} from '@console/domain';
 import {
   ACTIVATION_CODE_TTL_HOURS,
   type AccessRole,
@@ -31,8 +31,8 @@ import {
   UserRoleAssignmentSchema,
   UserSchema,
   type WorkspaceId,
-} from '@lib/console-domain';
-import { ObjectUtil } from '@lib/shared-utils';
+} from '@console/domain';
+import { ObjectUtil } from '@shared/utils';
 
 import {
   generateActivationCode,

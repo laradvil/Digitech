@@ -15,19 +15,19 @@ import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { provideTranslocoScope } from '@jsverse/transloco';
-import { LocalizationService } from '@lib/console-core';
-import { UserManagementRepo } from '@lib/console-data-access';
+import { LocalizationService } from '@console/core';
+import { UserManagementRepo } from '@console/data-access';
 import type {
   AccessRole,
   Id,
   User,
   UserRoleAssignment,
-} from '@lib/console-domain';
-import { DialogShell } from '@lib/console-ui-dialog-shell';
+} from '@console/domain';
+import { DialogShell } from '@console/ui-dialog-shell';
 import {
   PosCyberSurfaceDirective,
   PosToneDirective,
-} from '@lib/shared-ui-common';
+} from '@shared/ui-common';
 
 export interface UserRoleDialogData {
   readonly user: User;

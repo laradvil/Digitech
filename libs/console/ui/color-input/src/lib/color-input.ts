@@ -10,16 +10,16 @@ import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
-import { LocalizationService } from '@lib/console-core';
-import { ColorPreset } from '@lib/console-domain';
+import { LocalizationService } from '@console/core';
+import { ColorPreset } from '@console/domain';
 import {
   ColorPickerDialog,
   ColorPickerDialogData,
-} from '@lib/console-ui-color-picker-dialog';
+} from '@console/ui-color-picker-dialog';
 import {
   ConfirmationDialog,
   ConfirmDialogData,
-} from '@lib/console-ui-confirmation-dialog';
+} from '@console/ui-confirmation-dialog';
 
 @Component({
   selector: 'pos-console-ui-color-input',

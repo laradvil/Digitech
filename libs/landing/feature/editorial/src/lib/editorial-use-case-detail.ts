@@ -6,9 +6,9 @@ import {
   LandingUseCaseSlugSchema,
   LandingUseCaseStorySchema,
   USE_CASE_DETAILS,
-} from '@lib/landing-domain';
-import { LandingUseCaseVisualStage } from '@lib/landing-ui';
-import { ObjectUtil } from '@lib/shared-utils';
+} from '@landing/domain';
+import { LandingUseCaseVisualStage } from '@landing/ui';
+import { ObjectUtil } from '@shared/utils';
 
 @Component({
   selector: 'pos-editorial-use-case-detail',

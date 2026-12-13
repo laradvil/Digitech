@@ -1,9 +1,9 @@
-import { ThemeService } from '@lib/console-core';
-import type { AuthRepo } from '@lib/console-data-access';
+import { ThemeService } from '@console/core';
+import type { AuthRepo } from '@console/data-access';
 import {
   UserPreferencesSchema,
   UserThemeModeSchema,
-} from '@lib/console-domain';
+} from '@console/domain';
 import { z } from 'zod';
 
 const PREFERENCES_STORAGE_KEY = 'console.userPreferences.v1';

@@ -1,5 +1,5 @@
 {
-  "name": "console-feature-image-gallery",
+  "name": "@console/feature-image-gallery",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/console/feature/image-gallery/src",
   "prefix": "pos",

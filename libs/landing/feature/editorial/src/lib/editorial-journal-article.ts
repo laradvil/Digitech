@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { ArticleCopy, LandingLocale } from '@lib/landing-domain';
+import { ArticleCopy, LandingLocale } from '@landing/domain';
 
 @Component({
   selector: 'pos-editorial-journal-article',

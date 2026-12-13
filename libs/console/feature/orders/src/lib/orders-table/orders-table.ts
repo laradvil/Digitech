@@ -3,9 +3,9 @@ import { Component, computed, inject, input, output } from '@angular/core';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatRipple } from '@angular/material/core';
 import { MatTableModule } from '@angular/material/table';
-import { LocalizationService, PosCurrencyPipe } from '@lib/console-core';
-import { Id, Order } from '@lib/console-domain';
-import { PosCyberSurfaceDirective, StatusBadge } from '@lib/shared-ui-common';
+import { LocalizationService, PosCurrencyPipe } from '@console/core';
+import { Id, Order } from '@console/domain';
+import { PosCyberSurfaceDirective, StatusBadge } from '@shared/ui-common';
 
 import { OrdersBulkBar } from '../orders-bulk-bar/orders-bulk-bar';
 import {

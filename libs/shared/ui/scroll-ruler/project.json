@@ -1,5 +1,5 @@
 {
-  "name": "shared-ui-scroll-ruler",
+  "name": "@shared/ui-scroll-ruler",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/ui/scroll-ruler/src",
   "prefix": "pos",

@@ -1,4 +1,4 @@
-import type { ImagePreset, ImageTag } from '@lib/console-domain';
+import type { ImagePreset, ImageTag } from '@console/domain';
 
 export type GalleryTagSelection =
   | { readonly kind: 'all' }

@@ -7,7 +7,7 @@ import {
   type ImageCroppedEvent,
   type ImageTransform,
   type OutputFormat,
-} from '@lib/shared-ui-image-cropper';
+} from '@shared/ui-image-cropper';
 
 interface AspectChoice {
   readonly label: string;

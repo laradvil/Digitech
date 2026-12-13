@@ -3,8 +3,8 @@ import {
   type LockScreenWidgetData,
   type LockScreenWidgetRepo,
   RepoError,
-} from '@lib/console-data-access';
-import type { OrderQuery } from '@lib/console-domain';
+} from '@console/data-access';
+import type { OrderQuery } from '@console/domain';
 
 import { MockBaseRepo } from './mock-base.repo';
 

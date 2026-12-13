@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
-import { LandingJournalPost, LandingLocale } from '@lib/landing-domain';
-import { LandingJournalCard } from '@lib/landing-ui';
+import { LandingJournalPost, LandingLocale } from '@landing/domain';
+import { LandingJournalCard } from '@landing/ui';
 
 @Component({
   selector: 'pos-editorial-journal',

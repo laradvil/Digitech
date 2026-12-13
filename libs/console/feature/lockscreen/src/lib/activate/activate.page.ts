@@ -5,12 +5,12 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router, RouterLink } from '@angular/router';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
-import { LocalizationService, ThemeService } from '@lib/console-core';
+import { LocalizationService, ThemeService } from '@console/core';
 import {
   AuthRepo,
   ConsoleTranslationCatalog,
   RoleAccessService,
-} from '@lib/console-data-access';
+} from '@console/data-access';
 
 import { applyCachedAppearance } from '../cached-appearance';
 import { enterConsole } from '../enter-console';

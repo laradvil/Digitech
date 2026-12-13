@@ -1,10 +1,10 @@
 {
-  "name": "shared-ui-qrcode",
+  "name": "@shared/ui-qrcode",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/ui/qrcode/src",
   "prefix": "pos",
   "projectType": "library",
   "tags": ["type:ui", "scope:console", "platform:web"],
-  "// targets": "to see all targets run: nx show project shared-ui-qrcode --web",
+  "// targets": "to see all targets run: nx show project @shared/ui-qrcode --web",
   "targets": {}
 }

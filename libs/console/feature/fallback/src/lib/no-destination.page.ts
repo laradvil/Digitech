@@ -3,8 +3,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { Router } from '@angular/router';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
-import { AuthRepo } from '@lib/console-data-access';
-import { PosCyberSurfaceDirective } from '@lib/shared-ui-common';
+import { AuthRepo } from '@console/data-access';
+import { PosCyberSurfaceDirective } from '@shared/ui-common';
 
 @Component({
   selector: 'pos-console-feature-fallback-no-destination-page',

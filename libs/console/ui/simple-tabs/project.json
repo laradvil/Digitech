@@ -1,10 +1,10 @@
 {
-  "name": "console-ui-simple-tabs",
+  "name": "@console/ui-simple-tabs",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/console/ui/simple-tabs/src",
   "prefix": "pos",
   "projectType": "library",
   "tags": ["scope:console", "type:ui", "platform:web"],
-  "// targets": "to see all targets run: nx show project console-ui-simple-tabs --web",
+  "// targets": "to see all targets run: nx show project @console/ui-simple-tabs --web",
   "targets": {}
 }

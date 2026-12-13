@@ -1,4 +1,4 @@
-import type { Order } from '@lib/console-domain';
+import type { Order } from '@console/domain';
 
 export interface TodayShiftSummary {
   readonly paidOrders: number;

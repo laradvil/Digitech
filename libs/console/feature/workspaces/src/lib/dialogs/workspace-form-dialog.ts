@@ -15,17 +15,17 @@ import { MatIcon } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { provideTranslocoScope } from '@jsverse/transloco';
-import { LocalizationService } from '@lib/console-core';
+import { LocalizationService } from '@console/core';
 import {
   WorkspaceRepo,
   type WorkspaceSetupResult,
-} from '@lib/console-data-access';
-import type { Workspace } from '@lib/console-domain';
-import { DialogShell } from '@lib/console-ui-dialog-shell';
+} from '@console/data-access';
+import type { Workspace } from '@console/domain';
+import { DialogShell } from '@console/ui-dialog-shell';
 import {
   PosCyberSurfaceDirective,
   PosToneDirective,
-} from '@lib/shared-ui-common';
+} from '@shared/ui-common';
 
 export type WorkspaceFormDialogData =
   | { readonly mode: 'create' }

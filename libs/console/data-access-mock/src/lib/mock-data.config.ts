@@ -36,7 +36,7 @@ import {
   UserManagementRepo,
   UserPreferencesRepo,
   WorkspaceRepo,
-} from '@lib/console-data-access';
+} from '@console/data-access';
 
 import { MockAccessEvaluator } from './access/mock-access-evaluator';
 import { MOCK_DATA_OPTIONS } from './mock-data-options';

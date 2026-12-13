@@ -1,4 +1,4 @@
-import { parseOrThrowRepoError, RepoError } from '@lib/console-data-access';
+import { parseOrThrowRepoError, RepoError } from '@console/data-access';
 import type {
   AddProductCategory,
   Id,
@@ -7,13 +7,13 @@ import type {
   ProductCategory,
   ProductCategoryQuery,
   User,
-} from '@lib/console-domain';
+} from '@console/domain';
 import {
   AddProductCategorySchema,
   PatchProductCategorySchema,
   ProductCategoryQuerySchema,
-} from '@lib/console-domain';
-import { ObjectUtil } from '@lib/shared-utils';
+} from '@console/domain';
+import { ObjectUtil } from '@shared/utils';
 
 import { MockDataStoreContext } from './mock-data-store-context';
 import { paginate } from './paginate';

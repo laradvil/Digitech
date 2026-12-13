@@ -4,14 +4,14 @@ import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatIcon } from '@angular/material/icon';
-import { LocalizationService, PosCurrencyPipe } from '@lib/console-core';
-import { Order } from '@lib/console-domain';
-import { DialogShell } from '@lib/console-ui-dialog-shell';
+import { LocalizationService, PosCurrencyPipe } from '@console/core';
+import { Order } from '@console/domain';
+import { DialogShell } from '@console/ui-dialog-shell';
 import {
   PosCyberSurfaceDirective,
   PosToneDirective,
   StatusBadge,
-} from '@lib/shared-ui-common';
+} from '@shared/ui-common';
 
 import {
   getDisplayOrderId,

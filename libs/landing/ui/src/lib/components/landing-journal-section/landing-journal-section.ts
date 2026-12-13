@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LandingJournal } from '@lib/landing-domain';
+import { LandingJournal } from '@landing/domain';
 
 import { LandingRevealDirective } from '../../directives/landing-reveal.directive';
 import { LandingJournalCard } from '../landing-journal-card/landing-journal-card';

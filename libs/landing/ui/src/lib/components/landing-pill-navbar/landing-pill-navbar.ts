@@ -10,7 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LandingLocale, LandingNav } from '@lib/landing-domain';
+import { LandingLocale, LandingNav } from '@landing/domain';
 
 import { LandingCursorZoneDirective } from '../../directives/landing-cursor-zone.directive';
 import { LandingEyeGlyph } from '../landing-eye-glyph/landing-eye-glyph';
