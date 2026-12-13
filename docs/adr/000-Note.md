@@ -4,12 +4,13 @@
 
 ```bash
 nx g @nx/js:library \
-      --name="shared-data-access" \
-      --directory="libs/shared/data-access" \
-      --importPath="@lib/shared-data-access" \
+      --name="@landing/domain" \
+      --directory="libs/landing/domain" \
+      --importPath="@landing/domain" \
       --unitTestRunner="none" \
       --bundler="none" \
-      --tags="type:data-accesss,scope:shared,platform:agnostic" \
+      --tags="type:domain,scope:shared,platform:agnostic" \
+      --skipImport \
       --linter="eslint"
 ```
 
@@ -17,14 +18,15 @@ nx g @nx/js:library \
 
 ```bash
 nx g @nx/angular:library \
-      --name="console-feature/fallback" \
-      --directory="libs/console/feature/fallback" \
-      --importPath="@lib/console-feature/fallback" \
+      --name="@landing/data-access" \
+      --directory="libs/landing/data-access" \
+      --importPath="@landing/data-access" \
       --unitTestRunner="none" \
       --publishable=false \
       --buildable=false \
-      --tags="type:feature,scope:console,platform:web" \
+      --tags="type:data-access,scope:landing,platform:web" \
       --prefix="pos" \
+      --skipImport \
       --standalone \
       --skipTests \
       --flat

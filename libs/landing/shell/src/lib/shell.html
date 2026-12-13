@@ -1,0 +1,47 @@
+<a
+  href="#main-content"
+  class="type-landing-ui sr-only fixed top-4 left-4 z-60! rounded-full bg-white px-4 py-2 text-black focus:not-sr-only"
+>
+  Skip to content
+</a>
+
+<pos-landing-shell-pill-navbar
+  [nav]="store.nav()"
+  [locale]="store.locale()"
+  [locales]="store.footer().locales"
+  (localeChange)="store.setLocale($event)"
+  (navigateAnchor)="handleAnchor($event)"
+/>
+
+<pos-landing-shell-grain-overlay />
+
+<pos-landing-shell-buddy-cursors />
+
+<main
+  id="main-content"
+  class="bg-landing-canvas min-h-dvh overflow-x-clip text-white"
+>
+  <router-outlet />
+</main>
+
+<pos-shared-ui-scroll-ruler fixed [config]="rulerConfig">
+  <ng-template posRulerChapterLabel let-chapter let-active="active">
+    <span
+      class="inline-flex items-center gap-1.5 transition-all"
+      [class.text-xs]="!active"
+      [class.opacity-70]="!active"
+      [class.text-sm]="active"
+      [class.font-semibold]="active"
+      [class.opacity-100]="active"
+    >
+      <span class="font-mono opacity-75"> 0{{ chapter.index }} </span>
+      <span class="text-2xl">{{ chapter.label }}</span>
+    </span>
+  </ng-template>
+</pos-shared-ui-scroll-ruler>
+
+<pos-landing-shell-footer
+  [footerContent]="store.footer()"
+  [locale]="store.locale()"
+  (localeChange)="store.setLocale($event)"
+/>

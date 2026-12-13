@@ -1,3 +1,4 @@
+// oxfmt-ignore
 {
   "compileOnSave": false,
   "compilerOptions": {
@@ -16,23 +17,23 @@
     "strict": false,
     "paths": {
       "@pos/popover": ["./libs/shared/ui/popover/src/index.ts"],
-      "@pos/popover/playground": [
-        "./libs/shared/ui/popover/playground/index.ts"
-      ],
+      "@pos/popover/playground": ["./libs/shared/ui/popover/playground/index.ts"],
 
       /**
       * @landing libs
       */
+      "@landing/data-access": ["./libs/landing/data-access/src/index.ts"],
       "@landing/domain": ["./libs/landing/domain/src/index.ts"],
       "@landing/feature-home": ["./libs/landing/feature/home/src/index.ts"],
       "@landing/feature-about": ["./libs/landing/feature/about/src/index.ts"],
       "@landing/feature-editorial": ["./libs/landing/feature/editorial/src/index.ts"],
+      "@landing/shell": ["./libs/landing/shell/src/index.ts"],
       "@landing/ui": ["./libs/landing/ui/src/index.ts"],
-      "@landing/ui-shell": ["./libs/landing/ui/src/shell.ts"],
 
       /**
       * @shared libs
       */
+      "@shared/domain": ["./libs/shared/domain/src/index.ts"],
       "@shared/ui-scrollbar": ["./libs/shared/ui/scrollbar/src/index.ts"],
       "@shared/ui-common": ["./libs/shared/ui/common/src/index.ts"],
       "@shared/ui-image-cropper": ["./libs/shared/ui/image-cropper/src/index.ts"],
