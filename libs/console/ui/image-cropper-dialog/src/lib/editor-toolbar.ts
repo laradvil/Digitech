@@ -42,8 +42,8 @@ export class EditorToolbar {
   readonly aspectRatioChange = output<unknown>();
   readonly shapeChange = output<boolean>();
   readonly formatChange = output<unknown>();
-  readonly undo = output<void>();
-  readonly reset = output<void>();
+  readonly undoStep = output<void>();
+  readonly resetCropper = output<void>();
   readonly flipHorizontal = output<void>();
   readonly flipVertical = output<void>();
   readonly clearImage = output<void>();

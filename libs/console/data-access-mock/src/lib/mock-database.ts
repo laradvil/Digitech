@@ -67,10 +67,13 @@ import {
   ImagePresetSchema,
   ImageTagSchema,
   OrderSchema,
+  PIN_COOLDOWN_MINUTES,
+  PIN_MAX_FAILED_ATTEMPTS,
   parseQrisPayload,
   PaymentCompletionSchema,
   PaymentRequestSchema,
   PaymentSchema,
+  PinCredentialMetadataSchema,
   ProductCategorySchema,
   ProductSchema,
   ReceiptSchema,
@@ -85,11 +88,13 @@ import {
   TransactionSchema,
   UserRoleAssignmentSchema,
   UserSchema,
+  UserPreferencesSchema,
   WorkspacePosIconSchema,
   WorkspaceSchema,
 } from '@lib/console-domain';
 import { ObjectUtil } from '@lib/shared-utils';
 
+import { MockAccessControlCollection } from './collections/access-control.collection';
 import { MockImageTagsCollection } from './collections/image-tags.collection';
 import { MockDataStoreContext } from './collections/mock-data-store-context';
 import { MockOrdersCollection } from './collections/orders.collection';
@@ -185,10 +190,9 @@ export class MockDatabase {
   private categoriesCol!: MockProductCategoriesCollection;
   private imageTagsCol!: MockImageTagsCollection;
   private presetsCol!: MockPresetsCollection;
+  private accessControlCol!: MockAccessControlCollection;
 
   workspaces!: Workspace[];
-  accessRoles!: AccessRole[];
-  accessGrants!: AccessGrant[];
   userRoleAssignments!: UserRoleAssignment[];
   pinCredentials!: PinCredentialMetadata[];
   activationProofs!: ActivationProofMetadata[];
@@ -214,6 +218,14 @@ export class MockDatabase {
 
   get users(): User[] {
     return this.ctx.users;
+  }
+
+  get accessRoles(): AccessRole[] {
+    return this.accessControlCol.roles;
+  }
+
+  get accessGrants(): AccessGrant[] {
+    return this.accessControlCol.grants;
   }
 
   get orders(): Order[] {
@@ -314,6 +326,10 @@ export class MockDatabase {
       owner.workspaceId !== workspace.id ||
       assignment.userId !== owner.id ||
       assignment.workspaceId !== workspace.id ||
+      !roles.some(
+        (role) =>
+          role.id === assignment.roleId && role.workspaceId === workspace.id,
+      ) ||
       activationProof.userId !== owner.id ||
       activationProof.workspaceId !== workspace.id ||
       roles.some((role) => role.workspaceId !== workspace.id) ||
@@ -325,13 +341,332 @@ export class MockDatabase {
       );
     }
 
+    this.accessControlCol.addRolesWithGrants(roles, grants);
     this.workspaces = [...this.workspaces, workspace];
     this.ctx.users.push(owner);
-    this.accessRoles = [...this.accessRoles, ...roles];
-    this.accessGrants = [...this.accessGrants, ...grants];
     this.userRoleAssignments = [...this.userRoleAssignments, assignment];
     this.activationProofs = [...this.activationProofs, activationProof];
     this.ctx.persist();
+  }
+
+  updateWorkspace(workspace: Workspace): Workspace {
+    const validated = WorkspaceSchema.parse(workspace);
+    this.ctx.must(this.workspaces, validated.id, 'Workspace');
+    this.workspaces = this.workspaces.map((entry) =>
+      entry.id === validated.id ? validated : entry,
+    );
+    this.ctx.persist();
+    return ObjectUtil.copy(validated);
+  }
+
+  createPendingUser(input: {
+    readonly user: User;
+    readonly assignment: UserRoleAssignment;
+    readonly activationProof: ActivationProofMetadata;
+  }): void {
+    const user = UserSchema.parse(input.user);
+    const assignment = UserRoleAssignmentSchema.parse(input.assignment);
+    const activationProof = ActivationProofMetadataSchema.parse(
+      input.activationProof,
+    );
+    this.assertAccountRecordsMatch(user, assignment, activationProof);
+    this.assertAssignmentRoleMatchesWorkspace(assignment);
+    if (this.ctx.users.some((entry) => entry.id === user.id)) {
+      throw new RepoError('CONFLICT', 'User already exists.');
+    }
+    this.ctx.users.push(user);
+    this.userRoleAssignments = [...this.userRoleAssignments, assignment];
+    this.activationProofs = [...this.activationProofs, activationProof];
+    this.ctx.persist();
+  }
+
+  assignUserRole(
+    userInput: User,
+    assignmentInput: UserRoleAssignment,
+  ): UserRoleAssignment {
+    const user = UserSchema.parse(userInput);
+    const assignment = UserRoleAssignmentSchema.parse(assignmentInput);
+    if (
+      user.id !== assignment.userId ||
+      user.workspaceId !== assignment.workspaceId
+    ) {
+      throw new RepoError(
+        'VALIDATION',
+        'Role assignment must match its user and workspace.',
+      );
+    }
+    this.ctx.must(this.ctx.users, user.id, 'User');
+    this.assertAssignmentRoleMatchesWorkspace(assignment);
+    this.replaceStoredUser(user);
+    this.userRoleAssignments = [
+      ...this.userRoleAssignments.filter(
+        (entry) =>
+          entry.userId !== assignment.userId ||
+          entry.workspaceId !== assignment.workspaceId,
+      ),
+      assignment,
+    ];
+    this.ctx.persist();
+    return ObjectUtil.copy(assignment);
+  }
+
+  updateUser(userInput: User): User {
+    const user = UserSchema.parse(userInput);
+    this.ctx.must(this.ctx.users, user.id, 'User');
+    this.replaceStoredUser(user);
+    this.ctx.persist();
+    return ObjectUtil.copy(user);
+  }
+
+  createRoleWithGrants(
+    roleInput: AccessRole,
+    grantInputs: readonly AccessGrant[],
+  ): AccessRole {
+    const role = AccessRoleSchema.parse(roleInput);
+    this.accessControlCol.addRoleWithGrants(role, grantInputs);
+    this.ctx.persist();
+    return ObjectUtil.copy(role);
+  }
+
+  updateAccessRole(roleInput: AccessRole): AccessRole {
+    const role = this.accessControlCol.updateRole(roleInput);
+    this.ctx.persist();
+    return ObjectUtil.copy(role);
+  }
+
+  replaceRoleGrants(
+    roleId: Id,
+    grantInputs: readonly AccessGrant[],
+  ): AccessGrant[] {
+    const grants = this.accessControlCol.replaceRoleGrants(roleId, grantInputs);
+    this.ctx.persist();
+    return ObjectUtil.copy(grants);
+  }
+
+  issueActivationProof(
+    proofInput: ActivationProofMetadata,
+    revokeActiveAt?: string,
+  ): ActivationProofMetadata {
+    const proof = ActivationProofMetadataSchema.parse(proofInput);
+    const user = this.ctx.must(this.ctx.users, proof.userId, 'User');
+    if (proof.workspaceId !== (user.workspaceId ?? DEFAULT_WORKSPACE_ID)) {
+      throw new RepoError(
+        'VALIDATION',
+        'Activation proof workspace must match its user.',
+      );
+    }
+    const current = this.activationProofs.map((entry) =>
+      revokeActiveAt &&
+      entry.userId === proof.userId &&
+      entry.usedAt === null &&
+      entry.revokedAt === null
+        ? ActivationProofMetadataSchema.parse({
+            ...entry,
+            revokedAt: revokeActiveAt,
+          })
+        : entry,
+    );
+    this.activationProofs = [...current, proof];
+    this.ctx.persist();
+    return ObjectUtil.copy(proof);
+  }
+
+  revokeActivationProofs(userId: Id, revokedAt: string): void {
+    this.activationProofs = this.activationProofs.map((proof) =>
+      proof.userId === userId &&
+      proof.usedAt === null &&
+      proof.revokedAt === null
+        ? ActivationProofMetadataSchema.parse({ ...proof, revokedAt })
+        : proof,
+    );
+    this.ctx.persist();
+  }
+
+  completeAccountActivation(input: {
+    readonly userId: Id;
+    readonly proofId: Id;
+    readonly pinCredential: PinCredentialMetadata;
+    readonly activatedAt: string;
+  }): void {
+    const credential = PinCredentialMetadataSchema.parse(input.pinCredential);
+    if (credential.userId !== input.userId) {
+      throw new RepoError('VALIDATION', 'PIN credential must match its user.');
+    }
+    const user = this.ctx.must(this.ctx.users, input.userId, 'User');
+    const proof = this.activationProofs.find(
+      (entry) =>
+        entry.id === input.proofId &&
+        entry.userId === input.userId &&
+        entry.usedAt === null &&
+        entry.revokedAt === null,
+    );
+    if (!proof) {
+      throw new RepoError('CONFLICT', 'Activation proof is no longer valid.');
+    }
+    const updatedUser = UserSchema.parse({ ...user, status: 'ACTIVE' });
+    const workspace = this.workspaces.find(
+      (entry) => entry.id === updatedUser.workspaceId,
+    );
+    const updatedWorkspace =
+      workspace?.status === 'SETUP_PENDING'
+        ? WorkspaceSchema.parse({
+            ...workspace,
+            status: 'READY',
+            updatedAt: input.activatedAt,
+          })
+        : undefined;
+    this.activationProofs = this.activationProofs.map((proof) =>
+      proof.id === input.proofId
+        ? ActivationProofMetadataSchema.parse({
+            ...proof,
+            usedAt: input.activatedAt,
+          })
+        : proof,
+    );
+    this.replacePinCredential(credential);
+    this.replaceStoredUser(updatedUser);
+    if (updatedWorkspace) {
+      this.workspaces = this.workspaces.map((entry) =>
+        entry.id === updatedWorkspace.id ? updatedWorkspace : entry,
+      );
+    }
+    this.ctx.persist();
+  }
+
+  resetUserPin(input: {
+    readonly user: User;
+    readonly activationProof: ActivationProofMetadata;
+    readonly resetAt: string;
+  }): void {
+    const user = UserSchema.parse(input.user);
+    const proof = ActivationProofMetadataSchema.parse(input.activationProof);
+    this.ctx.must(this.ctx.users, user.id, 'User');
+    if (
+      user.id !== proof.userId ||
+      (user.workspaceId ?? DEFAULT_WORKSPACE_ID) !== proof.workspaceId ||
+      user.status !== 'PENDING_ACTIVATION'
+    ) {
+      throw new RepoError(
+        'VALIDATION',
+        'PIN reset proof must match a pending user and workspace.',
+      );
+    }
+    this.activationProofs = [
+      ...this.activationProofs.map((entry) =>
+        entry.userId === user.id &&
+        entry.usedAt === null &&
+        entry.revokedAt === null
+          ? ActivationProofMetadataSchema.parse({
+              ...entry,
+              revokedAt: input.resetAt,
+            })
+          : entry,
+      ),
+      proof,
+    ];
+    this.pinCredentials = this.pinCredentials.filter(
+      (entry) => entry.userId !== user.id,
+    );
+    this.replaceStoredUser(user);
+    this.ctx.persist();
+  }
+
+  upsertPinCredentialRecord(input: PinCredentialMetadata): void {
+    const credential = PinCredentialMetadataSchema.parse(input);
+    this.replacePinCredential(credential);
+    this.ctx.persist();
+  }
+
+  private replacePinCredential(credential: PinCredentialMetadata): void {
+    this.pinCredentials = [
+      ...this.pinCredentials.filter(
+        (entry) => entry.userId !== credential.userId,
+      ),
+      credential,
+    ];
+  }
+
+  private replaceStoredUser(user: User): void {
+    const index = this.ctx.users.findIndex((entry) => entry.id === user.id);
+    if (index >= 0) this.ctx.users[index] = user;
+  }
+
+  removePinCredential(userId: Id): void {
+    this.pinCredentials = this.pinCredentials.filter(
+      (credential) => credential.userId !== userId,
+    );
+    this.ctx.persist();
+  }
+
+  recordFailedPinAttempt(userId: Id, now: Date, nowIso: string): void {
+    this.pinCredentials = this.pinCredentials.map((credential) => {
+      if (credential.userId !== userId) return credential;
+      const expiredCooldown =
+        credential.cooldownUntil !== null &&
+        Date.parse(credential.cooldownUntil) <= now.getTime();
+      const failedAttempts =
+        (expiredCooldown ? 0 : credential.failedAttempts) + 1;
+      const cooldownUntil =
+        failedAttempts >= PIN_MAX_FAILED_ATTEMPTS
+          ? new Date(
+              now.getTime() + PIN_COOLDOWN_MINUTES * 60_000,
+            ).toISOString()
+          : null;
+      return PinCredentialMetadataSchema.parse({
+        ...credential,
+        failedAttempts,
+        cooldownUntil,
+        updatedAt: nowIso,
+      });
+    });
+    this.ctx.persist();
+  }
+
+  resetPinAttempts(userId: Id, nowIso: string): void {
+    this.pinCredentials = this.pinCredentials.map((credential) =>
+      credential.userId === userId &&
+      (credential.failedAttempts !== 0 || credential.cooldownUntil !== null)
+        ? PinCredentialMetadataSchema.parse({
+            ...credential,
+            failedAttempts: 0,
+            cooldownUntil: null,
+            updatedAt: nowIso,
+          })
+        : credential,
+    );
+    this.ctx.persist();
+  }
+
+  private assertAccountRecordsMatch(
+    user: User,
+    assignment: UserRoleAssignment,
+    proof: ActivationProofMetadata,
+  ): void {
+    if (
+      assignment.userId !== user.id ||
+      assignment.workspaceId !== user.workspaceId ||
+      proof.userId !== user.id ||
+      proof.workspaceId !== (user.workspaceId ?? DEFAULT_WORKSPACE_ID)
+    ) {
+      throw new RepoError(
+        'VALIDATION',
+        'Account, role assignment, and activation proof must share a user and workspace.',
+      );
+    }
+  }
+
+  private assertAssignmentRoleMatchesWorkspace(
+    assignment: UserRoleAssignment,
+  ): void {
+    const role = this.accessRoles.find(
+      (entry) => entry.id === assignment.roleId,
+    );
+    if (!role || role.workspaceId !== assignment.workspaceId) {
+      throw new RepoError(
+        'VALIDATION',
+        'Role assignment must reference a role in the same workspace.',
+      );
+    }
   }
 
   getUser(id: Id): User {
@@ -346,16 +681,17 @@ export class MockDatabase {
   }
 
   upsertUserPreferences(entry: UserPreferences): UserPreferences {
+    const validated = UserPreferencesSchema.parse(entry);
     const exists = this.userPreferences.some(
-      (preferences) => preferences.userId === entry.userId,
+      (preferences) => preferences.userId === validated.userId,
     );
     this.userPreferences = exists
       ? this.userPreferences.map((preferences) =>
-          preferences.userId === entry.userId ? entry : preferences,
+          preferences.userId === validated.userId ? validated : preferences,
         )
-      : [...this.userPreferences, entry];
+      : [...this.userPreferences, validated];
     this.ctx.persist();
-    return ObjectUtil.copy(entry);
+    return ObjectUtil.copy(validated);
   }
 
   createUser(
@@ -788,11 +1124,13 @@ export class MockDatabase {
       data.workspaces,
       fallbackSeed.workspaces,
     ).map((workspace) => WorkspaceSchema.parse(workspace));
-    this.accessRoles = AccessRoleSchema.array().parse(
-      mergeSeedRecords(data.accessRoles, fallbackSeed.accessRoles),
-    );
-    this.accessGrants = AccessGrantSchema.array().parse(
-      mergeSeedRecords(data.accessGrants, fallbackSeed.accessGrants),
+    this.accessControlCol = new MockAccessControlCollection(
+      AccessRoleSchema.array().parse(
+        mergeSeedRecords(data.accessRoles, fallbackSeed.accessRoles),
+      ),
+      AccessGrantSchema.array().parse(
+        mergeSeedRecords(data.accessGrants, fallbackSeed.accessGrants),
+      ),
     );
     this.userRoleAssignments = UserRoleAssignmentSchema.array().parse(
       mergeSeedRecords(
@@ -800,55 +1138,60 @@ export class MockDatabase {
         fallbackSeed.userRoleAssignments,
       ),
     );
-    this.pinCredentials = mergeSeedRecordsBy(
-      data.pinCredentials,
-      fallbackSeed.pinCredentials,
-      (credential) => credential.userId,
+    this.pinCredentials = PinCredentialMetadataSchema.array().parse(
+      mergeSeedRecordsBy(
+        data.pinCredentials,
+        fallbackSeed.pinCredentials,
+        (credential) => credential.userId,
+      ),
     );
-    this.activationProofs = mergeSeedRecords(
-      data.activationProofs,
-      fallbackSeed.activationProofs,
+    this.activationProofs = ActivationProofMetadataSchema.array().parse(
+      mergeSeedRecords(data.activationProofs, fallbackSeed.activationProofs),
     );
     this.accessAuditEvents = AccessAuditEventSchema.array().parse(
       mergeSeedRecords(data.accessAuditEvents, fallbackSeed.accessAuditEvents),
     );
-    this.userPreferences = data.userPreferences ?? [];
+    this.userPreferences = UserPreferencesSchema.array().parse(
+      data.userPreferences ?? [],
+    );
     this.payments = PaymentSchema.array().parse(
       bindLegacyWorkspace(data.payments),
     );
     this.transactions = TransactionSchema.array().parse(
       bindLegacyWorkspace(data.transactions),
     );
-    this.receipts = data.receipts;
-    this.transactionHistories = data.transactionHistories.map((history) => ({
-      ...history,
-      workspaceId:
-        history.workspaceId ??
-        history.order.workspaceId ??
-        DEFAULT_WORKSPACE_ID,
-      order: {
-        ...history.order,
-        workspaceId: history.order.workspaceId ?? DEFAULT_WORKSPACE_ID,
-      },
-      transaction: {
-        ...history.transaction,
+    this.receipts = ReceiptSchema.array().parse(data.receipts);
+    this.transactionHistories = TransactionHistorySchema.array().parse(
+      data.transactionHistories.map((history) => ({
+        ...history,
         workspaceId:
-          history.transaction.workspaceId ??
           history.workspaceId ??
+          history.order.workspaceId ??
           DEFAULT_WORKSPACE_ID,
-      },
-      ...(history.payment
-        ? {
-            payment: {
-              ...history.payment,
-              workspaceId:
-                history.payment.workspaceId ??
-                history.workspaceId ??
-                DEFAULT_WORKSPACE_ID,
-            },
-          }
-        : {}),
-    }));
+        order: {
+          ...history.order,
+          workspaceId: history.order.workspaceId ?? DEFAULT_WORKSPACE_ID,
+        },
+        transaction: {
+          ...history.transaction,
+          workspaceId:
+            history.transaction.workspaceId ??
+            history.workspaceId ??
+            DEFAULT_WORKSPACE_ID,
+        },
+        ...(history.payment
+          ? {
+              payment: {
+                ...history.payment,
+                workspaceId:
+                  history.payment.workspaceId ??
+                  history.workspaceId ??
+                  DEFAULT_WORKSPACE_ID,
+              },
+            }
+          : {}),
+      })),
+    );
 
     const migratedUsers = this.migrateLegacyUsers(
       mergeSeedRecords(data.users, fallbackSeed.users),

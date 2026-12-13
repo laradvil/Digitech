@@ -4,7 +4,7 @@
   "projectType": "application",
   "prefix": "pos",
   "sourceRoot": "apps/landing/src",
-  "tags": ["scope:landing", "type:app", "platform:web", "surface:landing"],
+  "tags": ["type:landing", "scope:landing", "platform:web", "surface:landing"],
   "targets": {
     "build": {
       "executor": "@angular/build:application",

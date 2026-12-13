@@ -15,7 +15,6 @@ import {
   DEFAULT_WORKSPACE_ID,
   Id,
   PIN_COOLDOWN_MINUTES,
-  PIN_MAX_FAILED_ATTEMPTS,
   PinCredentialMetadataSchema,
   PinInput,
   PinInputSchema,
@@ -217,25 +216,12 @@ export class MockAuthRepo extends AuthRepo {
     const salt = generateSaltHex();
     const hash = await hashSecretPbkdf2(validated.pin, salt, PBKDF2_ITERATIONS);
 
-    this.db.activationProofs = this.db.activationProofs.map((proof) =>
-      proof.id === matchedProofId ? { ...proof, usedAt: nowIso } : proof,
-    );
-    this.upsertPinCredential(user.id, salt, hash, nowIso);
-    this.updateStoredUserStatus(user.id, 'ACTIVE');
-    const workspace = this.db.workspaces.find(
-      (item) => item.id === user.workspaceId,
-    );
-    if (workspace?.status === 'SETUP_PENDING') {
-      const updatedWorkspace = {
-        ...workspace,
-        status: 'READY' as const,
-        updatedAt: nowIso,
-      };
-      this.db.workspaces = this.db.workspaces.map((item) =>
-        item.id === workspace.id ? updatedWorkspace : item,
-      );
-      this.db.storeContext.persist();
-    }
+    this.db.completeAccountActivation({
+      userId: user.id,
+      proofId: matchedProofId,
+      pinCredential: this.createPinCredential(user.id, salt, hash, nowIso),
+      activatedAt: nowIso,
+    });
 
     const workspaceId = this.db.storeContext.resolveActorWorkspaceId(user);
     this.db.recordAuditEvent({
@@ -503,39 +489,11 @@ export class MockAuthRepo extends AuthRepo {
   }
 
   private recordFailedPinAttempt(userId: Id, now: Date): void {
-    const nowIso = this.db.storeContext.now();
-    this.db.pinCredentials = this.db.pinCredentials.map((cred) => {
-      if (cred.userId !== userId) return cred;
-      const expiredCooldown =
-        cred.cooldownUntil !== null &&
-        Date.parse(cred.cooldownUntil) <= now.getTime();
-      const baseAttempts = expiredCooldown ? 0 : cred.failedAttempts;
-      const failedAttempts = baseAttempts + 1;
-      const cooldownUntil =
-        failedAttempts >= PIN_MAX_FAILED_ATTEMPTS
-          ? new Date(
-              now.getTime() + PIN_COOLDOWN_MINUTES * 60_000,
-            ).toISOString()
-          : null;
-      return {
-        ...cred,
-        failedAttempts,
-        cooldownUntil,
-        updatedAt: nowIso,
-      };
-    });
-    this.db.storeContext.persist();
+    this.db.recordFailedPinAttempt(userId, now, this.db.storeContext.now());
   }
 
   private resetPinAttempts(userId: Id): void {
-    const nowIso = this.db.storeContext.now();
-    this.db.pinCredentials = this.db.pinCredentials.map((cred) =>
-      cred.userId === userId &&
-      (cred.failedAttempts !== 0 || cred.cooldownUntil !== null)
-        ? { ...cred, failedAttempts: 0, cooldownUntil: null, updatedAt: nowIso }
-        : cred,
-    );
-    this.db.storeContext.persist();
+    this.db.resetPinAttempts(userId, this.db.storeContext.now());
   }
 
   private upsertPinCredential(
@@ -544,8 +502,19 @@ export class MockAuthRepo extends AuthRepo {
     hash: string,
     nowIso: string,
   ): void {
+    this.db.upsertPinCredentialRecord(
+      this.createPinCredential(userId, salt, hash, nowIso),
+    );
+  }
+
+  private createPinCredential(
+    userId: Id,
+    salt: string,
+    hash: string,
+    nowIso: string,
+  ) {
     const existing = this.db.pinCredentials.find((c) => c.userId === userId);
-    const next = PinCredentialMetadataSchema.parse({
+    return PinCredentialMetadataSchema.parse({
       userId,
       algorithm: 'PBKDF2-SHA256',
       iterations: PBKDF2_ITERATIONS,
@@ -556,17 +525,5 @@ export class MockAuthRepo extends AuthRepo {
       enrolledAt: existing?.enrolledAt ?? nowIso,
       updatedAt: nowIso,
     });
-    this.db.pinCredentials = existing
-      ? this.db.pinCredentials.map((c) => (c.userId === userId ? next : c))
-      : [...this.db.pinCredentials, next];
-    this.db.storeContext.persist();
-  }
-
-  private updateStoredUserStatus(userId: Id, status: User['status']): void {
-    const index = this.db.users.findIndex((u) => u.id === userId);
-    if (index >= 0) {
-      this.db.users[index] = { ...this.db.users[index], status };
-      this.db.storeContext.persist();
-    }
   }
 }

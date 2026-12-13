@@ -130,17 +130,16 @@
       "@lib/console-ui-image-cropper-dialog": [
         "./libs/console/ui/image-cropper-dialog/src/index.ts"
       ],
-      "@lib/console-shell-init": ["./libs/console/shell/init/src/index.ts"],
-      "@lib/console-shell-lockscreen": [
-        "./libs/console/shell/lockscreen/src/index.ts"
-      ],
       "@lib/console-feature-workspaces": [
         "./libs/console/feature/workspaces/src/index.ts"
       ],
-      "@lib/console-shell-fallback": [
-        "./libs/console/shell/fallback/src/index.ts"
+      "@lib/console-feature/lockscreen": [
+        "./libs/console/feature/lockscreen/src/index.ts"
       ],
-      "@lib/console-shell-layout": ["./libs/console/shell/layout/src/index.ts"]
+      "@lib/console-feature/fallback": [
+        "./libs/console/feature/fallback/src/index.ts"
+      ],
+      "@console/shell": ["./libs/console/shell/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

@@ -4,7 +4,7 @@
   "projectType": "application",
   "prefix": "pos",
   "sourceRoot": "apps/image-cropper-demo/src",
-  "tags": ["scope:shared", "type:app", "platform:web"],
+  "tags": ["type:demo", "scope:demo", "platform:web"],
   "targets": {
     "build": {
       "executor": "@angular/build:application",

@@ -67,7 +67,7 @@
     [disabled]="historyLength() === 0"
     [attr.aria-label]="labels().undo"
     [matTooltip]="labels().undo"
-    (click)="undo.emit()"
+    (click)="undoStep.emit()"
   >
     <mat-icon>undo</mat-icon>
   </button>
@@ -77,7 +77,7 @@
     [disabled]="busy()"
     [attr.aria-label]="labels().reset"
     [matTooltip]="labels().reset"
-    (click)="reset.emit()"
+    (click)="resetCropper.emit()"
   >
     <mat-icon>restart_alt</mat-icon>
   </button>

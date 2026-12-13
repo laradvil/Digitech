@@ -102,9 +102,7 @@ export class MockAccessControlRepo
         });
       });
 
-      this.db.accessRoles.push(role);
-      this.db.accessGrants.push(...grants);
-      this.db.storeContext.persist();
+      this.db.createRoleWithGrants(role, grants);
 
       this.db.recordAuditEvent({
         workspaceId: validated.workspaceId,
@@ -167,10 +165,7 @@ export class MockAccessControlRepo
         ...validated,
         updatedAt: this.db.storeContext.now(),
       });
-      this.db.accessRoles = this.db.accessRoles.map((entry) =>
-        entry.id === roleId ? updated : entry,
-      );
-      this.db.storeContext.persist();
+      this.db.updateAccessRole(updated);
 
       this.db.recordAuditEvent({
         workspaceId: updated.workspaceId,
@@ -211,10 +206,7 @@ export class MockAccessControlRepo
         archivedAt: nowIso,
         updatedAt: nowIso,
       });
-      this.db.accessRoles = this.db.accessRoles.map((entry) =>
-        entry.id === roleId ? archived : entry,
-      );
-      this.db.storeContext.persist();
+      this.db.updateAccessRole(archived);
 
       this.db.recordAuditEvent({
         workspaceId: archived.workspaceId,
@@ -281,11 +273,7 @@ export class MockAccessControlRepo
         });
       });
 
-      this.db.accessGrants = [
-        ...this.db.accessGrants.filter((grant) => grant.roleId !== roleId),
-        ...nextGrants,
-      ];
-      this.db.storeContext.persist();
+      this.db.replaceRoleGrants(roleId, nextGrants);
 
       this.db.recordAuditEvent({
         workspaceId: role.workspaceId,

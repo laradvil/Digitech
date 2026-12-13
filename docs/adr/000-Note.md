@@ -17,13 +17,13 @@ nx g @nx/js:library \
 
 ```bash
 nx g @nx/angular:library \
-      --name="console-shell-lockscreen" \
-      --directory="libs/console/shell/lockscreen" \
-      --importPath="@lib/console-shell-lockscreen" \
+      --name="console-feature/fallback" \
+      --directory="libs/console/feature/fallback" \
+      --importPath="@lib/console-feature/fallback" \
       --unitTestRunner="none" \
       --publishable=false \
       --buildable=false \
-      --tags="type:ui,scope:shell,platform:web,surface:console" \
+      --tags="type:feature,scope:console,platform:web" \
       --prefix="pos" \
       --standalone \
       --skipTests \

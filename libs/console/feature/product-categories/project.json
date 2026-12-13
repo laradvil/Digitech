@@ -4,7 +4,6 @@
   "sourceRoot": "libs/console/feature/product-categories/src",
   "prefix": "pos",
   "projectType": "library",
-  "tags": ["scope:console", "type:feature", "platform:web", "surface:console"],
-  "// targets": "to see all targets run: nx show project console-feature-product-categories --web",
+  "tags": ["type:feature", "scope:console", "platform:web"],
   "targets": {}
 }

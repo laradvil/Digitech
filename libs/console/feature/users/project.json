@@ -4,6 +4,6 @@
   "sourceRoot": "libs/console/feature/users/src",
   "prefix": "pos",
   "projectType": "library",
-  "tags": ["scope:console", "type:feature", "platform:web", "surface:console"],
+  "tags": ["type:feature", "scope:console", "platform:web"],
   "targets": {}
 }

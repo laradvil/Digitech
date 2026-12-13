@@ -128,11 +128,7 @@ export class MockWorkspaceRepo extends MockBaseRepo implements WorkspaceRepo {
         slug,
         updatedAt: this.db.storeContext.now(),
       });
-      this.db.workspaces = this.db.workspaces.map((w) =>
-        w.id === id ? updated : w,
-      );
-      this.db.storeContext.persist();
-      return ObjectUtil.copy(updated);
+      return this.db.updateWorkspace(updated);
     });
   }
 
@@ -165,13 +161,7 @@ export class MockWorkspaceRepo extends MockBaseRepo implements WorkspaceRepo {
       usedAt: null,
       revokedAt: null,
     });
-    this.db.activationProofs = this.db.activationProofs.map((p) =>
-      p.userId === owner.id && !p.usedAt && !p.revokedAt
-        ? { ...p, revokedAt: now }
-        : p,
-    );
-    this.db.activationProofs.push(proof);
-    this.db.storeContext.persist();
+    this.db.issueActivationProof(proof, now);
     return { ownerHandle: owner.handle, activationCode: code };
   }
 

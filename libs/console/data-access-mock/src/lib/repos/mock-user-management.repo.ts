@@ -183,10 +183,11 @@ export class MockUserManagementRepo
       actor.id,
     );
 
-    this.db.users.push(user);
-    this.db.userRoleAssignments.push(assignment);
-    this.db.activationProofs.push(issued.activationProof);
-    this.db.storeContext.persist();
+    this.db.createPendingUser({
+      user,
+      assignment,
+      activationProof: issued.activationProof,
+    });
 
     this.db.recordAuditEvent({
       workspaceId: targetWorkspaceId,
@@ -359,17 +360,11 @@ export class MockUserManagementRepo
         updatedAt: nowIso,
       });
 
-      this.db.userRoleAssignments = existing
-        ? this.db.userRoleAssignments.map((a) =>
-            a.id === existing.id ? nextAssignment : a,
-          )
-        : [...this.db.userRoleAssignments, nextAssignment];
-
       const updatedUser = UserSchema.parse({
         ...target,
         role: role.builtInRole ?? 'CASHIER',
       });
-      this.replaceUser(updatedUser);
+      this.db.assignUserRole(updatedUser, nextAssignment);
 
       this.db.recordAuditEvent({
         workspaceId: target.workspaceId,
@@ -394,14 +389,15 @@ export class MockUserManagementRepo
       );
     }
 
-    this.revokeUnusedProofs(target.id);
     const issued = await this.createActivationProof(
       target.id,
       target.workspaceId,
       actor.id,
     );
-    this.db.activationProofs.push(issued.activationProof);
-    this.db.storeContext.persist();
+    this.db.issueActivationProof(
+      issued.activationProof,
+      this.db.storeContext.now(),
+    );
 
     this.db.recordAuditEvent({
       workspaceId: target.workspaceId,
@@ -423,7 +419,6 @@ export class MockUserManagementRepo
       const actor = this.requireManager();
       const target = this.requireManagedTarget(actor, userId);
       this.revokeUnusedProofs(target.id);
-      this.db.storeContext.persist();
       this.db.recordAuditEvent({
         workspaceId: target.workspaceId,
         actorId: actor.id,
@@ -439,24 +434,20 @@ export class MockUserManagementRepo
     const actor = this.requireManager();
     const target = this.requireManagedTarget(actor, userId);
 
-    this.db.pinCredentials = this.db.pinCredentials.filter(
-      (c) => c.userId !== target.id,
-    );
-    this.revokeUnusedProofs(target.id);
-
     const updated = UserSchema.parse({
       ...target,
       status: 'PENDING_ACTIVATION',
     });
-    this.replaceUser(updated);
-
     const issued = await this.createActivationProof(
       target.id,
       target.workspaceId,
       actor.id,
     );
-    this.db.activationProofs.push(issued.activationProof);
-    this.db.storeContext.persist();
+    this.db.resetUserPin({
+      user: updated,
+      activationProof: issued.activationProof,
+      resetAt: this.db.storeContext.now(),
+    });
 
     this.db.recordAuditEvent({
       workspaceId: target.workspaceId,
@@ -557,22 +548,11 @@ export class MockUserManagementRepo
   }
 
   private replaceUser(updated: User): void {
-    const index = this.db.users.findIndex((u) => u.id === updated.id);
-    if (index >= 0) {
-      this.db.users[index] = updated;
-      this.db.storeContext.persist();
-    }
+    this.db.updateUser(updated);
   }
 
   private revokeUnusedProofs(userId: Id): void {
-    const nowIso = this.db.storeContext.now();
-    this.db.activationProofs = this.db.activationProofs.map((proof) =>
-      proof.userId === userId &&
-      proof.usedAt === null &&
-      proof.revokedAt === null
-        ? { ...proof, revokedAt: nowIso }
-        : proof,
-    );
+    this.db.revokeActivationProofs(userId, this.db.storeContext.now());
   }
 
   private async createActivationProof(
