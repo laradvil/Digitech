@@ -33,7 +33,7 @@ import {
     @if (booped()) {
       <span
         aria-hidden="true"
-        class="pointer-events-none absolute -top-9 left-1/2 z-20 -translate-x-1/2 rounded-full px-3 py-1.5 text-xs whitespace-nowrap text-black shadow-lg"
+        class="type-landing-ui bg-landing-solo pointer-events-none absolute -top-9 left-1/2 z-20 -translate-x-1/2 rounded-full px-3 py-1.5 text-xs whitespace-nowrap text-black shadow-lg"
       >
         boop!
       </span>
@@ -42,7 +42,7 @@ import {
     <div
       #eyeSocket
       aria-hidden="true"
-      class="ui-eye-socket relative flex shrink-0 items-center justify-center overflow-hidden rounded-full"
+      class="ui-eye-socket bg-landing-soft-white relative flex shrink-0 items-center justify-center overflow-hidden rounded-full"
       [class.is-blinking]="blinking()"
       [class.is-booped]="booped()"
       [style.width]="resolvedSize()"

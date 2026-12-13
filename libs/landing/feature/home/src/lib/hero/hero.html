@@ -11,7 +11,7 @@
       class="pointer-events-none absolute inset-0 overflow-hidden"
     >
       <div
-        class="border-kaya/10 absolute top-[48%] left-1/2 aspect-square w-[min(86vw,760px)] -translate-x-1/2 -translate-y-1/2 rounded-full border bg-[radial-gradient(circle_at_38%_34%,color-mix(in_srgb,var(--ui-sys-kaya)_13%,transparent),transparent_56%),radial-gradient(circle_at_center,rgba(31,41,55,0.3),transparent_72%)] opacity-75"
+        class="border-kaya/10 absolute top-[48%] left-1/2 aspect-square w-[min(86vw,760px)] -translate-x-1/2 -translate-y-1/2 rounded-full border bg-[radial-gradient(circle_at_38%_34%,color-mix(in_srgb,var(--pos-sys-kaya)_13%,transparent),transparent_56%),radial-gradient(circle_at_center,rgba(31,41,55,0.3),transparent_72%)] opacity-75"
       >
         <span
           class="border-kaya/10 absolute inset-[8%] rounded-full border"
@@ -96,7 +96,7 @@
         @case ('route') {
           <a
             [routerLink]="hero().cta.href"
-            class="group -cta hover: -cta/90 inline-flex flex-col items-center rounded-full px-8 py-3.5 text-center text-black transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:scale-[0.98] md:px-11 md:py-4"
+            class="group bg-landing-cta hover:bg-landing-cta/90 inline-flex flex-col items-center rounded-full px-8 py-3.5 text-center text-black transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:scale-[0.98] md:px-11 md:py-4"
           >
             <span class="type-landing-ui text-[15px] md:text-[17px]">
               {{ hero().cta.label }}
@@ -122,7 +122,7 @@
                 ? onAnchorClick($event, hero().cta.href)
                 : null
             "
-            class="group -cta hover: -cta/90 inline-flex flex-col items-center rounded-full px-8 py-3.5 text-center text-black transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:scale-[0.98] md:px-11 md:py-4"
+            class="group bg-landing-cta hover:bg-landing-cta/90 inline-flex flex-col items-center rounded-full px-8 py-3.5 text-center text-black transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:scale-[0.98] md:px-11 md:py-4"
           >
             <span class="type-landing-ui text-[15px] md:text-[17px]">
               {{ hero().cta.label }}

@@ -62,7 +62,7 @@
             <span
               class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9px] font-medium transition-colors"
               [class.border-landing-team/40]="beat() >= 1"
-              [class. -team/10]="beat() >= 1"
+              [class.bg-landing-team/10]="beat() >= 1"
               [class.text-landing-team]="beat() >= 1"
               [class.border-white/10]="beat() === 0"
               [class.text-white/55]="beat() === 0"
@@ -98,7 +98,7 @@
                 <div
                   class="flex h-8 items-center justify-center rounded-lg border transition-all duration-200"
                   [class.border-landing-team/50]="beat() >= 2"
-                  [class. -team/10]="beat() >= 2"
+                  [class.bg-landing-team/10]="beat() >= 2"
                   [class.border-white/20]="beat() === 1 && slot < 3"
                   [class.bg-white/[0.08]]="beat() === 1 && slot < 3"
                   [class.border-white/10]="
@@ -110,7 +110,7 @@
                 >
                   <span
                     class="size-1.5 rounded-full transition-colors duration-200"
-                    [class. -team]="beat() >= 2"
+                    [class.bg-landing-team]="beat() >= 2"
                     [class.bg-white]="beat() === 1 && slot < 3"
                     [class.bg-white/20]="
                       beat() === 0 || (beat() === 1 && slot >= 3)
@@ -129,7 +129,7 @@
             }}</span>
             <span
               class="rounded-full px-3 py-1 text-[9px] font-semibold text-black transition-colors"
-              [class. -team]="beat() >= 2"
+              [class.bg-landing-team]="beat() >= 2"
               [class.bg-white/80]="beat() < 2"
             >
               {{
@@ -213,7 +213,7 @@
           <div class="rounded-xl border border-white/10 bg-white/2.5 p-2.5">
             <div class="flex items-center gap-2.5">
               <span
-                class="/15 flex size-9 shrink-0 items-center justify-center rounded-lg text-lg"
+                class="bg-landing-solo/15 flex size-9 shrink-0 items-center justify-center rounded-lg text-lg"
                 >🍛</span
               >
               <div class="min-w-0 flex-1">
@@ -243,14 +243,14 @@
             <span class="text-[9px] text-white/55">{{
               isId() ? 'Status setelah disimpan' : 'Status after saving'
             }}</span><span
-              class="/15 text-landing-solo rounded-full px-2 py-0.5 text-[9px] font-medium"
+              class="bg-landing-solo/15 text-landing-solo rounded-full px-2 py-0.5 text-[9px] font-medium"
               >{{ isId() ? 'TERTUNDA' : 'PENDING' }}</span
             >
           </div>
           <div class="relative flex justify-end">
             <span
               class="rounded-full px-3 py-1.5 text-[10px] font-semibold text-black transition-colors"
-              [class. -team]="beat() >= 2"
+              [class.bg-landing-team]="beat() >= 2"
               [class.bg-white]="beat() < 2"
               >{{
                 beat() >= 2

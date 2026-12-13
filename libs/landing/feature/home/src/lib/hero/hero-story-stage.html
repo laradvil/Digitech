@@ -157,7 +157,7 @@
             <span
               class="rounded-full px-2 py-1 font-mono text-[8px] font-semibold md:text-[9px]"
               [class.text-black]="step() >= 3"
-              [class. /15]="step() < 3"
+              [class.bg-landing-solo/15]="step() < 3"
               >{{
                 step() >= 3
                   ? isId()
@@ -234,7 +234,7 @@
       </div>
 
       <div
-        class="border-kaya-border -surface relative aspect-auto min-h-[360px] overflow-hidden rounded-[24px] border p-3.5 shadow-(--pos-sys-kaya-glow) md:aspect-16/10 md:min-h-0 md:p-4"
+        class="border-kaya-border bg-landing-surface relative aspect-auto min-h-[360px] overflow-hidden rounded-[24px] border p-3.5 shadow-[var(--pos-sys-kaya-glow)] md:aspect-[16/10] md:min-h-0 md:p-4"
       >
         <div
           class="mb-4 flex items-center justify-between border-b border-white/10 pb-3"
