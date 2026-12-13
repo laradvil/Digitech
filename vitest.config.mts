@@ -74,9 +74,6 @@ export default defineConfig({
       '@lib/shared-data-access': fileURLToPath(
         new URL('./libs/shared/data-access/src/index.ts', import.meta.url),
       ),
-      '@console/domain': fileURLToPath(
-        new URL('./libs/shared/domain/src/index.ts', import.meta.url),
-      ),
       '@shared/ui': fileURLToPath(
         new URL('./libs/shared/ui/src/index.ts', import.meta.url),
       ),
