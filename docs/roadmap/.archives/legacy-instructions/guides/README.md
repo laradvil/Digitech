@@ -1,5 +1,7 @@
 # Development Guides
 
+> **Legacy procedures.** These guides describe the previous mock implementation. They are retained for migration context and do not define the new Auth flow. Follow the root `CONTRACT.md` and `docs/roadmap/` for current requirements.
+
 Step-by-step development guidance is organized by task:
 
 - [Authentication Guide — Development Mode](./AUTHENTICATION.md)

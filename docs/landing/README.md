@@ -110,7 +110,7 @@ this monorepo:
 ## Binding Architecture & Styling Rules
 
 All landing phases follow [CONTRACT.md](./CONTRACT.md) (plus the repository-wide
-[instructions CONTRACT.md](../instructions/CONTRACT.md)) and
+[root CONTRACT.md](../../CONTRACT.md)) and
 [boundaries.mjs](../../tools/eslint/boundaries.mjs):
 
 - **Boundary Isolation:** `apps/landing` and `libs/landing/*` carry

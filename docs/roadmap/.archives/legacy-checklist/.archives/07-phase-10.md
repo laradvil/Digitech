@@ -26,7 +26,7 @@ Priority order: **P0** settles account, credential, and authorization policy; **
 - [x] Define widget eligibility as workspace-evaluated resource/action access (reconciling the deferred Phase 8 daily session-performance widget using local calendar `Today` paid-orders/sales/average-ticket stats scoped by `cashierId` or `orders:filter-any-date`); each user may select only eligible widgets for the active workspace, and widget preferences/data remain private to that user
 - [x] Define behavior when a user loses widget access, including immediately hiding the widget and blocking access to its underlying data
 
-**Exit:** workspace scoping, account ownership, single-role & locked built-in/custom-role rules, 24h activation code, exact 6-digit PIN, 5-attempt/5-minute cooldown, role/grant catalog, session-invalidation, guest defaults, widget eligibility, administrative-safety, and non-overridable rules are settled and documented in [CONTRACT.md](./CONTRACT.md).
+**Exit:** workspace scoping, account ownership, single-role & locked built-in/custom-role rules, 24h activation code, exact 6-digit PIN, 5-attempt/5-minute cooldown, role/grant catalog, session-invalidation, guest defaults, widget eligibility, administrative-safety, and non-overridable rules were documented in the former [implementation contract](../../../../../CONTRACT.md).
 
 ### Phase 10B — User, credential, and authorization schemas (P0)
 

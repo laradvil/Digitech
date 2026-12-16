@@ -1,5 +1,7 @@
 # Development Authentication Flowcharts
 
+> **Legacy diagrams.** These diagrams describe the previous mock implementation. They are retained for migration context and are not current flow specifications. The new Auth flow will be documented under Phase 00 after its contracts are approved.
+
 These diagrams describe the current mock authentication and account-management flows in development mode. They are implementation documentation, not production identity-provider guidance.
 
 Authentication rules live in [`../CONTRACT.md`](../CONTRACT.md). Step-by-step authentication instructions and seeded credentials are in [`../guides/AUTHENTICATION.md`](../guides/AUTHENTICATION.md).

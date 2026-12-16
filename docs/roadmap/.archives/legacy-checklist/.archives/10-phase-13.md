@@ -28,6 +28,6 @@ transaction reports agree.
 - [x] Build a responsive, accessible, localized dashboard using shared console components, design tokens, and the required Steam Big Picture/cyberpunk visual system.
 - [x] Verify cashier isolation, Owner workspace-wide and per-cashier analytics, ADMIN active-workspace switching, custom-role denial, date-window consistency, and empty/loading/error states.
 
-**Depends on:** [Phase 11: Workspace isolation](./archives/08-phase-11.md) and [Phase 12 report definitions](./archives/09-phase-12.md)
+**Depends on:** [Phase 11: Workspace isolation](./08-phase-11.md) and [Phase 12 report definitions](./09-phase-12.md)
 
 **Exit criteria:** Cashiers see only their own analytics; Owners see whole-workspace performance including each cashier; global ADMIN sees the selected workspace; all totals match the corresponding Phase 12 reports.

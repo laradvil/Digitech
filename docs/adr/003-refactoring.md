@@ -5,7 +5,7 @@ Status: in progress (P1 items verified; P2 checklist underway)
 
 ## Context
 
-This checklist records a read-only audit of `apps/console` and its directly related `libs/console/*` projects. The workspace uses Angular 22.2 and Nx 24.0.6. Findings were checked against the Angular developer guidance and `docs/instructions/CONTRACT.md`, especially its Material-control, Tailwind-first, accessibility, reactivity, validation, and provider-boundary rules.
+This checklist records a read-only audit of `apps/console` and its directly related `libs/console/*` projects. The workspace uses Angular 22.2 and Nx 24.0.6. Findings were checked against the Angular developer guidance and the root `CONTRACT.md`, especially its Material-control, Tailwind-first, accessibility, reactivity, validation, and provider-boundary rules.
 
 This is a refactoring backlog, not a claim that every item is a runtime defect. No build, lint, or test task was run as part of the audit.
 

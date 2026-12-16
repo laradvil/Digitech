@@ -1,4 +1,4 @@
-# Phase 23 — Cashier Order Handoff (Draft)
+# Draft 1 — Cashier Order Handoff (Draft)
 
 **Status:** Draft — inactive; planning only.
 

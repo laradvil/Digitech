@@ -97,5 +97,5 @@ declared:
   category is only the UI gate; it is not the authorization boundary.
 - Runtime reads expose only published overrides for the authenticated user's
   active workspace. Drafts are never applied to the runtime catalog.
-- See [TRANSLATION-CATALOG.md](../TRANSLATION-CATALOG.md) for the full scope,
-  validation, authorization, merge, and history contract.
+- See the [archived Phase 10 translation policy](../../legacy-checklist/.archives/07-phase-10.md)
+  for the former scope, validation, authorization, merge, and history decisions.

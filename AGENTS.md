@@ -1,18 +1,17 @@
 # Repository Guidance
 
-For work on the Project Posisu console, start with
-[`docs/instructions/README.md`](./docs/instructions/README.md), then read its
-linked `CONTRACT.md`, `PRODUCT.md`, and relevant `CHECKLIST.md` phase before
-changing code or project documentation.
+Start with the root [CONTRACT.md](./CONTRACT.md), then use the
+[roadmap index](./docs/roadmap/README.md). Phase 00 Auth is the only active
+phase. Read its [plan](./docs/roadmap/00-Auth/PLAN.md) and
+[backend/frontend contract](./docs/roadmap/00-Auth/CONTRACT.md) before changing
+code or project documentation. Do not begin frontend Auth work until
+the backend freeze gate is complete, and do not begin any non-Auth flow until
+every Phase 00 checklist and exit criterion is complete and approved.
 
-Follow the verification ownership and completion rules in
-[`docs/instructions/CONTRACT.md`](./docs/instructions/CONTRACT.md). In
-particular, leave build, lint, and test runs to the local developer and only
-mark checklist items complete after the developer reports those checks pass.
-
-When adding or moving instruction documents, update the instruction index and
-any links that point to the changed files. Treat the current contract and
-checklist as authoritative over historical planning notes.
+The former checklists are archived at
+[`docs/roadmap/.archives/legacy-checklist/`](./docs/roadmap/.archives/legacy-checklist/)
+and are historical context only. Do not use their sequencing or unfinished
+items as current scope. For exploration, follow the Nx skills guidance below.
 
 <!-- nx configuration start-->
 <!-- Leave the start & end comments to automatically receive updates. -->

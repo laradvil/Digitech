@@ -27,7 +27,7 @@
 2. **Commit after each phase**
    - Commit clean milestones (`git add -A && git commit`) so `nx affected` and `git diff` stay small.
 3. **Reset or compact context between phases**
-   - Start a new chat (or use `/compact`) per phase, pointing to `docs/instructions/README.md` for the current context and reading order.
+   - Start a new chat (or use `/compact`) per phase, pointing to `docs/roadmap/README.md` for the current phase and reading order. This note predates the Auth-first roadmap; its old phase suggestions are historical only.
 4. **Scope prompts narrowly**
    - Request 1 small vertical slice at a time and mention _"skip build/lint, I'll check locally"_ when actively running `nx serve`.
 
@@ -41,5 +41,4 @@
 
 ## Agent initial prompt
 
-`Read AGENTS.md and docs/instructions/README.md, check the current status in docs/instructions/checklist/README.md, then
-  continue with the next unchecked phase. Follow CONTRACT.md and leave build, lint, and test verification to me.`
+`Read AGENTS.md and CONTRACT.md, then follow docs/roadmap/README.md, docs/roadmap/00-Auth/PLAN.md, and docs/roadmap/00-Auth/CONTRACT.md. Do not start frontend Auth until the backend freeze gate is complete, and do not start any non-Auth flow until Phase 00 is fully approved.`

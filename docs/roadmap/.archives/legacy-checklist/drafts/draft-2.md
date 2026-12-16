@@ -1,4 +1,4 @@
-# Phase 24 — Business-Day Sessions and Order Carryover (Draft)
+# Draft II — Business-Day Sessions and Order Carryover (Draft)
 
 **Status:** Draft — inactive; planning only.
 
