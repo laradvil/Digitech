@@ -1,38 +1,22 @@
 # Repository Guidance
 
-Start with the root [CONTRACT.md](./CONTRACT.md), then use the
-[roadmap index](./docs/roadmap/README.md). Phase 00 Auth is the only active
-phase. Read its [plan](./docs/roadmap/00-Auth/PLAN.md) and
-[backend/frontend contract](./docs/roadmap/00-Auth/CONTRACT.md) before changing
-code or project documentation. Do not begin frontend Auth work until
-the backend freeze gate is complete, and do not begin any non-Auth flow until
-every Phase 00 checklist and exit criterion is complete and approved.
+This document will leads each roles to their tasks, documents related, etc.
 
-The former checklists are archived at
-[`docs/roadmap/.archives/legacy-checklist/`](./docs/roadmap/.archives/legacy-checklist/)
-and are historical context only. Do not use their sequencing or unfinished
-items as current scope. For exploration, follow the Nx skills guidance below.
+## Role assignment
 
-<!-- nx configuration start-->
-<!-- Leave the start & end comments to automatically receive updates. -->
+Each should pick only one from the following based on role that' assigned:
 
-## General Guidelines for working with Nx
+- Programmer role should start from [here](./docs/roadmap/.programmer/README.md)
+- Reviewer role should start from [here](./docs/roadmap/.reviewer/README.md)
 
-- For navigating/exploring the workspace, invoke the `nx-workspace` skill first - it has patterns for querying projects, targets, and dependencies
-- When running tasks (for example build, lint, test, e2e, etc.), always prefer running the task through `nx` (i.e. `nx run`, `nx run-many`, `nx affected`) instead of using the underlying tooling directly
-- Prefix nx commands with the workspace's package manager (e.g., `pnpm nx build`, `npm exec nx test`) - avoids using globally installed CLI
-- You have access to the Nx MCP server and its tools, use them to help the user
-- For Nx plugin best practices, check `node_modules/@nx/<plugin>/PLUGIN.md`. Not all plugins have this file - proceed without it if unavailable.
-- NEVER guess CLI flags - always check nx_docs or `--help` first when unsure
+## Useful Skills
 
-## Scaffolding & Generators
+Each should pick at least one skill(s) that's related to their role and tasks:
 
-- For scaffolding tasks (creating apps, libs, project structure, setup), ALWAYS invoke the `nx-generate` skill FIRST before exploring or calling MCP tools
+- Nx Workspace Best Practice [here](./docs/nx-guide.md)
+- Angular Development Best Practice [here](~/.agents/skills/angular-developer/)
+- Tailwindcss Best Practice [here](~/.agents/skills/tailwind-css-patterns/)
+- Typescript Best Practice [here](~/.agents/skills/angular-developer/)
+- Zod Best Practice [here](~/.agents/skills/zod/)
+- Technical Writer Best Practice [here](~/.agents/skills/documentation-writer/SKILL.md)
 
-## When to use nx_docs
-
-- USE for: advanced config options, unfamiliar flags, migration guides, plugin configuration, edge cases
-- DON'T USE for: basic generator syntax (`nx g @nx/react:app`), standard commands, things you already know
-- The `nx-generate` skill handles generator discovery internally - don't call nx_docs just to look up generator syntax
-
-<!-- nx configuration end-->

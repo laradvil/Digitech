@@ -1,15 +1,16 @@
 # Posisu Agent Contract
 
 Posisu is a multi-workspace POS application.
+
+## 0. Notice
+
 **MUST** and **NEVER** rules are mandatory.
 
-## 0. Auth-first refactor gate
-
-- The current planning source of truth is [`docs/roadmap/README.md`](./docs/roadmap/README.md), with Phase 00 defined in [`docs/roadmap/00-Auth/PLAN.md`](./docs/roadmap/00-Auth/PLAN.md).
-- MUST complete and review every Phase 00 checklist item and exit criterion before starting implementation or planning implementation of any non-Auth business flow. Former checklists are archived as historical context and MUST NOT be used to bypass this gate.
-- MUST finish the Phase 00 backend checklist and obtain approval of its backend freeze gate before beginning frontend Auth flow implementation.
-- MUST keep frontend features behind the provider-neutral contracts in [`docs/roadmap/00-Auth/CONTRACT.md`](./docs/roadmap/00-Auth/CONTRACT.md); Firebase/provider details belong behind the approved backend boundary.
-- Existing application behavior may be inspected to understand migration impact, but it is not the specification for the from-scratch refactor.
+The current planning source of truth is in [Roadmap file](./docs/roadmap/README.md).
+The former checklists are archived at
+[Legacy Reaonly Checklist](./docs/roadmap/.archives/legacy-checklist/)
+and are historical context only. Do not use their sequencing or unfinished
+items as current scope. For exploration, follow the Nx skills guidance below.
 
 ## 1. Before editing
 
@@ -22,7 +23,7 @@ Posisu is a multi-workspace POS application.
    | TypeScript | `typescript-advanced-types` |
    | Schemas and validation | `zod` |
 
-3. Before writing implementation code, output a **Contract Compliance** note confirming:
+3. Before writing implementation code, output a **Contract Compliance** note in a VERY short summary confirming:
    - Reuse order: shared UI → global classes and tokens → Tailwind → custom class (only if allowed by §3).
    - Tailwind CSS v4 is the primary styling method.
    - Any custom CSS meets §3.
@@ -104,6 +105,5 @@ Posisu is a multi-workspace POS application.
 
 ## 6. Verification
 
-- NEVER run build, lint or tests as part of feature implementation. The local developer runs them and confirms the checklist.
-- Mark a checklist item complete only after the developer reports that build, lint and tests pass.
+- Mark a checklist item as completed only after the developer's REVIEWS and CONFIRM to proceed.
 - MUST preserve existing behavior and targeted console verification requirements.

@@ -2,6 +2,14 @@
 
 This is the only current planning source of truth for the planned from-scratch flow refactor. The root [`CONTRACT.md`](../../CONTRACT.md) contains binding repository rules and the Auth-first gate. Former checklists are preserved under [`.archives/legacy-checklist/`](./.archives/legacy-checklist/); they do not define current scope, sequence, or completion. Former guides and flowcharts are under [`.archives/legacy-instructions/`](./.archives/legacy-instructions/) as behavioral history only.
 
+## Important Notice
+
+- This rule should be updated after current active Phase 00 items has completed.
+- MUST complete and review every Phase 00 checklist item and exit criterion before starting implementation or planning implementation of non-Auth flow. Former checklists are archived as historical context and MUST NOT be used to bypass this gate.
+- MUST finish the Phase 00 backend checklist and obtain approval of its backend freeze gate before beginning frontend Auth flow implementation.
+- MUST keep frontend features behind the provider-neutral contracts in [`docs/roadmap/00-Auth/CONTRACT.md`](./docs/roadmap/00-Auth/CONTRACT.md); Firebase/provider details belong behind the approved backend boundary.
+- Existing application behavior may be inspected to understand migration impact, but it is not the specification for the from-scratch refactor.
+
 ## Execution rule
 
 **Phase 00 — Auth is the only active phase. Do not implement or plan implementation work for later phases until every Phase 00 checklist item is complete and its exit criteria are reviewed.** Within Phase 00, finish and freeze backend/data contracts and backend adapters before starting frontend flow changes.
