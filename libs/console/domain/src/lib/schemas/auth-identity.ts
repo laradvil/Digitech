@@ -232,9 +232,7 @@ export const TotpCredentialMetadataSchema = z
   })
   .strict()
   .superRefine((metadata, context) => {
-    if (
-      (metadata.status === 'ENROLLED') !== (metadata.enrolledAt !== null)
-    ) {
+    if ((metadata.status === 'ENROLLED') !== (metadata.enrolledAt !== null)) {
       context.addIssue({
         code: 'custom',
         message:

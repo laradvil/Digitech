@@ -183,29 +183,26 @@ export type EmailPasswordSignInInput = z.infer<
  * Typed sign-in result. A verified `ADMIN` password alone yields only
  * `MFA_PENDING`; platform access requires the subsequent TOTP outcome.
  */
-export const EmailPasswordSignInResultSchema = z.discriminatedUnion(
-  'outcome',
-  [
-    z
-      .object({
-        outcome: z.literal('AUTHENTICATED'),
-        session: ActiveSessionStateSchema,
-      })
-      .strict(),
-    z
-      .object({
-        outcome: z.literal('MFA_PENDING'),
-        session: MfaPendingSessionStateSchema,
-      })
-      .strict(),
-    z
-      .object({
-        outcome: z.literal('FAILED'),
-        error: AuthFailureSchema,
-      })
-      .strict(),
-  ],
-);
+export const EmailPasswordSignInResultSchema = z.discriminatedUnion('outcome', [
+  z
+    .object({
+      outcome: z.literal('AUTHENTICATED'),
+      session: ActiveSessionStateSchema,
+    })
+    .strict(),
+  z
+    .object({
+      outcome: z.literal('MFA_PENDING'),
+      session: MfaPendingSessionStateSchema,
+    })
+    .strict(),
+  z
+    .object({
+      outcome: z.literal('FAILED'),
+      error: AuthFailureSchema,
+    })
+    .strict(),
+]);
 
 export type EmailPasswordSignInResult = z.infer<
   typeof EmailPasswordSignInResultSchema

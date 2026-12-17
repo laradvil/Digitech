@@ -97,8 +97,7 @@ export const AuthInvitationSchema = z
       });
     }
     if (
-      (invitation.status === 'PENDING' ||
-        invitation.status === 'EXPIRED') &&
+      (invitation.status === 'PENDING' || invitation.status === 'EXPIRED') &&
       (invitation.consumedAt !== null || invitation.revokedAt !== null)
     ) {
       context.addIssue({

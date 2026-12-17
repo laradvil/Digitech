@@ -6,6 +6,7 @@ export * from './image-storage.repo';
 export * from './image-tag.repo';
 export * from './lockscreen-widget.repo';
 export * from './order.repo';
+export * from './phase00-auth.repo';
 export * from './preset.repo';
 export * from './product-category.repo';
 export * from './product.repo';

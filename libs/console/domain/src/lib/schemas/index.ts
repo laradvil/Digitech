@@ -4,6 +4,7 @@ export * from './auth-audit';
 export * from './auth-credential';
 export * from './auth-identity';
 export * from './auth-invitation';
+export * from './auth-operation';
 export * from './auth-recovery';
 export * from './auth-session';
 export * from './create-pending-order-input';
