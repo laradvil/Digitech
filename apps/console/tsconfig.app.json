@@ -14,5 +14,9 @@
     "../../libs/console/feature/dashboard/src/**/*.ts"
   ],
   "exclude": ["src/**/*.spec.ts", "src/**/*.test.ts"],
-  "references": []
+  "references": [
+    {
+      "path": "../../libs/console/shell"
+    }
+  ]
 }

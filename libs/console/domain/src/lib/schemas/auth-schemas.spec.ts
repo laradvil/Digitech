@@ -1,6 +1,5 @@
-import { z } from 'zod';
-
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 
 import {
   ACCOUNT_STATUSES,
@@ -161,7 +160,10 @@ function expectRejectsSecretFields(
   valid: Record<string, unknown>,
 ): void {
   for (const field of SECRET_FIELDS) {
-    const result = schema.safeParse({ ...valid, [field]: 'super-secret-value' });
+    const result = schema.safeParse({
+      ...valid,
+      [field]: 'super-secret-value',
+    });
     expect(
       result.success,
       `${name} must reject persisted/secret field "${field}"`,
@@ -193,15 +195,20 @@ describe('Phase 00 auth schemas: constants and enums', () => {
       'SUSPENDED',
       'REVOKED',
     ]);
-    expect(WorkspaceOnboardingStatusSchema.options).toEqual(['PENDING', 'ACTIVE']);
+    expect(WorkspaceOnboardingStatusSchema.options).toEqual([
+      'PENDING',
+      'ACTIVE',
+    ]);
     expect(WorkspaceStatusSchema.options).toEqual(['SETUP_PENDING', 'READY']);
   });
 
   it('keeps the new onboarding enum distinct from the legacy workspace status', () => {
-    expect(WorkspaceOnboardingStatusSchema.safeParse('SETUP_PENDING').success).toBe(
+    expect(
+      WorkspaceOnboardingStatusSchema.safeParse('SETUP_PENDING').success,
+    ).toBe(false);
+    expect(WorkspaceOnboardingStatusSchema.safeParse('READY').success).toBe(
       false,
     );
-    expect(WorkspaceOnboardingStatusSchema.safeParse('READY').success).toBe(false);
     expect(WorkspaceStatusSchema.parse('SETUP_PENDING')).toBe('SETUP_PENDING');
   });
 });
@@ -211,9 +218,12 @@ describe('Phase 00 auth schemas: identity and actor context', () => {
     expect(AuthEmailAddressSchema.parse('  User@Example.COM ')).toBe(
       'user@example.com',
     );
-    expect(AuthEmailAddressSchema.safeParse('not-an-email').success).toBe(false);
+    expect(AuthEmailAddressSchema.safeParse('not-an-email').success).toBe(
+      false,
+    );
     expect(
-      AuthEmailAddressSchema.safeParse(`${'a'.repeat(250)}@example.com`).success,
+      AuthEmailAddressSchema.safeParse(`${'a'.repeat(250)}@example.com`)
+        .success,
     ).toBe(false);
   });
 
@@ -330,14 +340,21 @@ describe('Phase 00 auth schemas: identity and actor context', () => {
       WorkspaceMembershipSchema.safeParse({ ...member, role: 'ADMIN' }).success,
     ).toBe(false);
     expect(
-      WorkspaceMembershipSchema.safeParse({ ...member, permissions: [] }).success,
+      WorkspaceMembershipSchema.safeParse({ ...member, permissions: [] })
+        .success,
     ).toBe(false);
   });
 });
 
 describe('Phase 00 auth schemas: credentials and reauthentication', () => {
   it('enforces only the six-character minimum with no character-class rules', () => {
-    for (const password of ['abcdef', 'ABCDEF', '123456', '!!!!!!', 'P@ssw0rd']) {
+    for (const password of [
+      'abcdef',
+      'ABCDEF',
+      '123456',
+      '!!!!!!',
+      'P@ssw0rd',
+    ]) {
       expect(PasswordInputSchema.safeParse(password).success).toBe(true);
     }
     expect(PasswordInputSchema.safeParse('abcde').success).toBe(false);
@@ -440,16 +457,22 @@ describe('Phase 00 auth schemas: credentials and reauthentication', () => {
 
 describe('Phase 00 auth schemas: session lifecycle and challenges', () => {
   it('parses every session state with the required context', () => {
-    expect(AuthSessionStateSchema.parse({ status: 'UNAUTHENTICATED' })).toEqual({
-      status: 'UNAUTHENTICATED',
-    });
+    expect(AuthSessionStateSchema.parse({ status: 'UNAUTHENTICATED' })).toEqual(
+      {
+        status: 'UNAUTHENTICATED',
+      },
+    );
     expect(AuthSessionStateSchema.parse(mfaPendingSession)).toEqual(
       mfaPendingSession,
     );
     expect(AuthSessionStateSchema.parse(activeSession)).toEqual(activeSession);
     expect(AuthSessionStateSchema.parse(lockedSession)).toEqual(lockedSession);
-    expect(AuthSessionStateSchema.parse(expiredSession)).toEqual(expiredSession);
-    expect(AuthSessionStateSchema.parse(revokedSession)).toEqual(revokedSession);
+    expect(AuthSessionStateSchema.parse(expiredSession)).toEqual(
+      expiredSession,
+    );
+    expect(AuthSessionStateSchema.parse(revokedSession)).toEqual(
+      revokedSession,
+    );
   });
 
   it('does not allow credentials, tokens, or provider objects in session results', () => {
@@ -573,7 +596,10 @@ describe('Phase 00 auth schemas: session lifecycle and challenges', () => {
         outcome: 'FAILED',
         error: { code: 'INVALID_OR_EXPIRED_PROOF' },
       }),
-    ).toEqual({ outcome: 'FAILED', error: { code: 'INVALID_OR_EXPIRED_PROOF' } });
+    ).toEqual({
+      outcome: 'FAILED',
+      error: { code: 'INVALID_OR_EXPIRED_PROOF' },
+    });
     expect(
       TotpChallengeResultSchema.safeParse({
         outcome: 'AUTHENTICATED',
@@ -622,8 +648,10 @@ describe('Phase 00 auth schemas: session lifecycle and challenges', () => {
       sessionId: 'session-1',
     });
     expect(
-      LockSessionInputSchema.safeParse({ sessionId: 'session-1', email: 'a@b.c' })
-        .success,
+      LockSessionInputSchema.safeParse({
+        sessionId: 'session-1',
+        email: 'a@b.c',
+      }).success,
     ).toBe(false);
     expect(
       SignOutInputSchema.safeParse({ sessionId: 'session-1', pin: '123456' })
@@ -808,9 +836,9 @@ describe('Phase 00 auth schemas: recovery and revocation', () => {
         password: 'abcdef',
       }).success,
     ).toBe(false);
-    expect(AdminPasswordResetInputSchema.parse({ targetUserId: 'user-1' })).toEqual(
-      { targetUserId: 'user-1' },
-    );
+    expect(
+      AdminPasswordResetInputSchema.parse({ targetUserId: 'user-1' }),
+    ).toEqual({ targetUserId: 'user-1' });
     expect(
       AdminPasswordResetInputSchema.safeParse({
         targetUserId: 'user-1',
@@ -864,9 +892,9 @@ describe('Phase 00 auth schemas: recovery and revocation', () => {
     expect(
       SuspendMembershipInputSchema.parse({ membershipId: 'membership-1' }),
     ).toEqual({ membershipId: 'membership-1' });
-    expect(RevokeMembershipInputSchema.parse({ membershipId: 'membership-1' })).toEqual(
-      { membershipId: 'membership-1' },
-    );
+    expect(
+      RevokeMembershipInputSchema.parse({ membershipId: 'membership-1' }),
+    ).toEqual({ membershipId: 'membership-1' });
     expect(RevokeAccountAccessInputSchema.parse({ userId: 'user-1' })).toEqual({
       userId: 'user-1',
     });
@@ -877,8 +905,10 @@ describe('Phase 00 auth schemas: recovery and revocation', () => {
       }).success,
     ).toBe(false);
     expect(
-      RevokeAccountAccessInputSchema.safeParse({ userId: 'user-1', role: 'ADMIN' })
-        .success,
+      RevokeAccountAccessInputSchema.safeParse({
+        userId: 'user-1',
+        role: 'ADMIN',
+      }).success,
     ).toBe(false);
   });
 });
@@ -1090,7 +1120,11 @@ describe('Phase 00 auth schemas: persisted vs transient secrets', () => {
       {
         name: 'FirstAdminBootstrapStateSchema',
         schema: FirstAdminBootstrapStateSchema,
-        valid: { status: 'AVAILABLE', completedAt: null, completedByUserId: null },
+        valid: {
+          status: 'AVAILABLE',
+          completedAt: null,
+          completedByUserId: null,
+        },
       },
       {
         name: 'AuthAuditEventSchema',

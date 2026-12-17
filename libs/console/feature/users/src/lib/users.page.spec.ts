@@ -2,11 +2,12 @@ import { ViewContainerRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { LocalizationService, NotificationService } from '@console/core';
-import {
-  AuthRepo,
-  provideConsoleData,
-  UserManagementRepo,
-} from '@console/data-access';
+import { AuthRepo, UserManagementRepo } from '@console/data-access';
+// Test-only dependency on the mock data-access lib; tools/eslint/boundaries.mjs
+// documents mock as used by feature/data-access, but the type:feature rule
+// omits type:mock. This is a test-only exception.
+// eslint-disable-next-line @nx/enforce-module-boundaries
+import { provideConsoleDataAccessMock } from '@console/data-access-mock';
 import { DEFAULT_WORKSPACE_ID } from '@console/domain';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -36,8 +37,7 @@ describe('UsersPage', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        provideConsoleData({
-          mode: 'mock',
+        provideConsoleDataAccessMock({
           latencyMs: 0,
           persistUser: false,
           initialUserId,

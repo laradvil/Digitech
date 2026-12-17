@@ -1,98 +1,57 @@
+import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 
-import { defineConfig } from 'vitest/config';
+import angular from '@analogjs/vite-plugin-angular';
+import { configDefaults, defineConfig } from 'vitest/config';
+
+interface TsconfigBase {
+  compilerOptions?: {
+    paths?: Record<string, string[]>;
+  };
+}
+
+/**
+ * Derive Vite aliases from the single source of truth in
+ * `tsconfig.base.json` so Vitest resolution cannot drift from the
+ * TypeScript path mappings (e.g. `@shared/ui-common`).
+ */
+function loadTsconfigAliases(): Record<string, string> {
+  const raw = readFileSync(
+    fileURLToPath(new URL('./tsconfig.base.json', import.meta.url)),
+    'utf8',
+  )
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/^\s*\/\/.*$/gm, '')
+    .replace(/,\s*(?=[}\]])/g, '');
+  const parsed = JSON.parse(raw) as TsconfigBase;
+  const paths = parsed.compilerOptions?.paths ?? {};
+
+  return Object.fromEntries(
+    Object.entries(paths)
+      .filter(([, targets]) => targets.length > 0)
+      .map(([name, targets]) => [
+        name,
+        fileURLToPath(new URL(targets[0], import.meta.url)),
+      ]),
+  );
+}
 
 export default defineConfig({
+  plugins: [angular()],
   resolve: {
-    alias: {
-      '@console/core': fileURLToPath(
-        new URL('./libs/console/core/src/index.ts', import.meta.url),
-      ),
-      '@console/data-access': fileURLToPath(
-        new URL('./libs/console/data-access/src/index.ts', import.meta.url),
-      ),
-      '@console/domain': fileURLToPath(
-        new URL('./libs/console/domain/src/index.ts', import.meta.url),
-      ),
-      '@lib/console-feature-orders': fileURLToPath(
-        new URL('./libs/console/feature/orders/src/index.ts', import.meta.url),
-      ),
-      '@console/ui-confirmation-dialog': fileURLToPath(
-        new URL(
-          './libs/console/ui/confirmation-dialog/src/index.ts',
-          import.meta.url,
-        ),
-      ),
-      '@console/ui-dialog-shell': fileURLToPath(
-        new URL('./libs/console/ui/dialog-shell/src/index.ts', import.meta.url),
-      ),
-      '@console/ui-metric-summary': fileURLToPath(
-        new URL(
-          './libs/console/ui/metric-summary/src/index.ts',
-          import.meta.url,
-        ),
-      ),
-      '@console/ui-simple-search': fileURLToPath(
-        new URL(
-          './libs/console/ui/simple-search/src/index.ts',
-          import.meta.url,
-        ),
-      ),
-      '@console/ui-simple-tabs': fileURLToPath(
-        new URL('./libs/console/ui/simple-tabs/src/index.ts', import.meta.url),
-      ),
-      '@lib/console-feature-product-categories': fileURLToPath(
-        new URL(
-          './libs/console/feature/product-categories/src/index.ts',
-          import.meta.url,
-        ),
-      ),
-      '@lib/console-feature-products': fileURLToPath(
-        new URL(
-          './libs/console/feature/products/src/index.ts',
-          import.meta.url,
-        ),
-      ),
-      '@lib/console-feature-settings': fileURLToPath(
-        new URL(
-          './libs/console/feature/settings/src/index.ts',
-          import.meta.url,
-        ),
-      ),
-      '@lib/console-feature-image-gallery': fileURLToPath(
-        new URL(
-          './libs/console/feature/image-gallery/src/index.ts',
-          import.meta.url,
-        ),
-      ),
-      '@lib/console-feature-users': fileURLToPath(
-        new URL('./libs/console/feature/users/src/index.ts', import.meta.url),
-      ),
-      '@lib/console-feature-shell': fileURLToPath(
-        new URL('./libs/console/feature/shell/src/index.ts', import.meta.url),
-      ),
-      '@lib/shared-data-access': fileURLToPath(
-        new URL('./libs/shared/data-access/src/index.ts', import.meta.url),
-      ),
-      '@shared/ui': fileURLToPath(
-        new URL('./libs/shared/ui/src/index.ts', import.meta.url),
-      ),
-      '@shared/utils': fileURLToPath(
-        new URL('./libs/shared/utils/src/index.ts', import.meta.url),
-      ),
-      '@pos/popover': fileURLToPath(
-        new URL('./libs/shared/ui/popover/src/index.ts', import.meta.url),
-      ),
-      '@pos/popover/playground': fileURLToPath(
-        new URL(
-          './libs/shared/ui/popover/playground/index.ts',
-          import.meta.url,
-        ),
-      ),
-    },
+    alias: loadTsconfigAliases(),
   },
   test: {
     environment: 'jsdom',
+    // Never execute stale compiled artifacts (e.g. dist/out-tsc specs).
+    // The popover lib is excluded per developer direction (its spec needs
+    // spec-side conversion to standard decorator syntax under the Angular
+    // Vitest transform; tracked separately from this maintenance task).
+    exclude: [
+      ...configDefaults.exclude,
+      '**/dist/**',
+      '**/libs/shared/ui/popover/**',
+    ],
     setupFiles: ['./test/setup-angular.ts'],
   },
 });

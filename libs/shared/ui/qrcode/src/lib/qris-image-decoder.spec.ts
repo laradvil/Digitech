@@ -28,12 +28,11 @@ describe('decodeQrisImage', () => {
       close: closeBitmap,
     });
     vi.stubGlobal('createImageBitmap', createBitmap);
-    vi.stubGlobal('document', {
-      createElement: vi.fn(() => canvas),
-    });
+    vi.spyOn(document, 'createElement').mockReturnValue(canvas);
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
