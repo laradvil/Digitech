@@ -1,6 +1,13 @@
 # Review Checklist
 
-NOTICE: This file should only be updated by either reviewer or developer.
+> Written by the Reviewer or the developer.
 
-## Checklist Items
-- [ ] Placeholder finding issue number 1. 
+**Branch:** _none_
+**Reviewed round:** 0
+**Status:** `NOT_REVIEWED`
+
+## Findings
+- _None._
+
+## Suggestions
+- _None._

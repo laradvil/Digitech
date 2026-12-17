@@ -1,11 +1,26 @@
 # Programmer's Update Summary
 
-## Notice for Programmer Role
+## Instructions
 
-This section is `READONLY` and can only be updated by developers themselves.
+> This section is `READONLY`. Only the developer may update it.
 
-As you made new changes please clear the old summary in next "Recent Changes Summary" section and add your new summary based on your recent changes so it can be tracked easily by reviewer.
+- Record your work under **Recent Changes Summary**.
+- The summary covers the whole current task. Add review fixes without discarding earlier work.
+- Replace it only when you start a new task.
 
 ## Recent Changes Summary
 
-This is just a summary placeholder, new summary should replace this.
+**Branch:** _none_
+**Round:** 0
+
+### Contract Compliance
+- _Not yet written._
+
+### Changes
+- _No changes yet._
+
+### Review fixes
+- _None._
+
+### Notes for Reviewer
+- _None._

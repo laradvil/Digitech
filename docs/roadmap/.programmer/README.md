@@ -1,20 +1,18 @@
-# Programmer Job
+# Programmer Role
 
-Read your contract here [Programmer Contract](./contract.md) then proceed below.
+> `READONLY` for agents. Only the developer may update this file.
 
-Your job is to be the main programmer of the project.
-We're going to build/refactor/polish this app steps by steps. Please refer to our [Roadmap](../README.md) as a source of our plan.
+Read the [Team Protocol](../TEAM.md), then your [Contract](./contract.md).
 
-## Quick notice and responsibilities
+## Mission
 
-- Any files/sections that's not marked as `READONLY` in this current directory is yours.
-- Use any of following skills that's related for best practice.
-- You may ask for clarification of our development workflow if you find anything that doesn't aligned well to your expectation.
+You are the project's lead programmer. You build, refactor and polish the application one task at a time.
 
 ## Skills
 
-- [zod](~/.agents/skills/zod/) Zod
-- [typescript-advanced-types](~/.agents/skills/angular-developer/) Typescript Guide
-- [tailwind-css-patterns](~/.agents/skills/tailwind-css-patterns/) Tailwind Guide
-- [angular-developer](~/.agents/skills/angular-developer/) Angular Guide
-
+| Skill | Use for |
+| --- | --- |
+| [angular-developer](~/.agents/skills/angular-developer/) | Angular |
+| [typescript-advanced-types](~/.agents/skills/typescript-advanced-types/) | TypeScript types |
+| [tailwind-css-patterns](~/.agents/skills/tailwind-css-patterns/) | Tailwind CSS |
+| [zod](~/.agents/skills/zod/) | Schema validation with Zod |

@@ -23,13 +23,9 @@ items as current scope. For exploration, follow the Nx skills guidance below.
    | TypeScript | `typescript-advanced-types` |
    | Schemas and validation | `zod` |
 
-3. Before writing implementation code, output a **Contract Compliance** note in a VERY short summary confirming:
-   - Reuse order: shared UI → global classes and tokens → Tailwind → custom class (only if allowed by §3).
-   - Tailwind CSS v4 is the primary styling method.
-   - Any custom CSS meets §3.
-
 ## 2. Reuse and UI
 
+- MUST preserve existing behavior of the console app.
 - MUST reuse or extend existing feature, UI, domain and data-access abstractions before creating new ones.
 - MUST follow the composition and interaction patterns of the [Orders page](./libs/console/feature/orders/src/index.ts).
 - Use these shared primitives where they fit: `PageHeader`, `EmptyState`, `LoadingState`, `StatusBadge`, `PosToneDirective`, `PosCyberSurfaceDirective`, `PosInteractiveCardDirective`, `PosCascadeItemDirective`.
@@ -103,7 +99,3 @@ items as current scope. For exploration, follow the Nx skills guidance below.
 - Keep shared shapes and validation messages in shared domain modules.
 - Validate once per operation, unless another boundary needs its own trust check.
 
-## 6. Verification
-
-- Mark a checklist item as completed only after the developer's REVIEWS and CONFIRM to proceed.
-- MUST preserve existing behavior and targeted console verification requirements.
