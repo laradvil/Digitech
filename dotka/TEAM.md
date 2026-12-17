@@ -6,7 +6,7 @@
 ## Precedence
 
 1. The developer's direct instructions
-2. The [Project Contract](../../CONTRACT.md)
+2. The [Project Contract](../CONTRACT.md)
 3. This protocol
 4. Your role contract
 5. Skills

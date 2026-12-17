@@ -6,8 +6,8 @@ This document will leads each roles to their tasks, documents related, etc.
 
 Each should pick only one from the following based on role that' assigned:
 
-- Programmer role should start from [here](./docs/roadmap/.programmer/README.md)
-- Reviewer role should start from [here](./docs/roadmap/.reviewer/README.md)
+- Programmer role should start from [here](./dotka/.programmer/README.md)
+- Reviewer role should start from [here](./dotka/.reviewer/README.md)
 
 ## Useful Skills
 

@@ -54,7 +54,7 @@ Not sure? Start with the Orchestrator. A decision made in chat is invisible to o
 
 These are worth checking before I rely on team members:
 
-3. **The paths resolve.** `TEAM.md` expects the Project Contract two levels above it, and four skill folders plus the documentation one should exist under `~/.agents/skills/`.
+3. **The paths resolve.** `TEAM.md` expects the Project Contract one level above it, and four skill folders plus the documentation one should exist under `~/.agents/skills/`.
 4. **A trial run works.** Take one small task through the full cycle, including at least one `CHANGES_REQUESTED`. See whether each agent actually stops and hands off.
 5. **Rules adjustment** Add rules only when an agent really gets something wrong, so the contracts stay short enough to be followed.
 

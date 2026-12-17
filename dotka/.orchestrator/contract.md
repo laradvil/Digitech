@@ -5,7 +5,7 @@
 
 ## Planning
 
-- Take tasks from the [Roadmap](../README.md) in order, unless the developer says otherwise.
+- Take tasks from the [Roadmap](../../docs/roadmap/README.md) in order, unless the developer says otherwise.
 - Keep one active task. Make it small enough to review in one pass.
 - Give every task a goal, scope and acceptance criteria on the [Task Board](./task-board.md).
 

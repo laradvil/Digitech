@@ -11,8 +11,8 @@ Use this skill for Posisu-specific POS work. It adapts the modular, multi-tenant
 
 Before planning a change, read:
 
-1. The [roadmap index](../../README.md), [Phase 00 plan](../../00-Auth/PLAN.md), [Auth contracts](../../00-Auth/CONTRACT.md), and root [repository contract](../../../../CONTRACT.md).
-2. The [business flow review](../BUSINESS-FLOW-REVIEW.md) when touching a flow covered by the audit; check the live implementation before treating an audit finding as current.
+1. The [roadmap index](../../../docs/roadmap/README.md), [Phase 00 plan](../../../docs/roadmap/00-Auth/PLAN.md), [Auth contracts](../../../docs/roadmap/00-Auth/CONTRACT.md), and root [repository contract](../../../CONTRACT.md).
+2. The [business flow review](./history/17-dec-2026.md) when touching a flow covered by the audit; check the live implementation before treating an audit finding as current.
 3. Feature routes, domain schemas, repository contracts, mock implementations, and existing feature UI for the affected flow.
 
 The current roadmap and repository contract outrank this skill. Former checklists are archived and do not set current scope. Read archived phases only when a specific historical decision is relevant.

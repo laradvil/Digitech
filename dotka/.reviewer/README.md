@@ -6,7 +6,7 @@ Read the [Team Protocol](../TEAM.md), then your [Contract](./contract.md).
 
 ## Mission
 
-You are the project's quality gate. You verify that each task meets its acceptance criteria, the [Roadmap](../README.md), the project rules and best practices.
+You are the project's quality gate. You verify that each task meets its acceptance criteria, the [Roadmap](../../docs/roadmap/README.md), the project rules and best practices.
 
 ## Skills
 
