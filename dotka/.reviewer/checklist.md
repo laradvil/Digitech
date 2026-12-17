@@ -2,34 +2,30 @@
 
 > Written by the Reviewer or the developer.
 
-**Branch:** `phase-00/auth-policy`
-**Reviewed round:** 1
+**Branch:** `phase-00/auth-domain-schemas`
+**Reviewed round:** 2
 **Status:** `APPROVED`
 
 ## Checks
 
-- [x] A1 actors/trust boundaries — §1 lists all six actors (unauthenticated user, workspace user, workspace OWNER, platform ADMIN, terminal/device, trusted backend/function), trust levels, authority boundaries, and trust-boundary rules.
-- [x] A2 authentication model — §2 uses Firebase Auth native email/password, the six-character native policy with no extra character classes or client-only policy, provider-only storage, credential-change-only reauthentication, reset/change behavior, and enumeration/stuffing protections.
-- [x] A3 domain distinctions — §3 separates authentication, workspace membership, authorization, session lock, and sign-out; lock retains identity/email/session context, sign-out clears it.
-- [x] A4 shared-device threat model — §4 states assumptions, attacker capabilities/mitigations (unattended terminal, stolen session, storage tampering, device loss, credential exposure, offline brute force), and acceptable recovery paths.
-- [x] A5 lifecycle states/transitions — §5.1–5.3 define account, workspace onboarding, and session states with legal transitions, including pending activation, suspended, revoked, disabled, deleted/retained audit identity; membership states are explicitly deferred to Plan Section B.
-- [x] A6 anti-enumeration/rate limits/lockout — §6 defines generic bounded errors, trusted-boundary thresholds/cooldowns, escalation, and safe recovery from lockout.
-- [x] A7 privileged recovery — §7 covers admin-initiated reset/transfer without password viewing/setting, last-OWNER protection, and unavailable-admin recovery with second-person approval, notification, and audit.
-- [x] A8 platform ADMIN TOTP — §8 requires Identity Platform TOTP for every ADMIN sign-in, enrollment before ACTIVE admin state, no step-up for admin writes, and mock-only fake codes.
-- [x] A9 session/offline behavior — §4, §5.3, and §9 cover 15m idle lock, 12h maximum age, password-only online unlock with revalidation, cross-tab/device revocation, reload behavior, offline retention, and expired/revoked return to sign-in.
-- [x] A10 invite-only onboarding/bootstrap — §10 forbids public self-sign-up, defines one-time restricted bootstrap, ADMIN invites initial OWNER, OWNER invites members, one-time email-bound 7-day links, revoke/reissue with audit/notification, and pending workspace activation.
-- [x] A11 terminology/invariants — §11 summarizes terminology and core invariants consistent with the contract.
-- [x] Contract alignment — no contradictions found with `docs/roadmap/00-Auth/CONTRACT.md` or root `CONTRACT.md`; the policy treats the contracts as binding and does not duplicate them unnecessarily.
-- [x] Scope — documentation-only; `git diff` shows only `POLICY.md` (new) plus the task board/update summary, with no application code, tests, UI, or styling changes.
-- [x] Links — `./CONTRACT.md` and `./PLAN.md` resolve to existing files.
-- [x] Builds/tests/linters — not applicable to a documentation-only change; no application code was built, tested, or linted, and no auto-fix was applied.
+- [x] Plan B item 1 — schemas and inferred types exist for identity references, account/workspace/membership status, credential/TOTP metadata, session states, auth challenges/results, password-only lock/unlock, activation/bootstrap, recovery, revocation, and audit events across the five new modules.
+- [x] Plan B item 2 — persisted/public result schemas are strict and reject password, activation code, TOTP secret/code, bearer token, Firebase SDK object, and provider-claim fields; secrets appear only in explicitly transient `*Input` schemas (19 persisted/result schemas covered by the regression suite).
+- [x] Acceptance — Zod v4 conventions, `<Name>Schema` plus inferred `<Name>` exports, strict TypeScript/no `any`, 6-character-only password rule, password-only unlock, and existing `auth-credential.ts`/legacy workspace status/domain exports remain intact.
+- [x] `nx run @console/domain:typecheck` — passes clean (`--skip-nx-cache`), including the new spec.
+- [x] `nx run @console/domain:lint` — passes clean (`--skip-nx-cache`).
+- [x] Email normalization regression — fixed to `.trim().toLowerCase()` before `.pipe(z.email())`; targeted spec 30/30 pass.
 
 ## Findings
-- None.
+- **Finding 1 — email schema did not normalize case (RESOLVED in round 2).** `auth-identity.ts` previously used `.lowercase()`, a Zod 4 validation check that rejected uppercase input such as `'  User@Example.COM '`; `EmailPasswordSignInInputSchema` therefore rejected valid mixed-case emails. The Programmer changed it to `.trim().toLowerCase()` before `.pipe(z.email())`. Re-verified with the regression assertions (30/30) and clean typecheck/lint; no residual issue.
 
 ## Suggestions
-- Clarify §6 sign-in throttling scope: "per account/IP window" could mean only the account+IP combination; state whether limits are per account, per IP, or both, and whether there is a per-account lockout. The proposed 5/15m with 60s–15m exponential backoff is acceptable as a policy value (the contract sets no numbers).
-- Add one transition-safety line: transitions must be idempotent or reject duplicate/replayed attempts, and actor authority/current state must be rechecked at commit time. The contract requires this; Section B contracts may own the implementation detail.
-- Extend §11 audit wording to explicitly include credential resets and grant changes, and add redaction of credentials/secrets in audit events (contract invariants).
-- Retitle §7 "Workspace OWNER / Member password reset" to "Password reset for workspace OWNER/member" so it does not read as OWNER/member-initiated resets; the body correctly says an ADMIN triggers the email.
-- Reconcile authorship: the task board says POLICY.md was drafted by the Orchestrator, while the update summary attributes "tightened"/"clarified" edits to the Programmer. File ownership reserves roadmap/project documentation for the Orchestrator; have the Orchestrator confirm or record the final document.
+- Add chronological invariants for invitation timestamps (`issuedAt < expiresAt`; `consumedAt`/`revokedAt` after `issuedAt`) and membership/session timestamps; the current schemas enforce status/timestamp consistency but not ordering.
+- Enforce `activeWorkspaceId === actor.workspaceId` for WORKSPACE actors in `ActiveSessionStateSchema`/`LockedSessionStateSchema` (only `ActorContextSchema` currently does), or document that the trusted boundary must revalidate.
+- Consider rejecting `currentPassword === newPassword` in `PasswordChangeInputSchema` if the product requires an actual credential change.
+- Audit metadata redaction is key-based only; values under benign keys are not inspected. Document writer responsibility or add value-level redaction at the trusted boundary.
+- Confirm `AuthAuditOperationSchema` covers every membership role/grant change (the enum has transfer/permission operations but not explicit role/grant changes; `access-audit.ts` covers some).
+
+## Verification / environment notes
+- Targeted: `pnpm vitest run libs/console/domain/src/lib/schemas/auth-schemas.spec.ts` — 30/30 pass.
+- Full `pnpm test` — 7 failed files / 6 failed tests; all pre-existing and unrelated to the auth schemas (missing `@shared/ui-common` aliases in users/orders specs, stale `dist/out-tsc` specs, popover TestBed instantiation error). The auth spec passes within the full run.
+- `nx run @console/domain:build` is blocked by the pre-existing workspace-wide Nx TypeScript-sync guard (missing project references across many libs), not by the new schemas; the underlying `pnpm exec tsc --build tsconfig.lib.json --force` passes. The Orchestrator/developer should resolve the Nx sync separately.
