@@ -8,6 +8,7 @@
 - Take tasks from the [Roadmap](../../docs/roadmap/README.md) in order, unless the developer says otherwise.
 - Keep one active task. Make it small enough to review in one pass.
 - Give every task a goal, scope and acceptance criteria on the [Task Board](./task-board.md).
+- On each task, write "Tests: required" for business logic such as pricing, totals, payments and validation. Otherwise write "Tests: not required".
 
 ## Starting a Task
 

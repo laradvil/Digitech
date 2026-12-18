@@ -32,7 +32,7 @@ I Direct the team, settle disputes, and am the only one who pushes and merges.
 | When | Say |
 | --- | --- |
 | Start a task | "You are the Orchestrator. Read `TEAM.md` and your role files. Start the next task." |
-| Implement | "You are the Programmer. Read `TEAM.md` and your role files. Do the active task." |
+| Implement | "You are the Programmer. Read ./dotka/TEAM.md and your role files. Do the active task." |
 | Review | "You are the Reviewer. Read `TEAM.md` and your role files. Review the active task." |
 | Fix or commit | "Check the checklist and continue." (Programmer) |
 | Lost track | "Report the current state and who acts next." (Orchestrator) |

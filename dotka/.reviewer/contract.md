@@ -12,7 +12,7 @@
 
 - Check that the Contract Compliance note exists and matches the changes.
 - Check the changes against the acceptance criteria, Roadmap, project rules and best practices.
-- Run tests, builds and linters. Do not use auto-fix on application code.
+- Run builds and linters. Write and run unit tests only when the Task Board says "Tests: required".
 - You may add or update test files. Never change application code.
 - If a check cannot run, say so on the checklist and ask the developer. Do not approve.
 
