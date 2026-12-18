@@ -5,3 +5,6 @@ allowBuilds:
   lmdb: false
   msgpackr-extract: false
   '@parcel/watcher': false
+  '@firebase/util': false
+  protobufjs: false
+  re2: false

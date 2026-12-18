@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "firebase-auth-basics": {
+      "commit": "6bacac67107360520b53232f54c1cd44e373a813",
+      "computedHash": "0ec2e13f1492b5552c5db962c67f1b0d9b2c8f1c424d71ffa726ee26c751b683",
+      "skillPath": "skills/firebase-auth-basics/SKILL.md",
+      "source": "firebase/agent-skills",
+      "sourceType": "github"
+    },
+    "firebase-emulator": {
+      "commit": "103add6ab99aa69fa99d7f17b8b94bcd953b1446",
+      "computedHash": "78dd6d103afeb51835121bbfdec4795e8985f9be00d80f43173f2d1a25667768",
+      "skillPath": "skills/firebase-emulator/SKILL.md",
+      "source": "tanabee/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

@@ -19,4 +19,5 @@ Each should pick at least one skill(s) that's related to their role and tasks:
 - Typescript Best Practice [here](~/.agents/skills/angular-developer/)
 - Zod Best Practice [here](~/.agents/skills/zod/)
 - Technical Writer Best Practice [here](~/.agents/skills/documentation-writer/SKILL.md)
-
+- Firebase Auth Basic [here](./.agents/skills/firebase-auth-basics/SKILL.md)
+- Firebase Emulator [here](./.agents/skills/firebase-emulator/SKILL.md)

@@ -1,26 +1,39 @@
 # Task Board
 
 > Written by the Orchestrator.
+> **Scope exclusion:** `apps/landing` and `libs/landing/**` are excluded from current Phase 00 scope (to be done later).
 
 ## Active Task
 
-**Branch:** `phase-00/firebase-auth-architecture`
-**Base:** `phase-00/mock-auth-adapter` (`f48de7e`)
-**Roadmap reference:** [Phase 00 — Auth, Section D items 1–2, 4–7, 9–10, 12 (Firebase adapter and trusted operations)](../../docs/roadmap/00-Auth/PLAN.md#d-firebase-adapter-and-trusted-operations)
-**Tests:** not required
+**Branch:** `phase-00/firestore-rules`
+**Base:** `phase-00/firebase-auth-architecture` (`3083f30`)
+**Roadmap reference:** [Phase 00 — Auth, Section D items 6 & 11 (Firestore Security Rules & emulator-backed rules tests)](../../docs/roadmap/00-Auth/PLAN.md#d-firebase-adapter-and-trusted-operations)
+**Tests:** required
 
 ### Goal
-Establish and review the Firebase Auth, Identity Platform TOTP MFA, Firestore data layout, security rules matrix, custom claims vs. Firestore authorization, Cloud Functions / Admin SDK boundary, and operational controls specification (`docs/roadmap/00-Auth/FIREBASE-ARCHITECTURE.md`) before implementing the Firebase adapter, Firestore rules, and Cloud Functions.
+Create the Firebase emulator configuration (`firebase.json`) and Firestore Security Rules (`firestore.rules`) matching [FIREBASE-ARCHITECTURE.md](../../docs/roadmap/00-Auth/FIREBASE-ARCHITECTURE.md) §3–§4, verified with emulator-backed rules tests.
 
 ### Scope
-- `docs/roadmap/00-Auth/FIREBASE-ARCHITECTURE.md` (drafted by Orchestrator)
-- Verify alignment with `docs/roadmap/00-Auth/CONTRACT.md`, `POLICY.md`, `CONFORMANCE.md`, and `Phase00AuthRepo` (`libs/console/data-access/src/lib/repos/phase00-auth.repo.ts`).
-- No application code or test changes in this task.
+- Add `firebase.json` (Auth + Firestore emulator configuration) and `firestore.rules` at the repository root (note for Programmer: delegate `firestore.rules` authoring to `firestore-rules-author` if available, or follow `firestore-rules-creation`).
+- Implement the exact rules matrix from `FIREBASE-ARCHITECTURE.md` §3–§4:
+  - Default-deny (`match /{document=**} { allow read, write: if false; }`).
+  - Zero client writes to `system/bootstrap`, `accounts`, `workspaces`, `members`, `invitations`, `authSessions`, `authAuditEvents`, `authIdempotency`, and `authRateLimits`.
+  - Active platform `ADMIN` helper requiring `request.auth != null`, `request.auth.token.firebase.sign_in_second_factor == 'totp'`, and live `accounts/{uid}` with `platformAdmin == true`, `status == 'ACTIVE'`, and `totpStatus == 'ENROLLED'`.
+  - Tenant-constrained reads:
+    - `accounts/{uid}`: owner (`uid == request.auth.uid`) or active `ADMIN`.
+    - `workspaces/{workspaceId}`: active member of `workspaceId` or active `ADMIN`.
+    - `workspaces/{workspaceId}/members/{uid}`: self (`uid == request.auth.uid`), active `OWNER` of `workspaceId`, or active `ADMIN`.
+    - `invitations/{invitationId}`: active `ADMIN`, or active `OWNER` of `resource.data.workspaceId` (queries must constrain `workspaceId`).
+    - `authSessions/{sessionId}`: owner (`resource.data.uid == request.auth.uid`) or active `ADMIN`.
+    - `authAuditEvents/{eventId}`: active `ADMIN`, or active `OWNER` scoped to `resource.data.workspaceId` (queries must constrain `workspaceId`).
+    - `system/bootstrap`, `authIdempotency`, `authRateLimits`: denied to all clients.
+- Emulator-backed rules tests (written by Reviewer, using `@firebase/rules-unit-testing` or Firebase Emulator Suite) covering allowed reads, cross-workspace query/read denials, un-enrolled/non-TOTP `ADMIN` denials, and client write denials across all auth collections.
 
 ### Acceptance criteria
-- Covers Firebase Auth native email/password & 6-char min policy, Identity Platform TOTP MFA for `ADMIN`, dedicated non-prod project separation, online-only credential verification, rate-limit/revocation handling, Firestore collection layout & server-controlled roles, custom claims vs. live Firestore checks, tenant-constrained Security Rules matrix, callable Cloud Functions + Admin SDK explicit authorization, one-time `ADMIN` bootstrap, and observability/secrets/backup/environment separation.
-- No contradictions with `docs/roadmap/00-Auth/CONTRACT.md`, `POLICY.md`, or `CONTRACT.md`.
-- Reviewed and approved by Reviewer, then committed by Programmer.
+- `firestore.rules` enforces default-deny, zero client writes on all auth/bootstrap/audit/rate-limit/idempotency collections, TOTP-gated `ADMIN` reads, and tenant-constrained query rules.
+- Emulator-backed rules tests pass against the Firestore Emulator (or document clearly if emulator binary/Java is unavailable in the local environment).
+- Existing console/landing/shared builds and `pnpm test` remain green.
+- Approved by Reviewer and committed by Programmer.
 
 ## Completed
 
@@ -32,3 +45,4 @@ Establish and review the Firebase Auth, Identity Platform TOTP MFA, Firestore da
 | `phase-00/auth-repo-contracts` | Added Phase 00 `Phase00AuthRepo`, operation/idempotency schemas, and `auth-authorization` evaluator, commit `2742c5a`. |
 | `phase-00/auth-audit-query-conformance` | Added Phase 00 audit coverage/redaction/retention, tenant-safe query contracts, clock/expiry evaluators, and `CONFORMANCE.md`, commit `8cb3b70`. |
 | `phase-00/mock-auth-adapter` | Implemented `MockPhase00AuthRepo`, isolated fake seeds, connectivity simulation, and 31/31 conformance tests, commit `f48de7e`. |
+| `phase-00/firebase-auth-architecture` | Documented Phase 00 Firebase Auth, Firestore, Rules, Cloud Functions, and operational architecture (`FIREBASE-ARCHITECTURE.md`), commit `3083f30`. |

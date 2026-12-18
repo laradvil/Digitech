@@ -1,0 +1,107 @@
+rules_version = '2';
+
+// Phase 00 Firestore Security Rules (FIREBASE-ARCHITECTURE.md §3–§4).
+//
+// All auth state is server-controlled: every write below is denied to
+// clients and happens only through trusted Cloud Functions / Admin SDK.
+// Reads are tenant-constrained; Firestore rules do not filter query
+// results, so list queries must include the `workspaceId` constraint
+// (or platform-global scope for an active ADMIN) to succeed at all.
+
+service cloud.firestore {
+
+  function isSignedIn() {
+    return request.auth != null;
+  }
+
+  // Active platform ADMIN: signed in with a verified TOTP second
+  // factor and a live account record that is an ACTIVE, TOTP-enrolled
+  // platform admin. Custom claims alone are never sufficient.
+  function isActivePlatformAdmin() {
+    return isSignedIn()
+      && request.auth.token.firebase.sign_in_second_factor == 'totp'
+      && exists(/databases/(default)/documents/accounts/$(request.auth.uid))
+      && get(/databases/(default)/documents/accounts/$(request.auth.uid)).data.platformAdmin == true
+      && get(/databases/(default)/documents/accounts/$(request.auth.uid)).data.status == 'ACTIVE'
+      && get(/databases/(default)/documents/accounts/$(request.auth.uid)).data.totpStatus == 'ENROLLED';
+  }
+
+  function isActiveWorkspaceMember(workspaceId) {
+    return isSignedIn()
+      && exists(/databases/(default)/documents/workspaces/$(workspaceId)/members/$(request.auth.uid))
+      && get(/databases/(default)/documents/workspaces/$(workspaceId)/members/$(request.auth.uid)).data.status == 'ACTIVE';
+  }
+
+  function isActiveWorkspaceOwner(workspaceId) {
+    return isSignedIn()
+      && exists(/databases/(default)/documents/workspaces/$(workspaceId)/members/$(request.auth.uid))
+      && get(/databases/(default)/documents/workspaces/$(workspaceId)/members/$(request.auth.uid)).data.status == 'ACTIVE'
+      && get(/databases/(default)/documents/workspaces/$(workspaceId)/members/$(request.auth.uid)).data.role == 'OWNER';
+  }
+
+  match /databases/{database}/documents {
+
+    // Denied to all clients (Admin SDK / operator path only).
+    match /system/bootstrap {
+      allow read, write: if false;
+    }
+    match /authIdempotency/{scopeKey} {
+      allow read, write: if false;
+    }
+    match /authRateLimits/{bucketKey} {
+      allow read, write: if false;
+    }
+
+    // Global account record: self or active platform ADMIN only.
+    match /accounts/{uid} {
+      allow read: if isSignedIn()
+        && (uid == request.auth.uid || isActivePlatformAdmin());
+      allow write: if false;
+    }
+
+    // Workspace metadata and memberships: active members/owners of
+    // the workspace (or active platform ADMIN) only.
+    match /workspaces/{workspaceId} {
+      allow read: if isActivePlatformAdmin()
+        || isActiveWorkspaceMember(workspaceId);
+      allow write: if false;
+
+      match /members/{uid} {
+        allow read: if isSignedIn()
+          && (uid == request.auth.uid
+            || isActiveWorkspaceOwner(workspaceId)
+            || isActivePlatformAdmin());
+        allow write: if false;
+      }
+    }
+
+    // Invitations: active platform ADMIN, or active OWNER of the
+    // invitation's workspace (queries must constrain `workspaceId`).
+    match /invitations/{invitationId} {
+      allow read: if isActivePlatformAdmin()
+        || isActiveWorkspaceOwner(resource.data.workspaceId);
+      allow write: if false;
+    }
+
+    // Server-tracked sessions: session owner or active ADMIN.
+    match /authSessions/{sessionId} {
+      allow read: if isActivePlatformAdmin()
+        || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+
+    // Immutable audit records: active platform ADMIN, or active
+    // OWNER scoped to the event's `workspaceId` (queries must
+    // constrain `workspaceId`).
+    match /authAuditEvents/{eventId} {
+      allow read: if isActivePlatformAdmin()
+        || isActiveWorkspaceOwner(resource.data.workspaceId);
+      allow write: if false;
+    }
+
+    // Default deny everything else.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

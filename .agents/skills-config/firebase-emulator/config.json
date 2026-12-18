@@ -1,0 +1,18 @@
+{
+  "projectId": "demo-phase00",
+  "ports": {
+    "firestore": 8080,
+    "auth": 9099,
+    "functions": 5001,
+    "hub": 4400
+  },
+  "functionsRegion": "us-central1",
+  "startCommand": "firebase emulators:exec --only firestore --project demo-phase00 -- \"<test command>\"",
+  "quirks": [
+    "firebase-tools 16 requires Java 25; the local environment had no JDK on PATH, so a portable JDK 25 was used under /tmp/kilo/jdk25.",
+    "firebase.json has no committed project id and uses singleProjectMode; rules tests use demo-phase00.",
+    "Rules coverage uses @firebase/rules-unit-testing token overrides; only the Firestore emulator is needed (Auth emulator optional for real token issuance).",
+    "The repo's firestore.rules helpers reference $(database) outside the match /databases/{database}/documents block; use /databases/(default)/documents/... in the helpers (or scope the helpers) or allowed reads fail with 'Null value error. for get'.",
+    "Rules tests run through a temporary harness (/tmp/kilo/rules-harness) because the repo lacks @firebase/rules-unit-testing/firebase devDependencies and an emulator script; firestore.rules.e2e.ts is excluded from the default Vitest include."
+  ]
+}

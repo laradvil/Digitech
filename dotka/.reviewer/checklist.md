@@ -2,32 +2,28 @@
 
 > Written by the Reviewer or the developer.
 
-**Branch:** `phase-00/firebase-auth-architecture`
-**Base:** `phase-00/mock-auth-adapter` (`f48de7e`)
+**Branch:** `phase-00/firestore-rules`
+**Base:** `phase-00/firebase-auth-architecture` (`3083f30`)
 **Reviewed round:** 2
 **Status:** `APPROVED`
 
 ## Checks
 
-- [x] Review scope — reviewed `docs/roadmap/00-Auth/FIREBASE-ARCHITECTURE.md` against the active task's acceptance criteria and `CONTRACT.md`, `POLICY.md`, `CONFORMANCE.md`, `PLAN.md`, and `Phase00AuthRepo`/domain models; no application or test changes; the doc is Orchestrator-owned and was not edited by the reviewer.
-- [x] Coverage — all in-scope D items are addressed: D1–D3 (identity/MFA/non-prod project), D4 (trusted verification/abuse/revocation), D5/D10 (Firestore layout/custom claims), D6 (rules/query constraints), D7–D9 (callables, bootstrap, Admin SDK authorization), and D12 (observability/secrets/backup/environment). D11 is out of scope per the task board.
-- [x] Contract alignment — no contradictions with `CONTRACT.md`, `POLICY.md`, or `Phase00AuthRepo`: all round-1 findings resolved (support-recovery approver distinctness, bootstrap operator path, 5-failed-unlock scope, missing TOTP operations).
-- [x] Field-name alignment — Firestore names `platformAdmin`, `transfersAllowed`, and `totpStatus` now match the domain/mock model; no divergent names remain.
-- [x] Formatting — `oxfmt --check` passes on `FIREBASE-ARCHITECTURE.md`; referenced docs exist and `AUTH_AUDIT_RETENTION_MIN_DAYS` is 365.
-- [x] Acceptance — high-level coverage is complete (native email/password + 6-char policy, ADMIN TOTP MFA, dedicated non-prod project, online-only verification, rate/revocation handling, Firestore layout, claims vs. live checks, rules/query matrix, callable/Admin SDK authorization, one-time bootstrap, observability/secrets/backup/environment separation), and the approved doc contains no open findings.
+- [x] Review scope — reviewed round-2 changes (rules helper default-database paths, `package.json` devDependencies/`test:rules`, `pnpm-workspace.yaml` allowBuilds, Java 25 note); no application-code changes; the reviewer-owned `firestore.rules.e2e.ts` and `vitest.rules.config.mts` were re-run through the new script.
+- [x] firebase.json — Auth (9099) + Firestore (8080) emulators on 127.0.0.1, `singleProjectMode`, and `firestore.rules` wiring match the task board; unchanged in round 2.
+- [x] Rules matrix — helpers now use `/databases/(default)/documents/...`; `$(database)` remains only in the `match /databases/{database}/documents` binding. Default deny, zero client writes, TOTP-gated ADMIN, and tenant-constrained reads/queries are intact; no null-value errors.
+- [x] Emulator-backed tests — `pnpm test:rules` with JDK 25 on PATH: 23/23 pass against the Firestore emulator (rules-unit-testing token overrides; Auth not started). Java 25 is required by firebase-tools 16 and is documented in the summary/skill config.
+- [x] Test integration — `pnpm install --frozen-lockfile` clean; `pnpm test` 145/145; oxfmt/eslint clean on the new files; `@app/console` and `@app/landing` production builds green (56 tasks, 48 cached). devDependencies (`@firebase/rules-unit-testing@^6`, `firebase@^13.5.1`, `firebase-tools@^16`), the `test:rules` script, and allowBuilds entries are present.
+- [x] Acceptance — rules matrix, emulator tests, existing builds/`pnpm test`, and reviewer approval are satisfied; no open findings.
 
 ## Findings (all resolved)
 
-1. **Resolved — support-recovery approver distinctness.** `FIREBASE-ARCHITECTURE.md:91` now requires `approverUid !== actorUid && approverUid !== targetUid` with a different active platform `ADMIN`, matching `POLICY.md` §7/§11, `CONTRACT.md:32`, and the domain schema/evaluator.
-2. **Resolved — bootstrap operator path vs. blanket ID-token rule.** `FIREBASE-ARCHITECTURE.md:87` specifies a dedicated operator principal / Secret Manager-protected IAM check with no user ID token, and line 96 limits the ID-token + `checkRevoked` rule to user-facing handlers while carving out `bootstrapFirstAdmin`.
-3. **Resolved — 5 failed unlock attempts.** `FIREBASE-ARCHITECTURE.md:37-38,89` now revoke/terminate only the locked session on the 5th unlock failure and reserve `revokeRefreshTokens(uid)`/account-wide updates for suspension, disablement, membership revocation, password reset/change, and explicit `revokeAccountAccess`, matching `POLICY.md` §6.
-4. **Resolved — TOTP enrollment/challenge operations.** `FIREBASE-ARCHITECTURE.md:88` adds a `TOTP MFA (ADMIN)` row for `enrollTotp`/`verifyTotpChallenge` with the 5-attempt limit, 5th-failure termination/cooldown, `totpStatus`/`platformAdmin` provisioning, session revalidation, and stale-challenge revocation.
-5. **Resolved — Firestore field names.** `FIREBASE-ARCHITECTURE.md:50,51,62,99` now use `platformAdmin`, `transfersAllowed`, and `totpStatus`, matching the domain/mock model.
-6. **Resolved — formatting.** `oxfmt --check` passes on the doc; table alignment and the Admin SDK list spacing are fixed.
+1. **Resolved — `firestore.rules` helper database path.** Round 1 unbound `$(database)` in the helpers caused 4 allowed-read failures. Round 2 now uses `/databases/(default)/documents/...` in the helpers, with `$(database)` only in the match binding; `pnpm test:rules` passes 23/23.
+2. **Resolved — emulator test integration.** Round 2 added the test devDependencies, the `test:rules` script, and the transitive allowBuilds entries; `pnpm install --frozen-lockfile`, `pnpm test`, and the console/landing builds are green.
 
 No other open findings.
 
 ## Suggestions (non-blocking, not fixed)
 
-- Update the `FIREBASE-ARCHITECTURE.md` status line from "Draft for review" to an approved/implemented status when committing (author/Orchestrator).
-- Update `dotka/.programmer/update-summary.md` from Round 1 / "None yet" to Round 2 with the doc fixes (Programmer).
+- Add a repo-level Java 25 prerequisite note (README or `test:rules` script comment) for CI reproducibility; the summary and `.agents/skills-config/firebase-emulator/config.json` already document it, but the script itself does not set `JAVA_HOME`.
+- Start the Auth emulator too (`--only auth,firestore`) only if end-to-end Auth token issuance is desired; the current rules tests use rules-unit-testing token overrides, so Firestore alone is sufficient for rules coverage.

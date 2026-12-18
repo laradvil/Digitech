@@ -74,6 +74,21 @@ Do not assume another role has acted; check the files. End every turn with:
 
 `Next: <role or developer> - <action needed>`
 
+## Context Limits
+
+Report to the developer as soon as you notice any of these:
+- the session was compacted or truncated;
+- you can no longer recall earlier instructions, decisions or files from this session;
+- you are unsure of the current branch, round or status.
+
+When this happens:
+1. Finish or safely stop the current action. Do not leave a file half-written.
+2. Save your state in your own file (summary, checklist or task board), including what is done and what remains.
+3. Tell the developer that context is running short and recommend a fresh session.
+4. End with `Next: developer - start a fresh <role> session`.
+
+Do not guess what you cannot recall. Reread `TEAM.md` and your role files, and check the state files and `git status`.
+
 ## Escalation
 
 STOP and ask the developer when requirements are unclear, roles disagree, or a task requires something a rule forbids.
