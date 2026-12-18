@@ -382,6 +382,31 @@ export function authorizeAuthAction(
   }
 }
 
+/**
+ * Tenant-scope guard for Phase 00 read queries (Plan Section B item 8).
+ *
+ * A workspace actor may only query its own workspace (`workspaceId` must
+ * be present and equal to the actor's workspace); a `null` (global) scope
+ * or any other workspace is denied. Only the global platform `ADMIN`
+ * actor may use `null` (global) scope or query an arbitrary workspace.
+ * Reads are not audited transitions, so `auditRequired` is false.
+ */
+export function authorizeAuthTenantQuery(
+  actorContext: ActorContext,
+  workspaceId: WorkspaceId | null,
+): AuthAuthorizationDecision {
+  const { actor } = actorContext;
+  if (actor.scope === 'GLOBAL') {
+    return allowed(false);
+  }
+  return workspaceId !== null && workspaceId === actor.workspaceId
+    ? allowed(false)
+    : denied(
+        'FORBIDDEN',
+        'A workspace actor may only query its own workspace with an explicit workspace scope.',
+      );
+}
+
 /** Commit-time idempotency/concurrency expectation for a state transition. */
 export interface AuthStateExpectation<TStatus extends string> {
   readonly idempotencyKey: IdempotencyKey;

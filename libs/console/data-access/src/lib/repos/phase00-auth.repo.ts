@@ -1,6 +1,10 @@
 import type {
   AcceptedOperation,
+  AuthAuditPage,
+  AuthAuditQuery,
   AuthInvitation,
+  AuthInvitationPage,
+  AuthInvitationQuery,
   AuthOperationResult,
   AuthSessionState,
   BootstrapFirstAdminOperationInput,
@@ -36,6 +40,8 @@ import type {
   UpdateWorkspaceTransferPermissionOperationInput,
   VerifyTotpChallengeOperationInput,
   WorkspaceMembership,
+  WorkspaceMembershipPage,
+  WorkspaceMembershipQuery,
 } from '@console/domain';
 
 import type { RepoRequestOptions } from '../models/repo-options';
@@ -212,4 +218,28 @@ export abstract class Phase00AuthRepo {
     input: RevokeAccountAccessOperationInput,
     opts?: RepoRequestOptions,
   ): Promise<AuthOperationResult<AcceptedOperation>>;
+
+  /**
+   * List workspace memberships within an explicit tenant scope.
+   * Implementations must resolve the trusted actor and run
+   * `authorizeAuthTenantQuery` first: workspace actors may only query
+   * their own workspace; a `null` (global) scope is `ADMIN`-only.
+   * Results are cursor/limit-bounded and never leak cross-workspace rows.
+   */
+  abstract listWorkspaceMemberships(
+    query: WorkspaceMembershipQuery,
+    opts?: RepoRequestOptions,
+  ): Promise<AuthOperationResult<WorkspaceMembershipPage>>;
+
+  /** List invitations within an explicit tenant scope (see `listWorkspaceMemberships`). */
+  abstract listInvitations(
+    query: AuthInvitationQuery,
+    opts?: RepoRequestOptions,
+  ): Promise<AuthOperationResult<AuthInvitationPage>>;
+
+  /** List auth audit events within an explicit tenant scope (see `listWorkspaceMemberships`). */
+  abstract listAuthAuditEvents(
+    query: AuthAuditQuery,
+    opts?: RepoRequestOptions,
+  ): Promise<AuthOperationResult<AuthAuditPage>>;
 }
