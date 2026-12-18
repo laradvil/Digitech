@@ -11,6 +11,7 @@
     "fmt:check": "oxfmt --check",
     "test": "vitest run",
     "test:rules": "firebase emulators:exec --only firestore --project demo-phase00 -- \"pnpm exec vitest run --config vitest.rules.config.mts\"",
+    "test:functions": "pnpm --filter @console/functions run build && PHASE00_BOOTSTRAP_OPERATOR_SECRET=test-bootstrap-operator_secret firebase emulators:exec --only auth,firestore,functions --project demo-phase00 -- \"pnpm exec vitest run --config vitest.functions.config.mts\"",
     "test:watch": "vitest"
   },
   "dependencies": {

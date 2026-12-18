@@ -2,28 +2,29 @@
 
 > Written by the Reviewer or the developer.
 
-**Branch:** `phase-00/firestore-rules`
-**Base:** `phase-00/firebase-auth-architecture` (`3083f30`)
+**Branch:** `phase-00/firebase-cloud-functions`
+**Base:** `phase-00/firestore-rules` (`ad2df93`)
 **Reviewed round:** 2
 **Status:** `APPROVED`
 
 ## Checks
 
-- [x] Review scope — reviewed round-2 changes (rules helper default-database paths, `package.json` devDependencies/`test:rules`, `pnpm-workspace.yaml` allowBuilds, Java 25 note); no application-code changes; the reviewer-owned `firestore.rules.e2e.ts` and `vitest.rules.config.mts` were re-run through the new script.
-- [x] firebase.json — Auth (9099) + Firestore (8080) emulators on 127.0.0.1, `singleProjectMode`, and `firestore.rules` wiring match the task board; unchanged in round 2.
-- [x] Rules matrix — helpers now use `/databases/(default)/documents/...`; `$(database)` remains only in the `match /databases/{database}/documents` binding. Default deny, zero client writes, TOTP-gated ADMIN, and tenant-constrained reads/queries are intact; no null-value errors.
-- [x] Emulator-backed tests — `pnpm test:rules` with JDK 25 on PATH: 23/23 pass against the Firestore emulator (rules-unit-testing token overrides; Auth not started). Java 25 is required by firebase-tools 16 and is documented in the summary/skill config.
-- [x] Test integration — `pnpm install --frozen-lockfile` clean; `pnpm test` 145/145; oxfmt/eslint clean on the new files; `@app/console` and `@app/landing` production builds green (56 tasks, 48 cached). devDependencies (`@firebase/rules-unit-testing@^6`, `firebase@^13.5.1`, `firebase-tools@^16`), the `test:rules` script, and allowBuilds entries are present.
-- [x] Acceptance — rules matrix, emulator tests, existing builds/`pnpm test`, and reviewer approval are satisfied; no open findings.
+- [x] Review scope — reviewed round-2 fixes (`functions/tsconfig.json` ignoreDeprecations + `@shared/utils` mapping, esbuild bundle/`main`, `test:functions` script/operator secret) and re-ran the build, `pnpm test:functions`, `pnpm test`, `pnpm test:rules`, typecheck/lint/oxfmt; no application-code changes by the reviewer.
+- [x] Build/typecheck — `pnpm --filter @console/functions run build` exits 0 (`tsc --noEmit` + esbuild bundle, 909.8 kB → `lib/index.js`); standalone `require('./functions/lib/index.js')` loads 26 handler exports with no shims (domain/shared utils inlined; firebase-admin/functions external).
+- [x] Runtime resolution — the bundled `lib/index.js` loads standalone; temporary shims removed; no node_modules shims committed.
+- [x] Emulator tests — `pnpm test:functions` with JDK 25 passes 9/9 via the script (build + Functions emulator with the operator secret): bootstrap once/race/wrong secret, TOTP gating/5-failure revocation/cooldown, cross-workspace/last-owner, support-recovery self-approval/distinct approver, 5-failed-unlock locked-session-only, idempotent replay/no duplicate audit/stale CONFLICT, invitation consume/reuse/expiry, audit redaction. Bootstrap/regular use real tokens; TOTP/recovery/audit-list use raw handler `.run` synthesized tokens (documented; the Auth emulator rejects the reserved `firebase` claim).
+- [x] Test integration — the script builds and sets `PHASE00_BOOTSTRAP_OPERATOR_SECRET`; the spec/config are wired; `pnpm test` 145/145; `pnpm test:rules` 23/23 with Java 25 on PATH; oxfmt clean; eslint 0 errors/0 warnings (test helper types cleaned).
+- [x] Acceptance — build/typecheck clean, `pnpm test:functions` 9/9, existing suites green, lint/oxfmt clean; no open findings.
 
 ## Findings (all resolved)
 
-1. **Resolved — `firestore.rules` helper database path.** Round 1 unbound `$(database)` in the helpers caused 4 allowed-read failures. Round 2 now uses `/databases/(default)/documents/...` in the helpers, with `$(database)` only in the match binding; `pnpm test:rules` passes 23/23.
-2. **Resolved — emulator test integration.** Round 2 added the test devDependencies, the `test:rules` script, and the transitive allowBuilds entries; `pnpm install --frozen-lockfile`, `pnpm test`, and the console/landing builds are green.
+1. **Resolved — build/typecheck.** Round 1 TS5107/TS2532/TS2339/TS2352/TS18048/TS2307 fixed with `ignoreDeprecations`, optional-chain/narrowing/safe casts, and the `@shared/utils` path mapping; build exits 0 and `tsc --noEmit` is clean.
+2. **Resolved — runtime resolution.** The esbuild bundle inlines `@console/domain`/`@shared/utils` and externalizes firebase-admin/functions; `lib/index.js` loads standalone with 26 exports; temp shims removed.
+3. **Resolved — test integration/script.** `test:functions` sets the operator secret and runs the spec; 9/9 pass; the TOTP raw-handler token overrides remain documented (the Auth emulator rejects the reserved claim).
 
 No other open findings.
 
 ## Suggestions (non-blocking, not fixed)
 
-- Add a repo-level Java 25 prerequisite note (README or `test:rules` script comment) for CI reproducibility; the summary and `.agents/skills-config/firebase-emulator/config.json` already document it, but the script itself does not set `JAVA_HOME`.
-- Start the Auth emulator too (`--only auth,firestore`) only if end-to-end Auth token issuance is desired; the current rules tests use rules-unit-testing token overrides, so Firestore alone is sufficient for rules coverage.
+- Add Java 25 to CI/README for `pnpm test:rules`/`pnpm test:functions` (firebase-tools 16 requirement).
+- Keep the TOTP raw-handler token overrides documented or add a real Auth MFA/TOTP path if real tokens are required later.

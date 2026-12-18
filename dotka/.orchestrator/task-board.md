@@ -5,34 +5,29 @@
 
 ## Active Task
 
-**Branch:** `phase-00/firestore-rules`
-**Base:** `phase-00/firebase-auth-architecture` (`3083f30`)
-**Roadmap reference:** [Phase 00 — Auth, Section D items 6 & 11 (Firestore Security Rules & emulator-backed rules tests)](../../docs/roadmap/00-Auth/PLAN.md#d-firebase-adapter-and-trusted-operations)
+**Branch:** `phase-00/firebase-cloud-functions`
+**Base:** `phase-00/firestore-rules` (`ad2df93`)
+**Roadmap reference:** [Phase 00 — Auth, Section D items 4, 7–11 (Cloud Functions, Admin SDK authorization, first-ADMIN bootstrap & emulator tests)](../../docs/roadmap/00-Auth/PLAN.md#d-firebase-adapter-and-trusted-operations)
 **Tests:** required
 
 ### Goal
-Create the Firebase emulator configuration (`firebase.json`) and Firestore Security Rules (`firestore.rules`) matching [FIREBASE-ARCHITECTURE.md](../../docs/roadmap/00-Auth/FIREBASE-ARCHITECTURE.md) §3–§4, verified with emulator-backed rules tests.
+Implement the trusted Firebase Cloud Functions boundary (`functions/`), Admin SDK explicit authorization, one-time first-`ADMIN` bootstrap, rate-limiting/revocation/audit/idempotency enforcement, and emulator-backed trusted-operation tests matching [FIREBASE-ARCHITECTURE.md](../../docs/roadmap/00-Auth/FIREBASE-ARCHITECTURE.md).
 
 ### Scope
-- Add `firebase.json` (Auth + Firestore emulator configuration) and `firestore.rules` at the repository root (note for Programmer: delegate `firestore.rules` authoring to `firestore-rules-author` if available, or follow `firestore-rules-creation`).
-- Implement the exact rules matrix from `FIREBASE-ARCHITECTURE.md` §3–§4:
-  - Default-deny (`match /{document=**} { allow read, write: if false; }`).
-  - Zero client writes to `system/bootstrap`, `accounts`, `workspaces`, `members`, `invitations`, `authSessions`, `authAuditEvents`, `authIdempotency`, and `authRateLimits`.
-  - Active platform `ADMIN` helper requiring `request.auth != null`, `request.auth.token.firebase.sign_in_second_factor == 'totp'`, and live `accounts/{uid}` with `platformAdmin == true`, `status == 'ACTIVE'`, and `totpStatus == 'ENROLLED'`.
-  - Tenant-constrained reads:
-    - `accounts/{uid}`: owner (`uid == request.auth.uid`) or active `ADMIN`.
-    - `workspaces/{workspaceId}`: active member of `workspaceId` or active `ADMIN`.
-    - `workspaces/{workspaceId}/members/{uid}`: self (`uid == request.auth.uid`), active `OWNER` of `workspaceId`, or active `ADMIN`.
-    - `invitations/{invitationId}`: active `ADMIN`, or active `OWNER` of `resource.data.workspaceId` (queries must constrain `workspaceId`).
-    - `authSessions/{sessionId}`: owner (`resource.data.uid == request.auth.uid`) or active `ADMIN`.
-    - `authAuditEvents/{eventId}`: active `ADMIN`, or active `OWNER` scoped to `resource.data.workspaceId` (queries must constrain `workspaceId`).
-    - `system/bootstrap`, `authIdempotency`, `authRateLimits`: denied to all clients.
-- Emulator-backed rules tests (written by Reviewer, using `@firebase/rules-unit-testing` or Firebase Emulator Suite) covering allowed reads, cross-workspace query/read denials, un-enrolled/non-TOTP `ADMIN` denials, and client write denials across all auth collections.
+- Add Firebase Cloud Functions package under `functions/` and wire `functions` + Functions emulator port in `firebase.json` (keep `apps/landing` and `libs/landing/**` untouched/excluded).
+- Implement the trusted boundary handlers per `FIREBASE-ARCHITECTURE.md` §2, §3.2, §5:
+  - **Admin SDK authorization guard (D9):** Verify caller ID token with `checkRevoked = true`, resolve live `ActorRef` from Firestore `accounts/{uid}` and `workspaces/{workspaceId}/members/{uid}`, enforce `sign_in_second_factor == 'totp'` when `platformAdmin === true`, run `authorizeAuthAction` / `authorizeAuthTenantQuery`, recheck `expectedStatus`/`expectedUpdatedAt` inside Firestore transactions, record idempotency in `authIdempotency`, and write immutable `authAuditEvents` with `redactAuthAuditMetadata`.
+  - **One-time first-`ADMIN` bootstrap (D8):** `bootstrapFirstAdmin` using restricted operator-principal / Secret Manager-protected check (no user ID token required, no public route); verifies email, sets password, requires TOTP enrollment, sets `platformAdmin` claim + `authVersion` + `system/bootstrap = COMPLETED` atomically, then disables bootstrap permanently.
+  - **TOTP MFA & Session/Unlock ops (D4, D7, D10):** `enrollTotp`, `verifyTotpChallenge`, `establishSession`, `lockSession`, `unlockPassword` (post-Firebase-reauth revalidation + 5-failed-unlock locked-session-only revocation), `refreshSession`, `revokeSession`, `signOut`, plus server rate-limit counters in `authRateLimits` (`POLICY.md` §6).
+  - **Onboarding, Membership, Recovery & Tenant Queries (D7, D10):** `issueInvitation`, `revokeInvitation`, `reissueInvitation`, `consumeInvitation` (7d email-bound one-time + `PENDING` → `ACTIVE` workspace activation), `suspendMembership`, `revokeMembership` (last-active-`OWNER` `CONFLICT`), `initiateAdminPasswordReset`, `transferWorkspaceAccess`, `updateWorkspaceTransferPermission`, `performAdminSupportRecovery` (`approverUid !== actorUid && approverUid !== targetUid`), `revokeAccountAccess` (`revokeRefreshTokens(uid)`), and `listWorkspaceMemberships` / `listInvitations` / `listAuthAuditEvents`.
+- Emulator-backed trusted-operation tests (written by Reviewer) covering bootstrap-once, TOTP gating, caller-spoofing rejection, cross-workspace/last-`OWNER` denial, second-person support recovery, 5-failed-unlock locked-session revocation, rate limiting, idempotency, and audit redaction.
+- Format new/touched files with `oxfmt` where applicable.
 
 ### Acceptance criteria
-- `firestore.rules` enforces default-deny, zero client writes on all auth/bootstrap/audit/rate-limit/idempotency collections, TOTP-gated `ADMIN` reads, and tenant-constrained query rules.
-- Emulator-backed rules tests pass against the Firestore Emulator (or document clearly if emulator binary/Java is unavailable in the local environment).
-- Existing console/landing/shared builds and `pnpm test` remain green.
+- Every user-facing callable verifies `verifyIdToken(token, true)` and reads live Firestore `accounts`/`members` (never trusting claims alone).
+- `bootstrapFirstAdmin` succeeds only once and is permanently disabled after `system/bootstrap = COMPLETED`.
+- All state-changing ops enforce idempotency, commit-time concurrency checks, rate limits, and redacted `authAuditEvents` writes.
+- Emulator-backed trusted-operation tests, `pnpm test`, `pnpm test:rules`, typecheck, lint, and `oxfmt --check` pass cleanly.
 - Approved by Reviewer and committed by Programmer.
 
 ## Completed
@@ -46,3 +41,4 @@ Create the Firebase emulator configuration (`firebase.json`) and Firestore Secur
 | `phase-00/auth-audit-query-conformance` | Added Phase 00 audit coverage/redaction/retention, tenant-safe query contracts, clock/expiry evaluators, and `CONFORMANCE.md`, commit `8cb3b70`. |
 | `phase-00/mock-auth-adapter` | Implemented `MockPhase00AuthRepo`, isolated fake seeds, connectivity simulation, and 31/31 conformance tests, commit `f48de7e`. |
 | `phase-00/firebase-auth-architecture` | Documented Phase 00 Firebase Auth, Firestore, Rules, Cloud Functions, and operational architecture (`FIREBASE-ARCHITECTURE.md`), commit `3083f30`. |
+| `phase-00/firestore-rules` | Added `firebase.json`, `firestore.rules`, and 23/23 emulator-backed Firestore rules tests, commit `ad2df93`. |

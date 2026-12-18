@@ -1,3 +1,5 @@
+packages:
+  - functions
 autoInstallPeers: true
 allowBuilds:
   nx: true
