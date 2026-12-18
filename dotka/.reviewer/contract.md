@@ -24,6 +24,10 @@
 - `APPROVED` requires all checks to pass and no unchecked items.
 - Put optional improvements for the current task under **Suggestions**. They do not block approval.
 - When the branch changes, clear the previous task's items.
+- Write the Branch, Reviewed round and Status to the checklist before saying anything about approval in chat.
+- End every review message with those three checklist lines quoted exactly.
+- Do not say a branch is approved, and do not tell anyone to commit, unless the checklist already says `APPROVED`.
+- Keep the checklist template's headings. Do not add your own sections, and put anything extra under Suggestions.
 
 ## Audits
 

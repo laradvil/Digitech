@@ -6,6 +6,7 @@ export * from './mock-image-storage.repo';
 export * from './mock-image-tag.repo';
 export * from './mock-lockscreen-widget.repo';
 export * from './mock-order.repo';
+export * from './mock-phase00-auth.repo';
 export * from './mock-preset.repo';
 export * from './mock-product-category.repo';
 export * from './mock-product.repo';

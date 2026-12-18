@@ -63,6 +63,8 @@ import { transactions } from './transactions';
 import { transactionHistories } from './transactions-history';
 import { users } from './users';
 
+export * from './phase00-auth';
+
 const SEED_TIMESTAMP = '2026-01-20T00:00:00Z';
 export const SECONDARY_WORKSPACE_ID: WorkspaceId = 'ws-harbor';
 const SECONDARY_CUSTOM_ROLE_ID = `${SECONDARY_WORKSPACE_ID}:role-harbor-manager`;

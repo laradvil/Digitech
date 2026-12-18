@@ -2,36 +2,30 @@
 
 > Written by the Reviewer or the developer.
 
-**Branch:** `phase-00/auth-audit-query-conformance`
-**Base:** `phase-00/auth-repo-contracts`
-**Reviewed round:** 3
+**Branch:** `phase-00/mock-auth-adapter`
+**Base:** `main` (`92b5ac8`)
+**Reviewed round:** 2
 **Status:** `APPROVED`
 
 ## Checks
 
-- [x] Review scope — all new/modified Phase 00 files reviewed; reviewer added three test files only and changed no application code.
-- [x] Domain typecheck — `pnpm exec nx run @console/domain:typecheck --skip-nx-cache` passes cleanly.
-- [x] Data-access typecheck — `pnpm exec nx run @console/data-access:typecheck --skip-nx-cache` passes cleanly (through the `@console/domain` dependency).
-- [x] Lint — `@console/domain:lint` and `@console/data-access:lint` pass.
-- [x] Formatting — `oxfmt --check` passes on all new/touched Phase 00 files; `git diff --check` clean.
-- [x] Tests — full `pnpm test`: 8/8 test files pass, 114/114 tests pass.
-- [x] Reviewer unit tests — `auth-clock.spec.ts` (16), `auth-query.spec.ts` (tenant scoping/bounds/date range), and `auth-audit.spec.ts` (redaction/coverage/trusted write/retention) are included in the green suite.
-- [x] Scope coverage — audit coverage map 29/29 with `auditRequired`, trusted-write guard, retention policy, redaction helpers, bounded query schemas, required `workspaceId`, audit `from <= to`, `authorizeAuthTenantQuery` ADMIN/workspace rules, and clock 15m/12h/7d boundaries, 5m skew, retention, and negative-age clamping. No Firebase SDK types or `any` in new contracts.
-- [x] Acceptance — clean typechecks, lint/format, 114/114 tests, and reviewer approval met.
+- [x] Review scope — all new/modified Phase 00 files reviewed; reviewer added one conformance spec only and changed no application code.
+- [x] Mock typecheck — `pnpm exec nx run @console/data-access-mock:typecheck --skip-nx-cache` clean.
+- [x] Lint — `@console/data-access-mock:lint` passes (pre-existing warnings only).
+- [x] Formatting — `oxfmt --check` passes on all new/touched files; `git diff --check` clean.
+- [x] Tests — conformance spec 31/31 pass; full `pnpm test` 145/145 across 9 files pass.
+- [x] Conformance coverage — spec covers all 31 documented IDs (AUTH-01–07, SESS-01–06, AUTHZ-01–06, ONB-01–03, REC-01–02, AUD-01, CONC-01–04, NET-01–02) at `libs/console/data-access-mock/src/lib/repos/mock-phase00-auth.conformance.spec.ts`.
+- [x] Acceptance — typecheck, lint, formatting, and full test suite pass; no open findings.
 
 ## Findings (all resolved)
 
-1. **Resolved in round 2 — `auth-query.ts` wrong schema-module imports (blocker).**
-   - Fix: `InvitationPurposeSchema`/`InvitationStatusSchema` now come from `./auth-invitation`.
-   - Verification: both typechecks pass; the prior collection failures are gone.
+1. **Resolved — missing `AuthSessionStateSchema` import (round 1 blocker).**
+   - File: `libs/console/data-access-mock/src/lib/repos/mock-phase00-auth.repo.ts` — `@console/domain` import block and usages at lines 2103, 2105, 2132, 2143, 2152.
+   - Problem: the schema was used but not imported, causing TS2304 and `ReferenceError` on every successful session path.
+   - Fix: Programmer added `AuthSessionStateSchema` to the existing import in round 2; re-verified clean typecheck and 31/31 conformance tests.
 
-2. **Resolved in round 3 — `cookieValue` was not treated as secret-bearing.**
-   - Fix: `cookie` was added to `SECRET_METADATA_KEY_SUBSTRINGS`, so prefixed `cookie*` keys are flagged/dropped/rejected like other compound keys.
-   - Verification: the full suite is 114/114, including the redaction key fixture and the event/record schema rejection tests.
-
-No open findings.
+No other open findings.
 
 ## Suggestions (non-blocking, not fixed)
 
-- Extend the key fixture with prefix variants (`cookieToken`, etc.) so suffix-only rules cannot silently miss prefixed secret keys; the current substring rule covers this class, but a fixture prevents regressions.
-- `CONFORMANCE.md` alignment issues flagged by the Programmer (operation names, error-code mappings, `AUTH-05` MFA_PENDING behavior) are Orchestrator-owned documentation fixes; not part of this review's code scope.
+- Update the task board/acceptance criteria from "24 scenarios" to 31 to match `CONFORMANCE.md` (orchestrator/developer documentation-only).

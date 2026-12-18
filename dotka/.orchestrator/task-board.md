@@ -1,38 +1,36 @@
 # Task Board
 
 > Written by the Orchestrator.
-> **Developer pause note:** Paused after `phase-00/auth-repo-contracts` (`2742c5a`, Section B items 1–6) due to Programmer unavailability. `phase-00/auth-audit-query-conformance` (Section B items 7–10) is scoped and waiting to resume when the Programmer returns.
 
 ## Active Task
 
-**Branch:** `phase-00/auth-audit-query-conformance`
-**Base:** `phase-00/auth-repo-contracts`
-**Roadmap reference:** [Phase 00 — Auth, Section B items 7–10 (Provider-neutral domain and API contracts)](../../docs/roadmap/00-Auth/PLAN.md#b-provider-neutral-domain-and-api-contracts)
+**Branch:** `phase-00/mock-auth-adapter`
+**Base:** `main` (`92b5ac8`)
+**Roadmap reference:** [Phase 00 — Auth, Section C items 1–5 (Mock and connectivity-loss behavior)](../../docs/roadmap/00-Auth/PLAN.md#c-mock-and-connectivity-loss-behavior)
+**Tests:** required
 
 ### Goal
-Complete the remaining Phase 00 Section B contracts in `libs/console/domain` and `libs/console/data-access` (audit coverage/redaction/retention, tenant-safe pagination/query contracts, clock/expiry/time-skew rules, and typed conformance scenario definitions) alongside [CONFORMANCE.md](../../docs/roadmap/00-Auth/CONFORMANCE.md).
+Implement the isolated Phase 00 mock auth adapter (`MockPhase00AuthRepo`) behind `Phase00AuthRepo` in `libs/console/data-access-mock`, supporting fake seeded email/password credentials, mock `ADMIN` TOTP challenges, simulated connectivity-loss behavior, and full conformance verification against [CONFORMANCE.md](../../docs/roadmap/00-Auth/CONFORMANCE.md), while preserving existing `MockAuthRepo` and console app behavior.
 
 ### Scope
-- **Audit coverage, redaction, retention & trusted write ownership (item 7):**
-  - Extend `libs/console/domain/src/lib/schemas/auth-audit.ts` (or add a focused companion module) with:
-    - Required audited operations map/check (every privileged, lifecycle, membership, invitation, recovery, and revocation transition) and trusted-write-only ownership rule
-    - Value-level + key-level redaction helper (`redactAuthAuditMetadata`) so secret-bearing values/keys cannot leak even under benign keys
-    - Retention policy metadata/constants (e.g., minimum audit retention days, immutable `serverTimestamp`, `DELETED` identity reference retention)
-- **Tenant-safe pagination / query contracts (item 8):**
-  - Add cursor/limit-bounded query & page result schemas in `libs/console/domain` (e.g., `auth-query.ts` exported from `schemas/index.ts`) for workspace memberships, invitations, and auth audit events, requiring explicit tenant scope (`workspaceId` for workspace-scoped callers; `null`/global only for `ADMIN`) so Firestore rules / trusted functions can enforce them without leaking cross-workspace data.
-  - Add the corresponding read/list query methods on `Phase00AuthRepo` (`libs/console/data-access/src/lib/repos/phase00-auth.repo.ts`).
-- **Clock ownership, expiry semantics & time-skew tolerance (item 9):**
-  - Add server-clock & expiry evaluation helpers/constants in `libs/console/domain` (e.g., `auth-clock.ts`): server-generated timestamp ownership, bounded clock-skew tolerance constant, and pure deterministic evaluators for 15m idle lock, 12h max session age, and 7-day invitation expiry.
-- **Conformance scenarios (item 10):**
-  - `docs/roadmap/00-Auth/CONFORMANCE.md` (drafted by Orchestrator) defines the 24 scenario IDs; verify alignment with `Phase00AuthRepo` and domain contracts (no code duplication).
-- Preserve all existing console app behavior and format all new/touched files with `oxfmt`.
+- Add additive Phase 00 mock implementation under `libs/console/data-access-mock/src/lib/` (e.g., `repos/mock-phase00-auth.repo.ts`, isolated fake seeded credentials/TOTP fixtures under `seeds/` or dedicated mock-only fixture module, exported from `libs/console/data-access-mock/src/index.ts`), leaving existing `MockAuthRepo` (`mock-auth.repo.ts`) and console app DI providers intact.
+- Implement all `Phase00AuthRepo` operations using the Phase 00 domain schemas, `auth-authorization.ts`, `auth-clock.ts`, and `auth-audit.ts` redaction/coverage rules:
+  - Fake seeded email/password verification (PBKDF2/hash via existing mock crypto helper—never real account credentials or production factors, isolated from production builds/data paths).
+  - Mock TOTP challenge & enrollment for platform `ADMIN` (fake seeded TOTP codes/secrets isolated to mock only).
+  - Rate limiting & cooldowns per `POLICY.md` §6 (5 failed sign-ins → cooldown; 5 failed unlocks → session revoked to `UNAUTHENTICATED`; 5 failed TOTP → terminate `MFA_PENDING` + cooldown).
+  - Idempotency key tracking & commit-time expected-status/timestamp concurrency checks.
+  - Connectivity-loss simulation (e.g., injectable/configurable mock online/offline state) matching `CONTRACT.md` & `PLAN.md` Section C:
+    - Retain already-authenticated `ACTIVE` session until normal expiry when offline (do not force logout/lock solely on connectivity loss).
+    - Block fresh `signIn`, `unlockPassword`, and any operation requiring a live trusted authorization check while offline (`SERVICE_UNAVAILABLE`), without falling back to cached UI state.
+    - No offline production credential verifier or fallback anywhere in `libs/console/data-access` or `libs/console/domain`.
+- Updated `docs/roadmap/00-Auth/PLAN.md` (ticked Section B items 7–10 after merge to `main`) and aligned `docs/roadmap/00-Auth/CONFORMANCE.md` naming/error-code mappings.
+- Format all new/touched files with `oxfmt`.
 
 ### Acceptance criteria
-- All new schemas export `<Name>Schema` + inferred `<Name>` type, strict TypeScript (no `any`), zero Firebase SDK types.
-- Tenant-scoped queries cannot omit or bypass `workspaceId` for non-`ADMIN` callers.
-- Clock/expiry evaluators deterministically enforce 15m idle lock, 12h max session age, 7d invitation expiry, and bounded time-skew tolerance.
-- Audit redaction strips/rejects both secret-bearing keys and secret-like values.
-- `nx run @console/domain:typecheck`, `nx run @console/data-access:typecheck`, lint, `oxfmt --check`, and `pnpm test` (with Reviewer unit tests for audit redaction, query tenant scoping, and clock/expiry helpers) pass cleanly.
+- `MockPhase00AuthRepo` implements `Phase00AuthRepo` cleanly with strict TypeScript (no `any`) and zero Firebase SDK imports.
+- All 24 scenarios in `docs/roadmap/00-Auth/CONFORMANCE.md` (including wrong credentials, duplicate/idempotent requests, rate limiting, lock/unlock, 12h expiry, cross-workspace/last-owner denial, and connectivity loss during auth vs active session) are covered by unit/conformance tests.
+- Existing `MockAuthRepo`, `libs/console/data-access-mock`, and console app behavior remain intact.
+- `nx run @console/data-access-mock:typecheck`, `lint`, `oxfmt --check`, and `pnpm test` pass cleanly.
 - Approved by Reviewer and committed by Programmer.
 
 ## Completed
@@ -43,3 +41,4 @@ Complete the remaining Phase 00 Section B contracts in `libs/console/domain` and
 | `phase-00/auth-domain-schemas` | Added Phase 00 provider-neutral auth domain Zod schemas & inferred types in `libs/console/domain`, commit `0aa9378`. |
 | `phase-00/nx-sync-and-tests` | Resolved Nx TS sync drift and Vitest config/full-suite failures (`dist/**` and unused `popover/**` excluded), commit `d13b988`. |
 | `phase-00/auth-repo-contracts` | Added Phase 00 `Phase00AuthRepo`, operation/idempotency schemas, and `auth-authorization` evaluator, commit `2742c5a`. |
+| `phase-00/auth-audit-query-conformance` | Added Phase 00 audit coverage/redaction/retention, tenant-safe query contracts, clock/expiry evaluators, and `CONFORMANCE.md`, commit `8cb3b70`. |

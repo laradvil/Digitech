@@ -61,10 +61,10 @@ Work inside this phase is backend-first:
 - [x] Define trusted actor resolution: actor identity comes from a verified session/token at a trusted boundary, never from caller-supplied user ID or role.
 - [x] Define workspace resolution and membership checks on every protected operation; active workspace is context, not authority.
 - [x] Define authorization contracts and deny-by-default behavior. Platform ADMIN has broad platform-wide administrative write authority in this phase; audit every admin write. Workspace OWNER may invite, suspend/revoke members, and assign workspace roles/grants only within owned workspaces; they cannot grant platform ADMIN or affect another workspace. Keep platform-wide privileges separate from selected-workspace permissions.
-- [ ] Define audit coverage, immutable actor/time/workspace attribution, sensitive-data redaction, retention, and trusted write ownership.
-- [ ] Define pagination/query contracts that can be enforced by Firestore rules or trusted functions without leaking cross-workspace data.
-- [ ] Define clock ownership, expiry semantics, time-skew tolerance, and server-generated timestamps.
-- [ ] Define repository conformance scenarios covering unauthorized, stale, duplicate, expired, revoked, cross-workspace, and concurrent requests.
+- [x] Define audit coverage, immutable actor/time/workspace attribution, sensitive-data redaction, retention, and trusted write ownership.
+- [x] Define pagination/query contracts that can be enforced by Firestore rules or trusted functions without leaking cross-workspace data.
+- [x] Define clock ownership, expiry semantics, time-skew tolerance, and server-generated timestamps.
+- [x] Define repository conformance scenarios covering unauthorized, stale, duplicate, expired, revoked, cross-workspace, and concurrent requests.
 
 ### C. Mock and connectivity-loss behavior
 
