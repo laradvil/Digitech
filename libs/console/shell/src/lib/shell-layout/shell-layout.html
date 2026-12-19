@@ -1,3 +1,5 @@
+<ng-container *ngComponentOutlet="lockOverlayComponent()" />
+
 <pos-shared-ui-shell-loader
   mode="backdrop"
   [visible]="loaders.backdropVisible()"
@@ -53,7 +55,10 @@
       [posSmoothScrollEnabled]="smoothScroll.enabled()"
       posSmoothScroll
     >
-      <main class="route-outlet max-w-8xl p-page mx-auto min-h-full w-full">
+      <main
+        class="route-outlet max-w-8xl p-page mx-auto min-h-full w-full"
+        [class.pos-route-outlet-locked]="isLocked()"
+      >
         <router-outlet />
       </main>
     </mat-sidenav-content>

@@ -1,0 +1,149 @@
+<ng-container *transloco="let t; scope: 'shell'">
+  @if (isLocked()) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-md"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pos-lock-heading"
+    >
+      <section
+        posCyberSurface="panel"
+        [posBrackets]="true"
+        class="relative w-full max-w-sm"
+        [attr.aria-label]="t('shell.auth.phase00Lock.overlayLabel')"
+        [attr.aria-busy]="submitting() || revalidating()"
+      >
+        <p id="pos-lock-heading" class="text-body-sm m-0">
+          {{ t('shell.auth.phase00Lock.locked') }}
+        </p>
+        <p class="text-body-sm opacity-80 m-0">
+          {{ lockedEmail() }}
+        </p>
+
+        <form
+          class="mt-4 flex flex-col gap-4"
+          [formGroup]="form"
+          (ngSubmit)="submit($event)"
+          novalidate
+        >
+          <!--
+            Single polite live region: announces the lock event, reason,
+            retained identity and every attempt outcome. It precedes the
+            form field so it is the first live region in the overlay.
+          -->
+          <div role="status" aria-live="polite" class="flex flex-col gap-2">
+            <p class="sr-only m-0">
+              {{ t(announcementKey()) }} {{ lockedEmail() }}
+            </p>
+            @if (revalidating()) {
+              <pos-status-badge
+                tone="kaya"
+                [label]="t('shell.auth.phase00Lock.revalidating')"
+              />
+            }
+            @if (failure(); as failure) {
+              @switch (failure.code) {
+                @case ('INVALID_CREDENTIALS') {
+                  <pos-status-badge
+                    tone="sange"
+                    [label]="t('shell.auth.phase00Lock.invalidPassword')"
+                  />
+                }
+                @case ('SERVICE_UNAVAILABLE') {
+                  <pos-status-badge
+                    tone="dagon"
+                    [label]="t('shell.auth.phase00Lock.serviceUnavailable')"
+                  />
+                }
+                @case ('RATE_LIMITED') {
+                  <pos-status-badge
+                    tone="radiance"
+                    [label]="
+                      t('shell.auth.phase00Lock.rateLimited', {
+                        seconds: failure.retryAfterSeconds ?? 60,
+                      })
+                    "
+                  />
+                }
+                @default {
+                  <pos-status-badge
+                    tone="sange"
+                    [label]="t('shell.auth.phase00Lock.genericFailure')"
+                  />
+                }
+              }
+            }
+            @if (staleForm()) {
+              <pos-status-badge
+                tone="dagon"
+                [label]="t('shell.auth.phase00Lock.staleFormCleared')"
+              />
+            }
+            @if (timedOut()) {
+              <pos-status-badge
+                tone="dagon"
+                [label]="t('shell.auth.phase00Lock.timedOut')"
+              />
+            }
+          </div>
+
+          <!-- Focus is required by the lock contract and is also set
+               programmatically; autofocus is only a no-JS fallback. -->
+          <!-- eslint-disable @angular-eslint/template/no-autofocus -->
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>{{ t('shell.auth.phase00Lock.password') }}</mat-label>
+            <input
+              #passwordInput
+              matInput
+              [type]="showPassword() ? 'text' : 'password'"
+              autocomplete="current-password"
+              formControlName="password"
+              autofocus
+              required
+            />
+            <button
+              type="button"
+              matIconButton
+              matSuffix
+              [attr.aria-label]="
+                showPassword()
+                  ? t('shell.auth.phase00Lock.hidePassword')
+                  : t('shell.auth.phase00Lock.showPassword')
+              "
+              [attr.aria-pressed]="showPassword()"
+              (click)="togglePassword()"
+            >
+              <mat-icon>{{
+                showPassword() ? 'visibility_off' : 'visibility'
+              }}</mat-icon>
+            </button>
+            @if (form.controls.password.touched && form.controls.password.invalid) {
+              <mat-error>
+                {{ t('shell.auth.phase00Lock.passwordError') }}
+              </mat-error>
+            }
+          </mat-form-field>
+          <!-- eslint-enable @angular-eslint/template/no-autofocus -->
+
+          <button
+            type="submit"
+            matButton="filled"
+            class="w-full"
+            [disabled]="submitDisabled()"
+          >
+            {{ t(submitLabelKey()) }}
+          </button>
+
+          <button
+            type="button"
+            matButton="text"
+            class="w-full"
+            (click)="signOut()"
+          >
+            {{ t('shell.auth.phase00Lock.signOut') }}
+          </button>
+        </form>
+      </section>
+    </div>
+  }
+</ng-container>

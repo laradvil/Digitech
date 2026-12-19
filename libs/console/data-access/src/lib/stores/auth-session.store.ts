@@ -1,7 +1,10 @@
-import { Injectable, signal } from '@angular/core';
+import { computed, Injectable, signal } from '@angular/core';
 import type { AuthSessionState } from '@console/domain';
 
 const SESSION_ID_STORAGE_KEY = 'pos.phase00.session.id';
+
+/** Why the current session is locked (drives the overlay announcement). */
+export type SessionLockReason = 'idle' | 'manual';
 
 /**
  * Shared Phase 00 session store.
@@ -15,16 +18,42 @@ const SESSION_ID_STORAGE_KEY = 'pos.phase00.session.id';
 @Injectable({ providedIn: 'root' })
 export class AuthSessionStore {
   private readonly current = signal<AuthSessionState | null>(null);
+  private readonly reason = signal<SessionLockReason | null>(null);
 
   readonly session = this.current.asReadonly();
 
+  /** True while the trusted boundary reports the session as `LOCKED`. */
+  readonly isLocked = computed(
+    () => this.current()?.status === 'LOCKED',
+  );
+
+  /** Why the session locked, when known (cleared on unlock/sign-out). */
+  readonly lockReason = this.reason.asReadonly();
+
+  /**
+   * Sensitive background refreshes (orders polling, stats, ...) must stay
+   * paused while locked (`FRONTEND-STATE-MACHINE.md` §5.6). Stores gate
+   * their loaders on this instead of only `currentUser() !== null`.
+   */
+  readonly backgroundRefreshEnabled = computed(
+    () => !this.isLocked(),
+  );
+
+  setLockReason(reason: SessionLockReason | null): void {
+    this.reason.set(reason);
+  }
+
   set(session: AuthSessionState): void {
     this.current.set(session);
+    if (session.status !== 'LOCKED') {
+      this.reason.set(null);
+    }
     this.writeSessionId(session);
   }
 
   clear(): void {
     this.current.set(null);
+    this.reason.set(null);
     this.writeSessionId({ status: 'UNAUTHENTICATED' });
   }
 

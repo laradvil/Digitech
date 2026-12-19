@@ -1,11 +1,14 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgComponentOutlet } from '@angular/common';
 import {
   Component,
   computed,
   DestroyRef,
   effect,
   inject,
+  Injector,
   NgZone,
+  signal,
+  Type,
   viewChild,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -31,6 +34,7 @@ import {
 } from '@console/core';
 import {
   AuthRepo,
+  AuthSessionStore,
   consoleDataScopeTransition,
   ConsoleTranslationCatalog,
   ImagePresetsStore,
@@ -86,6 +90,7 @@ const ACTIVITY_EVENT_TYPES = [
   host: { class: 'pos-shell-layout' },
   providers: [provideTranslocoScope('shell')],
   imports: [
+    NgComponentOutlet,
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
@@ -124,9 +129,22 @@ export class ShellLayout {
   protected readonly smoothScroll = inject(SmoothScrollPreferenceService);
   private readonly smoothScrollViewport = inject(SmoothScrollViewport);
   private readonly sessionReturnRoute = inject(SessionReturnRouteService);
+  private readonly sessionStore = inject(AuthSessionStore);
+  private readonly injector = inject(Injector);
   private readonly document = inject(DOCUMENT);
   private readonly zone = inject(NgZone);
   private readonly destroyRef = inject(DestroyRef);
+
+  protected readonly isLocked = computed(() => this.sessionStore.isLocked());
+
+  /**
+   * The Phase 00 lock overlay is not a route: it is mounted over the shell
+   * layout. It is loaded through a dynamic import so this shell keeps its
+   * lazy dependency on `@console/feature-auth` (Nx module boundaries).
+   */
+  protected readonly lockOverlayComponent = signal<Type<unknown> | null>(
+    null,
+  );
 
   readonly scrollRulerController: ScrollRulerController = {
     element: () => this.smoothScrollViewport.element(),
@@ -166,6 +184,7 @@ export class ShellLayout {
   }, 30_000);
 
   constructor() {
+    void this.mountLockOverlay();
     this.destroyRef.onDestroy(() => {
       globalThis.clearInterval(this.inactivityTimer);
     });
@@ -378,5 +397,13 @@ export class ShellLayout {
     this.sessionReturnRoute.remember(this.router.url);
     this.auth.requireReauthentication();
     void this.router.navigateByUrl('/signin:lock');
+  }
+
+  private async mountLockOverlay(): Promise<void> {
+    const { AuthIdleLockScheduler, LockOverlayPage } = await import(
+      '@console/feature-auth'
+    );
+    this.injector.get(AuthIdleLockScheduler).start();
+    this.lockOverlayComponent.set(LockOverlayPage);
   }
 }

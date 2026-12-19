@@ -1,0 +1,113 @@
+import { DOCUMENT } from '@angular/common';
+import { DestroyRef, Injectable, inject } from '@angular/core';
+import { AuthSessionStore, Phase00AuthRepo } from '@console/data-access';
+import { evaluateAuthIdleLock } from '@console/domain';
+
+const IDLE_LOCK_CHECK_INTERVAL_MS = 15_000;
+const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'focusin'] as const;
+
+/**
+ * 15-minute idle auto-lock scheduler (`POLICY.md` §9, `SESS-01`).
+ *
+ * While the session is `ACTIVE`, tracks local user activity and compares
+ * the latest activity (local or the boundary's `lastActivityAt`) against
+ * `AUTH_SESSION_IDLE_LOCK_MS` via `evaluateAuthIdleLock`. At the threshold
+ * it locks through `Phase00AuthRepo.lockSession` with one stable
+ * idempotency key (a retry replays the boundary's stored result instead of
+ * applying twice) and the store transitions to `LOCKED`, which renders the
+ * lock overlay. The scheduler keeps polling, so it resumes naturally once
+ * the session is unlocked again.
+ */
+@Injectable({ providedIn: 'root' })
+export class AuthIdleLockScheduler {
+  private readonly store = inject(AuthSessionStore);
+  private readonly repo = inject(Phase00AuthRepo, { optional: true });
+  private readonly document = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
+
+  private interval: ReturnType<typeof setInterval> | null = null;
+  // Zero until real user activity is observed, so the boundary's
+  // `lastActivityAt` alone determines idleness right after startup.
+  private lastLocalActivityAt = 0;
+  private lockIdempotencyKey: string | null = null;
+  private locking = false;
+
+  private readonly markActivity = (): void => {
+    if (this.store.session()?.status === 'ACTIVE') {
+      this.lastLocalActivityAt = Date.now();
+    }
+  };
+
+  start(): void {
+    if (this.interval !== null) return;
+    this.interval = setInterval(
+      () => void this.check(),
+      IDLE_LOCK_CHECK_INTERVAL_MS,
+    );
+    for (const event of ACTIVITY_EVENTS) {
+      this.document.addEventListener(event, this.markActivity, {
+        passive: true,
+      });
+    }
+    this.destroyRef.onDestroy(() => this.stop());
+  }
+
+  stop(): void {
+    if (this.interval !== null) {
+      clearInterval(this.interval);
+      this.interval = null;
+    }
+    for (const event of ACTIVITY_EVENTS) {
+      this.document.removeEventListener(event, this.markActivity);
+    }
+  }
+
+  private async check(): Promise<void> {
+    const session = this.store.session();
+    if (session?.status !== 'ACTIVE' || this.locking) return;
+    const repo = this.repo;
+    if (!repo) return;
+
+    const boundaryActivity = Date.parse(session.lastActivityAt);
+    const lastActivityAt = new Date(
+      Number.isFinite(boundaryActivity)
+        ? Math.max(this.lastLocalActivityAt, boundaryActivity)
+        : this.lastLocalActivityAt,
+    ).toISOString();
+    const evaluation = evaluateAuthIdleLock({
+      lastActivityAt,
+      now: new Date().toISOString(),
+    });
+    if (!evaluation.locked) return;
+
+    this.locking = true;
+    this.lockIdempotencyKey ??= crypto.randomUUID();
+    try {
+      const result = await repo.lockSession({
+        sessionId: session.id,
+        idempotencyKey: this.lockIdempotencyKey,
+      });
+      if (result.outcome === 'SUCCEEDED') {
+        this.lockIdempotencyKey = null;
+        this.store.setLockReason('idle');
+        this.store.set(result.value);
+        return;
+      }
+      this.lockIdempotencyKey = null;
+      if (
+        result.error.code === 'SESSION_EXPIRED' ||
+        result.error.code === 'SESSION_REVOKED' ||
+        result.error.code === 'UNAUTHENTICATED'
+      ) {
+        // The trusted boundary already invalidated the session; the
+        // overlay's sign-in redirect is driven from the store.
+        this.store.clear();
+      }
+    } catch {
+      // Timeout/transport error: keep the key so the retry replays the
+      // same operation safely.
+    } finally {
+      this.locking = false;
+    }
+  }
+}

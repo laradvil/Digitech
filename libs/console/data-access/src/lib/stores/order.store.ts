@@ -20,6 +20,7 @@ import {
 
 import { AuthRepo } from '../repos/auth.repo';
 import { OrderRepo } from '../repos/order.repo';
+import { AuthSessionStore } from './auth-session.store';
 import { ItemsStore } from './items.store';
 
 const EMPTY_ORDER_STATS: OrderStats = {
@@ -37,7 +38,14 @@ export class OrderStore extends ItemsStore<Order, OrderQuery> {
 
   constructor() {
     const auth = inject(AuthRepo);
-    const isAuthenticated = computed(() => auth.currentUser() !== null);
+    const sessionStore = inject(AuthSessionStore);
+    // Sensitive background refreshes (list + stats) pause while the
+    // Phase 00 lock overlay is open and resume automatically on unlock.
+    const isAuthenticated = computed(
+      () =>
+        auth.currentUser() !== null &&
+        sessionStore.backgroundRefreshEnabled(),
+    );
     super({
       debounceTime: 200,
       loader: ({ params, abortSignal }) =>

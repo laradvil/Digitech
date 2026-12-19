@@ -10,27 +10,39 @@
 
 ## Recent Changes Summary
 
-**Branch:** `phase-00/frontend-auth-signin`
+**Branch:** `phase-00/frontend-auth-lock-unlock`
 **Round:** 2
 
 ### Contract Compliance
 
-- Reuse order: the sign-in screen stays on the `FRONTEND-SCREENS.md` §3.1 mapping (`Phase00AuthRepo` as the only boundary; no Firebase SDK); the shared `AuthSessionStore` moved from the feature lib into `@console/data-access` so the app guards can read it without an import cycle; the startup revalidation reuses the persisted opaque session id + `Phase00AuthRepo.refreshSession`/`readSession`; the sign-in reset affordance now navigates to the `password-reset` route (route/model: `FRONTEND-STATE-MACHINE.md` §2). `apps/landing`/`libs/landing/**` untouched; no secrets.
-- Tailwind CSS v4 remains the primary styling method: all layout/styling is Tailwind v4 utility classes on `--pos-*`/`--mat-sys-*` token-driven primitives, with no component stylesheet and no custom CSS.
+- Reuse order: the lock/unlock overlay follows `FRONTEND-SCREENS.md` §3.6 / `FRONTEND-STATE-MACHINE.md` §5.6; the shared `AuthSessionStore` (`@console/data-access`) is the session boundary (now also exposing `isLocked`, `lockReason` and `backgroundRefreshEnabled`); `Phase00AuthRepo` (`lockSession`, `unlockPassword`, `signOut`, `refreshSession`, `readSession`) is the only operation boundary; the 15-minute idle rule reuses `evaluateAuthIdleLock` and the 12-hour absolute expiry reuses `evaluateAuthSessionAge` (`@console/domain`). No Firebase SDK; no new parallel auth abstractions. `apps/landing`/`libs/landing/**` untouched; no secrets.
+- Tailwind v4 primary: all overlay layout/spacing/typography uses Tailwind v4 utilities (including `sr-only`, `backdrop-blur-md`); the only custom CSS is the existing shell rule that blurs/fades the mounted route content while locked (`pos-route-outlet-locked` in `shell-layout.css`), because it must style the shell's own outlet element.
+- Material controls per mapping: `matFormField` + `matInput` (password only), `matIconButton` (reveal), `matButton` filled (Unlock) and text (Sign Out); `PosCyberSurfaceDirective` and `StatusBadge` reused.
+- No Firebase SDK types; no test files written or modified by the programmer.
 
-### Changes
+### Changes (findings 1–6)
 
-- Finding 1 fix: removed the inline `requestPasswordReset` handling from the sign-in screen (`requestReset`, `resetSubmitting`, `resetAcknowledged`, and the `requestPasswordReset` call are gone). The sign-in failure signal stays typed `AuthFailure` (the sign-in result's `FAILED` carries `AuthFailure`); no `AuthOperationError` is assigned to it.
-- Finding 4 fix: the "Forgot your password?" text `matButton` now navigates to `/auth/password-reset`; added a minimal `PasswordResetPage` placeholder route (the full §3.5 screen is a separate task) and `shell.auth.phase00PasswordReset.*` strings (en/id). Removed the `resetAcknowledged` i18n keys.
-- Finding 2 fix: `AuthSessionStore` now lives in `@console/data-access` (root-provided, exported from the data-access index) so the guards can consume it; the app guards (`roleGuard`, `anyAccessGuard`, `signedOutOnlyGuard`, `lockedSessionGuard`, `globalAdminGuard`) resolve the session context from the store first (ACTIVE → legacy `User` view for permission evaluation; LOCKED → lock; no store session → legacy `AuthRepo` fallback) and repoint sign-in redirects from `/signin` to `/auth/sign-in`. The legacy `/signin` route in `shell.routes.ts` now redirects to `auth/sign-in`; sign-out navigations repointed likewise.
-- Finding 3 fix: `AuthSessionStore.set/clear` persist the opaque session id in `sessionStorage`; new `AuthSessionBootstrap` (wired via an `APP_INITIALIZER` provider in the shell config) revalidates the persisted id through `Phase00AuthRepo.refreshSession`, restores a valid session into the store and navigates per state (ACTIVE → `/console`, MFA_PENDING → `/auth/admin-mfa`, LOCKED → `/signin:lock`), clears the store on terminal session errors (EXPIRED/REVOKED/UNAUTHENTICATED), and retains the snapshot via `readSession` on transient (offline) failures.
-- Feature/lib integration updates: feature imports `AuthSessionStore` from `@console/data-access`; `auth.routes.ts` no longer provides the store; `libs/console/feature/auth/src/index.ts` drops the local store export and adds the password-reset page.
+1. **Idempotency/sync.** `AuthIdleLockScheduler` now sends `lockSession({ sessionId, idempotencyKey })` with one stable key per lock attempt (a retry replays the stored result); the key is cleared on a terminal result and retained on transport errors. `signOut` and post-unlock `refreshSession` use stable per-operation keys too. Post-unlock revalidation is awaited before the store is restored (previously fire-and-forget).
+2. **Offline counter.** Only `INVALID_CREDENTIALS` increments the failure counter and clears the password; `SERVICE_UNAVAILABLE` (offline) stays locked with the unavailable copy and never escalates. Terminal codes (`SESSION_EXPIRED`, `SESSION_REVOKED`, `UNAUTHENTICATED`) navigate to sign-in immediately.
+3. **Pre-unlock revalidation.** Before the credential attempt the overlay revalidates the retained session through `Phase00AuthRepo.refreshSession` (advisory; the unlock remains authoritative), then checks the post-unlock result via `refreshSession` before restoring content.
+4. **Post-unlock terminal revalidation.** A `SESSION_REVOKED`/`SESSION_EXPIRED` after unlock now clears the store and navigates to `/auth/sign-in` instead of leaving the store `ACTIVE`; the pending unlocked session can be retried with the same idempotency key.
+5. **Lock-event announcement.** A single polite live region (first in the overlay) announces the lock event, reason (`lockReason` from the store: idle vs. manual) and retained email on render, and carries every attempt outcome. The password field receives focus programmatically (the `autofocus` attribute is kept as a no-JS fallback with a scoped lint disable).
+6. **Background refresh pause / stale form.** `AuthSessionStore.backgroundRefreshEnabled` is wired into `OrderStore`'s list and stats loaders, so orders polling pauses while locked and resumes on unlock. Stale form detection clears any leftover password when the overlay re-opens and reports it.
+
+Additional integration fix: the overlay is mounted dynamically from the shell layout (`ngComponentOutlet` after `import('@console/feature-auth')`) instead of the app root, preserving Nx module boundaries (app → shell only; shell keeps its lazy dependency on feature-auth), and the idle scheduler starts from that mount. The app initial bundle no longer includes the overlay, so `nx build @app/console` is green.
+
+### Verification (user-requested this round)
+
+- `nx typecheck` @console/feature-auth, @console/data-access, @console/shell: pass.
+- `nx build` @console/feature-auth: pass. `nx build @app/console`: pass (42/42 tasks).
+- `nx lint` @console/feature-auth, @console/shell, @app/console, @console/data-access: pass.
+- `vitest run libs/console/data-access libs/console/feature/auth`: 87/87 pass (10 files), after removing a duplicate `page` declaration in `lock-overlay.page.spec.ts` with the developer's approval.
 
 ### Notes for Reviewer
 
-- No Firebase SDK type appears in the component; the repo boundary is `Phase00AuthRepo` (mock provided only in the dev data config, so a production adapter is still required before this route is usable outside dev).
-- Finding 5 (tests) remains open: test coverage (valid/invalid credentials, rate limit cooldown, offline unavailable, duplicate submit, stale form, accessibility) is coordinated to the Reviewer; no specs were added by the programmer per contract.
-- `admin-mfa` and `password-reset` are deliberately placeholders for their screen tasks, not the full §3.2/§3.5 flows.
-- The password is never stored, logged, or placed in the URL; the only persisted convenience is the opaque session id for reload revalidation.
+- The Reviewer spec's undefined/duplicate `page` reference was fixed in place with the developer's approval; no assertions were changed.
+- `nx sync` was run to verify builds; no net tsconfig change remains in the working tree.
+- Manual "Lock terminal" action remains optional and not implemented (accepted in scope).
 
-Next: Reviewer - review Round 2 (findings 1–4 fixes; finding 5 test coverage open).
+Next: Reviewer - review Round 2 (findings 1–6 fixes; one spec defect open).
+

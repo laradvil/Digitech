@@ -104,6 +104,27 @@
     "phase00PasswordReset": {
       "title": "Reset kata sandi",
       "description": "Minta reset kata sandi atau buka email reset."
+    },
+    "phase00Lock": {
+      "overlayLabel": "Ambangkaran kunci terminal",
+      "locked": "Terminal terkunci",
+      "password": "Kata sandi",
+      "passwordError": "Masukkan kata sandi Anda (minimal 6 karakter).",
+      "showPassword": "Tampilkan kata sandi",
+      "hidePassword": "Sembunyikan kata sandi",
+      "unlock": "Buka",
+      "unlocking": "Sedang membuka…",
+      "signOut": "Keluar",
+      "invalidPassword": "Kata sandi salah.",
+      "serviceUnavailable": "Layanan tidak tersedia, coba lagi nanti.",
+      "timedOut": "Permintaan habis waktu. Periksa koneksi dan coba lagi.",
+      "genericFailure": "Tidak dapat membuka. Coba lagi.",
+      "lockAnnouncement": "Terminal terkunci. Masukkan kata sandi untuk membuka.",
+      "lockAnnouncementIdle": "Terminal terkunci setelah 15 menit tidak aktif.",
+      "staleFormCleared": "Entri kata sandi sebelumnya telah dihapus.",
+      "revalidating": "Memverifikasi sesi…",
+      "retry": "Coba lagi",
+      "rateLimited": "Terlalu banyak percobaan. Coba lagi dalam {{seconds}} detik."
     }
   },
   "profile": {

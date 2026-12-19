@@ -104,6 +104,27 @@
     "phase00PasswordReset": {
       "title": "Password reset",
       "description": "Request a password reset or open the reset email."
+    },
+    "phase00Lock": {
+      "overlayLabel": "Terminal lock overlay",
+      "locked": "Terminal locked",
+      "password": "Password",
+      "passwordError": "Enter your password (at least 6 characters).",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "unlock": "Unlock",
+      "unlocking": "Unlocking…",
+      "signOut": "Sign Out",
+      "invalidPassword": "Invalid password.",
+      "serviceUnavailable": "Service unavailable, try again later.",
+      "timedOut": "The request timed out. Check your connection and try again.",
+      "genericFailure": "Unable to unlock. Try again.",
+      "lockAnnouncement": "Terminal locked. Enter your password to unlock.",
+      "lockAnnouncementIdle": "Terminal locked after 15 minutes of inactivity.",
+      "staleFormCleared": "A previous password entry was cleared.",
+      "revalidating": "Verifying session…",
+      "retry": "Retry",
+      "rateLimited": "Too many attempts. Try again in {{seconds}} seconds."
     }
   },
   "profile": {

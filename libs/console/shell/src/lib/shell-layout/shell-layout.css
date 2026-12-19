@@ -33,3 +33,10 @@
     --mat-list-list-item-container-shape: 0;
   }
 }
+
+/* While the Phase 00 lock overlay is open, the protected route content
+   stays mounted but is blurred/faded (session context retained). */
+.pos-route-outlet-locked {
+  filter: blur(6px);
+  opacity: 0.5;
+}
