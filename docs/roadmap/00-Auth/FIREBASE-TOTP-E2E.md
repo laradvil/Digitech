@@ -160,8 +160,10 @@ Expected sanitized output (uids/emails vary; no secrets ever printed):
 
 By default the harness cleans up after itself, pass or fail:
 
-- signs out, deletes the disposable Auth user (Identity Toolkit Admin v2),
-  and deletes its `accounts/{uid}` document and `authSessions` documents;
+- signs out, deletes the disposable Auth user (Identity Toolkit Admin v2
+  `accounts:batchDelete` — the single-account DELETE returned 404 in the
+  first live run), and deletes its `accounts/{uid}` document and
+  `authSessions` documents;
 - retains redacted `authAuditEvents` (no credentials, tokens, or TOTP data)
   and idempotency/rate-limit bookkeeping for the deleted uid — these are
   inert once the identity is gone and serve as the run's audit evidence.
@@ -175,6 +177,31 @@ reports failures, delete manually before finishing: the Auth user in
 - `accounts/{uid}` and its sessions are absent in Firestore;
 - `pnpm exec firebase use` still reports only the `dev` alias, and no
   production/default project was ever configured.
+
+## Live run outcome (2026-12-19)
+
+Executed after developer approval (Phase 0 operations). Result: **pass**.
+
+- Preflight verified `mfa.state = ENABLED`, TOTP provider `ENABLED`,
+  `adjacentIntervals = 5` on `posisu-dev`.
+- Password-only platform ADMIN sign-in stopped at `MFA_PENDING`.
+- Real TOTP factor enrolled; fresh sign-in required and resolved the TOTP
+  challenge; `firebase.sign_in_second_factor = totp` verified.
+- `enrollTotp` + `verifyTotpChallenge` reached `AUTHENTICATED`/`ACTIVE`,
+  and direct `establishSession` with the TOTP token reached
+  `AUTHENTICATED`/`ACTIVE`.
+- Automatic cleanup removed the disposable Auth user and its
+  `accounts`/`authSessions` documents; audit evidence retained.
+
+Deployed-side corrections required for the pass: the functions' service
+account needed `roles/datastore.user` and `roles/firebaseauth.admin`
+(the D9 `verifyIdToken(token, true)` revocation lookup failed with
+`auth/insufficient-permission` before that), six callable services needed
+their public `roles/run.invoker` binding restored (lost in the first
+partial deploy; allow a minute for propagation), and the functions were
+redeployed (new revision) with sanitized diagnostic logging. The
+artifact cleanup-policy deploy warning remains a separate item and was
+not changed.
 
 ## Troubleshooting
 
@@ -196,6 +223,15 @@ reports failures, delete manually before finishing: the Auth user in
 - **Missing `sign_in_second_factor=totp` claim** — the resolved token is not
   a second-factor sign-in; do not proceed to `enrollTotp`. Report the step
   output (the claim name/value is not secret).
+- **Callable HTTP 401 before any `[boundary]` step** — the harness now
+  calls the regional callable endpoint directly with an explicitly refreshed
+  bearer token (SDK `httpsCallable` was rejected by the Cloud Run front end
+  in the first live run). Confirm `POSISU_TOTP_E2E_FUNCTIONS_REGION` matches
+  the deployed region (`us-central1`) and report only the sanitized
+  `Callable <name> failed (HTTP ...)` line. Do not change IAM/invoker
+  settings — the deployed callable services are public-invoker by design
+  (token verification happens inside the functions) and were verified
+  read-only as such.
 
 ## Out of scope
 

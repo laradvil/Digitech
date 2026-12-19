@@ -159,13 +159,31 @@ export async function authenticate(
         bearer.slice('Bearer '.length),
         true,
       );
-    } catch {
+    } catch (error) {
+      // Sanitized diagnostic (no token material): distinguishes project/
+      // audience/revocation verification failures in deployed logs.
+      const code =
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        typeof error.code === 'string'
+          ? error.code
+          : 'unknown';
+      const message = error instanceof Error ? error.message : String(error);
+      console.warn(`verifyIdToken failed code=${code} message=${message}`);
       throw new DomainFailure('UNAUTHENTICATED');
     }
     return toCaller(decoded);
   }
   if (request.auth?.uid) {
-    return toCaller(request.auth as unknown as DecodedIdToken);
+    // Framework AuthData carries claims under `.token`; synthesized
+    // emulator callers pass a DecodedIdToken-shaped object directly.
+    const claims = request.auth.token;
+    const decoded =
+      typeof claims === 'object' && claims !== null && !Array.isArray(claims)
+        ? { ...claims, uid: request.auth.uid }
+        : request.auth;
+    return toCaller(decoded as unknown as DecodedIdToken);
   }
   throw new DomainFailure('UNAUTHENTICATED');
 }

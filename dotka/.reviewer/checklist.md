@@ -2,36 +2,35 @@
 
 > Written by the Reviewer or the developer.
 
-**Branch:** `phase-00/firebase-totp-e2e`
-**Base:** `phase-00/firebase-dev-project-config` (`3220351`)
+**Branch:** `phase-00/firebase-totp-live-verification`
+**Base:** `phase-00/firebase-totp-e2e` (`712fe07`)
 **Reviewed round:** 2
 **Status:** `APPROVED`
 
 ## Checks
 
-- [x] Review scope — reviewed Round 2 working tree: Round 1 changes plus fixes for findings 1–4 (`scripts/firebase-totp-e2e.mjs` only; task board/update summary/checklist updates). `firebase.json`, emulator scripts/ports, `.firebaserc`, app code, and `apps/landing`/`libs/landing/**` unchanged; `package.json` only adds `verify:totp-e2e`. Config task committed as `3220351`.
-- [x] Dry-run — missing/invalid gates (no env, missing apiKey, wrong target `posisu-prod`) exit 1 to stderr with "would fail closed" and no network/mutations; gates set exit 0 and print the plan. Live harness run not executed (developer-gated Phase 0).
-- [x] Findings 1–4 resolved — dry-run exit code fixed (`process.exitCode = 1`, stderr); `oxfmt --check` clean on the script/runbook/setup/package.json; `eslint` clean (no-unsafe-finally removed by the primaryError/cleanupError restructure); `adminFetch` sends `X-Goog-User-Project: TARGET_PROJECT_ID` (line 153), matching the runbook curl.
-- [x] Harness flow inspection — gates, live config assertion before mutation, seed shape matches `bootstrapFirstAdmin`/`toAccountDoc`, callable inputs match handlers (`establishSession {}`, `enrollTotp {sessionId,idempotencyKey}`, `verifyTotpChallenge {sessionId}`), TOTP claim assertion, cleanup deletes `authSessions` by `uid`/`accounts/{uid}`/Auth user; no secrets committed/printed.
-- [x] Runbook accuracy — prerequisites, Phase 0 approval gate, read-only target checks, staged deploy/harness/cleanup, sanitized expected output, troubleshooting, out-of-scope; cross-link resolves; no live run claimed.
-- [x] Emulator/config boundary — `package.json` `test:rules`/`test:functions` still target `demo-phase00`; `firebase.json` unchanged (9099/8080/5001, `singleProjectMode`); `.firebaserc` still `dev` → `posisu-dev`, no default/credentials; no deploy/identity creation/Identity Platform mutation performed.
-- [x] Build/typecheck — `pnpm --filter @console/functions run build` exits 0 (`tsc --noEmit` + esbuild, 909.8 kB). Harness is plain `.mjs` not in any TS project; standalone `--checkJs` reports only missing `@types/node`/implicit-any noise from untyped JS, not a project build failure.
-- [x] Formatting/lint — `oxfmt --check` clean on all changed files; `eslint scripts/firebase-totp-e2e.mjs` exits 0.
-- [x] Acceptance — harness/runbook prepared; no deploy/mutation; no production identifiers/secrets/landing files; live execution remains gated on developer approval and is out of scope for this Round 2 re-review per developer instruction.
+- [x] Review scope — reviewed Round 2 working tree: `functions/src/handlers.ts`/`trusted-boundary.ts` (sanitized diagnostics, framework-auth fallback), `scripts/firebase-totp-e2e.mjs` (v1 cleanup base/force/lookup, email verified, MFA error alias, next TOTP window), runbook live-outcome section, task board/summary. No unrelated changes; emulator config/scripts/app code/landing untouched; IAM/deployment changes per the developer's fix/redeploy instruction.
+- [x] Live pass evidence — two consecutive fresh reruns with the API key/target/approval exited 0: config verified, password-only MFA_PENDING, real TOTP enrollment, challenge sign-in with `firebase.sign_in_second_factor=totp`, `enrollTotp`/`verifyTotpChallenge`/`establishSession` -> AUTHENTICATED/ACTIVE, cleanup removed the Auth user/Firestore docs, `[pass]`. Disposable identity/account/sessions removed; audit evidence retained.
+- [x] Functions diff — sanitized diagnostics (`uid/found/status`; `verifyIdToken` code/message, no token material) and the framework-auth fallback normalization (`request.auth.token` + synthesized `uid`); build/typecheck exits 0; live harness exercises the critical functions. Emulator suite could not run (no `java` binary; JVM dirs lack executables) — suggestion to run with Java 25 if available.
+- [x] Harness diff — v1 `/accounts:batchDelete` with `force:true` + `/accounts:lookup` deletion verification, email verified via `/accounts:update`, accepts `auth/multi-factor-auth-required`, waits for the next TOTP window; dry-run gates (missing/invalid exit 1; gates set exit 0 plan), `oxfmt`/`eslint`/`node --check` clean; live rerun pass/cleanup confirmed.
+- [x] IAM grants — default Compute SA has `roles/cloudbuild.builds.builder`, `roles/datastore.user`, `roles/firebaseauth.admin` on posisu-dev (re-confirmed); `establishsession`, `enrolltotp`, `verifytotpchallenge`, `consumeinvitation`, `listinvitations`, `readsession`, `updateworkspacetransferpermission` all have `allUsers` `roles/run.invoker` (re-confirmed). Grants match the public callable/Admin SDK model; summary attributes them to the developer's fix/redeploy instruction. The task board Authorization line does not explicitly record IAM approval — suggestion to document.
+- [x] Deploy/cleanup policy — functions+rules up to date (deploy skipped all functions); deploy exits 1 only on the missing artifact cleanup policy in us-central1; separate developer approval required; not changed.
+- [x] Task board status — Status/Deployment outcome still Blocked/401 from the first run; runbook/summary record the Round 2 pass; suggestion to update the task board (orchestrator).
 
 ## Findings
 
 All resolved:
 
-1. **Resolved — dry-run exit code.** `--dry-run` with missing/invalid env now logs to stderr and sets exit code 1; verified with no env, missing apiKey, and wrong target (all exit 1, no network/mutations), and with gates set (exit 0, plan printed).
-2. **Resolved — formatting.** `pnpm exec oxfmt scripts/firebase-totp-e2e.mjs` applied; `oxfmt --check` clean on all changed files.
-3. **Resolved — lint/cleanup.** Removed the `throw` inside `finally`: `primaryError`/`cleanupError` are captured and rethrown after cleanup; `eslint` exits 0 and the cleanup path preserves the primary failure or reports cleanup failure with exit 1.
-4. **Resolved — project header.** `adminFetch` now sends `X-Goog-User-Project: TARGET_PROJECT_ID` on every admin REST call, matching `FIREBASE-TOTP-E2E.md:87-90`.
+1. **Resolved — establishSession INVALID_CREDENTIALS** — the function SA now has `roles/datastore.user` + `roles/firebaseauth.admin`, the callable invokers are intact, and the functions were redeployed; the live rerun passes end to end (exit 0, full sanitized flow).
+2. **Resolved — cleanup 404 false negative** — the harness now uses the v1 `/accounts:batchDelete` with `force:true` and verifies deletion via `/accounts:lookup`; the live rerun reports clean removal and exits 0.
+3. **Resolved — deploy/functions/harness diffs** — the functions build passes, the harness dry-run/lint/format checks pass, and the live harness exercises the fixed paths; the deploy cleanup-policy warning remains a separate item.
 
 No other open findings.
 
 ## Suggestions (non-blocking, not fixed)
 
-- If the harness should be type-checked in CI, add a dedicated tsconfig/include with `@types/node` and JSDoc/annotations; the standalone `--checkJs` noise is from untyped JS, not a project build failure.
-- Consider asserting SMS MFA absence (`mfa.enabledProviders` not containing `PHONE_SMS`) in `assertProjectConfig` to match the runbook's expected config; not required for the TOTP acceptance criteria.
-- Live TOTP execution remains gated on developer approval (Phase 0). After approval, run `pnpm run verify:totp-e2e` and, if requested, re-review the sanitized results; this is outside the Round 2 scope.
+- Run the emulator functions suite with Java 25 if a Java binary is available (the current environment's JVM dirs lack executables) to regression-test the `authenticate()` fallback; not required for the live acceptance.
+- Harden the cleanup lookup: require HTTP 200 with empty/absent users (or 404 as not found) and fail on other non-OK responses, avoiding a false pass if the lookup errors.
+- Update the task board Status/Deployment outcome to the Round 2 pass and the separate cleanup-policy item (orchestrator); the Round 2 changes remain uncommitted (HEAD `712fe07`), so the Programmer should commit after this approval.
+- Record the IAM approval explicitly in the task board Authorization line; the summary attributes the grants to the developer's fix/redeploy instruction.
+- Address the Cloud Run artifact cleanup policy separately under the developer's approval; do not change IAM/cleanup policy without approval.

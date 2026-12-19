@@ -27,7 +27,6 @@ import {
   signOut,
   TotpMultiFactorGenerator,
 } from 'firebase/auth';
-import { getFunctions, httpsCallable } from 'firebase/functions';
 import { z } from 'zod';
 
 const execFileAsync = promisify(execFile);
@@ -106,6 +105,18 @@ const HMAC_ALGORITHMS = {
   SHA256: 'sha256',
   SHA512: 'sha512',
 };
+
+async function waitForNextCodeWindow(secret) {
+  // One-time codes cannot be replayed within the same window (the
+  // enrollment code is consumed on use), so the challenge sign-in must
+  // present a code from a later window, like a user waiting for the
+  // next authenticator code.
+  const periodMs = (secret.codeIntervalSeconds || 30) * 1000;
+  const msIntoWindow = Date.now() % periodMs;
+  await new Promise((resolve) =>
+    setTimeout(resolve, periodMs - msIntoWindow + 250),
+  );
+}
 
 function computeTotpCode(secret, { atMs = Date.now() } = {}) {
   const algorithm =
@@ -315,13 +326,48 @@ async function cleanup(accessToken, auth, uid, { keepUser }) {
   await attempt('delete accounts doc', () =>
     adminFetch(docUrl('accounts', uid), accessToken, { method: 'DELETE' }),
   );
-  await attempt('delete Auth user', () =>
-    adminFetch(
-      `https://identitytoolkit.googleapis.com/admin/v2/projects/${TARGET_PROJECT_ID}/accounts/${uid}`,
+  await attempt('delete Auth user', async () => {
+    // Account endpoints live under /v1/projects/{id} (Admin SDK
+    // user-management builder; /admin/v2 is config-only) and
+    // batchDelete requires force=true, per
+    // the Admin SDK request builder. The earlier /admin/v2/... URL
+    // returned 404 live. Verify deletion with accounts:lookup.
+    const raw = await adminFetch(
+      `https://identitytoolkit.googleapis.com/v1/projects/${TARGET_PROJECT_ID}/accounts:batchDelete`,
       accessToken,
-      { method: 'DELETE' },
-    ),
-  );
+      {
+        method: 'POST',
+        body: JSON.stringify({ localIds: [uid], force: true }),
+      },
+    );
+    const errors = isRecord(raw) && Array.isArray(raw.errors) ? raw.errors : [];
+    assert(
+      errors.length === 0,
+      `Auth batchDelete reported errors: ${JSON.stringify(errors).slice(0, 300)}`,
+    );
+    const lookup = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/projects/${TARGET_PROJECT_ID}/accounts:lookup`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+          'X-Goog-User-Project': TARGET_PROJECT_ID,
+        },
+        body: JSON.stringify({ localId: uid }),
+      },
+    );
+    const lookupBody = await lookup.json().catch(() => undefined);
+    const stillExists =
+      lookup.ok &&
+      isRecord(lookupBody) &&
+      Array.isArray(lookupBody.users) &&
+      lookupBody.users.length > 0;
+    assert(
+      !stillExists,
+      `Auth user still exists after batchDelete (lookup HTTP ${lookup.status}).`,
+    );
+  });
   if (failures.length > 0) {
     fail(
       `Cleanup incomplete for ${uid}:\n- ${failures.join('\n- ')}\nDelete the Auth user and accounts/authSessions documents manually (see runbook).`,
@@ -391,9 +437,39 @@ async function main() {
     authDomain: `${TARGET_PROJECT_ID}.firebaseapp.com`,
   });
   const auth = getAuth(app);
-  const functions = getFunctions(app, region);
-  const call = async (name, data) =>
-    (await httpsCallable(functions, name)(data)).data;
+  // Direct callable-protocol invocation (same pattern as the emulator
+  // suite's callFunction): the SDK httpsCallable path returned HTTP 401
+  // from the Cloud Run front end in the live run, so send an explicitly
+  // refreshed ID token as the bearer header to the regional endpoint.
+  const functionsBase = `https://${region}-${TARGET_PROJECT_ID}.cloudfunctions.net`;
+  const call = async (name, data) => {
+    const user = auth.currentUser;
+    assert(user !== null, `Cannot call ${name}: no signed-in user.`);
+    const idToken = await user.getIdToken(true);
+    const response = await fetch(`${functionsBase}/${name}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${idToken}`,
+      },
+      body: JSON.stringify({ data }),
+    });
+    const payload = await response.json().catch(() => undefined);
+    const callableError =
+      isRecord(payload) && isRecord(payload.error) ? payload.error : undefined;
+    assert(
+      response.ok && callableError === undefined,
+      `Callable ${name} failed (HTTP ${response.status})` +
+        (callableError
+          ? `: ${String(callableError.status ?? callableError.message ?? 'unknown error')}`
+          : '.'),
+    );
+    assert(
+      isRecord(payload),
+      `Callable ${name} returned a non-object response.`,
+    );
+    return payload.result ?? payload;
+  };
 
   const runId = randomUUID();
   const email = `posisu-totp-e2e-${runId}@example.test`;
@@ -401,8 +477,23 @@ async function main() {
   let uid;
   let primaryError;
   try {
+    // Create via the client SDK, then mark the email verified through
+    // the Auth Admin API (mirroring bootstrapFirstAdmin's verified
+    // Admin-created user): Identity Platform refuses TOTP enrollment
+    // for unverified users, and no mailbox exists here to complete
+    // email verification. Account endpoints live under
+    // /v1/projects/{id} (user-management builder in the Admin SDK is
+    // v1; /admin/v2 is project config only).
     const created = await createUserWithEmailAndPassword(auth, email, password);
     uid = created.user.uid;
+    await adminFetch(
+      `https://identitytoolkit.googleapis.com/v1/projects/${TARGET_PROJECT_ID}/accounts:update`,
+      accessToken,
+      {
+        method: 'POST',
+        body: JSON.stringify({ localId: uid, emailVerified: true }),
+      },
+    );
     console.log(`[setup] Disposable identity created (uid=${uid}).`);
 
     await seedAdminAccount(accessToken, uid, email, new Date().toISOString());
@@ -448,6 +539,8 @@ async function main() {
     );
     console.log('[enroll] Real TOTP factor enrolled in Identity Platform.');
 
+    await waitForNextCodeWindow(secret);
+
     // 4) Fresh sign-in: password alone must now demand the TOTP challenge.
     await signOut(auth);
     let challengeUser;
@@ -456,8 +549,11 @@ async function main() {
       fail('Expected auth/multi-factor-required on fresh password sign-in.');
     } catch (error) {
       assert(
-        errorCode(error) === 'auth/multi-factor-required',
-        `Expected auth/multi-factor-required, got ${errorCode(error)}.`,
+        [
+          'auth/multi-factor-required',
+          'auth/multi-factor-auth-required',
+        ].includes(errorCode(error)),
+        `Expected multi-factor-required error, got ${errorCode(error)}.`,
       );
       const resolver = getMultiFactorResolver(auth, error);
       const hint = resolver.hints.find(

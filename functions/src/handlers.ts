@@ -489,6 +489,10 @@ export const establishSession = onCall(
 
       const account = await loadAccount(caller.uid);
       if (!account || account.status !== 'ACTIVE') {
+        // Sanitized diagnostic: uid/status only, no credentials.
+        console.warn(
+          `establishSession account lookup failed uid=${caller.uid} found=${account !== null} status=${account?.status ?? 'none'}`,
+        );
         return failSignIn('INVALID_CREDENTIALS');
       }
       const now = nowIso();

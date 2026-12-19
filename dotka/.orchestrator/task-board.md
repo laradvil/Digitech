@@ -5,35 +5,38 @@
 
 ## Active Task
 
-**Branch:** `phase-00/firebase-totp-e2e`
-**Base:** `phase-00/firebase-dev-project-config` (`3220351`)
-**Roadmap reference:** [Phase 00 — Auth, Section D items 2, 3, 11, and 13 (TOTP enforcement and Firebase adapter verification)](../../docs/roadmap/00-Auth/PLAN.md#d-firebase-adapter-and-trusted-operations)
-**Tests:** required (authentication and authorization behavior)
+**Branch:** `phase-00/firebase-totp-live-verification`
+**Base:** `phase-00/firebase-totp-e2e` (`712fe07`)
+**Roadmap reference:** [Phase 00 — Auth, Section D items 3, 11, and 13 (real-project TOTP verification)](../../docs/roadmap/00-Auth/PLAN.md#d-firebase-adapter-and-trusted-operations)
+**Tests:** required (live authentication and authorization behavior)
+**Authorization:** Developer approved the runbook operations in chat. A Blaze billing upgrade is not included in that approval.
+**Status:** Blocked — deployment completed, but the authenticated callable request was rejected by the Cloud Run front end with HTTP 401 before the TOTP flow could run.
+
+Deployment/run outcome: after developer approval, the default Firestore database was created in `nam5`, Firestore rules were released, and the default Compute service account received `roles/cloudbuild.builds.builder`. The Functions deploy returned an error for six handlers during Cloud Run CPU quota checks and a missing artifact cleanup policy; a later read-only check showed all 26 functions `ACTIVE`. The harness created one disposable user and an `accounts` document, then stopped at `establishSession` with HTTP 401 (`The access token could not be verified`). Its Auth cleanup endpoint returned 404; manual Identity Platform batch deletion and Firestore cleanup succeeded. Verified: the Auth user and account document are absent, with zero session documents remaining. Fix the callable invocation and harness cleanup before rerunning; do not change IAM or cleanup policy without approval.
 
 ### Goal
-Prepare and run a repeatable end-to-end check that Firebase Identity Platform TOTP sign-in produces a token accepted by the trusted Phase 00 boundary, and that password-only platform ADMIN sign-in cannot establish an active session.
+Run the prepared TOTP end-to-end harness against the dedicated non-production project `posisu-dev`, then record the sanitized result and cleanup status for the Phase 00 backend review.
 
 ### Scope
-- Add an opt-in, isolated verification harness and runbook for the dedicated `posisu-dev` project; do not wire Firebase Auth into the console UI.
-- Cover password-only ADMIN denial, TOTP enrollment, TOTP challenge sign-in, verification of the resulting Firebase token's second-factor claim, and successful trusted session establishment.
-- Keep project selection explicit and fail closed unless the target is `posisu-dev`; preserve `demo-phase00` for all existing emulator scripts.
-- Use only disposable non-production test identities and document cleanup. Never commit API credentials, passwords, TOTP secrets/codes, service-account credentials, or bootstrap secrets.
-- Do not deploy rules or functions, create/delete cloud identities, or change Identity Platform settings until the developer approves the concrete target and operations. Prepare the harness and exact execution plan first.
-- Keep `apps/landing` and `libs/landing/**` excluded. Production configuration and frontend Auth integration remain out of scope.
+- Follow the committed runbook exactly: read-only preflight against `posisu-dev`; deploy only `functions` and Firestore rules to alias `dev`; run `pnpm run verify:totp-e2e` with the API key held in the operator environment; verify password-only denial and TOTP-backed ACTIVE session establishment; confirm automatic cleanup.
+- Do not execute any cloud operation until the developer approves the target and operation set. If approval is not given, stop at read-only preparation.
+- Do not change Identity Platform settings, use the one-time bootstrap, create persistent identities, deploy to any project other than `posisu-dev`, or modify emulator settings/scripts.
+- Record only sanitized pass/fail output and cleanup confirmation in the runbook; never record API keys, passwords, tokens, TOTP secrets/codes, or other credentials.
+- Keep production configuration and console UI/Firebase integration out of scope; keep `apps/landing` and `libs/landing/**` excluded.
 
 ### Acceptance criteria
-- The harness uses real Identity Platform TOTP enrollment/sign-in and invokes the trusted boundary with the resulting verified ID token.
-- It proves password-only ADMIN authentication is insufficient and a verified TOTP sign-in can establish an active platform ADMIN session.
-- The runbook records prerequisites, exact target checks, execution, and cleanup without credentials.
-- Existing emulator project IDs, ports, scripts, and `.firebaserc` alias remain unchanged.
-- No production project identifiers, secrets, or landing-scope files are added.
-- Any required cloud deployment or project mutation is staged as a specific plan and waits for developer approval before execution.
-- Reviewer approves the task and Programmer commits it.
+- Only `posisu-dev` was read or mutated; preflight confirmed the expected MFA/TOTP configuration before deployment or identity creation.
+- The live harness verified password-only ADMIN denial, TOTP enrollment/sign-in, the verified second-factor claim, and trusted ACTIVE session establishment.
+- The disposable identity, account, and session documents were removed and cleanup was confirmed; expected audit evidence is retained.
+- The runbook records the sanitized outcome; secrets and credentials are absent from repository changes.
+- Emulator configuration and scripts are unchanged; no production or landing-scope files are added.
+- Reviewer approves the recorded result and Programmer commits it.
 
 ## Completed
 
 | Branch | Summary |
 | --- | --- |
+| `phase-00/firebase-totp-e2e` | Added an opt-in, fail-closed Identity Platform TOTP verification harness and gated `posisu-dev` runbook; commit `712fe07`. Live verification remains pending developer approval. |
 | `phase-00/firebase-dev-project-config` | Added the `posisu-dev` development project alias and Phase 00 Firebase setup/Fish-shell handoff documentation; commit `3220351`. |
 | `phase-00/firebase-cloud-functions` | Implemented and reviewed the trusted Cloud Functions boundary, Admin SDK authorization, bootstrap, session/onboarding/recovery handlers, and emulator-backed trusted-operation coverage; commit `e28391f`. |
 | `phase-00/auth-policy` | Documented Phase 00 Auth policy and threat model (`docs/roadmap/00-Auth/POLICY.md`), commit `216c665`. |
