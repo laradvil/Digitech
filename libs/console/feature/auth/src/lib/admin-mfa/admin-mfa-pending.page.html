@@ -1,0 +1,192 @@
+<ng-container *transloco="let t; scope: 'shell'">
+  <main
+    class="bg-surface text-on-surface relative isolate flex min-h-dvh items-center justify-center overflow-hidden px-4 py-8 sm:px-8"
+    [attr.aria-busy]="busy()"
+  >
+    <div
+      class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_20%_20%,color-mix(in_srgb,var(--pos-sys-primary)_20%,transparent),transparent_44%),radial-gradient(ellipse_at_80%_80%,color-mix(in_srgb,var(--pos-sys-kaya)_16%,transparent),transparent_42%)]"
+      aria-hidden="true"
+    ></div>
+
+    <section
+      posCyberSurface="panel"
+      [posBrackets]="true"
+      class="relative w-full max-w-md"
+      [attr.aria-label]="t('shell.auth.phase00AdminMfa.panelLabel')"
+    >
+      <pos-page-header
+        [title]="t('shell.auth.phase00AdminMfa.title')"
+        [subtitle]="t('shell.auth.phase00AdminMfa.subtitle')"
+        [tag]="t('shell.auth.phase00AdminMfa.tag')"
+        tagTone="radiance"
+        icon="verified_user"
+      />
+
+      @if (email(); as email) {
+        <p class="text-body-sm mt-4 mb-0">
+          <span class="opacity-70">
+            {{ t('shell.auth.phase00AdminMfa.signedInAs') }}
+          </span>
+          <span class="font-mono font-semibold">{{ email }}</span>
+        </p>
+      }
+
+      @if (busy()) {
+        <mat-progress-bar
+          mode="indeterminate"
+          class="mt-4"
+          [attr.aria-label]="t('shell.auth.phase00AdminMfa.verifying')"
+        />
+      }
+
+      @if (staleForm()) {
+        <pos-status-badge
+          class="mt-4"
+          tone="dagon"
+          [label]="t('shell.auth.phase00AdminMfa.staleForm')"
+        />
+      }
+
+      @if (mode() === 'enrollment') {
+        <pos-empty-state
+          class="mt-4 block"
+          icon="phonelink_lock"
+          tone="kaya"
+          [title]="t('shell.auth.phase00AdminMfa.enrollTitle')"
+          [description]="t('shell.auth.phase00AdminMfa.enrollDescription')"
+        />
+      }
+
+      <form
+        class="mt-4 flex flex-col gap-4"
+        [formGroup]="form"
+        (ngSubmit)="submit($event)"
+        novalidate
+      >
+        <!-- Announces the challenge prompt, attempt outcomes and the
+             remaining attempt count. -->
+        <p class="sr-only m-0" role="status" aria-live="polite">
+          {{ t('shell.auth.phase00AdminMfa.challengeAnnouncement') }}
+          @if (failureCount() > 0) {
+            {{ t('shell.auth.phase00AdminMfa.remainingAttempts', {
+              count: remainingAttempts(),
+            }) }}
+          }
+        </p>
+
+        @if (failure(); as failure) {
+          <div class="flex flex-col gap-2">
+            @switch (failure.code) {
+              @case ('SERVICE_UNAVAILABLE') {
+                <pos-status-badge
+                  tone="dagon"
+                  [label]="t('shell.auth.phase00AdminMfa.serviceUnavailable')"
+                />
+              }
+              @case ('RATE_LIMITED') {
+                <pos-status-badge
+                  tone="radiance"
+                  [label]="t('shell.auth.phase00AdminMfa.rateLimited')"
+                />
+              }
+              @case ('INVALID_OR_EXPIRED_PROOF') {
+                <pos-status-badge
+                  tone="sange"
+                  [label]="t('shell.auth.phase00AdminMfa.invalidCode')"
+                />
+              }
+              @default {
+                <pos-status-badge
+                  tone="sange"
+                  [label]="t('shell.auth.phase00AdminMfa.genericFailure')"
+                />
+              }
+            }
+          </div>
+        }
+
+        @if (failureCount() > 0 && remainingAttempts() > 0) {
+          <pos-status-badge
+            tone="sange"
+            [label]="
+              t('shell.auth.phase00AdminMfa.remainingAttempts', {
+                count: remainingAttempts(),
+              })
+            "
+          />
+        }
+
+        @if (timedOut()) {
+          <pos-status-badge
+            tone="dagon"
+            [label]="t('shell.auth.phase00AdminMfa.timedOut')"
+          />
+        }
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ t('shell.auth.phase00AdminMfa.code') }}</mat-label>
+          <!-- Focus is required by the challenge contract; also set
+               programmatically. autofocus is only a no-JS fallback. -->
+          <!-- eslint-disable @angular-eslint/template/no-autofocus -->
+          <input
+            #codeInput
+            matInput
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="6"
+            pattern="[0-9]*"
+            formControlName="code"
+            [attr.aria-label]="t('shell.auth.phase00AdminMfa.codeAria')"
+            autofocus
+            required
+          />
+          <!-- eslint-enable @angular-eslint/template/no-autofocus -->
+          <mat-hint>{{ t('shell.auth.phase00AdminMfa.codeHint') }}</mat-hint>
+          @if (form.controls.code.touched && form.controls.code.invalid) {
+            <mat-error>
+              {{ t('shell.auth.phase00AdminMfa.codeError') }}
+            </mat-error>
+          }
+        </mat-form-field>
+
+        <button
+          type="submit"
+          matButton="filled"
+          class="w-full"
+          [disabled]="busy()"
+        >
+          {{ t(primaryLabelKey()) }}
+        </button>
+
+        <button
+          type="button"
+          matButton="text"
+          class="w-full"
+          [disabled]="busy()"
+          (click)="toggleMode()"
+        >
+          {{
+            mode() === 'enrollment'
+              ? t('shell.auth.phase00AdminMfa.backToVerify')
+              : t('shell.auth.phase00AdminMfa.setupAuthenticator')
+          }}
+        </button>
+
+        <button
+          type="button"
+          matButton="text"
+          class="w-full"
+          [disabled]="cancelling()"
+          (click)="cancel()"
+        >
+          {{ t('shell.auth.phase00AdminMfa.returnToSignIn') }}
+        </button>
+      </form>
+
+      <p class="text-body-sm mt-4 mb-0 opacity-70">
+        {{ t('shell.auth.phase00AdminMfa.recoveryHelp') }}
+      </p>
+    </section>
+  </main>
+</ng-container>

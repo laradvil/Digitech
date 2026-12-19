@@ -1,6 +1,6 @@
 import type { Routes } from '@angular/router';
 
-import { signedOutOnlyGuard } from '@console/data-access';
+import { mfaPendingGuard, signedOutOnlyGuard } from '@console/data-access';
 import { signInEntryGuard } from './sign-in-entry.guard';
 
 export const authRoutes: Routes = [
@@ -17,6 +17,7 @@ export const authRoutes: Routes = [
       {
         path: 'admin-mfa',
         title: 'Admin second factor',
+        canActivate: [mfaPendingGuard],
         loadComponent: async () =>
           (await import('./admin-mfa/admin-mfa-pending.page'))
             .AdminMfaPendingPage,

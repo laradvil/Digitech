@@ -155,6 +155,28 @@ export const lockedSessionGuard: CanActivateFn = (): boolean | UrlTree => {
   return router.parseUrl(evaluator.landingRouteFor(user, workspaceId));
 };
 
+/**
+ * Entry guard for the `admin-mfa` screen (`FRONTEND-STATE-MACHINE.md` §5.2):
+ * only an `MFA_PENDING` session may render the TOTP challenge. An `ACTIVE`
+ * session belongs in the console, a `LOCKED` one on the lock overlay, and
+ * anything else at sign-in.
+ */
+export const mfaPendingGuard: CanActivateFn = (): boolean | UrlTree => {
+  const store = inject(AuthSessionStore);
+  const router = inject(Router);
+
+  switch (store.session()?.status) {
+    case 'MFA_PENDING':
+      return true;
+    case 'ACTIVE':
+      return router.parseUrl('/console');
+    case 'LOCKED':
+      return router.parseUrl(LOCK_URL);
+    default:
+      return router.parseUrl(SIGN_IN_URL);
+  }
+};
+
 export const globalAdminGuard: CanActivateFn = (
   _route,
   state,
