@@ -92,6 +92,7 @@
           <mat-form-field appearance="outline" class="w-full">
             <mat-label>{{ t('shell.auth.phase00Lock.password') }}</mat-label>
             <input
+              #passwordInput
               matInput
               cdkFocusInitial
               [type]="showPassword() ? 'text' : 'password'"

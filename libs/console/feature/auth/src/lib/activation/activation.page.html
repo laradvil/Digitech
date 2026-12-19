@@ -83,6 +83,7 @@
               {{ t('shell.auth.phase00Activation.password') }}
             </mat-label>
             <input
+              #passwordInput
               matInput
               cdkFocusInitial
               [type]="showPassword() ? 'text' : 'password'"

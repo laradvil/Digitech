@@ -379,8 +379,9 @@ describe('LockOverlayPage', () => {
 
     const password = el.querySelector('input[type="password"]') as HTMLInputElement;
     expect(password).toBeTruthy();
-    // FocusTrap focuses this element after render (afterNextRender).
     expect(password.hasAttribute('cdkfocusinitial')).toBe(true);
+    // Programmatic focus alongside the CDK trap is deterministic.
+    expect(document.activeElement).toBe(password);
 
     const focusables = Array.from(el.querySelectorAll('input, button'));
     const passwordIndex = focusables.indexOf(password);

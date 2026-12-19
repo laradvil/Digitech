@@ -11,7 +11,7 @@
 ## Recent Changes Summary
 
 **Branch:** `phase-00/frontend-auth-activation`
-**Round:** 1
+**Round:** 3
 
 ### Contract Compliance
 
@@ -32,12 +32,20 @@
 - Route added in `auth.routes.ts`; component exported from the feature `index.ts`.
 - i18n: added `shell.auth.phase00Activation.*` strings (en/id).
 
+### Round 2 (post-approval refactor, commit `4136375`)
+
+- Replaced the `autofocus` attribute and its lint suppressions with `cdkTrapFocus` + `[cdkTrapFocusAutoCapture]` on the panel and `cdkFocusInitial` on the first input (lock overlay, admin MFA, activation). The trap keeps Tab inside the screen; the attribute-based specs were switched to the `cdkfocusinitial` marker.
+
+### Round 3 (review finding: focus verification)
+
+- Restored deterministic programmatic focus alongside the CDK trap on all three screens (`viewChild` + `effect` focusing the password/code input), so initial focus is guaranteed regardless of when the trap's deferred focus runs.
+- Specs now assert both the `cdkfocusinitial` marker and `document.activeElement === <input>`; 48/48 screen specs pass.
+
 ### Verification
 
-- `nx typecheck` @console/feature-auth: pass.
-- `nx build` @console/feature-auth: pass; `nx build @app/console`: pass (42/42).
-- `nx lint` @console/feature-auth: pass.
-- `vitest run libs/console/data-access libs/console/feature/auth`: 139/139 pass (existing suite; activation specs are Reviewer-owned).
+- `nx typecheck` / `nx lint` @console/feature-auth, @console/data-access, @console/data-access-mock: pass.
+- `nx build` those libs plus `@app/console`: pass (42/42 app tasks).
+- `pnpm verify`: 4/4 steps; `vitest run libs/console/data-access-mock libs/console/data-access libs/console/feature/auth`: 152/152 pass (19 files).
 
 ### Notes for Reviewer
 
@@ -46,4 +54,4 @@
 - The `/signin/activate` legacy PIN activation route is untouched.
 - Tests are Reviewer-owned (valid invitation → ACTIVE, OWNER workspace activation, expired/reused/revoked terminal, mismatch, offline, duplicate submit, accessibility); no specs were added by the programmer per contract.
 
-Next: Reviewer - review Round 1 (activation screen, route, invitation consumption).
+Next: Reviewer - re-review Round 3 (focus verification retained alongside the CDK trap).

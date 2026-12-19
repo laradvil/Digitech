@@ -2,11 +2,13 @@ import { A11yModule } from '@angular/cdk/a11y';
 import {
   Component,
   DestroyRef,
+  ElementRef,
   computed,
   effect,
   inject,
   input,
   signal,
+  viewChild,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -73,6 +75,9 @@ export class ActivationPage {
   private attemptSignature: string | null = null;
   private cooldownTimer: ReturnType<typeof setInterval> | null = null;
 
+  private readonly passwordInput =
+    viewChild<ElementRef<HTMLInputElement>>('passwordInput');
+
   protected readonly form = inject(FormBuilder).nonNullable.group({
     password: ['', [Validators.required, Validators.minLength(6)]],
     confirmPassword: ['', [Validators.required, Validators.minLength(6)]],
@@ -96,6 +101,13 @@ export class ActivationPage {
   );
 
   constructor() {
+    // Deterministic initial focus alongside the CDK trap.
+    effect(() => {
+      if (this.hasInvitation() && !this.invalidInvitation()) {
+        this.passwordInput()?.nativeElement.focus();
+      }
+    });
+
     // A different invitation link is a new attempt: clear any stale
     // password entry and terminal/in-flight state from the previous one.
     effect(() => {

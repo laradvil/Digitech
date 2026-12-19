@@ -2,10 +2,12 @@ import { A11yModule } from '@angular/cdk/a11y';
 import {
   Component,
   DestroyRef,
+  ElementRef,
   computed,
   effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -87,6 +89,9 @@ export class AdminMfaPendingPage {
     ],
   });
 
+  private readonly codeInput =
+    viewChild<ElementRef<HTMLInputElement>>('codeInput');
+
   protected readonly submitting = signal(false);
   protected readonly enrolling = signal(false);
   protected readonly cancelling = signal(false);
@@ -126,6 +131,13 @@ export class AdminMfaPendingPage {
 
   constructor() {
     this.restoreStaleAttempt();
+
+    // Deterministic initial focus alongside the CDK trap.
+    effect(() => {
+      if (this.session()) {
+        this.codeInput()?.nativeElement.focus();
+      }
+    });
 
     // The store can change underneath the screen (e.g. another tab
     // completed the challenge): follow the authoritative state.

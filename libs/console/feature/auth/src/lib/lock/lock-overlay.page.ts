@@ -1,10 +1,12 @@
 import {
   Component,
   DestroyRef,
+  ElementRef,
   computed,
   effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { A11yModule } from '@angular/cdk/a11y';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -97,6 +99,9 @@ export class LockOverlayPage {
   /** Session id of a successfully unlocked session awaiting revalidation. */
   private readonly pendingUnlockedSessionId = signal<string | null>(null);
 
+  private readonly passwordInput =
+    viewChild<ElementRef<HTMLInputElement>>('passwordInput');
+
   protected readonly isLocked = computed(() => this.store.isLocked());
 
   protected readonly lockedEmail = computed(() => {
@@ -125,6 +130,14 @@ export class LockOverlayPage {
   );
 
   constructor() {
+    // Deterministic initial focus alongside the CDK trap (the trap also
+    // keeps Tab inside the modal, but its focus is deferred).
+    effect(() => {
+      if (this.isLocked()) {
+        this.passwordInput()?.nativeElement.focus();
+      }
+    });
+
     // Stale-form detection: the overlay component survives lock cycles,
     // so a leftover password from an abandoned attempt must be cleared
     // (and reported) whenever the overlay re-opens.

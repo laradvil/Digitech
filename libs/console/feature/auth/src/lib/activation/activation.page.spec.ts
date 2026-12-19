@@ -370,14 +370,17 @@ describe('ActivationPage', () => {
     setup({ consumeInvitation: vi.fn() });
     const fixture = createFixture(TOKEN, EMAIL);
     fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     const el = fixture.nativeElement as HTMLElement;
 
     const password = el.querySelector(
       'input[formcontrolname="password"]',
     ) as HTMLInputElement;
     expect(password).toBeTruthy();
-    // FocusTrap focuses this element after render (afterNextRender).
     expect(password.hasAttribute('cdkfocusinitial')).toBe(true);
+    // Programmatic focus alongside the CDK trap is deterministic.
+    expect(document.activeElement).toBe(password);
 
     const toggles = Array.from(el.querySelectorAll('button[aria-pressed]'));
     expect(toggles.length).toBe(2);
