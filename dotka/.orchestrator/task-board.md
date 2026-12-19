@@ -5,35 +5,36 @@
 
 ## Active Task
 
-**Branch:** `phase-00/firebase-cloud-functions`
-**Base:** `phase-00/firestore-rules` (`ad2df93`)
-**Roadmap reference:** [Phase 00 — Auth, Section D items 4, 7–11 (Cloud Functions, Admin SDK authorization, first-ADMIN bootstrap & emulator tests)](../../docs/roadmap/00-Auth/PLAN.md#d-firebase-adapter-and-trusted-operations)
-**Tests:** required
+**Branch:** `phase-00/firebase-dev-project-config`
+**Base:** `main` (`e28391f`)
+**Roadmap reference:** [Phase 00 — Auth, Section D items 1–3 (Firebase Auth, TOTP MFA, non-production project)](../../docs/roadmap/00-Auth/PLAN.md#d-firebase-adapter-and-trusted-operations)
+**Tests:** not required (configuration and documentation only)
 
 ### Goal
-Implement the trusted Firebase Cloud Functions boundary (`functions/`), Admin SDK explicit authorization, one-time first-`ADMIN` bootstrap, rate-limiting/revocation/audit/idempotency enforcement, and emulator-backed trusted-operation tests matching [FIREBASE-ARCHITECTURE.md](../../docs/roadmap/00-Auth/FIREBASE-ARCHITECTURE.md).
+Record and wire the dedicated non-production Firebase project `posisu-dev` for Phase 00 Auth work, while keeping emulator use isolated and production configuration out of scope.
 
 ### Scope
-- Add Firebase Cloud Functions package under `functions/` and wire `functions` + Functions emulator port in `firebase.json` (keep `apps/landing` and `libs/landing/**` untouched/excluded).
-- Implement the trusted boundary handlers per `FIREBASE-ARCHITECTURE.md` §2, §3.2, §5:
-  - **Admin SDK authorization guard (D9):** Verify caller ID token with `checkRevoked = true`, resolve live `ActorRef` from Firestore `accounts/{uid}` and `workspaces/{workspaceId}/members/{uid}`, enforce `sign_in_second_factor == 'totp'` when `platformAdmin === true`, run `authorizeAuthAction` / `authorizeAuthTenantQuery`, recheck `expectedStatus`/`expectedUpdatedAt` inside Firestore transactions, record idempotency in `authIdempotency`, and write immutable `authAuditEvents` with `redactAuthAuditMetadata`.
-  - **One-time first-`ADMIN` bootstrap (D8):** `bootstrapFirstAdmin` using restricted operator-principal / Secret Manager-protected check (no user ID token required, no public route); verifies email, sets password, requires TOTP enrollment, sets `platformAdmin` claim + `authVersion` + `system/bootstrap = COMPLETED` atomically, then disables bootstrap permanently.
-  - **TOTP MFA & Session/Unlock ops (D4, D7, D10):** `enrollTotp`, `verifyTotpChallenge`, `establishSession`, `lockSession`, `unlockPassword` (post-Firebase-reauth revalidation + 5-failed-unlock locked-session-only revocation), `refreshSession`, `revokeSession`, `signOut`, plus server rate-limit counters in `authRateLimits` (`POLICY.md` §6).
-  - **Onboarding, Membership, Recovery & Tenant Queries (D7, D10):** `issueInvitation`, `revokeInvitation`, `reissueInvitation`, `consumeInvitation` (7d email-bound one-time + `PENDING` → `ACTIVE` workspace activation), `suspendMembership`, `revokeMembership` (last-active-`OWNER` `CONFLICT`), `initiateAdminPasswordReset`, `transferWorkspaceAccess`, `updateWorkspaceTransferPermission`, `performAdminSupportRecovery` (`approverUid !== actorUid && approverUid !== targetUid`), `revokeAccountAccess` (`revokeRefreshTokens(uid)`), and `listWorkspaceMemberships` / `listInvitations` / `listAuthAuditEvents`.
-- Emulator-backed trusted-operation tests (written by Reviewer) covering bootstrap-once, TOTP gating, caller-spoofing rejection, cross-workspace/last-`OWNER` denial, second-person support recovery, 5-failed-unlock locked-session revocation, rate limiting, idempotency, and audit redaction.
-- Format new/touched files with `oxfmt` where applicable.
+- Keep `.firebaserc` mapped as `dev` → `posisu-dev`; do not set a production/default project.
+- Add a concise Phase 00 setup note documenting the registered web app, Email/Password provider, and verified project MFA/TOTP configuration (`mfa.state = ENABLED`, TOTP provider `state = ENABLED`, `adjacentIntervals = 5`).
+- Include `dotka/developer-lessons.md` as the Fish-shell setup and handoff reference requested by the developer.
+- Preserve the developer-authored changes already present in `dotka/DEVELOPER.md`; do not edit or revert that file.
+- Treat Firebase web app config as client configuration, not an authorization secret. Do not commit service-account credentials, bootstrap secrets, or local environment files.
+- Keep emulator project ID `demo-phase00` and existing emulator ports/scripts unchanged; do not deploy rules or functions to `posisu-dev` in this task.
+- Keep `apps/landing` and `libs/landing/**` excluded. Do not add Firebase SDK integration to the console UI in this task; frontend Auth work remains gated by backend freeze.
 
 ### Acceptance criteria
-- Every user-facing callable verifies `verifyIdToken(token, true)` and reads live Firestore `accounts`/`members` (never trusting claims alone).
-- `bootstrapFirstAdmin` succeeds only once and is permanently disabled after `system/bootstrap = COMPLETED`.
-- All state-changing ops enforce idempotency, commit-time concurrency checks, rate limits, and redacted `authAuditEvents` writes.
-- Emulator-backed trusted-operation tests, `pnpm test`, `pnpm test:rules`, typecheck, lint, and `oxfmt --check` pass cleanly.
+- `.firebaserc` maps alias `dev` to `posisu-dev` without adding credentials.
+- Documentation matches the project's current Email/Password and TOTP configuration and explains how to inspect it.
+- `dotka/developer-lessons.md` records the commands, corrections, current configuration, and deployment boundary without including credentials.
+- Emulator scripts still explicitly target `demo-phase00`; no cloud deployment is part of this task.
+- No production project identifiers, secrets, or landing-scope files are added.
 - Approved by Reviewer and committed by Programmer.
 
 ## Completed
 
 | Branch | Summary |
 | --- | --- |
+| `phase-00/firebase-cloud-functions` | Implemented and reviewed the trusted Cloud Functions boundary, Admin SDK authorization, bootstrap, session/onboarding/recovery handlers, and emulator-backed trusted-operation coverage; commit `e28391f`. |
 | `phase-00/auth-policy` | Documented Phase 00 Auth policy and threat model (`docs/roadmap/00-Auth/POLICY.md`), commit `216c665`. |
 | `phase-00/auth-domain-schemas` | Added Phase 00 provider-neutral auth domain Zod schemas & inferred types in `libs/console/domain`, commit `0aa9378`. |
 | `phase-00/nx-sync-and-tests` | Resolved Nx TS sync drift and Vitest config/full-suite failures (`dist/**` and unused `popover/**` excluded), commit `d13b988`. |

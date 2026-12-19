@@ -2,29 +2,26 @@
 
 > Written by the Reviewer or the developer.
 
-**Branch:** `phase-00/firebase-cloud-functions`
-**Base:** `phase-00/firestore-rules` (`ad2df93`)
-**Reviewed round:** 2
+**Branch:** `phase-00/firebase-dev-project-config`
+**Base:** `main` (`e28391f`)
+**Reviewed round:** 1
 **Status:** `APPROVED`
 
 ## Checks
 
-- [x] Review scope — reviewed round-2 fixes (`functions/tsconfig.json` ignoreDeprecations + `@shared/utils` mapping, esbuild bundle/`main`, `test:functions` script/operator secret) and re-ran the build, `pnpm test:functions`, `pnpm test`, `pnpm test:rules`, typecheck/lint/oxfmt; no application-code changes by the reviewer.
-- [x] Build/typecheck — `pnpm --filter @console/functions run build` exits 0 (`tsc --noEmit` + esbuild bundle, 909.8 kB → `lib/index.js`); standalone `require('./functions/lib/index.js')` loads 26 handler exports with no shims (domain/shared utils inlined; firebase-admin/functions external).
-- [x] Runtime resolution — the bundled `lib/index.js` loads standalone; temporary shims removed; no node_modules shims committed.
-- [x] Emulator tests — `pnpm test:functions` with JDK 25 passes 9/9 via the script (build + Functions emulator with the operator secret): bootstrap once/race/wrong secret, TOTP gating/5-failure revocation/cooldown, cross-workspace/last-owner, support-recovery self-approval/distinct approver, 5-failed-unlock locked-session-only, idempotent replay/no duplicate audit/stale CONFLICT, invitation consume/reuse/expiry, audit redaction. Bootstrap/regular use real tokens; TOTP/recovery/audit-list use raw handler `.run` synthesized tokens (documented; the Auth emulator rejects the reserved `firebase` claim).
-- [x] Test integration — the script builds and sets `PHASE00_BOOTSTRAP_OPERATOR_SECRET`; the spec/config are wired; `pnpm test` 145/145; `pnpm test:rules` 23/23 with Java 25 on PATH; oxfmt clean; eslint 0 errors/0 warnings (test helper types cleaned).
-- [x] Acceptance — build/typecheck clean, `pnpm test:functions` 9/9, existing suites green, lint/oxfmt clean; no open findings.
+- [x] Review scope — reviewed round-1 working tree: untracked `.firebaserc`, `docs/roadmap/00-Auth/FIREBASE-SETUP.md`, `dotka/developer-lessons.md`; modified task board and update summary; `dotka/DEVELOPER.md` diff contains only the pre-existing developer edit (path quotes + `## New Task`), no programmer edits. No application code, emulator config, scripts, or `apps/landing`/`libs/landing/**` files changed.
+- [x] `.firebaserc` — parses as JSON; `projects` is exactly `{"dev":"posisu-dev"}`; no `default`/production project; empty `targets`/`etags`; no credentials. `pnpm exec firebase use --json` reports the active project as `posisu-dev`.
+- [x] Documentation accuracy — `FIREBASE-SETUP.md` and `developer-lessons.md` agree on project `posisu-dev`, Identity Platform, Email/Password enabled, `mfa.state = ENABLED` (not `MANDATORY`), TOTP provider `ENABLED` with `adjacentIntervals = 5`, SMS MFA not enabled (`mfa.enabledProviders` absent), web app registered with no client config values committed, alias `dev` → `posisu-dev`, emulator ports/scripts unchanged with `demo-phase00`, and no deployment to `posisu-dev`. Live Firebase state is not independently verifiable without console/API credentials; the documented configuration is the developer-authored record and the docs match it.
+- [x] `dotka/developer-lessons.md` — records Fish commands (`set`, command substitution), the `mfa.state` correction, current configuration, emulator/deployment boundary, and secrets policy; no credential-like values (scanned for token/key/secret patterns). Cross-link from `FIREBASE-SETUP.md` resolves.
+- [x] Emulator boundary — `package.json` `test:rules`/`test:functions` still pass `--project demo-phase00`; `firebase.json` unchanged (Auth 9099, Firestore 8080, Functions 5001, `singleProjectMode`); no deploy is part of the task.
+- [x] Acceptance — all six criteria verified: alias-only `.firebaserc`; docs match Email/Password and TOTP and explain inspection; lessons record commands, corrections, configuration, and deployment boundary without credentials; emulator scripts still target `demo-phase00`; no production identifiers, secrets, or landing-scope files; no app code/UI/console Firebase integration.
+- [x] Formatting — `oxfmt --check` clean on both Markdown notes; `.firebaserc` valid JSON. No build/test/lint applicable to configuration/documentation-only changes; no application code to compile or test.
 
 ## Findings (all resolved)
 
-1. **Resolved — build/typecheck.** Round 1 TS5107/TS2532/TS2339/TS2352/TS18048/TS2307 fixed with `ignoreDeprecations`, optional-chain/narrowing/safe casts, and the `@shared/utils` path mapping; build exits 0 and `tsc --noEmit` is clean.
-2. **Resolved — runtime resolution.** The esbuild bundle inlines `@console/domain`/`@shared/utils` and externalizes firebase-admin/functions; `lib/index.js` loads standalone with 26 exports; temp shims removed.
-3. **Resolved — test integration/script.** `test:functions` sets the operator secret and runs the spec; 9/9 pass; the TOTP raw-handler token overrides remain documented (the Auth emulator rejects the reserved claim).
-
-No other open findings.
+None.
 
 ## Suggestions (non-blocking, not fixed)
 
-- Add Java 25 to CI/README for `pnpm test:rules`/`pnpm test:functions` (firebase-tools 16 requirement).
-- Keep the TOTP raw-handler token overrides documented or add a real Auth MFA/TOTP path if real tokens are required later.
+- Re-verify the live `posisu-dev` MFA/TOTP state and web-app registration in the console/Identity Toolkit before the Phase 00 backend freeze gate (roadmap E) if the developer's record needs independent confirmation.
+- Optionally add the `smsRegionConfig` nuance from `developer-lessons.md` to `FIREBASE-SETUP.md`; not required for acceptance.
