@@ -5,31 +5,41 @@
 
 ## Active Task
 
-**Branch:** `phase-00/totp-harness-cleanup-hardening`
-**Base:** `phase-00/firebase-totp-live-verification` (`4f22d4e`)
-**Roadmap reference:** [Phase 00 — Auth, Section D items 11 and 13 and Section E backend freeze gate (verification evidence integrity)](../../docs/roadmap/00-Auth/PLAN.md#d-firebase-adapter-and-trusted-operations)
-**Tests:** required (harness verification logic; Reviewer-run dry-run/lint only — no live run in this task)
-**Authorization:** Code-only task. No new cloud operation, deploy, live rerun, IAM/invoker change, Identity Platform setting change, or artifact cleanup-policy change is approved. The missing artifact cleanup policy (deploy exits 1 on that warning only) remains a separate item requiring explicit developer approval. A Blaze billing upgrade is not included.
-**Status:** Ready for Programmer — previous task confirmed committed (`4f22d4e`, Round 2 `APPROVED`, clean tree at handoff).
+**Branch:** `phase-00/backend-freeze-evidence`
+**Base:** `phase-00/totp-harness-cleanup-hardening` (`f77129d`)
+**Roadmap reference:** [Phase 00 — Auth, Section E backend freeze gate items 1–5](../../docs/roadmap/00-Auth/PLAN.md#e-backend-freeze-gate)
+**Tests:** not required (documentation task; Reviewer verifies cited evidence by inspection and existing suites)
+**Authorization:** Documentation-only. No code, cloud operation, deploy, live/emulator rerun, IAM/invoker, Identity Platform, or artifact cleanup-policy change is approved. The missing artifact cleanup policy remains a separate item requiring explicit developer approval. Freeze itself (Section E item 6) is the project owner's decision — this task prepares its evidence, it does not tick or freeze anything.
+**Status:** Ready for Programmer — previous task confirmed committed (`f77129d`, clean tree at handoff). Note: the checklist committed in `f77129d` is stale for that branch (still records the prior branch `CHANGES_REQUESTED` for the pre-existing functions lint failure, which `f77129d` fixes); the Reviewer should record the current branch/round/status on the next review.
 
 ### Goal
-Close the Reviewer's non-blocking suggestion from the live-verification review: the harness cleanup `accounts:lookup` check must not report clean removal when the lookup itself errors.
+Assemble the Section E backend-freeze evidence pack so the project owner can make the freeze decision (item 6) from one traceable document.
 
 ### Scope
-- Modify only the cleanup-verification logic in `scripts/firebase-totp-e2e.mjs` (and the matching runbook note in `docs/roadmap/00-Auth/FIREBASE-TOTP-E2E.md` if wording changes): after `batchDelete`, deletion is confirmed only on HTTP 404 (not found) or HTTP 200 with empty/absent `users`. Any other non-OK lookup response (e.g. 401/403/5xx) or malformed 200 body must fail cleanup with a sanitized message (HTTP status only — no tokens, headers, or response secrets).
-- Preserve existing behavior otherwise: v1 `accounts:batchDelete` with `force: true`, per-id `errors` check, Firestore `accounts`/`authSessions` deletion, and audit-evidence retention.
-- Do not change IAM/invoker bindings, deployment, functions/handlers, emulator configuration/scripts, Identity Platform settings, or production configuration. Keep `apps/landing` and `libs/landing/**` excluded.
+- Add one evidence document (e.g. `docs/roadmap/00-Auth/BACKEND-FREEZE.md`) mapping each Section E item 1–5 to its concrete evidence: contract/schema files, commits, test suites and their case counts, emulator coverage, and the live `posisu-dev` TOTP run outcome.
+- List open gaps explicitly and honestly, including at least: emulator functions suite not rerun since the `authenticate()` fallback change (no Java executable in the current environment), artifact cleanup policy not created (separate approval), stale checklist state noted above, and any E criterion whose evidence is indirect.
+- Do not tick any PLAN.md item, change any code/configuration, or claim freeze/approval. Keep `apps/landing` and `libs/landing/**` excluded; no credentials or secrets in the document.
 
 ### Acceptance criteria
-- A lookup error (non-404/non-200, or malformed 200) makes cleanup fail; a 404 or 200-with-no-users lookup passes, and a 200 still listing the user fails as before.
-- Failure output is sanitized (status/name only; no credentials, tokens, or TOTP material).
-- No other harness flow, cloud state, or landing-scope file changes; no IAM/cleanup-policy changes.
-- Reviewer verifies by inspection plus dry-run/lint/`node --check` (no live rerun without separate developer approval), approves, and Programmer commits.
+- Every Section E item 1–5 has an evidence entry pointing at real files/commits/suites (counts verifiable by the Reviewer), and every gap is listed rather than glossed.
+- No PLAN.md checkboxes changed, no code/config/cloud changes, no secrets recorded.
+- Reviewer verifies the evidence mapping and gap list, approves, and Programmer commits.
+
+### Pre-frontend gate (developer reminder, 2026-12-19)
+
+Frontend Auth integration must **not** start until cleanup is complete and the backend freeze (Section E item 6) is approved by the project owner. Open cleanup items at this reminder:
+
+- Backend-freeze evidence pack reviewed/approved and committed; Section E items 1–5 evidenced, item 6 decided by the project owner (no PLAN.md ticking before that).
+- Checklist corrected for `phase-00/totp-harness-cleanup-hardening` Round 1 (stale `CHANGES_REQUESTED` for the lint finding `f77129d` fixes).
+- Emulator functions suite rerun with a Java executable available, regression-testing the `authenticate()` fallback (currently blocked: `/usr/lib/jvm/*/bin/java` absent).
+- Artifact cleanup-policy decision made under separate developer approval (currently unchanged; deploy exits 1 on that warning only).
+- Task branches merged to `main` by the developer (currently 4 commits ahead of `main` at `f77129d`, plus this task's uncommitted board edit).
 
 ## Completed
 
 | Branch | Summary |
 | --- | --- |
+| `phase-00/totp-harness-cleanup-hardening` | Hardened harness cleanup `accounts:lookup` verdict (pass only on 404 or 200-with-empty/absent `users`; fail sanitized on any other status/malformed body) and, per developer instruction, fixed the pre-existing functions Nx lint failures (exclude `functions/lib/**`, add `functions/project.json` tags, remove useless/unused code); commit `f77129d`. Checklist committed in that commit is stale for this branch (records prior branch `CHANGES_REQUESTED` on the lint finding this commit fixes) — see Active Task status. |
 | `phase-00/firebase-totp-live-verification` | Verified live TOTP flow against the trusted boundary on `posisu-dev` (Round 2, `APPROVED`); commit `4f22d4e`. Supersedes the first-run Blocked/HTTP 401 status: password-only `MFA_PENDING`, real TOTP enrollment/challenge with second-factor claim, `enrollTotp`/`verifyTotpChallenge`/`establishSession` ACTIVE, automatic cleanup confirmed. **IAM note:** under the developer's fix/redeploy instruction the functions' service account (default Compute SA) holds `roles/cloudbuild.builds.builder` + `roles/datastore.user` + `roles/firebaseauth.admin`, and the callable services (`establishsession`, `enrolltotp`, `verifytotpchallenge`, `consumeinvitation`, `listinvitations`, `readsession`, `updateworkspacetransferpermission`) hold public `roles/run.invoker` (`allUsers`) — token verification remains inside the functions. Artifact cleanup policy intentionally unchanged (separate developer approval). |
 | `phase-00/firebase-totp-e2e` | Added an opt-in, fail-closed Identity Platform TOTP verification harness and gated `posisu-dev` runbook; commit `712fe07`. Live verification remains pending developer approval. |
 | `phase-00/firebase-dev-project-config` | Added the `posisu-dev` development project alias and Phase 00 Firebase setup/Fish-shell handoff documentation; commit `3220351`. |
