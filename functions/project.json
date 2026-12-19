@@ -1,0 +1,9 @@
+{
+  "name": "@console/functions",
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "functions/src",
+  "projectType": "library",
+  "tags": ["type:data-access", "scope:api", "platform:node"],
+  "// targets": "to see all targets run: nx show project @console/functions --web",
+  "targets": {}
+}

@@ -357,16 +357,30 @@ async function cleanup(accessToken, auth, uid, { keepUser }) {
         body: JSON.stringify({ localId: uid }),
       },
     );
-    const lookupBody = await lookup.json().catch(() => undefined);
-    const stillExists =
-      lookup.ok &&
-      isRecord(lookupBody) &&
-      Array.isArray(lookupBody.users) &&
-      lookupBody.users.length > 0;
+    // Deletion is confirmed only by 404, or a well-formed 200 with no
+    // users listed. Any other status, or a malformed 200 body, fails
+    // cleanup rather than reporting a false pass. Messages carry the
+    // HTTP status only — never the response body or credentials.
     assert(
-      !stillExists,
-      `Auth user still exists after batchDelete (lookup HTTP ${lookup.status}).`,
+      lookup.status === 404 || lookup.status === 200,
+      `Auth lookup failed (HTTP ${lookup.status}); cannot confirm deletion.`,
     );
+    if (lookup.status === 200) {
+      const lookupBody = await lookup.json().catch(() => undefined);
+      assert(
+        isRecord(lookupBody),
+        'Auth lookup returned a malformed body (HTTP 200); cannot confirm deletion.',
+      );
+      const { users } = lookupBody;
+      assert(
+        users === undefined || Array.isArray(users),
+        'Auth lookup returned a malformed users field (HTTP 200); cannot confirm deletion.',
+      );
+      assert(
+        users === undefined || users.length === 0,
+        'Auth user still exists after batchDelete (lookup HTTP 200).',
+      );
+    }
   });
   if (failures.length > 0) {
     fail(

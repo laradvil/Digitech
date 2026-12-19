@@ -246,14 +246,6 @@ async function loadInvitation(invitationId: string): Promise<{
   };
 }
 
-async function loadWorkspaceTransfersAllowed(
-  workspaceId: WorkspaceId,
-): Promise<boolean | null> {
-  const snapshot = await db().doc(`workspaces/${workspaceId}`).get();
-  if (!snapshot.exists) return null;
-  return snapshot.data()?.transfersAllowed === true;
-}
-
 async function markExpiredInvitation(
   ref: DocumentReference,
   invitation: AuthInvitation,

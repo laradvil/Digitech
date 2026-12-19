@@ -162,8 +162,10 @@ By default the harness cleans up after itself, pass or fail:
 
 - signs out, deletes the disposable Auth user (Identity Toolkit Admin v2
   `accounts:batchDelete` — the single-account DELETE returned 404 in the
-  first live run), and deletes its `accounts/{uid}` document and
-  `authSessions` documents;
+  first live run), confirms deletion via `accounts:lookup` (only HTTP 404,
+  or HTTP 200 with no users listed, counts as deleted — any other lookup
+  status or a malformed 200 body fails cleanup), and deletes its
+  `accounts/{uid}` document and `authSessions` documents;
 - retains redacted `authAuditEvents` (no credentials, tokens, or TOTP data)
   and idempotency/rate-limit bookkeeping for the deleted uid — these are
   inert once the identity is gone and serve as the run's audit evidence.

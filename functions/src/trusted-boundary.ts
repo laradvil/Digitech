@@ -339,7 +339,7 @@ export async function resolveActor(
   if (!account) throw new DomainFailure('UNAUTHENTICATED');
 
   let preliminary: ActorRef;
-  let memberships: WorkspaceMembership[] = [];
+  let memberships: WorkspaceMembership[];
   if (account.platformAdmin) {
     if (!hasTotpSecondFactor(caller) || account.totpStatus !== 'ENROLLED') {
       throw new DomainFailure('FORBIDDEN');
