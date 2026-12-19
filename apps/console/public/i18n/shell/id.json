@@ -220,6 +220,31 @@
       "cooldown": "Coba lagi dalam {{seconds}} detik.",
       "genericFailure": "Tidak dapat mengirim email atur ulang. Coba lagi.",
       "timedOut": "Permintaan habis waktu. Periksa koneksi dan coba lagi."
+    },
+    "phase00Activation": {
+      "panelLabel": "Aktivasi akun",
+      "title": "Aktifkan Akun",
+      "subtitle": "Atur kata sandi Anda untuk menerima undangan.",
+      "tag": "UNDANGAN",
+      "activating": "Mengaktifkan akun…",
+      "boundEmail": "Email yang diundang",
+      "boundEmailHint": "Undangan terikat pada alamat ini.",
+      "password": "Kata sandi",
+      "confirmPassword": "Konfirmasi kata sandi",
+      "passwordError": "Masukkan minimal 6 karakter.",
+      "mismatch": "Kata sandi tidak cocok.",
+      "showPassword": "Tampilkan kata sandi",
+      "hidePassword": "Sembunyikan kata sandi",
+      "submit": "Aktifkan Akun",
+      "invalidTitle": "Undangan tidak valid atau kedaluwarsa",
+      "invalidDescription": "Tautan undangan ini tidak lagi valid. Mintalah undangan baru kepada orang yang mengundang Anda.",
+      "serviceUnavailable": "Layanan tidak tersedia, coba lagi nanti.",
+      "rateLimited": "Terlalu banyak percobaan. Coba lagi nanti.",
+      "cooldown": "Coba lagi dalam {{seconds}} detik.",
+      "genericFailure": "Tidak dapat mengaktifkan akun. Coba lagi.",
+      "timedOut": "Permintaan habis waktu. Periksa koneksi dan coba lagi.",
+      "staleForm": "Entri kata sandi sebelumnya telah dihapus untuk undangan baru ini.",
+      "backToSignIn": "Kembali ke Masuk"
     }
   },
   "profile": {

@@ -28,6 +28,13 @@ export const authRoutes: Routes = [
             .AdminMfaPendingPage,
       },
       {
+        path: 'activation',
+        title: 'Activate account',
+        canActivate: [signedOutOnlyGuard],
+        loadComponent: async () =>
+          (await import('./activation/activation.page')).ActivationPage,
+      },
+      {
         path: 'password-reset',
         title: 'Password reset',
         loadComponent: async () =>

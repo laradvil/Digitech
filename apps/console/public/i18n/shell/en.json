@@ -220,6 +220,31 @@
       "cooldown": "Try again in {{seconds}} seconds.",
       "genericFailure": "Unable to send the reset email. Try again.",
       "timedOut": "The request timed out. Check your connection and try again."
+    },
+    "phase00Activation": {
+      "panelLabel": "Account activation",
+      "title": "Activate Account",
+      "subtitle": "Set your password to accept the invitation.",
+      "tag": "INVITATION",
+      "activating": "Activating account…",
+      "boundEmail": "Invited email",
+      "boundEmailHint": "The invitation is bound to this address.",
+      "password": "Password",
+      "confirmPassword": "Confirm password",
+      "passwordError": "Enter at least 6 characters.",
+      "mismatch": "The passwords do not match.",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "submit": "Activate Account",
+      "invalidTitle": "Invalid or expired invitation",
+      "invalidDescription": "This invitation link is no longer valid. Ask the person who invited you for a new invitation.",
+      "serviceUnavailable": "Service unavailable, try again later.",
+      "rateLimited": "Too many attempts. Try again later.",
+      "cooldown": "Try again in {{seconds}} seconds.",
+      "genericFailure": "Unable to activate the account. Try again.",
+      "timedOut": "The request timed out. Check your connection and try again.",
+      "staleForm": "A previous password entry was cleared for this new invitation.",
+      "backToSignIn": "Back to Sign In"
     }
   },
   "profile": {

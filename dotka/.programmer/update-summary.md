@@ -10,43 +10,40 @@
 
 ## Recent Changes Summary
 
-**Branch:** `phase-00/frontend-auth-password-reset`
-**Round:** 2
+**Branch:** `phase-00/frontend-auth-activation`
+**Round:** 1
 
 ### Contract Compliance
 
-- Reuse order: the flows follow `FRONTEND-SCREENS.md` §3.5 and `FRONTEND-STATE-MACHINE.md` §5.5; `Phase00AuthRepo` (`requestPasswordReset`, `changePassword`, `initiateAdminPasswordReset`) is the auth boundary and `AuthSessionStore` the session boundary. Guards reuse the existing store-first switch pattern (`role.guard.ts`), and anti-enumeration follows the boundary's identical outcomes for existing and non-existing accounts.
+- Reuse order: the screen follows `FRONTEND-SCREENS.md` §3.3 and `FRONTEND-STATE-MACHINE.md` §5.3; `Phase00AuthRepo.consumeInvitation` is the only auth operation boundary and `AuthSessionStore` receives the resulting `ACTIVE` session. The entry uses the existing `signedOutOnlyGuard` (UNAUTHENTICATED renders; LOCKED goes to the lock route; ACTIVE goes to the console). No Firebase SDK; no new auth abstractions.
 - Tailwind v4 primary: all layout/spacing/typography uses Tailwind v4 utilities; no new custom CSS was added (Material and shared-primitive styles cover presentation).
-- Material controls per mapping: `matFormField` + `matInput` for email/password fields, `matButton` for submit/links, `mat-progress-bar` while in flight; shared primitives `PageHeader`, `StatusBadge`, `PosCyberSurfaceDirective`, `EmptyState` reused.
-- No Firebase SDK types, no secrets, `apps/landing`/`libs/landing/**` untouched. No test files written by the programmer.
+- Material controls per mapping: `matFormField` + `matInput` for the read-only bound email and the password/confirm fields, `matIconButton` reveal toggles, `matButton` filled submit and text exit, `mat-progress-bar` while consuming; shared primitives `PageHeader`, `StatusBadge`, `EmptyState`, `PosCyberSurfaceDirective` reused.
+- No secrets, `apps/landing`/`libs/landing/**` untouched. No test files written by the programmer.
 
 ### Changes
 
-- Self-service reset request (`password-reset/password-reset.page.ts|html`, route `/auth/password-reset`): email validation, `requestPasswordReset({ email })`, generic acknowledgment derived only from the operation result (never existence), `RATE_LIMITED` cooldown with a live countdown that disables submit, `SERVICE_UNAVAILABLE` and timeout handling, duplicate-submit guard, stale-email restore via a non-sensitive `sessionStorage` key, and links to the authenticated/admin surfaces when the current context allows them.
-- Authenticated credential change (`password-reset/change-password.page.ts|html`, route `/auth/change-password`): current + new + confirm password (`matFormField`/`matInput`, per-field reveal), cross-field match check, `changePassword({ currentPassword, newPassword, idempotencyKey })` with a stable key for safe retries, success acknowledgment noting other sessions were revoked (`SESS-05`), generic current-password failure, cooldown/offline/timeout handling, transient fields cleared after every attempt, and a non-sensitive stale-attempt marker.
-- Admin-initiated reset (`password-reset/admin-password-reset.page.ts|html`, route `/auth/admin-password-reset`): target email with inline validation, resolves the target account through `UserManagementRepo.list({ search })` because `initiateAdminPasswordReset` takes `targetUserId`, calls `initiateAdminPasswordReset({ targetUserId, idempotencyKey })` with a stable key, shows the identical acknowledgment for found and unknown accounts (unknown accounts send nothing), never displays the password or reset link, and handles `FORBIDDEN`/`RATE_LIMITED`/`SERVICE_UNAVAILABLE`/timeout/session-ended outcomes.
-- Guards (`libs/console/data-access/src/lib/access/role.guard.ts`): added `activeSessionGuard` (`ACTIVE` renders; `MFA_PENDING` → admin-mfa; `LOCKED` → lock route; else sign-in). The admin surface uses the existing `roleGuard('users:manage')`. Both wired in `auth.routes.ts`.
-- i18n: extended `shell.auth.phase00PasswordReset.*` and added `shell.auth.phase00ChangePassword.*` / `shell.auth.phase00AdminPasswordReset.*` (en/id).
-
-### Round 2 (review finding 1)
-
-- Implemented `SESS-05` in the dev boundary: `MockPhase00AuthRepo.changePassword` now revokes every other session of the account after a successful credential change (the session that performed the change stays valid). Other tabs/devices therefore land on sign-in at their next trusted check.
-- Documented the guarantee on the `Phase00AuthRepo.changePassword` contract: success revokes the account's other sessions.
-- No production `Phase00AuthRepo` adapter exists in this workspace; a future adapter must enforce the same `SESS-05` behavior (the mock is the only executable boundary today).
+- Replaced the activation placeholder with the invitation activation screen (`libs/console/feature/auth/src/lib/activation/activation.page.ts|html`):
+  - Routable at `/auth/activation` (guarded by `signedOutOnlyGuard`), reached from the invitation link. The link carries the one-time token and bound email as query parameters (`token`, `email`), bound to component inputs by `withComponentInputBinding`.
+  - Read-only bound-email `matFormField`; password + confirm (`matInput`, 6-character minimum, per-field masking/reveal, transient and cleared after every attempt); focus on the password field (attribute + programmatic focus with a scoped lint disable).
+  - Submit calls `consumeInvitation({ invitationToken, email, password, idempotencyKey })` with a stable key per attempt (safe replay after timeout), guarded against duplicate submit.
+  - Outcome mapping: success stores the `ACTIVE` session and navigates to `/console` (the boundary activates a `PENDING` workspace on the initial OWNER invitation and never on member invitations); `INVALID_OR_EXPIRED_PROOF`/`FORBIDDEN`/`CONFLICT` render a terminal generic invalid/expired `EmptyState` with no retry and no partial activation; `SERVICE_UNAVAILABLE` keeps the form with unavailable copy; `RATE_LIMITED` starts a live cooldown; timeout clears the fields and allows retry with the same key.
+  - Stale-form handling: a different invitation link resets the previous attempt's fields and terminal/in-flight state.
+  - Accessibility: `PageHeader`, labelled surface, polite live region for outcomes, visible focus, keyboard order (password → confirm → activate), no motion dependency.
+- Route added in `auth.routes.ts`; component exported from the feature `index.ts`.
+- i18n: added `shell.auth.phase00Activation.*` strings (en/id).
 
 ### Verification
 
-- `nx typecheck` @console/feature-auth, @console/data-access, @console/data-access-mock: pass.
+- `nx typecheck` @console/feature-auth: pass.
 - `nx build` @console/feature-auth: pass; `nx build @app/console`: pass (42/42).
-- `nx lint` @console/feature-auth, @console/data-access, @console/data-access-mock: pass.
-- `vitest run libs/console/data-access-mock`: 31/31 pass (mock conformance).
-- `vitest run libs/console/data-access libs/console/feature/auth`: 138/138 pass across 16 files (includes the Reviewer's 30 password-reset specs).
+- `nx lint` @console/feature-auth: pass.
+- `vitest run libs/console/data-access libs/console/feature/auth`: 139/139 pass (existing suite; activation specs are Reviewer-owned).
 
 ### Notes for Reviewer
 
-- The reset-email landing (setting the new password from the provider link) has no `Phase00AuthRepo` operation, so it remains provider-owned; the request acknowledgment directs the user to the email. The task's three required surfaces (request, authenticated change, admin-initiated) are implemented.
-- `initiateAdminPasswordReset` accepts a `targetUserId`, so the admin surface resolves the entered email through the existing user directory (`UserManagementRepo`) before calling it; the acknowledgment is still generic for unknown emails.
-- The privileged route is guarded by `roleGuard('users:manage')`, the existing permission used by the users console (ADMIN/OWNER contexts).
-- Tests are Reviewer-owned (reset request existing/non-existing, authenticated change, admin reset with role guard, rate limiting, offline, session revocation, duplicate submit, accessibility); no specs were added by the programmer per contract. The `SESS-05` integration assertion is left to the Reviewer (the boundary change is in `mock-phase00-auth.repo.ts`).
+- There is no `Phase00AuthRepo` operation to resolve an invitation token to its bound email, so the invitation link must carry both `token` and `email`; the boundary verifies the binding at consumption and returns the generic invalid proof on mismatch.
+- Workspace activation (`PENDING` → `ACTIVE`) is trusted-boundary behavior already implemented by the mock for `INITIAL_WORKSPACE_OWNER`; the frontend only consumes the invitation.
+- The `/signin/activate` legacy PIN activation route is untouched.
+- Tests are Reviewer-owned (valid invitation → ACTIVE, OWNER workspace activation, expired/reused/revoked terminal, mismatch, offline, duplicate submit, accessibility); no specs were added by the programmer per contract.
 
-Next: Reviewer - re-review Round 2 (finding 1: SESS-05 revocation in the mock boundary).
+Next: Reviewer - review Round 1 (activation screen, route, invitation consumption).
