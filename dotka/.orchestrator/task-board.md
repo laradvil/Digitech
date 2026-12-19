@@ -5,42 +5,45 @@
 
 ## Active Task
 
-**Branch:** `phase-00/frontend-auth-activation`
-**Base:** `main` (commit `e7d2f9c`, after password-reset merge)
-**Roadmap reference:** [Phase 00 — Auth, Frontend Screen 3.3](../../docs/roadmap/00-Auth/FRONTEND-SCREENS.md#33-activation-activation) — Account activation (invitation consumption with email binding and password setup)
-**Spec reference:** [`FRONTEND-SCREENS.md`](../../docs/roadmap/00-Auth/FRONTEND-SCREENS.md) §3.3 (activation screen definition)
-**Tests:** required (invitation consumption, password setup, workspace activation for initial OWNER, expired/reused/revoked link handling, offline, accessibility)
-**Authorization:** Activation component, `Phase00AuthRepo.consumeInvitation()` operation, session store management. No Firebase SDK; provider-neutral. Material controls and shared primitives per spec. No `apps/landing` or `libs/landing/**` changes; no secrets.
+**Branch:** `phase-00/frontend-auth-bootstrap`
+**Base:** `main` (commit `8e3dedd`, after activation merge)
+**Roadmap reference:** [Phase 00 — Auth, Frontend Screen 3.4](../../docs/roadmap/00-Auth/FRONTEND-SCREENS.md#34-first-admin-bootstrap-bootstrap) — First platform ADMIN bootstrap (one-time restricted operator path)
+**Spec reference:** [`FRONTEND-SCREENS.md`](../../docs/roadmap/00-Auth/FRONTEND-SCREENS.md) §3.4 (bootstrap screen definition)
+**Tests:** required (email verification, password setup, TOTP enrollment, one-time-only restriction, closed-bootstrap terminal state, accessibility)
+**Authorization:** Bootstrap component, `Phase00AuthRepo.bootstrapFirstAdmin()` operation, session store management. No Firebase SDK; provider-neutral. Material controls and shared primitives per spec. No `apps/landing` or `libs/landing/**` changes; no secrets.
 
 ### Goal
 
-Implement the account activation screen: consume one-time email-bound invitations, verify email binding, set the first password, activate the account (and workspace if initial OWNER), handle expired/reused/revoked links with generic terminal outcomes, and ensure all transient states.
+Implement the first platform ADMIN bootstrap screen: one-time restricted operator path for creating the first platform ADMIN with email verification, password setup, and TOTP enrollment; ensure one-time-only execution (subsequent attempts show permanently-unavailable state), and handle all transient states.
 
 ### Scope
 
-- Create activation component (routable, reached from invitation link): displays bound email (read-only), accepts password setup, calls `consumeInvitation()`.
-- Entry state: `UNAUTHENTICATED` invitation holder arriving from the link with invitation token (query param or URL segment).
-- Bound email: read-only `matFormField` displaying the invited email (from invitation token or resolved on load).
-- Password setup: new password + confirm (`matFormField` + `matInput`), transient, 6-character minimum, masking + reveal toggle.
-- Submit: `matButton` "Activate Account", guarded against duplicate submit.
-- Operation: `consumeInvitation(input)` with `ConsumeInvitationInput` (token, password).
-- Outcome mapping: `ACTIVE` session → navigate to protected routes; workspace `OWNER` invitation also activates the workspace (`PENDING` → `ACTIVE`); member invitations do not activate workspaces; `INVALID_OR_EXPIRED_PROOF` (expired >7 days, reused, revoked, reissue-superseded, email mismatch) → show generic "Invalid or expired invitation" with `EmptyState`, no partial activation, terminal outcome (not retryable); `SERVICE_UNAVAILABLE` (offline) → stay with unavailable copy.
-- Transient states: loading during consumption, duplicate submit guard, password mismatch validation, timeout/retry handling, stale form detection.
-- Accessibility: keyboard navigation (password → confirm → submit), visible focus, screen-reader announcements for outcomes, reduced motion, password fields autoFocus.
+- Create bootstrap component (restricted route, operator-only access): email verification + password setup + TOTP enrollment.
+- Entry state: `UNAUTHENTICATED` operator on the restricted route `/auth/bootstrap` (no public route creates an ADMIN).
+- Email verification + password setup: email (`matFormField` + `matInput`), new password + confirm (`matFormField` + `matInput`), transient, 6-character minimum.
+- TOTP enrollment: reuse the enrollment flow from §3.2 (admin-MFA enrollment step).
+- Submit: `matButton` "Bootstrap Admin", guarded against duplicate submit.
+- Operation: `bootstrapFirstAdmin(input)` with `BootstrapFirstAdminInput` (email, password, totpCode).
+- Outcome mapping: success once → `ACTIVE` admin session, navigate to protected routes; subsequent attempts → denied outcome with permanently-unavailable `EmptyState` (bootstrap path disabled after first success); `SERVICE_UNAVAILABLE` (offline) → stay with unavailable copy; `RATE_LIMITED` → cooldown.
+- Closed-bootstrap state: when bootstrap is already complete, render `EmptyState` with "Bootstrap unavailable" copy (terminal, no retry).
+- Transient states: loading during bootstrap, duplicate submit guard, password mismatch validation, TOTP enrollment transient states (from §3.2), timeout/retry handling, stale form detection.
+- Accessibility: keyboard navigation (email → password → confirm → TOTP → submit), visible focus, screen-reader announcements, reduced motion, password/TOTP fields autoFocus.
 
 ### Acceptance criteria
 
-- Activation screen renders for `UNAUTHENTICATED` with invitation token.
-- Bound email displayed (read-only), password + confirm fields (`matFormField` + `matInput`), transient.
-- `consumeInvitation()` called with token and validated password.
-- `ACTIVE` outcome navigates to protected routes; workspace `OWNER` invitation activates workspace.
-- `INVALID_OR_EXPIRED_PROOF` (expired/reused/revoked/superseded/mismatch) shows generic terminal outcome with `EmptyState`, no retry.
+- Bootstrap screen renders for `UNAUTHENTICATED` on `/auth/bootstrap`.
+- Email + password + confirm fields (`matFormField` + `matInput`), transient.
+- TOTP enrollment step reuses §3.2 enrollment flow.
+- `bootstrapFirstAdmin()` called with validated input.
+- Success once → `ACTIVE` session, navigate to `/console`.
+- Subsequent attempts → permanently-unavailable `EmptyState`, no retry.
 - `SERVICE_UNAVAILABLE` (offline) stays with unavailable copy.
+- `RATE_LIMITED` respects cooldown.
 - Duplicate submit guarded, transient states handled.
-- Password fields transient (never persisted in app state, URL, or logs).
+- Password and TOTP fields transient (never persisted).
 - Shared primitives (`PageHeader`, `StatusBadge`, `EmptyState`, `PosCyberSurfaceDirective`) reused.
 - Accessibility: keyboard, focus, announcements, reduced motion.
-- Tests cover: valid invitation → ACTIVE, OWNER invitation → workspace activated, expired/reused/revoked → terminal, password mismatch validation, offline, duplicate submit, accessibility.
+- Tests cover: valid bootstrap → ACTIVE, closed-bootstrap → unavailable, password mismatch validation, TOTP enrollment, offline, rate limiting, duplicate submit, accessibility.
 - No Firebase SDK types; `Phase00AuthRepo` and session store are boundaries.
 
 ---
@@ -49,6 +52,7 @@ Implement the account activation screen: consume one-time email-bound invitation
 
 | Branch                                     | Summary                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `phase-00/frontend-auth-activation`        | Implemented account activation screen: one-time email-bound invitation consumption, read-only bound email display, password setup (new + confirm, transient), `consumeInvitation()` operation, workspace activation for initial OWNER invitations, terminal handling for expired/reused/revoked links with `EmptyState`, offline/timeout/stale-form/duplicate-submit handling, CDK focus trap (`@angular/cdk/a11y`) + deterministic programmatic focus (viewChild + effect), accessibility, i18n en/id. Verification script added (`pnpm verify`). Round 1 `CHANGES_REQUESTED` (1 finding) → Round 2 (CDK refactor across 3 screens) → Round 3 `APPROVED`; commits `1042807`, `4136375`, `8e3dedd`. **Merged to `main`** (2026-12-20). FRONTEND-SCREENS.md §3.3 implemented. 152/152 tests pass (13 new activation specs).
 | `phase-00/frontend-auth-password-reset`    | Implemented password reset/change/admin-initiated reset: self-service reset request with generic acknowledgment (anti-enumeration) and rate limiting, authenticated password change with current-password reauthentication and session revocation (SESS-05), privileged admin-initiated reset (ADMIN/OWNER guard, target user resolution, out-of-band email), `activeSessionGuard` and `roleGuard('users:manage')`, offline/timeout/stale-form/duplicate-submit handling, transient password fields, accessibility, i18n en/id. Round 1 `CHANGES_REQUESTED` (1 finding: SESS-05 session revocation) → Round 2 `APPROVED`; commit `e7d2f9c`. **Merged to `main`** (2026-12-20). FRONTEND-SCREENS.md §3.5 implemented. 139/139 tests pass (30 new specs + 1 SESS-05 boundary test).
 | `phase-00/frontend-auth-admin-mfa`         | Implemented platform ADMIN TOTP challenge/enrollment screen: numeric 6-digit transient code entry (`matFormField`+`matInput`), `verifyTotpChallenge`/`enrollTotp` operations, `MFA_PENDING` guard (`mfaPendingGuard`), route wiring, attempt counter with 5-failure local escalation to sign-in, `INVALID_OR_EXPIRED_PROOF` disambiguated via `readSession` (Round 2 fix), offline/timeout/stale-form/duplicate-submit handling, enrollment toggle with idempotency, accessibility (keyboard, focus, live region, attempt announcements), i18n en/id. Round 1 `CHANGES_REQUESTED` (1 finding) → Round 2 `APPROVED`; commit `2755a4b`. **Merged to `main`** (2026-12-20). FRONTEND-SCREENS.md §3.2 implemented. 108/108 tests pass (21 new specs).
 
