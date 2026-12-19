@@ -4,6 +4,20 @@
   "sourceRoot": "libs/console/feature/orders/src",
   "prefix": "pos",
   "projectType": "library",
-  "tags": ["type:feature", "scope:console", "platform:web"],
-  "targets": {}
+  "tags": [
+    "type:feature",
+    "scope:console",
+    "platform:web"
+  ],
+  "targets": {
+    "test": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "outputs": [],
+      "options": {
+        "command": "pnpm exec vitest run {projectRoot}",
+        "cwd": "{workspaceRoot}"
+      }
+    }
+  }
 }
