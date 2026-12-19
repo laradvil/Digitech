@@ -1,0 +1,170 @@
+<ng-container *transloco="let t; scope: 'shell'">
+  <main
+    class="bg-surface text-on-surface relative isolate flex min-h-dvh items-center justify-center overflow-hidden px-4 py-8 sm:px-8"
+    [attr.aria-busy]="submitting()"
+  >
+    <div
+      class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_20%_20%,color-mix(in_srgb,var(--pos-sys-primary)_20%,transparent),transparent_44%),radial-gradient(ellipse_at_80%_80%,color-mix(in_srgb,var(--pos-sys-kaya)_16%,transparent),transparent_42%)]"
+      aria-hidden="true"
+    ></div>
+
+    <section
+      posCyberSurface="panel"
+      [posBrackets]="true"
+      class="relative w-full max-w-md"
+      [attr.aria-label]="t('shell.auth.phase00SignIn.panelLabel')"
+    >
+      <pos-page-header
+        [title]="t('shell.auth.phase00SignIn.title')"
+        [subtitle]="t('shell.auth.phase00SignIn.subtitle')"
+        [tag]="t('shell.auth.phase00SignIn.tag')"
+        tagTone="kaya"
+        icon="login"
+      />
+
+      @if (submitting()) {
+        <mat-progress-bar
+          mode="indeterminate"
+          class="mt-4"
+          [attr.aria-label]="t('shell.auth.phase00SignIn.submitting')"
+        />
+      }
+
+      <form
+        class="mt-4 flex flex-col gap-4"
+        [formGroup]="form"
+        (ngSubmit)="submit($event)"
+        novalidate
+      >
+        @if (staleForm()) {
+          <div
+            posInteractiveCard
+            class="flex items-center justify-between gap-3 p-3"
+          >
+            <p class="text-body-sm m-0">
+              {{ t('shell.auth.phase00SignIn.staleForm') }}
+            </p>
+            <button type="button" matButton="text" (click)="clearStaleForm()">
+              {{ t('shell.auth.phase00SignIn.clearStaleForm') }}
+            </button>
+          </div>
+        }
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ t('shell.auth.phase00SignIn.email') }}</mat-label>
+          <input
+            matInput
+            type="email"
+            autocomplete="username"
+            formControlName="email"
+            required
+          />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <mat-error>
+              {{ t('shell.auth.phase00SignIn.emailError') }}
+            </mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ t('shell.auth.phase00SignIn.password') }}</mat-label>
+          <input
+            matInput
+            [type]="showPassword() ? 'text' : 'password'"
+            autocomplete="current-password"
+            formControlName="password"
+            required
+          />
+          <button
+            type="button"
+            matIconButton
+            matSuffix
+            [attr.aria-label]="
+              showPassword()
+                ? t('shell.auth.phase00SignIn.hidePassword')
+                : t('shell.auth.phase00SignIn.showPassword')
+            "
+            [attr.aria-pressed]="showPassword()"
+            (click)="togglePassword()"
+          >
+            <mat-icon>{{
+              showPassword() ? 'visibility_off' : 'visibility'
+            }}</mat-icon>
+          </button>
+          @if (
+            form.controls.password.touched && form.controls.password.invalid
+          ) {
+            <mat-error>
+              {{ t('shell.auth.phase00SignIn.passwordError') }}
+            </mat-error>
+          }
+        </mat-form-field>
+
+        <div role="status" aria-live="polite" class="flex flex-col gap-2">
+          @if (failure(); as failure) {
+            @switch (failure.code) {
+              @case ('INVALID_CREDENTIALS') {
+                <pos-status-badge
+                  tone="sange"
+                  [label]="t('shell.auth.phase00SignIn.invalidCredentials')"
+                />
+              }
+              @case ('RATE_LIMITED') {
+                <pos-status-badge
+                  tone="yasha"
+                  [label]="
+                    cooldownSeconds() === null
+                      ? t('shell.auth.phase00SignIn.rateLimited')
+                      : t('shell.auth.phase00SignIn.rateLimitedWithSeconds', {
+                          seconds: cooldownSeconds(),
+                        })
+                  "
+                />
+              }
+              @case ('SERVICE_UNAVAILABLE') {
+                <pos-status-badge
+                  tone="dagon"
+                  [label]="t('shell.auth.phase00SignIn.serviceUnavailable')"
+                />
+              }
+              @default {
+                <pos-status-badge
+                  tone="sange"
+                  [label]="t('shell.auth.phase00SignIn.genericFailure')"
+                />
+              }
+            }
+          }
+          @if (timedOut()) {
+            <pos-status-badge
+              tone="dagon"
+              [label]="t('shell.auth.phase00SignIn.timedOut')"
+            />
+          }
+        </div>
+
+        <button
+          type="submit"
+          matButton="filled"
+          class="w-full"
+          [disabled]="submitDisabled()"
+        >
+          @if (submitting()) {
+            {{ t('shell.auth.phase00SignIn.submitting') }}
+          } @else {
+            {{ t('shell.auth.phase00SignIn.submit') }}
+          }
+        </button>
+
+        <button
+          type="button"
+          matButton="text"
+          class="w-full"
+          (click)="goToPasswordReset()"
+        >
+          {{ t('shell.auth.phase00SignIn.forgotPassword') }}
+        </button>
+      </form>
+    </section>
+  </main>
+</ng-container>

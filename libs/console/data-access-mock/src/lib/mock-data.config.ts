@@ -27,6 +27,7 @@ import {
   ImageTagRepo,
   LockScreenWidgetRepo,
   OrderRepo,
+  Phase00AuthRepo,
   PresetRepo,
   ProductCategoryRepo,
   ProductRepo,
@@ -50,6 +51,7 @@ import {
   MockImageTagRepo,
   MockLockScreenWidgetRepo,
   MockOrderRepo,
+  MockPhase00AuthRepo,
   MockPresetRepo,
   MockProductCategoryRepo,
   MockProductRepo,
@@ -119,5 +121,6 @@ export function provideConsoleDataAccessMock(
     { provide: ImageStorageRepo, useClass: MockImageStorageRepo },
     { provide: ProductRepo, useClass: MockProductRepo },
     { provide: OrderRepo, useClass: MockOrderRepo },
+    { provide: Phase00AuthRepo, useClass: MockPhase00AuthRepo },
   ]);
 }

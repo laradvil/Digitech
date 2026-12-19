@@ -101,8 +101,8 @@ Work inside this phase is backend-first:
 
 ## Frontend checklist — blocked until backend freeze
 
-- [ ] Translate the approved backend state machine into route transitions and UI state diagrams before changing screens.
-- [ ] Define public sign-in, platform ADMIN TOTP challenge/enrollment/recovery, activation, recovery, lock/unlock, session-expired, suspended/revoked, offline, rate-limited, and unavailable-service screens.
+- [x] Translate the approved backend state machine into route transitions and UI state diagrams before changing screens. (Commit `f883bc7`: `FRONTEND-STATE-MACHINE.md`, Round 2 `APPROVED`, merged to `main` on 2026-12-20.)
+- [x] Define public sign-in, platform ADMIN TOTP challenge/enrollment/recovery, activation, recovery, lock/unlock, session-expired, suspended/revoked, offline, rate-limited, and unavailable-service screens. (Commit `fac2eda`: `FRONTEND-SCREENS.md`, Round 3 `APPROVED`, merged to `main` on 2026-12-20.)
 - [ ] Make email and password the account sign-in flow. Locking hides protected content while retaining the current user's identity/email and session context. Unlock prompts only for that user's password; it does not ask for email or clear the current identity. Verify the password at the trusted identity provider and recheck session validity and access before restoring protected content.
 - [ ] Never infer successful authentication, membership, active workspace, or permission from local storage or UI state.
 - [ ] Integrate only through provider-neutral auth/session/access contracts; no Firebase SDK in feature components.

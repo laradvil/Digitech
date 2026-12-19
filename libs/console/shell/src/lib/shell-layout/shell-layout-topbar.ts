@@ -102,7 +102,7 @@ export class ShellLayoutTopbar {
 
   protected async signOut(): Promise<void> {
     await this.auth.signOut();
-    await this.router.navigateByUrl('/signin');
+    await this.router.navigateByUrl('/auth/sign-in');
   }
 
   protected openSettings(): void {

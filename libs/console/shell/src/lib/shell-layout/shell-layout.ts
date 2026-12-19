@@ -202,8 +202,11 @@ export class ShellLayout {
       this.auth.sessionRevision?.();
       const user = this.auth.currentUser();
       if (!user || user.status !== 'ACTIVE') {
-        if (!this.router.url.startsWith('/signin')) {
-          void this.router.navigateByUrl('/signin');
+        if (
+          !this.router.url.startsWith('/signin') &&
+          !this.router.url.startsWith('/auth/sign-in')
+        ) {
+          void this.router.navigateByUrl('/auth/sign-in');
         }
         return;
       }

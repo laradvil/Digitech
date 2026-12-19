@@ -74,7 +74,37 @@
     "signOutAs": "Keluar dari {{name}}",
     "invalidCredentials": "Tidak dapat masuk. Periksa data Anda lalu coba lagi.",
     "activationFailed": "Tidak dapat mengaktifkan akun ini. Periksa data Anda lalu coba lagi.",
-    "cooldown": "Terlalu banyak PIN yang salah. Coba lagi dalam 5 menit."
+    "cooldown": "Terlalu banyak PIN yang salah. Coba lagi dalam 5 menit.",
+    "phase00SignIn": {
+      "panelLabel": "Masuk ke akun Posisu Anda",
+      "title": "Masuk",
+      "subtitle": "Gunakan email dan kata sandi akun Anda untuk melanjutkan.",
+      "tag": "AKSES AMAN",
+      "email": "Email",
+      "emailError": "Masukkan alamat email yang valid.",
+      "password": "Kata sandi",
+      "passwordError": "Masukkan kata sandi Anda (minimal 6 karakter).",
+      "showPassword": "Tampilkan kata sandi",
+      "hidePassword": "Sembunyikan kata sandi",
+      "submit": "Masuk",
+      "submitting": "Sedang masuk…",
+      "forgotPassword": "Lupa kata sandi?",
+      "invalidCredentials": "Email atau kata sandi salah.",
+      "rateLimited": "Terlalu banyak percobaan. Coba lagi nanti.",
+      "rateLimitedWithSeconds": "Terlalu banyak percobaan. Coba lagi dalam {{seconds}} detik.",
+      "serviceUnavailable": "Layanan tidak tersedia, coba lagi nanti.",
+      "genericFailure": "Tidak dapat masuk. Coba lagi.",
+      "timedOut": "Permintaan habis waktu. Periksa koneksi dan coba lagi.",
+      "staleForm": "Formulir ini menyimpan email dari percobaan sebelumnya.",
+      "clearStaleForm": "Bersihkan",
+      "mfaPendingTitle": "Faktor kedua diperlukan",
+      "mfaPendingDescription": "Akun admin Anda memerlukan verifikasi TOTP. Layar tantangan akan dibuat pada tugas berikutnya.",
+      "backToSignIn": "Kembali ke masuk"
+    },
+    "phase00PasswordReset": {
+      "title": "Reset kata sandi",
+      "description": "Minta reset kata sandi atau buka email reset."
+    }
   },
   "profile": {
     "accountOptions": "Opsi akun",

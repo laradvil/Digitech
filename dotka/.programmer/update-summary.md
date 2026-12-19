@@ -10,25 +10,27 @@
 
 ## Recent Changes Summary
 
-**Branch:** `phase-00/frontend-auth-screen-definitions`
-**Round:** 3
+**Branch:** `phase-00/frontend-auth-signin`
+**Round:** 2
 
 ### Contract Compliance
 
-- Reuse order: extend the existing `FRONTEND-SCREENS.md` specification from the frozen sources it already cites (`FRONTEND-STATE-MACHINE.md` §2–§6, root `CONTRACT.md` §2–§4, phase `CONTRACT.md`, `auth-session.ts`, `phase00-auth.repo.ts`); no new behavior, state, or error code, no component/route/feature code, and no change to the frozen backend boundary. `apps/landing`/`libs/landing/**` excluded; no secrets.
-- Tailwind CSS v4 remains the primary styling method; §2 now records the root `CONTRACT.md` §3 styling limits (postfix `!`, no interpolated class names, custom-class/CSS allowances) for the implementation tasks, while this documentation-only diff adds no UI, utilities, or custom CSS.
+- Reuse order: the sign-in screen stays on the `FRONTEND-SCREENS.md` §3.1 mapping (`Phase00AuthRepo` as the only boundary; no Firebase SDK); the shared `AuthSessionStore` moved from the feature lib into `@console/data-access` so the app guards can read it without an import cycle; the startup revalidation reuses the persisted opaque session id + `Phase00AuthRepo.refreshSession`/`readSession`; the sign-in reset affordance now navigates to the `password-reset` route (route/model: `FRONTEND-STATE-MACHINE.md` §2). `apps/landing`/`libs/landing/**` untouched; no secrets.
+- Tailwind CSS v4 remains the primary styling method: all layout/styling is Tailwind v4 utility classes on `--pos-*`/`--mat-sys-*` token-driven primitives, with no component stylesheet and no custom CSS.
 
 ### Changes
 
-- `docs/roadmap/00-Auth/FRONTEND-SCREENS.md` (135 → 161 lines) plus its `docs/roadmap/README.md` index line: per-screen definitions for all Section F item 2 families.
-- Round 2, Finding 1 (3.5 Recovery): §3.5 now covers the full `FRONTEND-STATE-MACHINE.md` §5.5 surface — added `initiateAdminPasswordReset` and the authorized `ADMIN`/`OWNER` privileged entry contexts (with the out-of-band email delivery and acknowledgment-only admin view), alongside self-service `requestPasswordReset`, the reset landing, and `changePassword`.
-- Round 2, Finding 2 (per-screen transient states/constraints): §2 now carries an explicit all-screen inheritance statement for §3.1–§3.11, and every screen lists its own `Transient states:` and `Constraints:` lines with screen-specific additions (e.g., TOTP attempt-counter announcements, overlay focus trap, cooldown countdown, terminal outcomes for consumed links and denials).
-- Suggestions adopted (developer allowed them): §2 carries the Orders-page composition/interaction pattern and the `libs/shared/ui` / `libs/console/ui` locations; §2 records the root `CONTRACT.md` §3 custom-class-name/custom-CSS limits; the password-fields rule now includes bootstrap password setup.
-
-- Round 3, Finding 1 (3.5 target-account control mapping): the privileged `initiateAdminPasswordReset` target-account input is now mapped to `matFormField` + `matInput` (target account email, inline validation, generic acknowledgment so no account existence is revealed), per the root `CONTRACT.md` §4 Material table.
+- Finding 1 fix: removed the inline `requestPasswordReset` handling from the sign-in screen (`requestReset`, `resetSubmitting`, `resetAcknowledged`, and the `requestPasswordReset` call are gone). The sign-in failure signal stays typed `AuthFailure` (the sign-in result's `FAILED` carries `AuthFailure`); no `AuthOperationError` is assigned to it.
+- Finding 4 fix: the "Forgot your password?" text `matButton` now navigates to `/auth/password-reset`; added a minimal `PasswordResetPage` placeholder route (the full §3.5 screen is a separate task) and `shell.auth.phase00PasswordReset.*` strings (en/id). Removed the `resetAcknowledged` i18n keys.
+- Finding 2 fix: `AuthSessionStore` now lives in `@console/data-access` (root-provided, exported from the data-access index) so the guards can consume it; the app guards (`roleGuard`, `anyAccessGuard`, `signedOutOnlyGuard`, `lockedSessionGuard`, `globalAdminGuard`) resolve the session context from the store first (ACTIVE → legacy `User` view for permission evaluation; LOCKED → lock; no store session → legacy `AuthRepo` fallback) and repoint sign-in redirects from `/signin` to `/auth/sign-in`. The legacy `/signin` route in `shell.routes.ts` now redirects to `auth/sign-in`; sign-out navigations repointed likewise.
+- Finding 3 fix: `AuthSessionStore.set/clear` persist the opaque session id in `sessionStorage`; new `AuthSessionBootstrap` (wired via an `APP_INITIALIZER` provider in the shell config) revalidates the persisted id through `Phase00AuthRepo.refreshSession`, restores a valid session into the store and navigates per state (ACTIVE → `/console`, MFA_PENDING → `/auth/admin-mfa`, LOCKED → `/signin:lock`), clears the store on terminal session errors (EXPIRED/REVOKED/UNAUTHENTICATED), and retains the snapshot via `readSession` on transient (offline) failures.
+- Feature/lib integration updates: feature imports `AuthSessionStore` from `@console/data-access`; `auth.routes.ts` no longer provides the store; `libs/console/feature/auth/src/index.ts` drops the local store export and adds the password-reset page.
 
 ### Notes for Reviewer
 
-- Documentation-only per the task authorization (this fix round was instructed directly by the developer): no code/config/cloud changes. Please re-check §3.5's Inputs line for the target-account control mapping (every input now maps to a Material control); the artifact cleanup-policy decision remains the open gate for code-bearing Section F tasks.
+- No Firebase SDK type appears in the component; the repo boundary is `Phase00AuthRepo` (mock provided only in the dev data config, so a production adapter is still required before this route is usable outside dev).
+- Finding 5 (tests) remains open: test coverage (valid/invalid credentials, rate limit cooldown, offline unavailable, duplicate submit, stale form, accessibility) is coordinated to the Reviewer; no specs were added by the programmer per contract.
+- `admin-mfa` and `password-reset` are deliberately placeholders for their screen tasks, not the full §3.2/§3.5 flows.
+- The password is never stored, logged, or placed in the URL; the only persisted convenience is the opaque session id for reload revalidation.
 
-Next: Reviewer - re-review Round 3 (3.5 target-account Material control mapping).
+Next: Reviewer - review Round 2 (findings 1–4 fixes; finding 5 test coverage open).

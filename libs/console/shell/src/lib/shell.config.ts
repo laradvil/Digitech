@@ -1,5 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import {
+  APP_INITIALIZER,
   ApplicationConfig,
   inject,
   isDevMode,
@@ -15,6 +16,7 @@ import {
 } from '@angular/router';
 import { RouteTransitionService } from '@console/core';
 import {
+  AuthSessionBootstrap,
   provideConsoleTranslationData,
   provideQAAccountsConfig,
 } from '@console/data-access';
@@ -42,6 +44,13 @@ export const consoleShellConfig: ApplicationConfig = {
     provideMaterialIcons(),
     provideNativeDateAdapter(),
     provideConsoleTranslationData(),
+    {
+      provide: APP_INITIALIZER,
+      multi: true,
+      deps: [AuthSessionBootstrap],
+      useFactory: (bootstrap: AuthSessionBootstrap) =>
+        () => bootstrap.bootstrap(),
+    },
     provideRouter(
       shellRoutes,
       withComponentInputBinding(),

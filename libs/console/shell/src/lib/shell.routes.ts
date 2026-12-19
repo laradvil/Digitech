@@ -3,6 +3,11 @@ import { lockedSessionGuard, signedOutOnlyGuard } from '@console/data-access';
 
 export const shellRoutes: Routes = [
   {
+    path: 'auth',
+    loadChildren: async () =>
+      (await import('@console/feature-auth')).authRoutes,
+  },
+  {
     path: 'signin/activate',
     title: 'Activate account',
     canActivate: [signedOutOnlyGuard],
@@ -12,10 +17,7 @@ export const shellRoutes: Routes = [
   },
   {
     path: 'signin',
-    title: 'Sign in',
-    canActivate: [signedOutOnlyGuard],
-    loadComponent: async () =>
-      (await import('@console/feature-lockscreen')).ConsoleLockscreenSigninPage,
+    redirectTo: 'auth/sign-in',
   },
   {
     path: 'signin:lock',
@@ -27,7 +29,7 @@ export const shellRoutes: Routes = [
   {
     path: 'lock',
     pathMatch: 'full',
-    redirectTo: 'signin',
+    redirectTo: 'auth/sign-in',
   },
   {
     path: 'examples',

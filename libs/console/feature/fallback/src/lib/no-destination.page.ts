@@ -41,6 +41,6 @@ export class FallbackNoDestinationPage {
 
   protected async signOut(): Promise<void> {
     await this.auth.signOut();
-    await this.router.navigateByUrl('/signin');
+    await this.router.navigateByUrl('/auth/sign-in');
   }
 }

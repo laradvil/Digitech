@@ -74,7 +74,37 @@
     "signOutAs": "Sign out {{name}}",
     "invalidCredentials": "Unable to sign in. Check your details and try again.",
     "activationFailed": "Unable to activate this account. Check your details and try again.",
-    "cooldown": "Too many failed PIN attempts. Try again in 5 minutes."
+    "cooldown": "Too many failed PIN attempts. Try again in 5 minutes.",
+    "phase00SignIn": {
+      "panelLabel": "Sign in to your Posisu account",
+      "title": "Sign In",
+      "subtitle": "Use your account email and password to continue.",
+      "tag": "SECURE ACCESS",
+      "email": "Email",
+      "emailError": "Enter a valid email address.",
+      "password": "Password",
+      "passwordError": "Enter your password (at least 6 characters).",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "submit": "Sign In",
+      "submitting": "Signing in…",
+      "forgotPassword": "Forgot your password?",
+      "invalidCredentials": "Invalid email or password.",
+      "rateLimited": "Too many attempts. Try again later.",
+      "rateLimitedWithSeconds": "Too many attempts. Try again in {{seconds}} seconds.",
+      "serviceUnavailable": "Service unavailable, try again later.",
+      "genericFailure": "Unable to sign in. Try again.",
+      "timedOut": "The request timed out. Check your connection and try again.",
+      "staleForm": "This form kept the email from an earlier attempt.",
+      "clearStaleForm": "Clear",
+      "mfaPendingTitle": "Second factor required",
+      "mfaPendingDescription": "Your admin account needs TOTP verification. The challenge screen is coming in the next task.",
+      "backToSignIn": "Back to sign in"
+    },
+    "phase00PasswordReset": {
+      "title": "Password reset",
+      "description": "Request a password reset or open the reset email."
+    }
   },
   "profile": {
     "accountOptions": "Account options",

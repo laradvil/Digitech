@@ -303,7 +303,7 @@ export class ConsoleLockscreenPage {
   protected async signOut(): Promise<void> {
     await this.auth.signOut();
     this.clearError();
-    await this.router.navigateByUrl('/signin');
+    await this.router.navigateByUrl('/auth/sign-in');
   }
 
   private async playUnlockAnimation(): Promise<boolean> {

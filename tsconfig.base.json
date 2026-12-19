@@ -60,6 +60,7 @@
       /**
       * @console feature libs
       */
+      "@console/feature-auth": ["./libs/console/feature/auth/src/index.ts"],
       "@console/feature-dashboard": ["./libs/console/feature/dashboard/src/index.ts"],
       "@console/feature-fallback": ["./libs/console/feature/fallback/src/index.ts"],
       "@console/feature-image-gallery": ["./libs/console/feature/image-gallery/src/index.ts"],
