@@ -10,19 +10,20 @@
 
 ## Recent Changes Summary
 
-**Branch:** `phase-00/roadmap-tick-reconciliation`
-**Round:** 1
+**Branch:** `phase-00/frontend-auth-state-machine`
+**Round:** 2
 
 ### Contract Compliance
 
-- Reuse order: tick only from the committed evidence pack (`BACKEND-FREEZE.md`, `94c6019`) and the sources it cites; no new evidence invented, no code/config/cloud changes, and no Section F (frontend) ticks. `apps/landing`/`libs/landing/**` untouched; no secrets recorded.
-- Tailwind CSS v4 remains the primary styling method; this documentation-only task changes PLAN.md checkboxes only — no UI, utilities, custom CSS, or code.
+- Reuse order: derive the document strictly from the frozen sources (`POLICY.md`, phase `CONTRACT.md`, `FIREBASE-ARCHITECTURE.md`, `CONFORMANCE.md`, and the Phase 00 domain schemas/repository contracts) and the Section F checklist; no new behavior, no frontend code, no provider mechanism in frontend-facing sections, and no change to the frozen backend boundary. `apps/landing`/`libs/landing/**` excluded; no secrets.
+- Tailwind CSS v4 remains the primary styling method; this documentation-only task adds one Markdown specification and a README index line — no UI, utilities, custom CSS, or code (accessibility/density appear only as constraints on states, not visual design).
 
 ### Changes
 
-- Reconciled `docs/roadmap/00-Auth/PLAN.md` Sections C (5 items), D (13 items), and E (6 items, including item 6 per the project owner's 2026-12-19 freeze approval recorded on the task board): every formerly unticked item in C/D/E is now ticked where the evidence pack cites concrete implemented evidence (mock adapter + 31-case conformance incl. NET-01/NET-02 connectivity cases; domain contracts/conformance; Firebase architecture §§2/3.2/5/6 definitions; Firestore rules 23-case emulator suite; trusted functions 26 handlers + 9-case emulator suite; `posisu-dev` config and the two passing live TOTP reruns).
-- Unticked after reconciliation: **none in C/D/E**. Section F items deliberately untouched (remain unticked; frontend blocked until the stack merges to `main`, per the task authorization). Known evidence gaps from the pack (stale emulator rerun vs the `authenticate()` fallback, artifact cleanup policy, deployed revision predating lint-only source, emulator-only full-matrix/rules evidence, contract-level UI outcomes) are waived by the owner's freeze approval and remain pre-frontend cleanup items — ticking reflects implemented evidence under that waiver, not new verification.
+- Added `docs/roadmap/00-Auth/FRONTEND-STATE-MACHINE.md` (210 lines) plus its `docs/roadmap/README.md` index entry: source register; route model (expiry/revocation decided at the trusted boundary, client sees only the transient `SESSION_EXPIRED`/`SESSION_REVOKED` outcome of `readSession`/`refreshSession`/a failed protected operation before navigating to `sign-in`); account-status → sign-in outcome table; the session state machine; per-screen UI state matrices for all ten Section F item 2 families (sign-in, ADMIN TOTP challenge/enrollment/recovery, activation, bootstrap, recovery, lock/unlock, session-expired, suspended/revoked, offline, rate-limited, unavailable-service); carried-forward invariants (online-only verification, no local success inference, identity retention while locked, sign-out clearing identity, 15-minute auto-lock, 12-hour cap); Section F sequencing and non-claims.
+- Round 2 fixes (verified by the Reviewer, checklist APPROVED): the `DELETED` row now cites `POLICY.md §5.1` and `FIREBASE-ARCHITECTURE.md §6` instead of §11; the §2 route note distinguishes trusted-boundary expiry/revocation from the client's transient outcome; `FIREBASE-ARCHITECTURE.md` was added to the source register; §5.3 scopes the workspace `PENDING` → `ACTIVE` transition to the `INITIAL_WORKSPACE_OWNER` invitation.
+- No Section F tick: the PLAN.md item 1 tick happens only after the developer merges this branch to `main`.
 
 ### Notes for Reviewer
 
-- Documentation-only: please verify tick-by-tick against `BACKEND-FREEZE.md` (and spot-check NET-01/NET-02 and Architecture §6 for the C3/C4/D12 calls). No suites, cloud operations, or live reruns were performed in this round; ticks take effect only when the developer merges the stack to `main`.
+- Documentation-only per the task authorization: no suites, cloud operations, or config changes in this round. Please confirm the Round 2 checklist still matches the tree and that the board's final edits (base line now `main`/`cf9fc3f`, merge confirmation) are folded into the amended commit; the artifact cleanup-policy decision remains an open pre-frontend integration item (not blocking this documentation task).
