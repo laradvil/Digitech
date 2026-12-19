@@ -5,31 +5,52 @@
 
 ## Active Task
 
-**Branch:** `phase-00/frontend-auth-admin-mfa`
-**Base:** `main` (commit `a3b8e8c`, after lock/unlock merge)
-**Roadmap reference:** [Phase 00 — Auth, Frontend Screen 3.2](../../docs/roadmap/00-Auth/FRONTEND-SCREENS.md#32-platform-admin-totp-admin-mfa) — Platform ADMIN TOTP challenge (second-factor verification for MFA_PENDING sessions)
-**Spec reference:** [`FRONTEND-SCREENS.md`](../../docs/roadmap/00-Auth/FRONTEND-SCREENS.md) §3.2 (admin-mfa screen definition)
-**Tests:** required (TOTP code entry, challenge verification, enrollment, 5-failure escalation, session retention, offline, accessibility)
-**Authorization:** TOTP challenge/enrollment component (not a route; integrated into the auth-flow route stack), `Phase00AuthRepo.verifyTotpChallenge()` and `enrollTotp()` operations, session store state management. No Firebase SDK; provider-neutral. Material controls and shared primitives per spec. No `apps/landing` or `libs/landing/**` changes; no secrets.
+**Branch:** `phase-00/frontend-auth-password-reset`
+**Base:** `main` (commit `2755a4b`, after admin-mfa merge)
+**Roadmap reference:** [Phase 00 — Auth, Frontend Screen 3.5](../../docs/roadmap/00-Auth/FRONTEND-SCREENS.md#35-recovery-password-reset) — Password recovery/reset (self-service request, authenticated change, admin-initiated reset)
+**Spec reference:** [`FRONTEND-SCREENS.md`](../../docs/roadmap/00-Auth/FRONTEND-SCREENS.md) §3.5 (password-reset screen definition)
+**Tests:** required (reset request, authenticated password change with reauthentication, admin-initiated reset, anti-enumeration, rate limiting, session revocation, offline, accessibility)
+**Authorization:** Password reset/change components, `Phase00AuthRepo.requestPasswordReset()`, `changePassword()`, `initiateAdminPasswordReset()` operations, session store management. No Firebase SDK; provider-neutral. Material controls and shared primitives per spec. No `apps/landing` or `libs/landing/**` changes; no secrets.
 
 ### Goal
 
-Implement the platform ADMIN TOTP challenge screen: render for `MFA_PENDING` sessions, accept numeric TOTP code with Material controls, verify through `verifyTotpChallenge()`, handle enrollment if first-time, escalate after 5 failures to sign-in, handle offline (unavailable outcome), and transition to protected routes on success.
+Implement password recovery/reset screens: self-service reset request (from sign-in), authenticated credential change (with current-password reauthentication), and privileged admin-initiated reset surface (ADMIN/OWNER only); ensure anti-enumeration (no account existence hints), rate limiting, session revocation on successful change, and all transient states.
 
 ### Scope
 
-- Create TOTP code-entry component (routable, integrated into the sign-in/auth flow) for `MFA_PENDING` sessions.
-- Entry state: `MFA_PENDING` (checked by route guard before rendering).
-- TOTP code input: `matFormField` + `matInput`, numeric only (1–6 digits), transient, no persistence.
-- Submit: `matButton` "Verify", guarded against duplicate submit.
-- Cancel: `matButton` variant (text or outlined) "Return to Sign In", navigates to `/auth/sign-in` and clears `MFA_PENDING` state.
-- Operations: `verifyTotpChallenge(input)` with `VerifyTotpChallengeInput` (sessionId, code); `enrollTotp(input)` if enrollment is required (first-time challenge flow).
-- Outcome mapping: `AUTHENTICATED` → dismiss screen, navigate to protected routes; `FAILED` (wrong code) → stay on screen, retain `MFA_PENDING` state, generic "Invalid code" copy, increment failure counter, announce remaining attempts; fifth failure or cancellation → navigate to `/auth/sign-in` (escalation); `SERVICE_UNAVAILABLE` (offline) → stay on screen with "Service unavailable" copy; `INVALID_OR_EXPIRED_PROOF` (session expired/revoked while on screen) → navigate to `/auth/sign-in`.
-- Screen presentation: full-viewport screen with `PosCyberSurfaceDirective` surface, locked user's email/session identifier prominently displayed, enrollment-state messaging if first-time challenge.
-- Transient states: loading during code verification, timeout/retry handling, stale form detection (pre-entered code on re-open), cancellation (dismiss not allowed; must verify or return to sign-in).
-- Accessibility: keyboard navigation (code field → verify → return), visible focus, screen-reader announcement of challenge prompt and remaining attempt count, numeric code entry with aria-label, reduced motion respected.
+- Create password-reset request component (linked from sign-in): email input, `requestPasswordReset()` operation, generic acknowledgment regardless of account existence.
+- Create authenticated password-change component: current password + new password inputs (Material controls), `changePassword()` with current-password reauthentication only, success revokes other sessions.
+- Create admin-initiated reset surface (privileged, ADMIN/OWNER only): target account email input, `initiateAdminPasswordReset()` operation, triggers reset email out-of-band (admin never sees password/link), generic acknowledgment.
+- Entry states: `UNAUTHENTICATED` for reset request; `ACTIVE` with appropriate role for authenticated change and admin-initiated reset.
+- Reset request: email (`matFormField` + `matInput`), submit (`matButton` "Send Reset Email"), generic acknowledgment shown for both existing and non-existing accounts (anti-enumeration), `RATE_LIMITED` honors cooldown.
+- Authenticated change: current password + new password + confirm (`matFormField` + `matInput`), submit (`matButton` "Change Password"), requires current-password reauthentication only (no additional reauthentication prompt), success revokes other sessions.
+- Admin-initiated reset: target email (`matFormField` + `matInput` with validation), submit (`matButton` "Send Reset Email"), role guard verifies ADMIN/OWNER, generic acknowledgment, never reveals account existence.
+- Outcome mapping: acknowledgment regardless of existence (both self-service and admin-initiated); `RATE_LIMITED` shows cooldown; `SERVICE_UNAVAILABLE` (offline) blocks submission; authenticated change success revokes other sessions (`SESS-05`).
+- Transient states: loading, duplicate submit guard, timeout/retry, stale form detection, validation.
+- Accessibility: keyboard navigation, visible focus, screen-reader announcements, reduced motion, transient password fields (never persisted).
 
 ### Acceptance criteria
+
+- Reset request screen renders from sign-in link, accepts email, calls `requestPasswordReset()`, shows generic acknowledgment regardless of account existence.
+- Authenticated change screen renders for `ACTIVE` sessions, requires current password + new password, calls `changePassword()`, revokes other sessions on success.
+- Admin-initiated reset surface renders only for `ADMIN`/`OWNER`, accepts target email, calls `initiateAdminPasswordReset()`, shows generic acknowledgment.
+- All three flows show generic outcomes (no account existence hints).
+- `RATE_LIMITED` respects cooldown and shows retry-after time.
+- `SERVICE_UNAVAILABLE` (offline) blocks submission.
+- Duplicate submit guarded, transient states handled.
+- Password fields are transient (never persisted in app state, URL, or logs).
+- Shared primitives (`PageHeader`, `StatusBadge`, `PosCyberSurfaceDirective`) reused.
+- Accessibility: keyboard, focus, announcements, reduced motion.
+- Tests cover: reset request (existing/non-existing account acknowledgment), authenticated change with reauthentication, admin reset with role guard, rate limiting, offline, session revocation, duplicate submit, accessibility.
+- No Firebase SDK types; `Phase00AuthRepo` and session store are boundaries.
+
+---
+
+## Completed
+
+| Branch                                     | Summary                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `phase-00/frontend-auth-admin-mfa`         | Implemented platform ADMIN TOTP challenge/enrollment screen: numeric 6-digit transient code entry (`matFormField`+`matInput`), `verifyTotpChallenge`/`enrollTotp` operations, `MFA_PENDING` guard (`mfaPendingGuard`), route wiring, attempt counter with 5-failure local escalation to sign-in, `INVALID_OR_EXPIRED_PROOF` disambiguated via `readSession` (Round 2 fix), offline/timeout/stale-form/duplicate-submit handling, enrollment toggle with idempotency, accessibility (keyboard, focus, live region, attempt announcements), i18n en/id. Round 1 `CHANGES_REQUESTED` (1 finding) → Round 2 `APPROVED`; commit `2755a4b`. **Merged to `main`** (2026-12-20). FRONTEND-SCREENS.md §3.2 implemented. 108/108 tests pass (21 new specs).
 
 - Screen renders when guard confirms `MFA_PENDING` session state.
 - TOTP code input is `matFormField` + `matInput`, numeric only, transient (never persisted).
