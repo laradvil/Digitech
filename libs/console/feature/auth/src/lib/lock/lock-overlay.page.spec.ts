@@ -359,7 +359,7 @@ describe('LockOverlayPage', () => {
     expect(store.session()).toEqual(unlockedSession);
   });
 
-  it('accessibility: autofocus, keyboard order, live announcements, and lock-event announcement', async () => {
+  it('accessibility: focus, keyboard order, live announcements, and lock-event announcement', async () => {
     const unlockPassword = vi.fn().mockResolvedValue({
       outcome: 'FAILED',
       error: { code: 'INVALID_CREDENTIALS' },
@@ -379,7 +379,8 @@ describe('LockOverlayPage', () => {
 
     const password = el.querySelector('input[type="password"]') as HTMLInputElement;
     expect(password).toBeTruthy();
-    expect(password.hasAttribute('autofocus')).toBe(true);
+    // FocusTrap focuses this element after render (afterNextRender).
+    expect(password.hasAttribute('cdkfocusinitial')).toBe(true);
 
     const focusables = Array.from(el.querySelectorAll('input, button'));
     const passwordIndex = focusables.indexOf(password);

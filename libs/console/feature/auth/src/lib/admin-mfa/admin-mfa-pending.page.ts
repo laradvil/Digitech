@@ -1,12 +1,11 @@
+import { A11yModule } from '@angular/cdk/a11y';
 import {
   Component,
   DestroyRef,
-  ElementRef,
   computed,
   effect,
   inject,
   signal,
-  viewChild,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -58,6 +57,7 @@ const SESSION_ENDED_CODES: ReadonlySet<string> = new Set([
   templateUrl: './admin-mfa-pending.page.html',
   providers: [provideTranslocoScope('shell')],
   imports: [
+    A11yModule,
     EmptyState,
     MatButtonModule,
     MatFormFieldModule,
@@ -86,9 +86,6 @@ export class AdminMfaPendingPage {
       [Validators.required, Validators.pattern(/^\d{6}$/)],
     ],
   });
-
-  private readonly codeInput =
-    viewChild<ElementRef<HTMLInputElement>>('codeInput');
 
   protected readonly submitting = signal(false);
   protected readonly enrolling = signal(false);
@@ -129,14 +126,6 @@ export class AdminMfaPendingPage {
 
   constructor() {
     this.restoreStaleAttempt();
-
-    // The code field is the only actionable control: focus it when the
-    // screen opens.
-    effect(() => {
-      if (this.session()) {
-        this.codeInput()?.nativeElement.focus();
-      }
-    });
 
     // The store can change underneath the screen (e.g. another tab
     // completed the challenge): follow the authoritative state.

@@ -1,13 +1,12 @@
+import { A11yModule } from '@angular/cdk/a11y';
 import {
   Component,
   DestroyRef,
-  ElementRef,
   computed,
   effect,
   inject,
   input,
   signal,
-  viewChild,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -45,6 +44,7 @@ type ActivationFailure = AuthFailure | AuthOperationError;
   templateUrl: './activation.page.html',
   providers: [provideTranslocoScope('shell')],
   imports: [
+    A11yModule,
     EmptyState,
     MatButtonModule,
     MatFormFieldModule,
@@ -78,9 +78,6 @@ export class ActivationPage {
     confirmPassword: ['', [Validators.required, Validators.minLength(6)]],
   });
 
-  private readonly passwordInput =
-    viewChild<ElementRef<HTMLInputElement>>('passwordInput');
-
   protected readonly submitting = signal(false);
   protected readonly invalidInvitation = signal(false);
   protected readonly failure = signal<ActivationFailure | null>(null);
@@ -99,13 +96,6 @@ export class ActivationPage {
   );
 
   constructor() {
-    // Focus the first settable field when a usable invitation renders.
-    effect(() => {
-      if (this.hasInvitation() && !this.invalidInvitation()) {
-        this.passwordInput()?.nativeElement.focus();
-      }
-    });
-
     // A different invitation link is a new attempt: clear any stale
     // password entry and terminal/in-flight state from the previous one.
     effect(() => {

@@ -508,7 +508,8 @@ describe('AdminMfaPendingPage', () => {
     const el = fixture.nativeElement as HTMLElement;
 
     const input = el.querySelector('input') as HTMLInputElement;
-    expect(input.hasAttribute('autofocus')).toBe(true);
+    // FocusTrap focuses this element after render (afterNextRender).
+    expect(input.hasAttribute('cdkfocusinitial')).toBe(true);
     expect(input.getAttribute('aria-label')).toBe('6-digit authentication code');
 
     const live = el.querySelector('[aria-live="polite"]') as HTMLElement;

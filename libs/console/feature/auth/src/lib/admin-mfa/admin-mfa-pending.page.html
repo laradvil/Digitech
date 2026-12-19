@@ -12,6 +12,8 @@
       posCyberSurface="panel"
       [posBrackets]="true"
       class="relative w-full max-w-md"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
       [attr.aria-label]="t('shell.auth.phase00AdminMfa.panelLabel')"
     >
       <pos-page-header
@@ -125,12 +127,9 @@
 
         <mat-form-field appearance="outline" class="w-full">
           <mat-label>{{ t('shell.auth.phase00AdminMfa.code') }}</mat-label>
-          <!-- Focus is required by the challenge contract; also set
-               programmatically. autofocus is only a no-JS fallback. -->
-          <!-- eslint-disable @angular-eslint/template/no-autofocus -->
           <input
-            #codeInput
             matInput
+            cdkFocusInitial
             type="text"
             inputmode="numeric"
             autocomplete="one-time-code"
@@ -138,10 +137,8 @@
             pattern="[0-9]*"
             formControlName="code"
             [attr.aria-label]="t('shell.auth.phase00AdminMfa.codeAria')"
-            autofocus
             required
           />
-          <!-- eslint-enable @angular-eslint/template/no-autofocus -->
           <mat-hint>{{ t('shell.auth.phase00AdminMfa.codeHint') }}</mat-hint>
           @if (form.controls.code.touched && form.controls.code.invalid) {
             <mat-error>

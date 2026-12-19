@@ -10,6 +10,8 @@
         posCyberSurface="panel"
         [posBrackets]="true"
         class="relative w-full max-w-sm"
+        cdkTrapFocus
+        [cdkTrapFocusAutoCapture]="true"
         [attr.aria-label]="t('shell.auth.phase00Lock.overlayLabel')"
         [attr.aria-busy]="submitting() || revalidating()"
       >
@@ -87,18 +89,14 @@
             }
           </div>
 
-          <!-- Focus is required by the lock contract and is also set
-               programmatically; autofocus is only a no-JS fallback. -->
-          <!-- eslint-disable @angular-eslint/template/no-autofocus -->
           <mat-form-field appearance="outline" class="w-full">
             <mat-label>{{ t('shell.auth.phase00Lock.password') }}</mat-label>
             <input
-              #passwordInput
               matInput
+              cdkFocusInitial
               [type]="showPassword() ? 'text' : 'password'"
               autocomplete="current-password"
               formControlName="password"
-              autofocus
               required
             />
             <button
@@ -123,7 +121,6 @@
               </mat-error>
             }
           </mat-form-field>
-          <!-- eslint-enable @angular-eslint/template/no-autofocus -->
 
           <button
             type="submit"

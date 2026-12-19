@@ -12,6 +12,8 @@
       posCyberSurface="panel"
       [posBrackets]="true"
       class="relative w-full max-w-md"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
       [attr.aria-label]="t('shell.auth.phase00Activation.panelLabel')"
     >
       <pos-page-header
@@ -76,20 +78,16 @@
             </mat-hint>
           </mat-form-field>
 
-          <!-- Focus is required by the activation contract; also set
-               programmatically. autofocus is only a no-JS fallback. -->
-          <!-- eslint-disable @angular-eslint/template/no-autofocus -->
           <mat-form-field appearance="outline" class="w-full">
             <mat-label>
               {{ t('shell.auth.phase00Activation.password') }}
             </mat-label>
             <input
-              #passwordInput
               matInput
+              cdkFocusInitial
               [type]="showPassword() ? 'text' : 'password'"
               autocomplete="new-password"
               formControlName="password"
-              autofocus
               required
             />
             <button
@@ -198,7 +196,6 @@
           >
             {{ t('shell.auth.phase00Activation.submit') }}
           </button>
-          <!-- eslint-enable @angular-eslint/template/no-autofocus -->
 
           <button
             type="button"

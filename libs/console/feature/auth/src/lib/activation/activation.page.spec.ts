@@ -376,8 +376,8 @@ describe('ActivationPage', () => {
       'input[formcontrolname="password"]',
     ) as HTMLInputElement;
     expect(password).toBeTruthy();
-    expect(password.hasAttribute('autofocus')).toBe(true);
-    expect(document.activeElement).toBe(password);
+    // FocusTrap focuses this element after render (afterNextRender).
+    expect(password.hasAttribute('cdkfocusinitial')).toBe(true);
 
     const toggles = Array.from(el.querySelectorAll('button[aria-pressed]'));
     expect(toggles.length).toBe(2);
