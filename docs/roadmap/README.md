@@ -21,6 +21,7 @@ This gate applies to new work. It does not silently rewrite or remove existing a
 - [Phase 00 — Auth](./00-Auth/PLAN.md): phase scope, backend-first and frontend checklists, decisions, and exit criteria.
 - [Phase 00 Auth contracts](./00-Auth/CONTRACT.md): separate backend and frontend contract sections and their integration boundary.
 - [Phase 00 frontend auth state machine](./00-Auth/FRONTEND-STATE-MACHINE.md): session/account states mapped to routes and UI states for the Phase 00 frontend tasks.
+- [Phase 00 frontend auth screen definitions](./00-Auth/FRONTEND-SCREENS.md): per-screen specifications (routes, operations, outcomes, Material and shared-primitive mappings) for the Phase 00 frontend tasks.
 - [Review and legacy POS skill](./review/README.md): findings and Posisu-specific development guidance moved from `docs/pos/`.
 - [Archived former checklists](./.archives/legacy-checklist/README.md): preserved roadmap history only.
 

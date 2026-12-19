@@ -10,20 +10,25 @@
 
 ## Recent Changes Summary
 
-**Branch:** `phase-00/frontend-auth-state-machine`
-**Round:** 2
+**Branch:** `phase-00/frontend-auth-screen-definitions`
+**Round:** 3
 
 ### Contract Compliance
 
-- Reuse order: derive the document strictly from the frozen sources (`POLICY.md`, phase `CONTRACT.md`, `FIREBASE-ARCHITECTURE.md`, `CONFORMANCE.md`, and the Phase 00 domain schemas/repository contracts) and the Section F checklist; no new behavior, no frontend code, no provider mechanism in frontend-facing sections, and no change to the frozen backend boundary. `apps/landing`/`libs/landing/**` excluded; no secrets.
-- Tailwind CSS v4 remains the primary styling method; this documentation-only task adds one Markdown specification and a README index line — no UI, utilities, custom CSS, or code (accessibility/density appear only as constraints on states, not visual design).
+- Reuse order: extend the existing `FRONTEND-SCREENS.md` specification from the frozen sources it already cites (`FRONTEND-STATE-MACHINE.md` §2–§6, root `CONTRACT.md` §2–§4, phase `CONTRACT.md`, `auth-session.ts`, `phase00-auth.repo.ts`); no new behavior, state, or error code, no component/route/feature code, and no change to the frozen backend boundary. `apps/landing`/`libs/landing/**` excluded; no secrets.
+- Tailwind CSS v4 remains the primary styling method; §2 now records the root `CONTRACT.md` §3 styling limits (postfix `!`, no interpolated class names, custom-class/CSS allowances) for the implementation tasks, while this documentation-only diff adds no UI, utilities, or custom CSS.
 
 ### Changes
 
-- Added `docs/roadmap/00-Auth/FRONTEND-STATE-MACHINE.md` (210 lines) plus its `docs/roadmap/README.md` index entry: source register; route model (expiry/revocation decided at the trusted boundary, client sees only the transient `SESSION_EXPIRED`/`SESSION_REVOKED` outcome of `readSession`/`refreshSession`/a failed protected operation before navigating to `sign-in`); account-status → sign-in outcome table; the session state machine; per-screen UI state matrices for all ten Section F item 2 families (sign-in, ADMIN TOTP challenge/enrollment/recovery, activation, bootstrap, recovery, lock/unlock, session-expired, suspended/revoked, offline, rate-limited, unavailable-service); carried-forward invariants (online-only verification, no local success inference, identity retention while locked, sign-out clearing identity, 15-minute auto-lock, 12-hour cap); Section F sequencing and non-claims.
-- Round 2 fixes (verified by the Reviewer, checklist APPROVED): the `DELETED` row now cites `POLICY.md §5.1` and `FIREBASE-ARCHITECTURE.md §6` instead of §11; the §2 route note distinguishes trusted-boundary expiry/revocation from the client's transient outcome; `FIREBASE-ARCHITECTURE.md` was added to the source register; §5.3 scopes the workspace `PENDING` → `ACTIVE` transition to the `INITIAL_WORKSPACE_OWNER` invitation.
-- No Section F tick: the PLAN.md item 1 tick happens only after the developer merges this branch to `main`.
+- `docs/roadmap/00-Auth/FRONTEND-SCREENS.md` (135 → 161 lines) plus its `docs/roadmap/README.md` index line: per-screen definitions for all Section F item 2 families.
+- Round 2, Finding 1 (3.5 Recovery): §3.5 now covers the full `FRONTEND-STATE-MACHINE.md` §5.5 surface — added `initiateAdminPasswordReset` and the authorized `ADMIN`/`OWNER` privileged entry contexts (with the out-of-band email delivery and acknowledgment-only admin view), alongside self-service `requestPasswordReset`, the reset landing, and `changePassword`.
+- Round 2, Finding 2 (per-screen transient states/constraints): §2 now carries an explicit all-screen inheritance statement for §3.1–§3.11, and every screen lists its own `Transient states:` and `Constraints:` lines with screen-specific additions (e.g., TOTP attempt-counter announcements, overlay focus trap, cooldown countdown, terminal outcomes for consumed links and denials).
+- Suggestions adopted (developer allowed them): §2 carries the Orders-page composition/interaction pattern and the `libs/shared/ui` / `libs/console/ui` locations; §2 records the root `CONTRACT.md` §3 custom-class-name/custom-CSS limits; the password-fields rule now includes bootstrap password setup.
+
+- Round 3, Finding 1 (3.5 target-account control mapping): the privileged `initiateAdminPasswordReset` target-account input is now mapped to `matFormField` + `matInput` (target account email, inline validation, generic acknowledgment so no account existence is revealed), per the root `CONTRACT.md` §4 Material table.
 
 ### Notes for Reviewer
 
-- Documentation-only per the task authorization: no suites, cloud operations, or config changes in this round. Please confirm the Round 2 checklist still matches the tree and that the board's final edits (base line now `main`/`cf9fc3f`, merge confirmation) are folded into the amended commit; the artifact cleanup-policy decision remains an open pre-frontend integration item (not blocking this documentation task).
+- Documentation-only per the task authorization (this fix round was instructed directly by the developer): no code/config/cloud changes. Please re-check §3.5's Inputs line for the target-account control mapping (every input now maps to a Material control); the artifact cleanup-policy decision remains the open gate for code-bearing Section F tasks.
+
+Next: Reviewer - re-review Round 3 (3.5 target-account Material control mapping).
