@@ -5,140 +5,52 @@
 
 ## Active Task
 
-**Branch:** `phase-00/frontend-auth-lock-unlock`
-**Base:** `main` (`f919c95`, after the developer merged `phase-00/frontend-auth-signin` and pushed `origin/main`, confirmed 2026-12-20)
-**Roadmap reference:** [Phase 00 — Auth, Frontend checklist item 5](../../docs/roadmap/00-Auth/PLAN.md#frontend-checklist--blocked-until-backend-freeze) — "Auto-lock after 15 minutes idle; hide protected content and stop sensitive background refreshes while preserving current identity/email and session context. On unlock, accept only the current user's password and verify it online through the trusted identity provider, then revalidate the existing session and permissions before restoring content. Offline unlock is unavailable."
-**Spec reference:** [`FRONTEND-SCREENS.md`](../../docs/roadmap/00-Auth/FRONTEND-SCREENS.md) §3.6 (lock/unlock overlay definition)
-**Tests:** required (overlay architecture, state retention, 15-minute idle timer, password-only unlock, 5-failure escalation, session revalidation, offline behavior, accessibility)
-**Authorization:** Lock/unlock overlay component (not a full route), integration with `Phase00AuthRepo.unlockPassword()` and `lockSession()`, session store update. No Firebase SDK; provider-neutral. Material controls and shared primitives per spec. No `apps/landing` or `libs/landing/**` changes; no secrets.
+**Branch:** `phase-00/frontend-auth-admin-mfa`
+**Base:** `main` (commit `a3b8e8c`, after lock/unlock merge)
+**Roadmap reference:** [Phase 00 — Auth, Frontend Screen 3.2](../../docs/roadmap/00-Auth/FRONTEND-SCREENS.md#32-platform-admin-totp-admin-mfa) — Platform ADMIN TOTP challenge (second-factor verification for MFA_PENDING sessions)
+**Spec reference:** [`FRONTEND-SCREENS.md`](../../docs/roadmap/00-Auth/FRONTEND-SCREENS.md) §3.2 (admin-mfa screen definition)
+**Tests:** required (TOTP code entry, challenge verification, enrollment, 5-failure escalation, session retention, offline, accessibility)
+**Authorization:** TOTP challenge/enrollment component (not a route; integrated into the auth-flow route stack), `Phase00AuthRepo.verifyTotpChallenge()` and `enrollTotp()` operations, session store state management. No Firebase SDK; provider-neutral. Material controls and shared primitives per spec. No `apps/landing` or `libs/landing/**` changes; no secrets.
 
 ### Goal
 
-Implement the lock/unlock overlay: render over the current protected route after 15 minutes idle or manual lock, retain identity/email and session context, accept only the current user's password with online verification, escalate after 5 failures to sign-in, handle offline (block unlock with unavailable outcome), and revalidate session/membership/grants before restoring content.
+Implement the platform ADMIN TOTP challenge screen: render for `MFA_PENDING` sessions, accept numeric TOTP code with Material controls, verify through `verifyTotpChallenge()`, handle enrollment if first-time, escalate after 5 failures to sign-in, handle offline (unavailable outcome), and transition to protected routes on success.
 
 ### Scope
 
-- Create lock overlay component (overlay, not a route) that sits atop the current protected view without navigating.
-- 15-minute idle timer: start on `ACTIVE`, trigger `lockSession()`, transition store to `LOCKED`.
-- Manual lock: sign-in page may offer a "Lock terminal" action (optional in this task; can be added later).
-- Identity/email retention: display the locked user's email at the top of the overlay; signal retains all session context (userId, sessionId, authenticatedAt, expiresAt).
-- Password input: `matFormField` + `matInput`, current user only (no email field), transient, masking + reveal toggle.
-- Submit: `matButton` "Unlock", guarded against duplicate submit.
-- Sign-out: `matButton` variant (text or outlined) "Sign Out" clears identity and navigates to `/auth/sign-in`.
-- Operation: `unlockPassword(input)` with `PasswordUnlockInput` (sessionId, password).
-- Outcome mapping: `UNLOCKED` → dismiss overlay, revalidate session/grants via `refreshSession`, restore protected content; `FAILED` (wrong password) → stay locked, generic "Invalid password" copy, increment failure counter; fifth failure or expiry → revoke session, navigate to `/auth/sign-in` (escalation per `POLICY.md` §6); `SERVICE_UNAVAILABLE` (offline) → stay locked with "Service unavailable" (no local password verification).
-- Session expiry: if 12 hours elapsed or session revoked while locked, navigate to `/auth/sign-in` (checked on unlock attempt and periodically).
-- Overlay presentation: full viewport overlay with `PosCyberSurfaceDirective` surface, locked user's email prominently displayed, reduced-motion variant for the overlay transition.
-- Background: protected content blurred/faded but not removed (session context retained); sensitive background refreshes (e.g., orders polling) paused while locked.
-- Transient states: loading during unlock attempt, stale form detection, timeout/retry handling, cancellation (dismiss is not allowed; must unlock or sign out).
-- Accessibility: keyboard navigation (password field → unlock → sign out), visible focus, screen-reader announcement of lock event and lock reason, password field autoFocus, reduced motion respected.
+- Create TOTP code-entry component (routable, integrated into the sign-in/auth flow) for `MFA_PENDING` sessions.
+- Entry state: `MFA_PENDING` (checked by route guard before rendering).
+- TOTP code input: `matFormField` + `matInput`, numeric only (1–6 digits), transient, no persistence.
+- Submit: `matButton` "Verify", guarded against duplicate submit.
+- Cancel: `matButton` variant (text or outlined) "Return to Sign In", navigates to `/auth/sign-in` and clears `MFA_PENDING` state.
+- Operations: `verifyTotpChallenge(input)` with `VerifyTotpChallengeInput` (sessionId, code); `enrollTotp(input)` if enrollment is required (first-time challenge flow).
+- Outcome mapping: `AUTHENTICATED` → dismiss screen, navigate to protected routes; `FAILED` (wrong code) → stay on screen, retain `MFA_PENDING` state, generic "Invalid code" copy, increment failure counter, announce remaining attempts; fifth failure or cancellation → navigate to `/auth/sign-in` (escalation); `SERVICE_UNAVAILABLE` (offline) → stay on screen with "Service unavailable" copy; `INVALID_OR_EXPIRED_PROOF` (session expired/revoked while on screen) → navigate to `/auth/sign-in`.
+- Screen presentation: full-viewport screen with `PosCyberSurfaceDirective` surface, locked user's email/session identifier prominently displayed, enrollment-state messaging if first-time challenge.
+- Transient states: loading during code verification, timeout/retry handling, stale form detection (pre-entered code on re-open), cancellation (dismiss not allowed; must verify or return to sign-in).
+- Accessibility: keyboard navigation (code field → verify → return), visible focus, screen-reader announcement of challenge prompt and remaining attempt count, numeric code entry with aria-label, reduced motion respected.
 
 ### Acceptance criteria
 
-- Lock overlay renders over the current protected route after 15 minutes idle or on manual `lockSession()` call.
-- Current user's email is retained and displayed; session context (userId, sessionId, etc.) persists in the store.
-- Password field is `matFormField` + `matInput`, current-user only, transient (never persisted).
-- Unlock calls `unlockPassword()` with `PasswordUnlockInput`.
-- Outcomes (UNLOCKED, FAILED, SERVICE_UNAVAILABLE) render/transition as specified in `FRONTEND-SCREENS.md` §3.6.
-- Five failures escalate to sign-in with session revocation.
-- Session expiry (12 hours or revocation) navigates to sign-in without unlock option.
-- Offline unlock is blocked with unavailable outcome.
-- Duplicate submit is guarded.
-- Transient states (loading, stale form, timeout, retry) are handled explicitly.
-- Background refreshes are paused (e.g., orders polling stops while locked).
-- Shared primitives (`PosCyberSurfaceDirective`, `StatusBadge`) are reused; no new abstractions without justification.
-- Accessibility: keyboard navigation, visible focus, announcements, reduced motion, password field autoFocus.
-- Tests cover: valid unlock → restore content, wrong password → stay locked, five failures → sign-in, offline → unavailable, session expiry → sign-in, background refresh pause/resume, accessibility (keyboard, focus, announcements).
-- No Firebase SDK types; `Phase00AuthRepo` and session store are the boundaries.
-- 15-minute timer verified (can mock time for testing).
-
-### Goal
-
-Implement the sign-in screen: email + password entry, `signIn` operation invocation, outcome-driven state transitions (→ `ACTIVE` or `MFA_PENDING` or error), error rendering for `INVALID_CREDENTIALS` / `RATE_LIMITED` / `SERVICE_UNAVAILABLE`, recovery link to `password-reset`, and all transient states (loading, validation, duplicate submit, timeout, retry, stale form).
-
-### Scope
-
-- Create `libs/console/feature/auth/src/lib/sign-in` component and route in the console shell.
-- Entry state: `UNAUTHENTICATED`, `EXPIRED`, or `REVOKED` (checked by route guard before rendering).
-- Email input: `matFormField` + `matInput`, email validation (provider's format).
-- Password input: `matFormField` + `matInput`, 6-character minimum (provider's policy), no extra client-only policy, transient (never logged/stored), masking + reveal toggle.
-- Submit: `matButton` "Sign In", guarded against duplicate submit while in-flight.
-- Password-reset link: `matButton` variant (text or outlined) → navigate to `password-reset` route.
-- Operation: `signIn(input)` with `EmailPasswordSignInInput` (email, password).
-- Outcome mapping: `AUTHENTICATED` → guard protects route → landing in a protected screen (or home after auth guard); `MFA_PENDING` → navigate to `admin-mfa` with session reference retained; `FAILED` → stay on screen with generic "Invalid email or password" copy; `RATE_LIMITED` → show cooldown message with `retryAfterSeconds` if present; `SERVICE_UNAVAILABLE` → "Service unavailable, try again later" (offline outcome, block retry).
-- Error state: `AuthFailure` from the repo, render by code only (never account existence hints).
-- Transient states: loading spinner or Material progress while submitting, client validation feedback on email/password fields, stale-form detection (pre-populated fields from an abandoned attempt), cancellation handling.
-- Shared primitives: `PageHeader` for the screen header, `PosCyberSurfaceDirective` / `PosInteractiveCardDirective` for the auth card, `StatusBadge` or inline text for feedback.
-- Accessibility: keyboard navigation (tab through email → password → submit → reset link), visible focus on all inputs, screen-reader announcements for outcome messages (generic, no account existence hints), reduced-motion variant for any transitions.
-- Responsive: mobile-first layout, works on mobile/tablet/desktop; loose and compact density both supported.
-- Localization: auth strings from the console's localization service (not hardcoded).
-
-### Acceptance criteria
-
-- Screen renders when guard confirms `UNAUTHENTICATED` / `EXPIRED` / `REVOKED` session state.
-- Email and password inputs are `matFormField` + `matInput` with no native controls.
-- `signIn()` operation is called with validated `EmailPasswordSignInInput`.
-- Every outcome (AUTHENTICATED, MFA_PENDING, FAILED, RATE_LIMITED, SERVICE_UNAVAILABLE) transitions or renders as specified in `FRONTEND-SCREENS.md` §3.1.
-- Error messages are generic and never disclose account existence.
+- Screen renders when guard confirms `MFA_PENDING` session state.
+- TOTP code input is `matFormField` + `matInput`, numeric only, transient (never persisted).
+- `verifyTotpChallenge()` operation is called with validated input.
+- `AUTHENTICATED` outcome navigates to protected routes; `FAILED` stays on screen with attempt counter; fifth failure navigates to sign-in with cooldown.
+- `SERVICE_UNAVAILABLE` (offline) blocks verify and shows unavailable copy.
+- `INVALID_OR_EXPIRED_PROOF` (session expired/revoked while locked) navigates to sign-in without retry option.
 - Duplicate submit is guarded (button disabled or in-flight check).
-- Transient states (loading, validation, timeout, retry, stale form) are handled explicitly; no race conditions.
-- All inputs are Material controls; no native email/password input.
-- Password field is transient (never persisted in app state, URL, or logs).
-- Shared primitives (`PageHeader`, `PosCyberSurfaceDirective`, `StatusBadge`) are reused; no new abstractions without justification.
-- Accessibility: keyboard navigation, visible focus, screen-reader outcomes, reduced-motion respected.
+- Transient states (loading, validation, timeout, retry, stale form) are handled explicitly.
+- Code is cleared after failure, timeout, or on re-open.
+- Shared primitives (`PageHeader`, `StatusBadge`, `PosCyberSurfaceDirective`) are reused; no new abstractions without justification.
+- Accessibility: keyboard navigation, visible focus, announcements, reduced motion, attempt counter updates.
 - Responsive layout and density support verified.
-- Tests cover: valid credentials → `ACTIVE` or `MFA_PENDING`, invalid credentials → error on screen, rate limit → cooldown, offline → unavailable, duplicate submit blocked, stale form cleared, accessibility (keyboard, focus, announcements).
-- No Firebase SDK types in the component; `Phase00AuthRepo` is the boundary.
+- Tests cover: valid code → AUTHENTICATED, wrong code → escalate after 5 failures, offline → unavailable, session expiry → sign-in, timeout/retry, stale form cleared, accessibility (keyboard, focus, announcements).
+- No Firebase SDK types; `Phase00AuthRepo` and session store are the boundaries.
 
-### Pre-frontend gate status (developer reminder, 2026-12-19, updated 2026-12-20)
-
-Frontend Auth integration must **not** start until cleanup is complete and the backend freeze (Section E item 6) is approved by the project owner. Cleanup items:
-
-- [x] Backend-freeze evidence pack reviewed/approved and committed (`94c6019`); Section E item 6 **approved by project owner 2026-12-19 with documented gaps as waivers** (recorded on the task board in prior tasks).
-- [x] PLAN C/D/E tick reconciliation committed (`506f2fc`, Round 1 `APPROVED`) and **merged to `main`** (commit on 2026-12-20).
-- [x] Checklist corrected for `phase-00/totp-harness-cleanup-hardening` Round 1.
-- [x] Emulator functions suite rerun (OpenJDK 27.0.1.1): 9/9 emulator-backed tests passed on `main` (`506f2fc`), no `authenticate()` fallback regression; commit `cf9fc3f`; **merged to `main`** (commit on 2026-12-20).
-- [x] Frontend auth state machine (`FRONTEND-STATE-MACHINE.md`, Round 2 `APPROVED`, commit `f883bc7`); **merged to `main`** (commit on 2026-12-20). PLAN.md Section F item 1 ticked.
-- [x] Frontend auth screen definitions (`FRONTEND-SCREENS.md`, Round 3 `APPROVED`, commit `fac2eda`); **merged to `main`** (commit on 2026-12-20). PLAN.md Section F item 2 ticked.
-- [x] **Artifact cleanup-policy decision** — developer approved 2026-12-20: `pnpm run build` will warn but not error on the artifact cleanup policy warning. Unblocks every code-bearing Section F task from item 3 onward. The cleanup strategy itself (whether automatic, operator-triggered, or deferred) remains open for later implementation, but the build-time enforcement is relaxed, and screen implementation can proceed.
-
-### Goal
-
-Define every Section F item 2 auth screen family as a reviewed specification — purpose, route, session-state entry conditions, backing repository operations and typed outcomes, required UI states, Material control and shared-primitive mapping, and accessibility/density constraints — so the later implementation tasks have a per-screen contract to build against.
-
-### Scope
-
-- Add one document beside the phase plan (`docs/roadmap/00-Auth/FRONTEND-SCREENS.md`) plus a `docs/roadmap/README.md` index line.
-- Cover all families from `FRONTEND-STATE-MACHINE.md` §2 and §5: sign-in, platform `ADMIN` TOTP challenge/enrollment/recovery, activation, first-`ADMIN` bootstrap, recovery, lock/unlock overlay, session-expired, suspended/revoked, offline, rate-limited, and unavailable-service.
-- For each screen: working route/overlay name, entry session states, `Phase00AuthRepo` operations invoked, outcome-to-UI-state mapping (including every `AUTH_ERROR_CODES` value the screen can surface), and the explicit transient states (loading, validation, duplicate submit, slow response, timeout, retry, cancellation, stale form).
-- Map controls to the root `CONTRACT.md` Material table (`matFormField` + `matInput` for email/password/TOTP-code entry; `matButton`/`matIconButton` for actions; Material progress or the shared loading primitive for loading states; `MatDialog` only where a dialog is genuinely required) and name the shared primitives to reuse (`PageHeader`, `EmptyState`, `LoadingState`, `StatusBadge`, `PosToneDirective`, `PosCyberSurfaceDirective`, `PosInteractiveCardDirective`, `PosCascadeItemDirective`).
-- Record non-visual constraints per screen: cyberpunk/Steam Big Picture visual language and `--pos-*`/`--mat-sys-*` token usage as requirements handed to implementation, keyboard navigation, visible focus, screen-reader announcements, reduced motion, mobile-first responsiveness, and loose/compact density. Defer concrete styling decisions to the implementation tasks.
-- State explicitly that screen implementation stays blocked until the artifact cleanup-policy decision is made.
-
-### Acceptance criteria
-
-- Every screen family from Section F item 2 has a definition whose states and outcomes trace to `FRONTEND-STATE-MACHINE.md` sections (and through it to the frozen sources); no new behavior, state, or error code is invented.
-- Every user input in every screen maps to a Material control per the root `CONTRACT.md` table, with no standalone native control.
-- Every screen lists the shared primitives it reuses or states that none fit, before any new abstraction is proposed.
-- Every screen lists its transient states and its accessibility/density constraints.
-- Documentation-only diff: no application code, tests, config or cloud changes; landing scope untouched; no secrets.
-- Reviewer verifies the traceability and mapping above; the PLAN.md Section F tick for item 2 happens only after the developer merges this branch to `main`.
-
-### Pre-frontend gate (developer reminder, 2026-12-19)
-
-Frontend Auth integration must **not** start until cleanup is complete and the backend freeze (Section E item 6) is approved by the project owner. Open cleanup items at this reminder:
-
-- [x] Backend-freeze evidence pack reviewed/approved and committed (`94c6019`); Section E item 6 **approved by project owner 2026-12-19 with documented gaps as waivers**.
-- [x] PLAN C/D/E tick reconciliation committed (`506f2fc`, Round 1 `APPROVED`) and **merged to `main`/`origin/main`** (confirmed 2026-12-20). Section F remains unticked.
-- [x] Checklist corrected for `phase-00/totp-harness-cleanup-hardening` Round 1 — done in the `94c6019` review.
-- [x] Emulator functions suite rerun with a Java executable available, regression-testing the `authenticate()` fallback — done with OpenJDK 27.0.1.1: 9/9 emulator-backed trusted-operations tests passed on `main` (`506f2fc`), no `authenticate()` fallback regression; commit `cf9fc3f`; Round 1 `APPROVED`. Closes BACKEND-FREEZE gap 1; merged to `main`/`origin/main` by the developer.
-- [ ] Developer merges `phase-00/frontend-auth-state-machine` (`f883bc7`, Round 2 `APPROVED`, tree clean) to `main`/`origin/main`; the Orchestrator then ticks PLAN.md Section F item 1.
-- [ ] Artifact cleanup-policy decision made under separate developer approval (currently unchanged; deploy exits 1 on that warning only). Blocks every code-bearing Section F task (screen implementation/integration); does not block the current screen-definitions documentation task.
-
-## Completed
+---
 
 | Branch                                     | Summary                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `phase-00/frontend-auth-lock-unlock`        | Implemented lock/unlock overlay: auto-lock after 15-minute idle, retain identity/email/session context (userId, sessionId, etc.), password-only unlock with Material controls (`matFormField`+`matInput`), 5-failure escalation to sign-in, offline unavailable outcome, pre/post-unlock session revalidation, session expiry handling (12-hour absolute + revocation), background order polling paused while locked, stale form detection, accessibility (keyboard, focus, announcements, reduced motion). Round 2 `APPROVED`, commit `a3b8e8c`; **merged to `main`** (2026-12-20). PLAN.md Section F item 5 ticked. 87/87 tests pass.                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `phase-00/frontend-auth-signin`     | Implemented sign-in screen: email/password entry, Material controls (`matFormField` + `matInput`), `signIn()` and `requestPasswordReset()` operations, outcome-driven state machine (→ ACTIVE/MFA_PENDING/error), error rendering (generic, no account-existence hints), transient states (loading, validation, duplicate submit, stale form, timeout/retry). Added `AuthSessionStore` (session id persistence, state management in `@console/data-access`), `AuthSessionBootstrap` (APP_INITIALIZER revalidation), role guards with store-first resolution, entry guard, auth routes. 36 passing tests covering all outcomes/transient/a11y/keyboard. Round 1 `CHANGES_REQUESTED` (5 findings) → Round 2 `APPROVED`; commit `d6a3c0d` (sign-in page, stores, guards, routes, specs, i18n). **Merged to `main`** (2026-12-20). PLAN.md Section F item 3 ticked. | Added `FRONTEND-SCREENS.md` (161 lines) defining 11 screen families with entry states, operations, Material-control and shared-primitive mappings, and outcome-to-UI-state traceability; Rounds 1–2 `CHANGES_REQUESTED` (two findings, three suggestions) → Round 3 `APPROVED`; commit `fac2eda` (document, README index line, checklist, summary). **Merged to `main`** (stacked commits `f883bc7`, `cf9fc3f` also merged on 2026-12-20). PLAN.md Section F item 2 ticked.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `phase-00/frontend-auth-state-machine`     | Added `FRONTEND-STATE-MACHINE.md` (210 lines) mapping account/session states, routes, and per-family UI states with scenario-level traceability; Round 1 `CHANGES_REQUESTED` (two citation/wording findings) → Round 2 `APPROVED`; commit `f883bc7` (document, README index line, checklist, summary, board). **Merged to `main`** (stacked under screen-definitions, 2026-12-20). PLAN.md Section F item 1 ticked.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `phase-00/emulator-functions-rerun`        | Reran the emulator-backed trusted-operations suite on `main` (`506f2fc`) with OpenJDK 27.0.1.1 present: functions build clean, 9/9 tests passed, no `authenticate()` fallback regression; Round 1 `APPROVED`; commit `cf9fc3f`. No code/config/cloud changes. Closes BACKEND-FREEZE gap 1; **merged to `main`/`origin/main` and pushed by the developer (confirmed 2026-12-20)**.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
