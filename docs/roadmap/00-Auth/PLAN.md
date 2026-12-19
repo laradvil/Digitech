@@ -68,36 +68,36 @@ Work inside this phase is backend-first:
 
 ### C. Mock and connectivity-loss behavior
 
-- [ ] Implement mock auth behind the provider-neutral contracts using fake seeded email/password credentials to simulate Firebase Auth sign-in and current-user unlock, plus a mock TOTP challenge for platform ADMIN; never use real account credentials or production factors and isolate fixtures from production builds and data paths.
-- [ ] In production, require online Firebase Auth verification for every credential-based authentication, including sign-in and locked-session unlock. Local verification is allowed only in the isolated mock adapter with fake seeded credentials; do not add an offline production credential verifier or fallback.
-- [ ] On production connectivity loss, retain an already-authenticated session until its normal expiry; do not force logout or lock solely because the connection is lost. Block fresh sign-in and unlock while offline. Defer broader offline-specific behavior to future approved planning.
-- [ ] Ensure operations requiring a trusted online authorization check cannot proceed while that check is unavailable; do not imply success from cached UI state.
-- [ ] Test mock credential flows and connectivity-loss outcomes against the same contract scenarios, including wrong credentials, duplicate requests, and network loss during authentication.
+- [x] Implement mock auth behind the provider-neutral contracts using fake seeded email/password credentials to simulate Firebase Auth sign-in and current-user unlock, plus a mock TOTP challenge for platform ADMIN; never use real account credentials or production factors and isolate fixtures from production builds and data paths.
+- [x] In production, require online Firebase Auth verification for every credential-based authentication, including sign-in and locked-session unlock. Local verification is allowed only in the isolated mock adapter with fake seeded credentials; do not add an offline production credential verifier or fallback.
+- [x] On production connectivity loss, retain an already-authenticated session until its normal expiry; do not force logout or lock solely because the connection is lost. Block fresh sign-in and unlock while offline. Defer broader offline-specific behavior to future approved planning.
+- [x] Ensure operations requiring a trusted online authorization check cannot proceed while that check is unavailable; do not imply success from cached UI state.
+- [x] Test mock credential flows and connectivity-loss outcomes against the same contract scenarios, including wrong credentials, duplicate requests, and network loss during authentication.
 
 ### D. Firebase adapter and trusted operations
 
-- [ ] Specify Firebase Authentication's native email/password provider for account sign-in, password verification, and reset; keep session, membership, and authorization enforcement behind the approved trusted Firebase boundary.
-- [ ] Configure Firebase Authentication with Identity Platform TOTP MFA and require it for every platform ADMIN sign-in; prevent platform ADMIN access until second-factor enrollment is complete.
-- [ ] Configure a dedicated non-production Firebase/Identity Platform project for end-to-end platform ADMIN TOTP enrollment and sign-in verification; keep production rollout/configuration separate.
-- [ ] Define trusted password verification, abuse/rate controls, token issuance, account linking, password reset, and session revocation. Never verify passwords solely in Angular or store plaintext passwords or client-readable password verifiers in Firestore.
-- [ ] Define Firestore identity/profile/membership layout and workspace data path strategy; keep roles/grants server-controlled.
-- [ ] Define rules for every protected read/write and verify queries include tenant/assignment constraints. Firestore rules do not filter unauthorized documents from a query.
-- [ ] Define which operations must go through callable/HTTP Cloud Functions or another trusted service, especially privileged membership/grant changes, activation/recovery, audit writes, and atomic state transitions.
-- [ ] Implement the first platform ADMIN bootstrap as a one-time restricted trusted operation; require verified email, password setup, and TOTP enrollment before granting admin access, then disable the bootstrap path. No public route may create a platform ADMIN.
-- [ ] Define Cloud Function/Admin SDK authorization because Admin SDK operations bypass Firestore Security Rules.
-- [ ] Define custom claims versus Firestore authorization data, freshness/revocation behavior, and limits on token-embedded role/grant state.
-- [ ] Add emulator-backed rules and trusted-operation tests before connecting the frontend to Firebase. Verify TOTP end to end against the dedicated non-production Identity Platform project.
-- [ ] Define observability, alerting, secrets management, abuse monitoring, backup/retention, and environment separation.
-- [ ] Verify the Firebase adapter, rules matrix, MFA policy, and trusted-operation boundary against the approved contracts.
+- [x] Specify Firebase Authentication's native email/password provider for account sign-in, password verification, and reset; keep session, membership, and authorization enforcement behind the approved trusted Firebase boundary.
+- [x] Configure Firebase Authentication with Identity Platform TOTP MFA and require it for every platform ADMIN sign-in; prevent platform ADMIN access until second-factor enrollment is complete.
+- [x] Configure a dedicated non-production Firebase/Identity Platform project for end-to-end platform ADMIN TOTP enrollment and sign-in verification; keep production rollout/configuration separate.
+- [x] Define trusted password verification, abuse/rate controls, token issuance, account linking, password reset, and session revocation. Never verify passwords solely in Angular or store plaintext passwords or client-readable password verifiers in Firestore.
+- [x] Define Firestore identity/profile/membership layout and workspace data path strategy; keep roles/grants server-controlled.
+- [x] Define rules for every protected read/write and verify queries include tenant/assignment constraints. Firestore rules do not filter unauthorized documents from a query.
+- [x] Define which operations must go through callable/HTTP Cloud Functions or another trusted service, especially privileged membership/grant changes, activation/recovery, audit writes, and atomic state transitions.
+- [x] Implement the first platform ADMIN bootstrap as a one-time restricted trusted operation; require verified email, password setup, and TOTP enrollment before granting admin access, then disable the bootstrap path. No public route may create a platform ADMIN.
+- [x] Define Cloud Function/Admin SDK authorization because Admin SDK operations bypass Firestore Security Rules.
+- [x] Define custom claims versus Firestore authorization data, freshness/revocation behavior, and limits on token-embedded role/grant state.
+- [x] Add emulator-backed rules and trusted-operation tests before connecting the frontend to Firebase. Verify TOTP end to end against the dedicated non-production Identity Platform project.
+- [x] Define observability, alerting, secrets management, abuse monitoring, backup/retention, and environment separation.
+- [x] Verify the Firebase adapter, rules matrix, MFA policy, and trusted-operation boundary against the approved contracts.
 
 ### E. Backend freeze gate
 
-- [ ] All domain schemas, repository operations, error semantics, trust boundaries, and invariants are reviewed and stable.
-- [ ] The mock adapter and online-only credential authentication meet the approved conformance scenarios, including connectivity-loss behavior.
-- [ ] Firebase adapter, security rules, MFA configuration, and trusted operations meet the same contract with verified enforcement; platform ADMIN TOTP is verified end to end against the dedicated non-production project.
-- [ ] No caller-controlled identity, tenant, role, grant, credential proof, or audit event can bypass trusted checks.
-- [ ] Backend errors provide stable, safe UI outcomes without leaking account existence or secret material.
-- [ ] Project owner reviews and freezes the backend contract. Frontend implementation remains blocked until this item is checked.
+- [x] All domain schemas, repository operations, error semantics, trust boundaries, and invariants are reviewed and stable.
+- [x] The mock adapter and online-only credential authentication meet the approved conformance scenarios, including connectivity-loss behavior.
+- [x] Firebase adapter, security rules, MFA configuration, and trusted operations meet the same contract with verified enforcement; platform ADMIN TOTP is verified end to end against the dedicated non-production project.
+- [x] No caller-controlled identity, tenant, role, grant, credential proof, or audit event can bypass trusted checks.
+- [x] Backend errors provide stable, safe UI outcomes without leaking account existence or secret material.
+- [x] Project owner reviews and freezes the backend contract. Frontend implementation remains blocked until this item is checked.
 
 ## Frontend checklist — blocked until backend freeze
 
