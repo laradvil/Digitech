@@ -32,8 +32,10 @@ functions are deployed to this project by this setup.
 Enabling TOTP makes it available to Firebase Auth; it does not enroll any
 user or implement enrollment/sign-in UI. Per `POLICY.md`, platform ADMINs must
 enroll TOTP and the trusted boundary rejects ADMIN access without a verified
-TOTP second factor. Real non-production ADMIN enrollment and TOTP sign-in
-verification remain separate follow-up work.
+TOTP second factor. The staged, approval-gated harness and runbook for real
+non-production ADMIN enrollment and TOTP sign-in verification live in
+[`FIREBASE-TOTP-E2E.md`](./FIREBASE-TOTP-E2E.md); no live run has been
+executed as part of preparing them.
 
 ### How to inspect
 

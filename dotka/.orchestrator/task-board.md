@@ -5,35 +5,36 @@
 
 ## Active Task
 
-**Branch:** `phase-00/firebase-dev-project-config`
-**Base:** `main` (`e28391f`)
-**Roadmap reference:** [Phase 00 — Auth, Section D items 1–3 (Firebase Auth, TOTP MFA, non-production project)](../../docs/roadmap/00-Auth/PLAN.md#d-firebase-adapter-and-trusted-operations)
-**Tests:** not required (configuration and documentation only)
+**Branch:** `phase-00/firebase-totp-e2e`
+**Base:** `phase-00/firebase-dev-project-config` (`3220351`)
+**Roadmap reference:** [Phase 00 — Auth, Section D items 2, 3, 11, and 13 (TOTP enforcement and Firebase adapter verification)](../../docs/roadmap/00-Auth/PLAN.md#d-firebase-adapter-and-trusted-operations)
+**Tests:** required (authentication and authorization behavior)
 
 ### Goal
-Record and wire the dedicated non-production Firebase project `posisu-dev` for Phase 00 Auth work, while keeping emulator use isolated and production configuration out of scope.
+Prepare and run a repeatable end-to-end check that Firebase Identity Platform TOTP sign-in produces a token accepted by the trusted Phase 00 boundary, and that password-only platform ADMIN sign-in cannot establish an active session.
 
 ### Scope
-- Keep `.firebaserc` mapped as `dev` → `posisu-dev`; do not set a production/default project.
-- Add a concise Phase 00 setup note documenting the registered web app, Email/Password provider, and verified project MFA/TOTP configuration (`mfa.state = ENABLED`, TOTP provider `state = ENABLED`, `adjacentIntervals = 5`).
-- Include `dotka/developer-lessons.md` as the Fish-shell setup and handoff reference requested by the developer.
-- Preserve the developer-authored changes already present in `dotka/DEVELOPER.md`; do not edit or revert that file.
-- Treat Firebase web app config as client configuration, not an authorization secret. Do not commit service-account credentials, bootstrap secrets, or local environment files.
-- Keep emulator project ID `demo-phase00` and existing emulator ports/scripts unchanged; do not deploy rules or functions to `posisu-dev` in this task.
-- Keep `apps/landing` and `libs/landing/**` excluded. Do not add Firebase SDK integration to the console UI in this task; frontend Auth work remains gated by backend freeze.
+- Add an opt-in, isolated verification harness and runbook for the dedicated `posisu-dev` project; do not wire Firebase Auth into the console UI.
+- Cover password-only ADMIN denial, TOTP enrollment, TOTP challenge sign-in, verification of the resulting Firebase token's second-factor claim, and successful trusted session establishment.
+- Keep project selection explicit and fail closed unless the target is `posisu-dev`; preserve `demo-phase00` for all existing emulator scripts.
+- Use only disposable non-production test identities and document cleanup. Never commit API credentials, passwords, TOTP secrets/codes, service-account credentials, or bootstrap secrets.
+- Do not deploy rules or functions, create/delete cloud identities, or change Identity Platform settings until the developer approves the concrete target and operations. Prepare the harness and exact execution plan first.
+- Keep `apps/landing` and `libs/landing/**` excluded. Production configuration and frontend Auth integration remain out of scope.
 
 ### Acceptance criteria
-- `.firebaserc` maps alias `dev` to `posisu-dev` without adding credentials.
-- Documentation matches the project's current Email/Password and TOTP configuration and explains how to inspect it.
-- `dotka/developer-lessons.md` records the commands, corrections, current configuration, and deployment boundary without including credentials.
-- Emulator scripts still explicitly target `demo-phase00`; no cloud deployment is part of this task.
+- The harness uses real Identity Platform TOTP enrollment/sign-in and invokes the trusted boundary with the resulting verified ID token.
+- It proves password-only ADMIN authentication is insufficient and a verified TOTP sign-in can establish an active platform ADMIN session.
+- The runbook records prerequisites, exact target checks, execution, and cleanup without credentials.
+- Existing emulator project IDs, ports, scripts, and `.firebaserc` alias remain unchanged.
 - No production project identifiers, secrets, or landing-scope files are added.
-- Approved by Reviewer and committed by Programmer.
+- Any required cloud deployment or project mutation is staged as a specific plan and waits for developer approval before execution.
+- Reviewer approves the task and Programmer commits it.
 
 ## Completed
 
 | Branch | Summary |
 | --- | --- |
+| `phase-00/firebase-dev-project-config` | Added the `posisu-dev` development project alias and Phase 00 Firebase setup/Fish-shell handoff documentation; commit `3220351`. |
 | `phase-00/firebase-cloud-functions` | Implemented and reviewed the trusted Cloud Functions boundary, Admin SDK authorization, bootstrap, session/onboarding/recovery handlers, and emulator-backed trusted-operation coverage; commit `e28391f`. |
 | `phase-00/auth-policy` | Documented Phase 00 Auth policy and threat model (`docs/roadmap/00-Auth/POLICY.md`), commit `216c665`. |
 | `phase-00/auth-domain-schemas` | Added Phase 00 provider-neutral auth domain Zod schemas & inferred types in `libs/console/domain`, commit `0aa9378`. |

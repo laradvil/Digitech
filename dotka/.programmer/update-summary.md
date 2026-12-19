@@ -10,22 +10,29 @@
 
 ## Recent Changes Summary
 
-**Branch:** `phase-00/firebase-dev-project-config`
-**Round:** 1
+**Branch:** `phase-00/firebase-totp-e2e`
+**Round:** 2
 
 ### Contract Compliance
 
-- Reuse order: reuse the existing committed emulator wiring unchanged (`firebase.json` ports, root `test:rules`/`test:functions` scripts explicitly targeting `demo-phase00`, `singleProjectMode`) and the developer-authored `.firebaserc` / `dotka/developer-lessons.md` already in the working tree; add only the concise setup note the task requires. No new feature, UI, domain, or data-access abstractions, and no Firebase SDK/console integration. `apps/landing` and `libs/landing/**` untouched/excluded; `dotka/DEVELOPER.md` preserved unedited.
-- Tailwind CSS v4 remains the primary styling method; this is a configuration/documentation-only task (task-board: tests not required), so no UI, Tailwind utilities, or custom CSS are added. Nothing custom-CSS related under the Project Contract is introduced.
+- Reuse order: extend the existing trusted-boundary flow instead of inventing a parallel one — the harness drives the committed `functions/` handlers (`establishSession` → `MFA_PENDING`, `enrollTotp`, `verifyTotpChallenge` → `ACTIVE`) with real Identity Platform tokens, mirroring the emulator suite's seed shape (`accounts/{uid}` with `platformAdmin`, `totpStatus`) and callable shapes; emulator scripts/config (`demo-phase00`, `.firebaserc`) stay untouched and no console UI/Firebase integration is added. `apps/landing`/`libs/landing/**` untouched/excluded.
+- Tailwind CSS v4 remains the primary styling method; this task adds a Node verification harness, a package script, and Markdown runbook only — no UI, Tailwind utilities, or custom CSS, so nothing custom-CSS related under the Project Contract is introduced. External/env input is validated once with Zod `safeParse` and strict `unknown` narrowing (no `any`), per the Project Contract.
 
 ### Changes
 
-- Kept `.firebaserc` as supplied by the developer: alias `dev` → `posisu-dev`, empty targets/etags, no `default`/production project, no credentials.
-- Added `docs/roadmap/00-Auth/FIREBASE-SETUP.md`: concise Phase 00 non-production setup note recording the `posisu-dev` project, the registered web app (client config only, no config values committed and no console Firebase integration yet), Email/Password on Identity Platform, and the verified MFA/TOTP state (`mfa.state = ENABLED`, TOTP provider `state = ENABLED`, `adjacentIntervals = 5`, SMS MFA not enabled), plus how to inspect that state (console and Identity Toolkit Admin v2 config read) and the emulator/deployment boundary.
-- Included the developer-authored `dotka/developer-lessons.md` unchanged as the Fish-shell setup/handoff reference (commands, `mfa.state` correction, current configuration, deployment boundary; no credentials).
-- Left emulator scripts/ports/project (`demo-phase00`), `firebase.json`, and all application code unchanged; no deploy to `posisu-dev` is part of this task.
+- Added opt-in `scripts/firebase-totp-e2e.mjs` (root `verify:totp-e2e` script): fail-closed gates (target env must equal `posisu-dev`, explicit developer-approval env string, web `apiKey` from env, ADC token via `gcloud`, live Identity Toolkit config asserting `mfa.state=ENABLED` + TOTP provider `ENABLED`/`adjacentIntervals=5` before any mutation), `--dry-run` plan mode, disposable identity in memory only (generated email/password, enrollment secret never logged/committed), real Firebase Auth TOTP enrollment (`TotpMultiFactorGenerator`), password-only token claim + `establishSession` `MFA_PENDING` denial check, fresh password sign-in → `auth/multi-factor-required` → resolver challenge with computed RFC 6238 code, `firebase.sign_in_second_factor === 'totp'` claim assertion, `enrollTotp` + `verifyTotpChallenge` → `ACTIVE`, direct `establishSession` → `AUTHENTICATED`, and automatic cleanup (Auth user, `accounts` doc, sessions; audit trail retained, documented).
+- Added `docs/roadmap/00-Auth/FIREBASE-TOTP-E2E.md` runbook: prerequisites, exact target checks, the staged execution plan (approval → optional functions/rules deploy to `dev` → harness run → expected sanitized output → cleanup/manual verification), and troubleshooting. Cross-linked it from `FIREBASE-SETUP.md`.
+- Staged, not executed: no deploy to `posisu-dev`, no identity creation, and no Identity Platform changes were performed — per the task scope those wait for the developer to approve the concrete target/operations recorded in the runbook; the harness itself refuses to run without that approval string.
+
+### Review fixes
+
+- Round 2, Finding 1 (dry-run exit code): `--dry-run` with missing/invalid env now logs to stderr, sets `process.exitCode = 1`, and still makes no network calls. Verified per the developer's fix instruction: gates missing → exit 1; gates set (placeholder key, dry-run only) → plan printed, exit 0.
+- Round 2, Finding 2 (formatting): ran `pnpm exec oxfmt scripts/firebase-totp-e2e.mjs`; `oxfmt --check` on the file is clean.
+- Round 2, Finding 3 (lint): restructured the `try/finally` cleanup into capture-then-rethrow (`primaryError`/`cleanupError` rethrown after cleanup, cleanup error logged when a primary error exists), removing the `throw` inside `finally`. `pnpm exec eslint scripts/firebase-totp-e2e.mjs` exits 0.
+- Round 2, Finding 4 (project header): `adminFetch` now sends `X-Goog-User-Project: posisu-dev` on every admin REST call, matching the runbook's documented curl procedure.
+- Live harness run still gated on developer approval (Phase 0); only `--dry-run` was executed. Checklist items not ticked by the Programmer; awaiting Reviewer re-run.
 
 ### Notes for Reviewer
 
-- Programmer contract forbids running tests/builds/linters and the task-board marks tests not required (configuration/documentation only) — please verify by inspection: `.firebaserc` alias-only/no-default, setup note accuracy against `dotka/developer-lessons.md`, emulator scripts still `--project demo-phase00` (`package.json` `test:rules`/`test:functions`), no secrets/production identifiers/landing files, and `dotka/DEVELOPER.md` diff is solely the pre-existing developer edit (untouched by the Programmer).
-- Assumption: the actual Firebase web-app config values are intentionally not committed in this task — no app consumes Firebase yet and the developer's lessons describe the registered app without values; the note records where that client config belongs when frontend Auth is unfrozen.
+- Round 2 re-runs were executed per the developer's fix instruction (dry-run both gate states, `eslint`, `oxfmt --check` — see Review fixes). Please re-verify those plus build/typecheck and confirm emulator scripts/config unchanged. Do not execute the live run without the developer's approval of the runbook's concrete operations.
+- Design choices to confirm: (1) the harness seeds the same `accounts/{uid}` document `bootstrapFirstAdmin` writes for a disposable identity instead of consuming the one-time bootstrap (repeatable runs; bootstrap-once remains emulator-covered); (2) `enrollTotp` is called with the fresh challenge-sign-in token, whose `sign_in_second_factor` is `totp` by construction, rather than relying on the post-enrollment refresh claim; (3) Firestore/Auth-admin cleanup uses REST + an ADC token from `gcloud auth print-access-token` instead of adding `firebase-admin` to the root package; (4) functions region defaults to `us-central1` (env-overridable) via `httpsCallable`.
