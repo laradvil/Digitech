@@ -640,6 +640,20 @@ export class MockPhase00AuthRepo extends Phase00AuthRepo {
     account.passwordChangedAt = now;
     account.passwordFailedAttempts = 0;
 
+    // SESS-05: a credential change invalidates every other session of
+    // the account (other tabs/devices land on sign-in at their next
+    // trusted check); the session that performed the change stays valid.
+    const currentSessionId = this.currentSessionId;
+    for (const session of this.sessions.values()) {
+      if (
+        session.userId === account.id &&
+        session.id !== currentSessionId &&
+        session.status !== 'REVOKED'
+      ) {
+        this.markSessionRevoked(session);
+      }
+    }
+
     this.recordAudit({
       operation: 'PASSWORD_CHANGED',
       actor: resolution.context.actor,

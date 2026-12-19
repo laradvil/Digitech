@@ -99,7 +99,11 @@ export abstract class Phase00AuthRepo {
     opts?: RepoRequestOptions,
   ): Promise<TotpChallengeResult>;
 
-  /** Change password with current-password reauthentication (credential changes only). */
+  /**
+   * Change password with current-password reauthentication (credential
+   * changes only). On success the trusted boundary revokes the account's
+   * other sessions (`SESS-05`); the current session stays valid.
+   */
   abstract changePassword(
     input: ChangePasswordOperationInput,
     opts?: RepoRequestOptions,

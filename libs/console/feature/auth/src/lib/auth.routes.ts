@@ -1,6 +1,11 @@
 import type { Routes } from '@angular/router';
 
-import { mfaPendingGuard, signedOutOnlyGuard } from '@console/data-access';
+import {
+  activeSessionGuard,
+  mfaPendingGuard,
+  roleGuard,
+  signedOutOnlyGuard,
+} from '@console/data-access';
 import { signInEntryGuard } from './sign-in-entry.guard';
 
 export const authRoutes: Routes = [
@@ -28,6 +33,22 @@ export const authRoutes: Routes = [
         loadComponent: async () =>
           (await import('./password-reset/password-reset.page'))
             .PasswordResetPage,
+      },
+      {
+        path: 'change-password',
+        title: 'Change password',
+        canActivate: [activeSessionGuard],
+        loadComponent: async () =>
+          (await import('./password-reset/change-password.page'))
+            .ChangePasswordPage,
+      },
+      {
+        path: 'admin-password-reset',
+        title: 'Admin password reset',
+        canActivate: [roleGuard('users:manage')],
+        loadComponent: async () =>
+          (await import('./password-reset/admin-password-reset.page'))
+            .AdminPasswordResetPage,
       },
       { path: '', pathMatch: 'full', redirectTo: 'sign-in' },
     ],

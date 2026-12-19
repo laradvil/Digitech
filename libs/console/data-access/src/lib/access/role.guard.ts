@@ -156,6 +156,28 @@ export const lockedSessionGuard: CanActivateFn = (): boolean | UrlTree => {
 };
 
 /**
+ * Entry guard for authenticated credential-change surfaces: an `ACTIVE`
+ * session only (`FRONTEND-STATE-MACHINE.md` §5.5). `MFA_PENDING` finishes
+ * the second factor first, `LOCKED` goes to the lock overlay, and anything
+ * else returns to sign-in.
+ */
+export const activeSessionGuard: CanActivateFn = (): boolean | UrlTree => {
+  const store = inject(AuthSessionStore);
+  const router = inject(Router);
+
+  switch (store.session()?.status) {
+    case 'ACTIVE':
+      return true;
+    case 'MFA_PENDING':
+      return router.parseUrl('/auth/admin-mfa');
+    case 'LOCKED':
+      return router.parseUrl(LOCK_URL);
+    default:
+      return router.parseUrl(SIGN_IN_URL);
+  }
+};
+
+/**
  * Entry guard for the `admin-mfa` screen (`FRONTEND-STATE-MACHINE.md` §5.2):
  * only an `MFA_PENDING` session may render the TOTP challenge. An `ACTIVE`
  * session belongs in the console, a `LOCKED` one on the lock overlay, and
