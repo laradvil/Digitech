@@ -34,6 +34,7 @@ export class AuthIdleLockScheduler {
   private lastLocalActivityAt = 0;
   private lockIdempotencyKey: string | null = null;
   private locking = false;
+  private controller: AbortController | null = null;
 
   private readonly markActivity = (): void => {
     if (this.store.session()?.status === 'ACTIVE') {
@@ -56,6 +57,10 @@ export class AuthIdleLockScheduler {
   }
 
   stop(): void {
+    // Cancellation (§6.6): abort any in-flight lock attempt so a late
+    // result cannot transition the store after teardown.
+    this.controller?.abort();
+    this.controller = null;
     if (this.interval !== null) {
       clearInterval(this.interval);
       this.interval = null;
@@ -85,11 +90,17 @@ export class AuthIdleLockScheduler {
 
     this.locking = true;
     this.lockIdempotencyKey ??= crypto.randomUUID();
+    const controller = new AbortController();
+    this.controller = controller;
     try {
-      const result = await repo.lockSession({
-        sessionId: session.id,
-        idempotencyKey: this.lockIdempotencyKey,
-      });
+      const result = await repo.lockSession(
+        {
+          sessionId: session.id,
+          idempotencyKey: this.lockIdempotencyKey,
+        },
+        { signal: controller.signal },
+      );
+      if (controller.signal.aborted) return;
       if (result.outcome === 'SUCCEEDED') {
         this.lockIdempotencyKey = null;
         this.store.setLockReason('idle');
@@ -130,6 +141,9 @@ export class AuthIdleLockScheduler {
       // Timeout/transport error: keep the key so the retry replays the
       // same operation safely.
     } finally {
+      if (this.controller === controller) {
+        this.controller = null;
+      }
       this.locking = false;
     }
   }

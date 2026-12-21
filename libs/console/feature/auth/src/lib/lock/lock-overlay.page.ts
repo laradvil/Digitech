@@ -101,6 +101,9 @@ export class LockOverlayPage {
    */
   private signOutIdempotencyKey: string | null = null;
   private refreshIdempotencyKey: string | null = null;
+  /** Incremented on sign-out: in-flight attempts must not apply results. */
+  private attemptGeneration = 0;
+  private signingOut = false;
   private cooldownTimer: ReturnType<typeof setInterval> | null = null;
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
@@ -225,6 +228,7 @@ export class LockOverlayPage {
     this.submitting.set(true);
     const controller = new AbortController();
     this.controller = controller;
+    const generation = this.attemptGeneration;
     const timeout = setTimeout(
       () => controller.abort(),
       OPERATION_TIMEOUT_MS,
@@ -242,6 +246,9 @@ export class LockOverlayPage {
       );
       await preCheck;
       const result = await unlockPromise;
+      // Signed out while in flight: never apply the late result (no
+      // pending unlock, no revalidation, no restored content).
+      if (generation !== this.attemptGeneration) return;
       if (result.outcome === 'UNLOCKED') {
         // Password consumed; content is restored only after the
         // post-unlock revalidation below.
@@ -267,6 +274,7 @@ export class LockOverlayPage {
   }
 
   protected async signOut(): Promise<void> {
+    if (this.signingOut) return;
     const session = this.store.session();
     if (
       !session ||
@@ -274,6 +282,12 @@ export class LockOverlayPage {
     ) {
       return;
     }
+    this.signingOut = true;
+    // Navigation interruption (§6.6): abort/invalidate any in-flight
+    // unlock or revalidation so a late result cannot restore content
+    // after this explicit exit.
+    this.attemptGeneration += 1;
+    this.controller?.abort();
     this.signOutIdempotencyKey ??= crypto.randomUUID();
     try {
       await this.auth.signOut({
@@ -282,6 +296,8 @@ export class LockOverlayPage {
       });
     } catch {
       // Explicit exit still clears local identity below.
+    } finally {
+      this.signingOut = false;
     }
     this.signOutIdempotencyKey = null;
     this.store.clear();
@@ -295,6 +311,7 @@ export class LockOverlayPage {
    * authoritative, so a transport error here does not block it.
    */
   private async revalidateBeforeUnlock(sessionId: string): Promise<void> {
+    const generation = this.attemptGeneration;
     let pre: AuthOperationResult<AuthSessionState>;
     try {
       pre = await this.auth.refreshSession({
@@ -304,6 +321,7 @@ export class LockOverlayPage {
     } catch {
       return;
     }
+    if (generation !== this.attemptGeneration) return;
     if (pre.outcome === 'FAILED') {
       if (pre.error.code === 'SESSION_EXPIRED') {
         this.expireSession();
@@ -350,6 +368,7 @@ export class LockOverlayPage {
 
     const controller = new AbortController();
     this.controller = controller;
+    const generation = this.attemptGeneration;
     const timeout = setTimeout(
       () => controller.abort(),
       OPERATION_TIMEOUT_MS,
@@ -362,6 +381,7 @@ export class LockOverlayPage {
         },
         { signal: controller.signal },
       );
+      if (generation !== this.attemptGeneration) return;
       if (result.outcome === 'SUCCEEDED') {
         this.pendingUnlockedSessionId.set(null);
         this.refreshIdempotencyKey = null;
@@ -572,8 +592,10 @@ export class LockOverlayPage {
   private async checkRemoteSession(sessionId: string): Promise<void> {
     if (this.checking || this.submitting() || this.revalidating()) return;
     this.checking = true;
+    const generation = this.attemptGeneration;
     try {
       const result = await this.auth.readSession({ sessionId });
+      if (generation !== this.attemptGeneration) return;
       if (result.outcome === 'FAILED') {
         await this.handleSessionFailure(result.error);
         return;

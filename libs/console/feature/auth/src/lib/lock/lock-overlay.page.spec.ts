@@ -353,6 +353,43 @@ describe('LockOverlayPage', () => {
     expect(navigateByUrl).toHaveBeenCalledWith('/auth/sign-in');
   });
 
+  it('signOut invalidates an in-flight unlock so a late UNLOCKED cannot restore content', async () => {
+    let resolveUnlock!: (value: any) => void;
+    const unlockPassword = vi.fn(
+      () => new Promise((resolve) => (resolveUnlock = resolve)),
+    );
+    const refreshSession = vi.fn().mockResolvedValue({
+      outcome: 'SUCCEEDED',
+      value: unlockedSession,
+    });
+    const signOut = vi.fn().mockResolvedValue({ outcome: 'SUCCEEDED', value: null });
+    const { store, navigateByUrl } = setup({ unlockPassword, refreshSession, signOut });
+    const page = createPage();
+    store.set(lockedSession);
+
+    fill(page, 'secret123');
+    const pending = page.submit(submitEvent());
+    await page.signOut();
+
+    resolveUnlock({ outcome: 'UNLOCKED', session: unlockedSession });
+    await pending;
+
+    expect(store.session()).toBeNull();
+    expect(navigateByUrl).toHaveBeenCalledWith('/auth/sign-in');
+  });
+
+  it('signOut is single-flight', async () => {
+    const signOut = vi.fn().mockResolvedValue({ outcome: 'SUCCEEDED', value: null });
+    const { store } = setup({ signOut });
+    const page = createPage();
+    store.set(lockedSession);
+
+    await Promise.all([page.signOut(), page.signOut()]);
+
+    expect(signOut).toHaveBeenCalledTimes(1);
+    expect(store.session()).toBeNull();
+  });
+
   it('guards duplicate submit while unlocking', async () => {
     let resolve!: (value: any) => void;
     const unlockPassword = vi.fn(

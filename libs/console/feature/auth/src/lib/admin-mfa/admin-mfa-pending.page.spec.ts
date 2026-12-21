@@ -339,6 +339,25 @@ describe('AdminMfaPendingPage', () => {
     expect(page.timedOut()).toBe(false);
   });
 
+  it('cancel invalidates an in-flight verify so a late AUTHENTICATED cannot store/navigate', async () => {
+    let resolveVerify!: (value: any) => void;
+    const verifyTotpChallenge = vi.fn(
+      () => new Promise((resolve) => (resolveVerify = resolve)),
+    );
+    const { store, navigateByUrl } = setup({ verifyTotpChallenge });
+    const page = startChallenge(store);
+
+    fill(page, '123456');
+    const pending = page.submit(submitEvent());
+    await page.cancel();
+
+    resolveVerify({ outcome: 'AUTHENTICATED', session: activeSession });
+    await pending;
+
+    expect(store.session()).not.toEqual(activeSession);
+    expect(navigateByUrl).not.toHaveBeenCalledWith('/console');
+  });
+
   it('reports a stale attempt and clears the code when the screen re-opens', () => {
     setup({ verifyTotpChallenge: vi.fn() });
     globalThis.sessionStorage.setItem('pos.auth.adminmfa.attempt', '1');

@@ -2,26 +2,26 @@
 
 > Written by the Reviewer or the developer.
 
-**Branch:** `phase-00/frontend-auth-verify-f1`
-**Base:** `phase-00/frontend-auth-unavailable-service` (`c4de107`, approved)
+**Branch:** `phase-00/frontend-auth-verify-f2`
+**Base:** `phase-00/frontend-auth-verify-f1` (`1a4f849`, approved)
 **Reviewed round:** 1
 **Status:** `APPROVED`
 
 ## Checks
 
-- [x] Re-ran the verification matrix via `pnpm verify`: 4/4 steps passed. Typecheck pass, lint pass, build pass (42/42 app tasks incl. `@app/console`), Vitest 225/225 pass across 27 files, run twice to confirm stability. Added boundary tests: `f1-audit.spec.ts` (3: no Firebase SDK imports in feature/shell/data-access/app sources; no `localStorage` in Phase 00 source; `sessionStorage` limited to the 6 known non-granting files and never in guards), `f1-guards.spec.ts` (2: `activeSessionGuard`/`mfaPendingGuard` store-only with a persisted-id distractor), and a `signInEntryGuard` id-distractor case (store-driven; id alone grants no route). The existing bootstrap both-lookups-fail test covers "a persisted id alone grants no session". All pass.
-- [x] Independently verified the programmer's audit: the opaque session id is only a lookup key (store/bootstrap read it, never set the session); guards (`activeSessionGuard`/`mfaPendingGuard`/`signInEntryGuard`) read `AuthSessionStore` only (no storage); screens store only boundary results and use `sessionStorage` solely for the id/stale markers/email drafts; no Firebase SDK imports in the Phase 00/app paths (the approved adapter boundary in `functions/`/`data-access-mock` is excluded); no `localStorage` in the Phase 00 paths. The residual pre-existing legacy console (`lockscreen`/`settings` using `localStorage`/`RoleAccessService`) is preserved per the root CONTRACT and reached only when no Phase 00 session exists; it is outside the Phase 00 F1 scope for fixes and documented as a scope limitation.
-- [x] Contract Compliance note present and matches. No application-code changes were needed; the audit and boundary tests confirm provider-neutral integration, store-only guard decisions, no local-state inference, and the import boundary. Audit notes are recorded in the Update Summary.
-- [x] Acceptance coverage: no surface treats a persisted id/cached grants/route state/UI state as proof (guards store-only + bootstrap id-alone + storage inventory); every guard/screen resolves from the provider-neutral contracts; no Firebase SDK import in feature components (import-boundary scan); no Phase 00 violations to fix; tests cover inference regressions and the import boundary; no landing changes/secrets. 225/225.
-- [x] Transience/no secrets: no secrets introduced; no landing changes.
+- [x] Re-ran the verification matrix via `pnpm verify`: 4/4 steps passed. Typecheck pass, lint pass, build pass (42/42 app tasks incl. `@app/console`), Vitest 229/229 pass across 27 files, run twice to confirm stability. Updated the idle-lock spec expectation for the new `{ signal }` options argument (the repo contract supports it); added boundary tests: admin-MFA `cancel()` invalidates an in-flight verify (late `AUTHENTICATED` cannot store/navigate), lock `signOut()` invalidates an in-flight unlock (late `UNLOCKED` cannot restore content) and is single-flight, and idle-lock `stop()` invalidates an in-flight lock (late `SUCCEEDED` cannot lock the store). All pass.
+- [x] Reviewed the diff: three cancellation fixes — admin-MFA `cancel()` increments `attemptGeneration`, aborts the controller, and verify/enroll continuations check the generation before applying results; lock overlay `signOut()` is single-flight (`signingOut`), increments the generation, aborts, and unlock/pre-unlock revalidation/post-unlock revalidation/periodic remote-session check all check the generation before applying results; idle-lock `stop()` aborts its controller and `check()` returns when the signal is aborted (key-retention semantics unchanged). No other app changes; the compliant-as-is areas (duplicate-submit guards, stable per-series idempotency keys, stale forms, `DestroyRef` navigation cleanup, context-switch clearing) were audited and confirmed. No landing changes, no secrets, no Firebase SDK, no new dependencies/operations.
+- [x] Contract Compliance note present and matches. Fixes reuse the established in-flight generation/abort patterns; cancellation never applies a late state transition or navigation; the idle lock passes the repo-supported `RepoRequestOptions` signal.
+- [x] Acceptance coverage verified by the updated/new specs: duplicate submit guarded (audited + existing tests), slow response/timeout (existing 15s abort/timeout tests), retry/idempotency (audited stable keys), cancellation (new late-result tests for admin-MFA/lock/idle), stale forms (audited), navigation interruption (`DestroyRef` + generation/abort), context-switch clearing (audited route-scoped stores/data-scope/overlays). 229/229.
+- [x] Transience/no secrets: no credentials/TOTP persisted; no landing changes.
 
 ## Findings
 
-Round 1 has no open findings for the Phase 00 scope.
+Round 1 has no open findings.
 
-The audit and boundary tests confirm no Phase 00 surface infers authentication/membership/active workspace/permission from local storage or UI state, guards/screens resolve from the provider-neutral session/access contracts, and there are no Firebase SDK imports in feature components. The residual pre-existing legacy console is preserved per the root CONTRACT (existing-behavior rule) and reached only when no Phase 00 session exists; it is a documented scope limitation, not a Phase 00 violation. No other open findings.
+The three cancellation races are fixed and verified by late-result/single-flight tests; the idle lock passes the repo-supported signal; the audited compliant-as-is areas hold. Residual notes (sign-in offline `retryBlocked` intentionally not reset until reload/success; `AuthSessionBootstrap` is app-lifetime with no cancellation surface; legacy console feature screens are outside the Phase 00 transient matrix; no Phase 00 workspace-switch surface yet) are approved/scope notes, not findings. No other open findings.
 
 ## Suggestions / scope notes (non-blocking)
 
-- The residual legacy console (`libs/console/feature/lockscreen`, `settings` using `localStorage`/`RoleAccessService`) is preserved per the root CONTRACT and outside the Phase 00 F1 scope. If the legacy console is to be brought under the no-local-inference rule, that is a separate migration/contract decision. Non-blocking scope note.
-- The `f1-audit` scans resolve the workspace root from `process.cwd()` (the verify script runs from the root). If run from another cwd, resolve the root explicitly. Non-blocking test-robustness note.
+- Add a late pre/post-unlock revalidation generation test (the diff adds generation checks there; the new late-unlock test covers the unlock continuation). Non-blocking test-coverage note.
+- The residual notes (sign-in `retryBlocked`, bootstrap no cancellation surface, legacy screens, no workspace-switch surface) are approved/scope notes; if a workspace-switch surface is added later, re-audit context clearing. Non-blocking.

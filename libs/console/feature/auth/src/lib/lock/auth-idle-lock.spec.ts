@@ -81,11 +81,32 @@ describe('AuthIdleLockScheduler', () => {
     scheduler.start();
     await vi.advanceTimersByTimeAsync(15_000);
 
-    expect(lockSession).toHaveBeenCalledWith({
-      sessionId: 'phase00-session-1',
-      idempotencyKey: expect.any(String),
-    });
+    expect(lockSession).toHaveBeenCalledWith(
+      {
+        sessionId: 'phase00-session-1',
+        idempotencyKey: expect.any(String),
+      },
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
     expect(store.session()?.status).toBe('LOCKED');
+  });
+
+  it('stop invalidates an in-flight lock so a late SUCCEEDED cannot lock the store', async () => {
+    let resolveLock!: (value: any) => void;
+    const lockSession = vi.fn(
+      () => new Promise((resolve) => (resolveLock = resolve)),
+    );
+    const { scheduler, store } = setup({ lockSession });
+    store.set(activeSession(NOW - 16 * 60_000));
+
+    scheduler.start();
+    await vi.advanceTimersByTimeAsync(15_000);
+    scheduler.stop();
+
+    resolveLock({ outcome: 'SUCCEEDED', value: lockedSession });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(store.session()?.status).toBe('ACTIVE');
   });
 
   it('does not lock a freshly active session', async () => {

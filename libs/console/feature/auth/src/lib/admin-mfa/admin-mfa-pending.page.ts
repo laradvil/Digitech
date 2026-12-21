@@ -87,6 +87,8 @@ export class AdminMfaPendingPage {
   private readonly destroyRef = inject(DestroyRef);
 
   private controller: AbortController | null = null;
+  /** Incremented on cancel: in-flight attempts must not apply results. */
+  private attemptGeneration = 0;
   private cooldownTimer: ReturnType<typeof setInterval> | null = null;
   private enrollmentIdempotencyKey: string | null = null;
   private cancelIdempotencyKey: string | null = null;
@@ -199,6 +201,7 @@ export class AdminMfaPendingPage {
 
     const controller = new AbortController();
     this.controller = controller;
+    const generation = this.attemptGeneration;
     const timeout = setTimeout(
       () => controller.abort(),
       OPERATION_TIMEOUT_MS,
@@ -208,6 +211,9 @@ export class AdminMfaPendingPage {
         { sessionId: session.id, code },
         { signal: controller.signal },
       );
+      // Cancelled while in flight (explicit cancel): never apply the
+      // late result - no store transition, no navigation.
+      if (generation !== this.attemptGeneration) return;
       if (result.outcome === 'AUTHENTICATED') {
         this.form.controls.code.reset('');
         this.clearStaleAttempt();
@@ -244,6 +250,7 @@ export class AdminMfaPendingPage {
 
     const controller = new AbortController();
     this.controller = controller;
+    const generation = this.attemptGeneration;
     const timeout = setTimeout(
       () => controller.abort(),
       OPERATION_TIMEOUT_MS,
@@ -257,6 +264,7 @@ export class AdminMfaPendingPage {
         },
         { signal: controller.signal },
       );
+      if (generation !== this.attemptGeneration) return;
       if (result.outcome === 'SUCCEEDED') {
         this.enrollmentIdempotencyKey = null;
         // The code was accepted as an enrollment proof; now complete the
@@ -286,6 +294,11 @@ export class AdminMfaPendingPage {
   protected async cancel(): Promise<void> {
     if (this.cancelling()) return;
     this.cancelling.set(true);
+    // Navigation interruption (§6.6): abort any in-flight attempt and
+    // invalidate its generation so a late result cannot transition
+    // the session or navigate after the explicit exit.
+    this.attemptGeneration += 1;
+    this.controller?.abort();
     const session = this.session();
     this.cancelIdempotencyKey ??= crypto.randomUUID();
     try {
