@@ -193,7 +193,23 @@ describe('ChangePasswordPage', () => {
     ).toBe('1');
   });
 
-  it.each(['SESSION_EXPIRED', 'SESSION_REVOKED', 'UNAUTHENTICATED'])(
+  it('transitions SESSION_EXPIRED to EXPIRED instead of clearing/navigating (panel path)', async () => {
+    const changePassword = vi.fn().mockResolvedValue({
+      outcome: 'FAILED',
+      error: { code: 'SESSION_EXPIRED' },
+    });
+    const { repo, navigateByUrl, store } = setup({ changePassword });
+    const page = createPage();
+
+    fill(page, 'old-password', 'new-password');
+    await page.submit(submitEvent());
+
+    expect(store.session()?.status).toBe('EXPIRED');
+    expect(store.session()?.email).toBe('admin@example.com');
+    expect(navigateByUrl).not.toHaveBeenCalledWith('/auth/sign-in');
+  });
+
+  it.each(['SESSION_REVOKED', 'UNAUTHENTICATED'])(
     '%s clears the store and returns to sign-in',
     async (code) => {
       const changePassword = vi.fn().mockResolvedValue({

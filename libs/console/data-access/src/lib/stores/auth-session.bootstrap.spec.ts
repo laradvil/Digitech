@@ -54,6 +54,15 @@ const lockedSession: AuthSessionState = {
   lockedAt: NOW,
 };
 
+const expiredSession: AuthSessionState = {
+  status: 'EXPIRED',
+  id: SESSION_ID,
+  userId: 'user-1',
+  email: 'cashier@example.com',
+  authenticatedAt: NOW,
+  expiresAt: '2026-12-20T12:00:00.000Z',
+};
+
 function setup(
   refreshSession: Mock,
   readSession: Mock,
@@ -125,12 +134,55 @@ describe('AuthSessionBootstrap', () => {
     expect(locked.router.navigateByUrl).toHaveBeenCalledWith('/signin:lock');
   });
 
-  it('clears the store on terminal session errors without navigating', async () => {
+  it('clears the store when readSession cannot confirm expiry', async () => {
     const refreshSession = vi.fn().mockResolvedValue({
       outcome: 'FAILED',
       error: { code: 'SESSION_EXPIRED' },
     });
-    const { bootstrap, store, router } = setup(refreshSession, vi.fn());
+    const readSession = vi.fn().mockResolvedValue({
+      outcome: 'FAILED',
+      error: { code: 'UNAUTHENTICATED' },
+    });
+    const { bootstrap, store, router } = setup(refreshSession, readSession);
+    seedSessionId();
+
+    bootstrap.bootstrap();
+    await flush();
+
+    expect(readSession).toHaveBeenCalledWith({ sessionId: SESSION_ID });
+    expect(store.session()).toBeNull();
+    expect(sessionStorage.getItem('pos.phase00.session.id')).toBeNull();
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
+  });
+
+  it('restores EXPIRED when readSession confirms the expired session', async () => {
+    const refreshSession = vi.fn().mockResolvedValue({
+      outcome: 'FAILED',
+      error: { code: 'SESSION_EXPIRED' },
+    });
+    const readSession = vi.fn().mockResolvedValue({
+      outcome: 'SUCCEEDED',
+      value: expiredSession,
+    });
+    const { bootstrap, store, router } = setup(refreshSession, readSession);
+    seedSessionId();
+
+    bootstrap.bootstrap();
+    await flush();
+
+    expect(readSession).toHaveBeenCalledWith({ sessionId: SESSION_ID });
+    expect(store.session()).toEqual(expiredSession);
+    expect(sessionStorage.getItem('pos.phase00.session.id')).toBe(SESSION_ID);
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
+  });
+
+  it('clears when readSession rejects after SESSION_EXPIRED', async () => {
+    const refreshSession = vi.fn().mockResolvedValue({
+      outcome: 'FAILED',
+      error: { code: 'SESSION_EXPIRED' },
+    });
+    const readSession = vi.fn().mockRejectedValue(new Error('offline'));
+    const { bootstrap, store, router } = setup(refreshSession, readSession);
     seedSessionId();
 
     bootstrap.bootstrap();

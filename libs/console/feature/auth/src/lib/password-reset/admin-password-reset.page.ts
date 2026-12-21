@@ -28,6 +28,11 @@ import {
   StatusBadge,
 } from '@shared/ui-common';
 
+import {
+  SessionExpiredPanel,
+  toExpiredSessionState,
+} from '../session-expired/session-expired.panel';
+
 const OPERATION_TIMEOUT_MS = 15_000;
 
 type AdminResetFailure = AuthFailure | AuthOperationError;
@@ -59,6 +64,7 @@ const SESSION_ENDED_CODES: ReadonlySet<string> = new Set([
     PageHeader,
     PosCyberSurfaceDirective,
     ReactiveFormsModule,
+    SessionExpiredPanel,
     StatusBadge,
     TranslocoDirective,
   ],
@@ -132,6 +138,15 @@ export class AdminPasswordResetPage {
         this.idempotencyKey = null;
         this.acknowledge();
         return;
+      }
+      if (result.error.code === 'SESSION_EXPIRED') {
+        // §3.7: transition to `EXPIRED` so the embedded panel renders;
+        // the panel latches and clears the store. No silent redirect.
+        const expired = toExpiredSessionState(this.store.session());
+        if (expired) {
+          this.store.set(expired);
+          return;
+        }
       }
       if (SESSION_ENDED_CODES.has(result.error.code)) {
         this.store.clear();

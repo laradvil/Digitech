@@ -247,15 +247,17 @@ describe('LockOverlayPage', () => {
     expect(store.session()?.status).toBe('LOCKED');
   });
 
-  it('navigates to sign-in when the retained session passes the 12-hour expiry', async () => {
+  it('transitions the retained locked session to EXPIRED at the 12-hour expiry (panel replaces overlay)', async () => {
     const { store, navigateByUrl } = setup({});
     const page = createPage();
     store.set(expiredLockedSession);
 
     page.checkSessionExpiry();
 
-    expect(store.session()).toBeNull();
-    expect(navigateByUrl).toHaveBeenCalledWith('/auth/sign-in');
+    expect(store.session()?.status).toBe('EXPIRED');
+    expect(store.session()?.id).toBe('phase00-session-1');
+    expect(store.session()?.email).toBe('cashier@example.com');
+    expect(navigateByUrl).not.toHaveBeenCalledWith('/auth/sign-in');
   });
 
   it('revalidates the retained session with the trusted boundary before unlocking', async () => {

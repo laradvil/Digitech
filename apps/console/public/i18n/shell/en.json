@@ -283,6 +283,18 @@
       "enroll": "Enroll and verify",
       "enrolling": "Enrolling…",
       "challengeAnnouncement": "Admin created. Enter the 6-digit code from your authenticator app to enroll it."
+    },
+    "phase00SessionExpired": {
+      "panelLabel": "Session expired",
+      "title": "Session Expired",
+      "subtitle": "Your session exceeded its maximum age.",
+      "tag": "EXPIRED",
+      "status": "Session expired",
+      "announcement": "Your session has expired. Sign in again with your email and password to continue.",
+      "expiredAs": "Session for",
+      "emptyTitle": "Sign-in required",
+      "emptyDescription": "This session has expired and protected content is no longer available. Sign in again with your email and password to continue.",
+      "signIn": "Sign In"
     }
   },
   "profile": {

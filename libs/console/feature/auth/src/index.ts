@@ -5,5 +5,6 @@ export * from './lib/bootstrap/bootstrap.page';
 export * from './lib/lock/auth-idle-lock';
 export * from './lib/lock/lock-overlay.page';
 export * from './lib/password-reset/password-reset.page';
+export * from './lib/session-expired/session-expired.panel';
 export * from './lib/sign-in-entry.guard';
 export * from './lib/sign-in/sign-in.page';

@@ -3,6 +3,8 @@ import { DestroyRef, Injectable, inject } from '@angular/core';
 import { AuthSessionStore, Phase00AuthRepo } from '@console/data-access';
 import { evaluateAuthIdleLock } from '@console/domain';
 
+import { toExpiredSessionState } from '../session-expired/session-expired.panel';
+
 const IDLE_LOCK_CHECK_INTERVAL_MS = 15_000;
 const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'focusin'] as const;
 
@@ -94,8 +96,17 @@ export class AuthIdleLockScheduler {
         return;
       }
       this.lockIdempotencyKey = null;
-      if (
-        result.error.code === 'SESSION_EXPIRED' ||
+      if (result.error.code === 'SESSION_EXPIRED') {
+        // §3.7: transition to `EXPIRED` (derived from the session this
+        // check started with) so the session-expired panel latches
+        // instead of a silent clear; the panel clears the store.
+        const expired = toExpiredSessionState(session);
+        if (expired) {
+          this.store.set(expired);
+        } else {
+          this.store.clear();
+        }
+      } else if (
         result.error.code === 'SESSION_REVOKED' ||
         result.error.code === 'UNAUTHENTICATED'
       ) {

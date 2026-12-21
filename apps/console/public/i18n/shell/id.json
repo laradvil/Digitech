@@ -283,6 +283,18 @@
       "enroll": "Daftarkan dan verifikasi",
       "enrolling": "Mendaftarkan…",
       "challengeAnnouncement": "Admin dibuat. Masukkan kode 6 digit dari aplikasi authenticator untuk mendaftarkannya."
+    },
+    "phase00SessionExpired": {
+      "panelLabel": "Sesi berakhir",
+      "title": "Sesi Berakhir",
+      "subtitle": "Sesi Anda telah melewati usia maksimumnya.",
+      "tag": "BERAKHIR",
+      "status": "Sesi berakhir",
+      "announcement": "Sesi Anda telah berakhir. Masuk lagi dengan email dan kata sandi untuk melanjutkan.",
+      "expiredAs": "Sesi untuk",
+      "emptyTitle": "Masuk diperlukan",
+      "emptyDescription": "Sesi ini telah berakhir dan konten terlindungi tidak lagi tersedia. Masuk lagi dengan email dan kata sandi untuk melanjutkan.",
+      "signIn": "Masuk"
     }
   },
   "profile": {

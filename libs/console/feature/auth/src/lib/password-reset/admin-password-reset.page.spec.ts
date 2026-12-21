@@ -191,13 +191,13 @@ describe('AdminPasswordResetPage', () => {
     expect(initiateAdminPasswordReset).not.toHaveBeenCalled();
   });
 
-  it('clears the store and returns to sign-in on a session-ended result', async () => {
+  it('transitions SESSION_EXPIRED to EXPIRED instead of clearing/navigating (panel path)', async () => {
     const list = vi.fn().mockResolvedValue([targetUser]);
     const initiateAdminPasswordReset = vi.fn().mockResolvedValue({
       outcome: 'FAILED',
       error: { code: 'SESSION_EXPIRED' },
     });
-    const { repo, users, navigateByUrl } = setup({
+    const { repo, users, navigateByUrl, store } = setup({
       initiateAdminPasswordReset,
     });
     (users as any).list = list;
@@ -207,9 +207,32 @@ describe('AdminPasswordResetPage', () => {
     await page.submit(submitEvent());
 
     expect(page.acknowledged()).toBe(false);
-    expect(storeSessionNull()).toBe(true);
-    expect(navigateByUrl).toHaveBeenCalledWith('/auth/sign-in');
+    expect(store.session()?.status).toBe('EXPIRED');
+    expect(store.session()?.email).toBe('admin@example.com');
+    expect(navigateByUrl).not.toHaveBeenCalledWith('/auth/sign-in');
   });
+
+  it.each(['SESSION_REVOKED', 'UNAUTHENTICATED'])(
+    '%s clears the store and returns to sign-in',
+    async (code) => {
+      const list = vi.fn().mockResolvedValue([targetUser]);
+      const initiateAdminPasswordReset = vi.fn().mockResolvedValue({
+        outcome: 'FAILED',
+        error: { code },
+      });
+      const { repo, users, navigateByUrl, store } = setup({
+        initiateAdminPasswordReset,
+      });
+      (users as any).list = list;
+      const page = createPage();
+
+      fill(page, 'target@example.com');
+      await page.submit(submitEvent());
+
+      expect(store.session()).toBeNull();
+      expect(navigateByUrl).toHaveBeenCalledWith('/auth/sign-in');
+    },
+  );
 
   it('enters a cooldown on RATE_LIMITED and re-enables submit when it elapses', async () => {
     vi.useFakeTimers();

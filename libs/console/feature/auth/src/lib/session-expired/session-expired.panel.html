@@ -1,0 +1,65 @@
+<ng-container *transloco="let t; scope: 'shell'">
+  @if (visible()) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-md"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pos-session-expired-heading"
+    >
+      <section
+        posCyberSurface="panel"
+        [posBrackets]="true"
+        class="relative w-full max-w-md"
+        cdkTrapFocus
+        [cdkTrapFocusAutoCapture]="true"
+        [attr.aria-label]="t('shell.auth.phase00SessionExpired.panelLabel')"
+      >
+        <div #panelHeading tabindex="-1">
+          <pos-page-header
+            [title]="t('shell.auth.phase00SessionExpired.title')"
+            [subtitle]="t('shell.auth.phase00SessionExpired.subtitle')"
+            [tag]="t('shell.auth.phase00SessionExpired.tag')"
+            tagTone="sange"
+            icon="schedule"
+          />
+        </div>
+
+        <p id="pos-session-expired-heading" class="sr-only" role="status" aria-live="polite">
+          {{ t('shell.auth.phase00SessionExpired.announcement') }}
+        </p>
+
+        <div class="mt-4 flex flex-col items-start gap-2">
+          <pos-status-badge
+            tone="sange"
+            [label]="t('shell.auth.phase00SessionExpired.status')"
+          />
+          @if (expiredEmail(); as email) {
+            <p class="text-body-sm m-0">
+              <span class="opacity-70">
+                {{ t('shell.auth.phase00SessionExpired.expiredAs') }}
+              </span>
+              <span class="font-mono font-semibold">{{ email }}</span>
+            </p>
+          }
+        </div>
+
+        <pos-empty-state
+          class="mt-4 block"
+          icon="timer_off"
+          tone="sange"
+          [title]="t('shell.auth.phase00SessionExpired.emptyTitle')"
+          [description]="t('shell.auth.phase00SessionExpired.emptyDescription')"
+        />
+
+        <button
+          type="button"
+          matButton="filled"
+          class="mt-4 w-full"
+          (click)="goToSignIn()"
+        >
+          {{ t('shell.auth.phase00SessionExpired.signIn') }}
+        </button>
+      </section>
+    </div>
+  }
+</ng-container>

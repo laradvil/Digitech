@@ -22,6 +22,7 @@ import {
   type AuthOperationError,
   type AuthOperationResult,
   type AuthSessionState,
+  type ExpiredSessionState,
 } from '@console/domain';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { PosCyberSurfaceDirective, StatusBadge } from '@shared/ui-common';
@@ -48,6 +49,11 @@ const SESSION_ENDED_CODES: ReadonlySet<string> = new Set([
  * revalidated at the boundary before the attempt, and the unlocked session
  * is revalidated (`refreshSession`) before protected content is restored.
  * The password is transient and never persisted.
+ *
+ * Absolute expiry while locked is not unlockable (§3.7): the store
+ * transitions to `EXPIRED` and the shell-hosted session-expired panel
+ * replaces this overlay with sign-in as the only action. Revoked and
+ * unauthenticated sessions keep the direct sign-in redirect (§3.8).
  */
 @Component({
   selector: 'pos-console-feature-auth-lock-overlay',
@@ -281,6 +287,10 @@ export class LockOverlayPage {
       return;
     }
     if (pre.outcome === 'FAILED') {
+      if (pre.error.code === 'SESSION_EXPIRED') {
+        this.expireSession();
+        return;
+      }
       if (SESSION_ENDED_CODES.has(pre.error.code)) {
         await this.returnToSignIn();
         return;
@@ -288,11 +298,11 @@ export class LockOverlayPage {
       this.failure.set(pre.error);
       return;
     }
-    const status = pre.value.status;
-    if (
-      status === 'EXPIRED' ||
-      status === 'REVOKED' ||
-      status === 'UNAUTHENTICATED'
+    if (pre.value.status === 'EXPIRED') {
+      this.expireSession(pre.value);
+    } else if (
+      pre.value.status === 'REVOKED' ||
+      pre.value.status === 'UNAUTHENTICATED'
     ) {
       await this.returnToSignIn();
     }
@@ -335,6 +345,10 @@ export class LockOverlayPage {
         this.store.set(result.value);
         return;
       }
+      if (result.error.code === 'SESSION_EXPIRED') {
+        this.expireSession();
+        return;
+      }
       if (SESSION_ENDED_CODES.has(result.error.code)) {
         await this.returnToSignIn();
         return;
@@ -359,6 +373,10 @@ export class LockOverlayPage {
 
   /** Maps a failed unlock attempt without ever hinting at account state. */
   private async handleUnlockFailure(error: LockFailure): Promise<void> {
+    if (error.code === 'SESSION_EXPIRED') {
+      this.expireSession();
+      return;
+    }
     if (SESSION_ENDED_CODES.has(error.code)) {
       await this.returnToSignIn();
       return;
@@ -380,11 +398,46 @@ export class LockOverlayPage {
   }
 
   private async handleSessionFailure(error: LockFailure): Promise<void> {
+    if (error.code === 'SESSION_EXPIRED') {
+      this.expireSession();
+      return;
+    }
     if (SESSION_ENDED_CODES.has(error.code)) {
       await this.returnToSignIn();
       return;
     }
     this.failure.set(error);
+  }
+
+  /**
+   * Transitions the store to `EXPIRED` (§3.7) instead of clearing and
+   * navigating: the shell-hosted session-expired panel latches from the
+   * store state, clears it, and replaces this overlay. Idempotent - a
+   * second expiry outcome (e.g. the unlock attempt dispatched alongside
+   * the pre-check) must not clear the state before the panel latches.
+   */
+  private expireSession(expired?: ExpiredSessionState): void {
+    this.pendingUnlockedSessionId.set(null);
+    this.refreshIdempotencyKey = null;
+    this.form.controls.password.reset('');
+    if (expired) {
+      this.store.set(expired);
+      return;
+    }
+    const session = this.store.session();
+    if (session?.status === 'EXPIRED') return;
+    if (session?.status === 'LOCKED' || session?.status === 'ACTIVE') {
+      this.store.set({
+        status: 'EXPIRED',
+        id: session.id,
+        userId: session.actor.userId,
+        email: session.actor.email,
+        authenticatedAt: session.authenticatedAt,
+        expiresAt: session.expiresAt,
+      });
+      return;
+    }
+    this.store.clear();
   }
 
   private async returnToSignIn(): Promise<void> {
@@ -396,8 +449,9 @@ export class LockOverlayPage {
 
   /**
    * Local 12-hour absolute-age check plus a trusted re-check while
-   * locked: an externally revoked/expired session returns the terminal to
-   * sign-in; an `ACTIVE` session (unlocked elsewhere) is revalidated first.
+   * locked: expiry transitions the store to `EXPIRED` for the
+   * session-expired panel, revocation returns the terminal to sign-in;
+   * an `ACTIVE` session (unlocked elsewhere) is revalidated first.
    */
   protected checkSessionExpiry(): void {
     const session = this.store.session();
@@ -408,8 +462,9 @@ export class LockOverlayPage {
       now: new Date().toISOString(),
     });
     if (age.expired) {
-      this.store.clear();
-      void this.router.navigateByUrl('/auth/sign-in');
+      // Absolute expiry while locked: no unlock is offered; the
+      // session-expired panel replaces this overlay (§3.7).
+      this.expireSession();
       return;
     }
     void this.checkRemoteSession(session.id);
@@ -428,6 +483,8 @@ export class LockOverlayPage {
       if (state.status === 'ACTIVE') {
         this.pendingUnlockedSessionId.set(state.id);
         await this.revalidateAfterUnlock();
+      } else if (state.status === 'EXPIRED') {
+        this.expireSession(state);
       } else if (state.status !== 'LOCKED') {
         await this.returnToSignIn();
       }

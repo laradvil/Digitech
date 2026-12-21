@@ -146,6 +146,15 @@ export class ShellLayout {
     null,
   );
 
+  /**
+   * Session-expired outcome panel (§3.7), likewise hosted over the shell
+   * and stacked above the lock overlay: when a session expires while
+   * locked, the panel replaces the overlay with sign-in as the only action.
+   */
+  protected readonly sessionExpiredComponent = signal<Type<unknown> | null>(
+    null,
+  );
+
   readonly scrollRulerController: ScrollRulerController = {
     element: () => this.smoothScrollViewport.element(),
     scrollTo: (top, immediate) =>
@@ -400,10 +409,10 @@ export class ShellLayout {
   }
 
   private async mountLockOverlay(): Promise<void> {
-    const { AuthIdleLockScheduler, LockOverlayPage } = await import(
-      '@console/feature-auth'
-    );
+    const { AuthIdleLockScheduler, LockOverlayPage, SessionExpiredPanel } =
+      await import('@console/feature-auth');
     this.injector.get(AuthIdleLockScheduler).start();
     this.lockOverlayComponent.set(LockOverlayPage);
+    this.sessionExpiredComponent.set(SessionExpiredPanel);
   }
 }

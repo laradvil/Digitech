@@ -126,4 +126,20 @@ describe('AuthIdleLockScheduler', () => {
     expect(lockSession).toHaveBeenCalledTimes(1);
     expect(store.session()?.status).toBe('ACTIVE');
   });
+
+  it('transitions SESSION_EXPIRED to EXPIRED for the panel instead of clearing', async () => {
+    const lockSession = vi.fn().mockResolvedValue({
+      outcome: 'FAILED',
+      error: { code: 'SESSION_EXPIRED' },
+    });
+    const { scheduler, store } = setup({ lockSession });
+    store.set(activeSession(NOW - 16 * 60_000));
+
+    scheduler.start();
+    await vi.advanceTimersByTimeAsync(15_000);
+
+    expect(lockSession).toHaveBeenCalledTimes(1);
+    expect(store.session()?.status).toBe('EXPIRED');
+    expect(store.session()?.email).toBe('cashier@example.com');
+  });
 });
