@@ -1,0 +1,360 @@
+<ng-container *transloco="let t; scope: 'shell'">
+  <main
+    class="bg-surface text-on-surface relative isolate flex min-h-dvh items-center justify-center overflow-hidden px-4 py-8 sm:px-8"
+    [attr.aria-busy]="submitting()"
+  >
+    <div
+      class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_20%_20%,color-mix(in_srgb,var(--pos-sys-primary)_20%,transparent),transparent_44%),radial-gradient(ellipse_at_80%_80%,color-mix(in_srgb,var(--pos-sys-kaya)_16%,transparent),transparent_42%)]"
+      aria-hidden="true"
+    ></div>
+
+    <section
+      posCyberSurface="panel"
+      [posBrackets]="true"
+      class="relative w-full max-w-md"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
+      [attr.aria-label]="t('shell.auth.phase00Bootstrap.panelLabel')"
+    >
+      <pos-page-header
+        [title]="t('shell.auth.phase00Bootstrap.title')"
+        [subtitle]="t('shell.auth.phase00Bootstrap.subtitle')"
+        [tag]="t('shell.auth.phase00Bootstrap.tag')"
+        tagTone="kaya"
+        icon="admin_panel_settings"
+      />
+
+      @if (submitting()) {
+        <mat-progress-bar
+          mode="indeterminate"
+          class="mt-4"
+          [attr.aria-label]="
+            step() === 'totp'
+              ? t('shell.auth.phase00Bootstrap.enrolling')
+              : t('shell.auth.phase00Bootstrap.bootstrapping')
+          "
+        />
+      }
+
+      @if (bootstrapClosed()) {
+        <pos-empty-state
+          class="mt-4 block"
+          icon="link_off"
+          tone="sange"
+          [title]="t('shell.auth.phase00Bootstrap.unavailableTitle')"
+          [description]="
+            t('shell.auth.phase00Bootstrap.unavailableDescription')
+          "
+        />
+        <button
+          type="button"
+          matButton="filled"
+          class="mt-4 w-full"
+          (click)="goToSignIn()"
+        >
+          {{ t('shell.auth.phase00Bootstrap.backToSignIn') }}
+        </button>
+      } @else if (step() === 'credentials') {
+        <form
+          class="mt-4 flex flex-col gap-4"
+          [formGroup]="form"
+          (ngSubmit)="submitCredentials($event)"
+          novalidate
+        >
+          @if (staleForm()) {
+            <pos-status-badge
+              tone="dagon"
+              [label]="t('shell.auth.phase00Bootstrap.staleForm')"
+            />
+          }
+
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>
+              {{ t('shell.auth.phase00Bootstrap.email') }}
+            </mat-label>
+            <input
+              #emailInput
+              matInput
+              cdkFocusInitial
+              type="email"
+              autocomplete="email"
+              formControlName="email"
+              required
+            />
+            <mat-hint>
+              {{ t('shell.auth.phase00Bootstrap.emailHint') }}
+            </mat-hint>
+            @if (form.controls.email.touched && form.controls.email.invalid) {
+              <mat-error>
+                {{ t('shell.auth.phase00Bootstrap.emailError') }}
+              </mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>
+              {{ t('shell.auth.phase00Bootstrap.password') }}
+            </mat-label>
+            <input
+              matInput
+              [type]="showPassword() ? 'text' : 'password'"
+              autocomplete="new-password"
+              formControlName="password"
+              required
+            />
+            <button
+              type="button"
+              matIconButton
+              matSuffix
+              [attr.aria-label]="
+                showPassword()
+                  ? t('shell.auth.phase00Bootstrap.hidePassword')
+                  : t('shell.auth.phase00Bootstrap.showPassword')
+              "
+              [attr.aria-pressed]="showPassword()"
+              (click)="togglePassword()"
+            >
+              <mat-icon>{{
+                showPassword() ? 'visibility_off' : 'visibility'
+              }}</mat-icon>
+            </button>
+            @if (
+              form.controls.password.touched &&
+              form.controls.password.invalid
+            ) {
+              <mat-error>
+                {{ t('shell.auth.phase00Bootstrap.passwordError') }}
+              </mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>
+              {{ t('shell.auth.phase00Bootstrap.confirmPassword') }}
+            </mat-label>
+            <input
+              matInput
+              [type]="showConfirm() ? 'text' : 'password'"
+              autocomplete="new-password"
+              formControlName="confirmPassword"
+              required
+            />
+            <button
+              type="button"
+              matIconButton
+              matSuffix
+              [attr.aria-label]="
+                showConfirm()
+                  ? t('shell.auth.phase00Bootstrap.hidePassword')
+                  : t('shell.auth.phase00Bootstrap.showPassword')
+              "
+              [attr.aria-pressed]="showConfirm()"
+              (click)="toggleConfirm()"
+            >
+              <mat-icon>{{
+                showConfirm() ? 'visibility_off' : 'visibility'
+              }}</mat-icon>
+            </button>
+            @if (mismatch()) {
+              <mat-error>
+                {{ t('shell.auth.phase00Bootstrap.mismatch') }}
+              </mat-error>
+            }
+          </mat-form-field>
+
+          <div role="status" aria-live="polite" class="flex flex-col gap-2">
+            @if (failure(); as failure) {
+              @switch (failure.code) {
+                @case ('SERVICE_UNAVAILABLE') {
+                  <pos-status-badge
+                    tone="dagon"
+                    [label]="
+                      t('shell.auth.phase00Bootstrap.serviceUnavailable')
+                    "
+                  />
+                }
+                @case ('RATE_LIMITED') {
+                  <pos-status-badge
+                    tone="radiance"
+                    [label]="t('shell.auth.phase00Bootstrap.rateLimited')"
+                  />
+                }
+                @default {
+                  <pos-status-badge
+                    tone="sange"
+                    [label]="t('shell.auth.phase00Bootstrap.genericFailure')"
+                  />
+                }
+              }
+            }
+            @if (cooldownSeconds() > 0) {
+              <pos-status-badge
+                tone="radiance"
+                [label]="
+                  t('shell.auth.phase00Bootstrap.cooldown', {
+                    seconds: cooldownSeconds(),
+                  })
+                "
+              />
+            }
+            @if (timedOut()) {
+              <pos-status-badge
+                tone="dagon"
+                [label]="t('shell.auth.phase00Bootstrap.timedOut')"
+              />
+            }
+          </div>
+
+          <button
+            type="submit"
+            matButton="filled"
+            class="w-full"
+            [disabled]="busy()"
+          >
+            {{ t('shell.auth.phase00Bootstrap.submit') }}
+          </button>
+
+          <button
+            type="button"
+            matButton="text"
+            class="w-full"
+            (click)="goToSignIn()"
+          >
+            {{ t('shell.auth.phase00Bootstrap.backToSignIn') }}
+          </button>
+        </form>
+      } @else {
+        @if (session(); as session) {
+          <p class="text-body-sm mt-4 mb-0">
+            <span class="opacity-70">
+              {{ t('shell.auth.phase00Bootstrap.signedInAs') }}
+            </span>
+            <span class="font-mono font-semibold">{{ session.email }}</span>
+          </p>
+        }
+
+        <pos-empty-state
+          class="mt-4 block"
+          icon="phonelink_lock"
+          tone="kaya"
+          [title]="t('shell.auth.phase00Bootstrap.enrollTitle')"
+          [description]="t('shell.auth.phase00Bootstrap.enrollDescription')"
+        />
+
+        <form
+          class="mt-4 flex flex-col gap-4"
+          [formGroup]="totpForm"
+          (ngSubmit)="submitTotp($event)"
+          novalidate
+        >
+          <!-- Announces the enrollment prompt and attempt outcomes. -->
+          <p class="sr-only m-0" role="status" aria-live="polite">
+            {{ t('shell.auth.phase00Bootstrap.challengeAnnouncement') }}
+          </p>
+
+          @if (staleForm()) {
+            <pos-status-badge
+              tone="dagon"
+              [label]="t('shell.auth.phase00Bootstrap.staleForm')"
+            />
+          }
+
+          <div role="status" aria-live="polite" class="flex flex-col gap-2">
+            @if (failure(); as failure) {
+              @switch (failure.code) {
+                @case ('SERVICE_UNAVAILABLE') {
+                  <pos-status-badge
+                    tone="dagon"
+                    [label]="
+                      t('shell.auth.phase00Bootstrap.serviceUnavailable')
+                    "
+                  />
+                }
+                @case ('RATE_LIMITED') {
+                  <pos-status-badge
+                    tone="radiance"
+                    [label]="t('shell.auth.phase00Bootstrap.rateLimited')"
+                  />
+                }
+                @case ('INVALID_OR_EXPIRED_PROOF') {
+                  <pos-status-badge
+                    tone="sange"
+                    [label]="t('shell.auth.phase00Bootstrap.invalidCode')"
+                  />
+                }
+                @default {
+                  <pos-status-badge
+                    tone="sange"
+                    [label]="t('shell.auth.phase00Bootstrap.genericFailure')"
+                  />
+                }
+              }
+            }
+            @if (cooldownSeconds() > 0) {
+              <pos-status-badge
+                tone="radiance"
+                [label]="
+                  t('shell.auth.phase00Bootstrap.cooldown', {
+                    seconds: cooldownSeconds(),
+                  })
+                "
+              />
+            }
+            @if (timedOut()) {
+              <pos-status-badge
+                tone="dagon"
+                [label]="t('shell.auth.phase00Bootstrap.timedOut')"
+              />
+            }
+          </div>
+
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>
+              {{ t('shell.auth.phase00Bootstrap.code') }}
+            </mat-label>
+            <input
+              #codeInput
+              matInput
+              cdkFocusInitial
+              type="text"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="6"
+              pattern="[0-9]*"
+              formControlName="code"
+              [attr.aria-label]="t('shell.auth.phase00Bootstrap.codeAria')"
+              required
+            />
+            <mat-hint>{{ t('shell.auth.phase00Bootstrap.codeHint') }}</mat-hint>
+            @if (
+              totpForm.controls.code.touched && totpForm.controls.code.invalid
+            ) {
+              <mat-error>
+                {{ t('shell.auth.phase00Bootstrap.codeError') }}
+              </mat-error>
+            }
+          </mat-form-field>
+
+          <button
+            type="submit"
+            matButton="filled"
+            class="w-full"
+            [disabled]="busy()"
+          >
+            {{ t('shell.auth.phase00Bootstrap.enroll') }}
+          </button>
+
+          <button
+            type="button"
+            matButton="text"
+            class="w-full"
+            [disabled]="submitting()"
+            (click)="goToSignIn()"
+          >
+            {{ t('shell.auth.phase00Bootstrap.returnToSignIn') }}
+          </button>
+        </form>
+      }
+    </section>
+  </main>
+</ng-container>

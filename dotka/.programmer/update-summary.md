@@ -10,48 +10,40 @@
 
 ## Recent Changes Summary
 
-**Branch:** `phase-00/frontend-auth-activation`
-**Round:** 3
+**Branch:** `phase-00/frontend-auth-bootstrap`
+**Round:** 2
 
 ### Contract Compliance
 
-- Reuse order: the screen follows `FRONTEND-SCREENS.md` §3.3 and `FRONTEND-STATE-MACHINE.md` §5.3; `Phase00AuthRepo.consumeInvitation` is the only auth operation boundary and `AuthSessionStore` receives the resulting `ACTIVE` session. The entry uses the existing `signedOutOnlyGuard` (UNAUTHENTICATED renders; LOCKED goes to the lock route; ACTIVE goes to the console). No Firebase SDK; no new auth abstractions.
-- Tailwind v4 primary: all layout/spacing/typography uses Tailwind v4 utilities; no new custom CSS was added (Material and shared-primitive styles cover presentation).
-- Material controls per mapping: `matFormField` + `matInput` for the read-only bound email and the password/confirm fields, `matIconButton` reveal toggles, `matButton` filled submit and text exit, `mat-progress-bar` while consuming; shared primitives `PageHeader`, `StatusBadge`, `EmptyState`, `PosCyberSurfaceDirective` reused.
-- No secrets, `apps/landing`/`libs/landing/**` untouched. No test files written by the programmer.
+- Reuse order: the screen follows `FRONTEND-SCREENS.md` §3.4 and `FRONTEND-STATE-MACHINE.md` §5.4, modelled on the activation screen (§3.3) for email/password/confirm + idempotency + cooldown handling, and on the admin-MFA screen (§3.2) for the TOTP enrollment step (`enrollTotp` then `verifyTotpChallenge`). The entry uses the existing `signedOutOnlyGuard` (UNAUTHENTICATED renders; ACTIVE is redirected away). No Firebase SDK; no new auth abstractions. `Phase00AuthRepo` and `AuthSessionStore` are the only boundaries.
+- Boundary-shape note (verified against the domain/mock/functions code, not just the task board): `BootstrapFirstAdminOperationInput` is `{email, password, idempotencyKey}` (strict schema, no `totpCode`) and its result is `FirstAdminBootstrapState`, not a session; the created ADMIN starts `NOT_ENROLLED` with an `MFA_PENDING` session only reachable via `signIn`. The screen therefore chains, per attempt: `bootstrapFirstAdmin` -> `signIn` (stores the `MFA_PENDING` session) -> TOTP enrollment step reusing §3.2 (`enrollTotp` + `verifyTotpChallenge`) -> `ACTIVE` session -> `/console`. The TOTP code goes to `enrollTotp`, never to `bootstrapFirstAdmin`.
+- Tailwind v4 primary: all layout/spacing/typography uses Tailwind v4 utilities; no new custom CSS and no new custom class names (the component mirrors existing auth screens, whose Material/shared-primitive styles cover presentation).
+- Material controls per mapping: `matFormField` + `matInput` for email, password, confirm and the 6-digit code, `matIconButton` reveal toggles, `matButton` filled submits and text exits, `mat-progress-bar` while submitting; shared primitives `PageHeader`, `StatusBadge`, `EmptyState`, `PosCyberSurfaceDirective` reused.
+- No secrets, `apps/landing`/`libs/landing/**` untouched. No test files written by the programmer; no tests/builds/linters run, per the Programmer contract (reviewer-owned verification).
 
 ### Changes
 
-- Replaced the activation placeholder with the invitation activation screen (`libs/console/feature/auth/src/lib/activation/activation.page.ts|html`):
-  - Routable at `/auth/activation` (guarded by `signedOutOnlyGuard`), reached from the invitation link. The link carries the one-time token and bound email as query parameters (`token`, `email`), bound to component inputs by `withComponentInputBinding`.
-  - Read-only bound-email `matFormField`; password + confirm (`matInput`, 6-character minimum, per-field masking/reveal, transient and cleared after every attempt); focus on the password field (attribute + programmatic focus with a scoped lint disable).
-  - Submit calls `consumeInvitation({ invitationToken, email, password, idempotencyKey })` with a stable key per attempt (safe replay after timeout), guarded against duplicate submit.
-  - Outcome mapping: success stores the `ACTIVE` session and navigates to `/console` (the boundary activates a `PENDING` workspace on the initial OWNER invitation and never on member invitations); `INVALID_OR_EXPIRED_PROOF`/`FORBIDDEN`/`CONFLICT` render a terminal generic invalid/expired `EmptyState` with no retry and no partial activation; `SERVICE_UNAVAILABLE` keeps the form with unavailable copy; `RATE_LIMITED` starts a live cooldown; timeout clears the fields and allows retry with the same key.
-  - Stale-form handling: a different invitation link resets the previous attempt's fields and terminal/in-flight state.
-  - Accessibility: `PageHeader`, labelled surface, polite live region for outcomes, visible focus, keyboard order (password → confirm → activate), no motion dependency.
-- Route added in `auth.routes.ts`; component exported from the feature `index.ts`.
-- i18n: added `shell.auth.phase00Activation.*` strings (en/id).
+- Created the bootstrap screen (`libs/console/feature/auth/src/lib/bootstrap/bootstrap.page.ts|html`), routable at `/auth/bootstrap` behind the existing `signedOutOnlyGuard`, exported from the feature `index.ts` and wired in `auth.routes.ts`:
+  - Step 1 (credentials): operator email, password + confirm (`matInput`, 6-character minimum, per-field masking/reveal, transient and cleared after every attempt), deterministic initial focus on the email field (CDK trap + programmatic focus), `matButton` "Bootstrap Admin" submit guarded against duplicate submit with a 15s timeout.
+  - Submit calls `bootstrapFirstAdmin({email, password, idempotencyKey})` (stable key per attempt series, retained until the chained sign-in yields a session so timeout/offline retries replay instead of conflicting), then `signIn({email, password})` to obtain the `MFA_PENDING` session, which is stored in `AuthSessionStore`.
+  - Step 2 (TOTP enrollment, reusing §3.2): 6-digit transient code (`matInput`, numeric), `enrollTotp({sessionId, code, idempotencyKey})` then `verifyTotpChallenge({sessionId, code})`; on `AUTHENTICATED` the `ACTIVE` session is stored and the operator navigates to `/console`. Wrong-code and offline failures stay on the enrollment step with the retained `MFA_PENDING` session; code cleared after every attempt.
+  - Outcome mapping: `CONFLICT`/`FORBIDDEN` (bootstrap already complete / email registered) renders the terminal permanently-unavailable `EmptyState` ("Bootstrap unavailable", no retry); `SERVICE_UNAVAILABLE` keeps the current step with unavailable copy (no navigation, no stored session from step 1); `RATE_LIMITED` starts a live cooldown honoring `retryAfterSeconds`; timeout clears secrets and allows retry with the same key; password mismatch is client-side validation with no operation call.
+  - Stale-form handling: only a non-sensitive `sessionStorage` marker is kept (admin-MFA pattern); a reopened screen reports the cleared entry, and secrets are never restored.
+  - Accessibility: `PageHeader`, labelled `PosCyberSurfaceDirective` panel with CDK focus trap, polite live regions for outcomes and the enrollment prompt, visible focus, keyboard order email -> password -> confirm -> submit, then code -> submit on step 2, no motion dependency.
+- i18n: added `shell.auth.phase00Bootstrap.*` strings (en/id).
 
-### Round 2 (post-approval refactor, commit `4136375`)
+### Round 2 (Finding 1 fix)
 
-- Replaced the `autofocus` attribute and its lint suppressions with `cdkTrapFocus` + `[cdkTrapFocusAutoCapture]` on the panel and `cdkFocusInitial` on the first input (lock overlay, admin MFA, activation). The trap keeps Tab inside the screen; the attribute-based specs were switched to the `cdkfocusinitial` marker.
-
-### Round 3 (review finding: focus verification)
-
-- Restored deterministic programmatic focus alongside the CDK trap on all three screens (`viewChild` + `effect` focusing the password/code input), so initial focus is guaranteed regardless of when the trap's deferred focus runs.
-- Specs now assert both the `cdkfocusinitial` marker and `document.activeElement === <input>`; 48/48 screen specs pass.
+- Resume enrollment when an `MFA_PENDING` session already exists on entry (`bootstrap.page.ts`): the initial `step` now derives from `AuthSessionStore` (`MFA_PENDING` -> `totp`, otherwise `credentials`), and a constructor effect follows the store so a session restored asynchronously after entry (reload between bootstrap and enrollment, via `AuthSessionBootstrap`) also resumes the enrollment step instead of rendering the credentials form. This avoids the derailment where submitting credentials again hit `CONFLICT` and incorrectly showed the closed-bootstrap terminal state. Focus moves to the code input via the existing step-driven focus effect. No other behaviour changed; the non-blocking suggestions were left untouched.
 
 ### Verification
 
-- `nx typecheck` / `nx lint` @console/feature-auth, @console/data-access, @console/data-access-mock: pass.
-- `nx build` those libs plus `@app/console`: pass (42/42 app tasks).
-- `pnpm verify`: 4/4 steps; `vitest run libs/console/data-access-mock libs/console/data-access libs/console/feature/auth`: 152/152 pass (19 files).
+- Not run by the programmer (contract: tests/builds/linters are reviewer-owned).
 
 ### Notes for Reviewer
 
-- There is no `Phase00AuthRepo` operation to resolve an invitation token to its bound email, so the invitation link must carry both `token` and `email`; the boundary verifies the binding at consumption and returns the generic invalid proof on mismatch.
-- Workspace activation (`PENDING` → `ACTIVE`) is trusted-boundary behavior already implemented by the mock for `INITIAL_WORKSPACE_OWNER`; the frontend only consumes the invitation.
-- The `/signin/activate` legacy PIN activation route is untouched.
-- Tests are Reviewer-owned (valid invitation → ACTIVE, OWNER workspace activation, expired/reused/revoked terminal, mismatch, offline, duplicate submit, accessibility); no specs were added by the programmer per contract.
+- Closed bootstrap: `CONFLICT`/`FORBIDDEN` from `bootstrapFirstAdmin` (already completed, or email already registered) renders the terminal permanently-unavailable `EmptyState` with no retry.
+- The bootstrap idempotency key is retained until the chained `signIn` yields a session, so a timeout/offline retry replays the stored bootstrap result and then signs in, instead of hitting `CONFLICT`.
+- Passwords and the TOTP code are transient: cleared after every attempt, never persisted; only a non-sensitive stale-attempt marker is kept in `sessionStorage` (same pattern as admin-MFA).
 
-Next: Reviewer - re-review Round 3 (focus verification retained alongside the CDK trap).
+Next: Reviewer - re-review Round 2 (Finding 1 resume-enrollment fix).

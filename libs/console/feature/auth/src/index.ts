@@ -1,6 +1,7 @@
 export * from './lib/activation/activation.page';
 export * from './lib/admin-mfa/admin-mfa-pending.page';
 export * from './lib/auth.routes';
+export * from './lib/bootstrap/bootstrap.page';
 export * from './lib/lock/auth-idle-lock';
 export * from './lib/lock/lock-overlay.page';
 export * from './lib/password-reset/password-reset.page';

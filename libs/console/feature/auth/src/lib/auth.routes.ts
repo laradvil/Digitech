@@ -35,6 +35,13 @@ export const authRoutes: Routes = [
           (await import('./activation/activation.page')).ActivationPage,
       },
       {
+        path: 'bootstrap',
+        title: 'Bootstrap admin',
+        canActivate: [signedOutOnlyGuard],
+        loadComponent: async () =>
+          (await import('./bootstrap/bootstrap.page')).BootstrapPage,
+      },
+      {
         path: 'password-reset',
         title: 'Password reset',
         loadComponent: async () =>
