@@ -32,6 +32,7 @@ const unavailableStrings = {
     'You are offline. The session is unchanged; try again when connection is restored.',
   announcement:
     'Service unavailable. The session is unchanged; try again when connection is restored.',
+  retry: 'Retry',
 };
 
 const enJson = {
@@ -113,5 +114,30 @@ describe('UnavailableOutcome', () => {
 
     expect(store.session()?.status).toBe('ACTIVE');
     expect(store.session()?.id).toBe('phase00-session-1');
+  });
+
+  it('renders a Retry button only for protected operations and emits/respects retryDisabled', async () => {
+    setup();
+    const fixture = createFixture();
+    fixture.componentRef.setInput('visible', true);
+    fixture.componentRef.setInput('showRetry', true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const el = element(fixture);
+    const button = el.querySelector('button') as HTMLButtonElement;
+    expect(button).toBeTruthy();
+    expect(button.textContent).toContain('Retry');
+
+    let emitted = 0;
+    (fixture.componentInstance as any).retry.subscribe(() => emitted++);
+    button.click();
+    expect(emitted).toBe(1);
+
+    fixture.componentRef.setInput('retryDisabled', true);
+    fixture.detectChanges();
+    expect(button.disabled).toBe(true);
+    button.click();
+    expect(emitted).toBe(1);
   });
 });

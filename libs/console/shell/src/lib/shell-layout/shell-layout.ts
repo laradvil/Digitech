@@ -164,6 +164,13 @@ export class ShellLayout {
     null,
   );
 
+  /**
+   * Unavailable-service panel (§3.11), likewise hosted over the shell:
+   * session revalidation failures render its retryable outcome here.
+   */
+  protected readonly unavailableServiceComponent =
+    signal<Type<unknown> | null>(null);
+
   readonly scrollRulerController: ScrollRulerController = {
     element: () => this.smoothScrollViewport.element(),
     scrollTo: (top, immediate) =>
@@ -423,10 +430,12 @@ export class ShellLayout {
       DeniedOutcomePanel,
       LockOverlayPage,
       SessionExpiredPanel,
+      UnavailableServicePanel,
     } = await import('@console/feature-auth');
     this.injector.get(AuthIdleLockScheduler).start();
     this.lockOverlayComponent.set(LockOverlayPage);
     this.sessionExpiredComponent.set(SessionExpiredPanel);
     this.deniedOutcomeComponent.set(DeniedOutcomePanel);
+    this.unavailableServiceComponent.set(UnavailableServicePanel);
   }
 }

@@ -14,6 +14,17 @@
       <p class="sr-only m-0" role="status" aria-live="polite">
         {{ t('shell.auth.phase00Unavailable.announcement') }}
       </p>
+      @if (showRetry()) {
+        <button
+          type="button"
+          matButton="filled"
+          class="w-full"
+          [disabled]="retryDisabled()"
+          (click)="emitRetry()"
+        >
+          {{ t('shell.auth.phase00Unavailable.retry') }}
+        </button>
+      }
     </div>
   }
 </ng-container>

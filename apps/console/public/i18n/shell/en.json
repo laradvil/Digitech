@@ -312,12 +312,20 @@
       "status": "Service unavailable",
       "title": "Service unavailable",
       "description": "Service unavailable, try again later. Your session is unchanged.",
-      "announcement": "Service unavailable. Try again later; your session is unchanged."
+      "announcement": "Service unavailable. Try again later; your session is unchanged.",
+      "retry": "Retry"
     },
     "phase00RateLimited": {
       "rateLimited": "Too many attempts. Try again later.",
       "cooldown": "Try again in {{seconds}} seconds.",
       "announcement": "Too many attempts. Please wait for the cooldown to end, then try again."
+    },
+    "phase00UnavailableService": {
+      "panelLabel": "Service unavailable",
+      "title": "Service Unavailable",
+      "subtitle": "Protected operations are temporarily unavailable.",
+      "tag": "UNAVAILABLE",
+      "checking": "Checking session…"
     }
   },
   "profile": {

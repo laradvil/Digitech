@@ -312,12 +312,20 @@
       "status": "Layanan tidak tersedia",
       "title": "Layanan tidak tersedia",
       "description": "Layanan tidak tersedia, coba lagi nanti. Sesi Anda tidak berubah.",
-      "announcement": "Layanan tidak tersedia. Coba lagi nanti; sesi Anda tidak berubah."
+      "announcement": "Layanan tidak tersedia. Coba lagi nanti; sesi Anda tidak berubah.",
+      "retry": "Coba lagi"
     },
     "phase00RateLimited": {
       "rateLimited": "Terlalu banyak percobaan. Coba lagi nanti.",
       "cooldown": "Coba lagi dalam {{seconds}} detik.",
       "announcement": "Terlalu banyak percobaan. Tunggu hingga masa tunggu berakhir, lalu coba lagi."
+    },
+    "phase00UnavailableService": {
+      "panelLabel": "Layanan tidak tersedia",
+      "title": "Layanan Tidak Tersedia",
+      "subtitle": "Operasi terlindungi sementara tidak tersedia.",
+      "tag": "TIDAK TERSEDIA",
+      "checking": "Memeriksa sesi…"
     }
   },
   "profile": {

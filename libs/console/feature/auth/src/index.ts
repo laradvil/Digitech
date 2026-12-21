@@ -11,3 +11,4 @@ export * from './lib/session-expired/session-expired.panel';
 export * from './lib/sign-in-entry.guard';
 export * from './lib/sign-in/sign-in.page';
 export * from './lib/unavailable/unavailable-outcome';
+export * from './lib/unavailable-service/unavailable-service.panel';

@@ -1,0 +1,44 @@
+<ng-container *transloco="let t; scope: 'shell'">
+  @if (unavailable()) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-md"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-busy]="checking()"
+    >
+      <section
+        posCyberSurface="panel"
+        [posBrackets]="true"
+        class="relative w-full max-w-md"
+        cdkTrapFocus
+        [cdkTrapFocusAutoCapture]="true"
+        [attr.aria-label]="t('shell.auth.phase00UnavailableService.panelLabel')"
+      >
+        <pos-page-header
+          [title]="t('shell.auth.phase00UnavailableService.title')"
+          [subtitle]="t('shell.auth.phase00UnavailableService.subtitle')"
+          [tag]="t('shell.auth.phase00UnavailableService.tag')"
+          tagTone="dagon"
+          icon="cloud_off"
+        />
+
+        @if (checking()) {
+          <mat-progress-bar
+            mode="indeterminate"
+            class="mt-4"
+            [attr.aria-label]="t('shell.auth.phase00UnavailableService.checking')"
+          />
+        }
+
+        <div class="mt-4">
+          <pos-console-feature-auth-unavailable-outcome
+            [visible]="true"
+            [showRetry]="true"
+            [retryDisabled]="checking()"
+            (retry)="retry()"
+          />
+        </div>
+      </section>
+    </div>
+  }
+</ng-container>
