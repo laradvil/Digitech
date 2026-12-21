@@ -432,4 +432,17 @@ describe('ChangePasswordPage', () => {
     resolveAttempt({ outcome: 'SUCCEEDED', value: { userId: 'admin-1' } });
     await pending;
   });
+
+  it('focuses the current-password field on init', async () => {
+    setup({});
+    const fixture = TestBed.createComponent(ChangePasswordPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const current = fixture.nativeElement.querySelector(
+      'input[formcontrolname="currentPassword"]',
+    ) as HTMLInputElement;
+    expect(document.activeElement).toBe(current);
+  });
 });

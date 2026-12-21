@@ -1,9 +1,13 @@
+import { A11yModule } from '@angular/cdk/a11y';
 import {
   Component,
   DestroyRef,
+  ElementRef,
   computed,
+  effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -45,6 +49,7 @@ type ResetFailure = AuthFailure | AuthOperationError;
   templateUrl: './password-reset.page.html',
   providers: [provideTranslocoScope('shell')],
   imports: [
+    A11yModule,
     EmptyState,
     MatButtonModule,
     MatFormFieldModule,
@@ -67,6 +72,9 @@ export class PasswordResetPage {
   private readonly destroyRef = inject(DestroyRef);
 
   private controller: AbortController | null = null;
+
+  private readonly emailInput =
+    viewChild<ElementRef<HTMLInputElement>>('emailInput');
   private cooldownTimer: ReturnType<typeof setInterval> | null = null;
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
@@ -92,6 +100,11 @@ export class PasswordResetPage {
 
   constructor() {
     this.restoreStaleEmail();
+
+    // Deterministic initial focus alongside the CDK focus marker.
+    effect(() => {
+      this.emailInput()?.nativeElement.focus();
+    });
     this.destroyRef.onDestroy(() => {
       this.controller?.abort();
       this.stopCooldown();

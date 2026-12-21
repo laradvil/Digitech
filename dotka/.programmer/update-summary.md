@@ -10,42 +10,38 @@
 
 ## Recent Changes Summary
 
-**Branch:** `phase-00/frontend-auth-verify-f3`
-**Round:** 2
+**Branch:** `phase-00/frontend-auth-verify-f4`
+**Round:** 1
 
 ### Contract Compliance
 
-- Reuse order: this is an audit task against `PLAN.md` Section F item 4, the Phase 00 frontend contract invariants, and `FRONTEND-STATE-MACHINE.md` §6 items 2/5 (explicit sign-out clears identity/email context and protected state; account switching only after any required discard confirmation). Fixes reuse the established sign-out pattern from the lock overlay/admin-MFA (best-effort boundary `Phase00AuthRepo.signOut` with a fresh idempotency key, then `AuthSessionStore.clear()` which also removes the persisted id, then navigate to sign-in) via one shared helper in `@console/data-access`, plus the F2 same-session guard pattern for late async results. No Firebase SDK, no new operations.
-- Tailwind v4 primary / Material / shared primitives: not applicable - no UI or styling changes made.
+- Reuse order: this is an audit task against `PLAN.md` Section F item 6 and `FRONTEND-SCREENS.md` §2 (keyboard/focus/screen-reader/reduced-motion/mobile-first/loose-compact/localized copy on every screen). Fixes reuse the established patterns from the already-compliant surfaces: CDK `cdkFocusInitial` + deterministic programmatic focus (`viewChild` + effect) from activation/admin-MFA/lock/bootstrap, and the panels' existing heading/live-region structure. No new abstractions; no Firebase SDK.
+- Tailwind v4 primary / Material / shared primitives unchanged - no styling or markup-structure changes beyond focus/target attributes described below.
 - No secrets, `apps/landing`/`libs/landing/**` untouched. No test files written by the programmer; no tests/builds/linters run, per the Programmer contract (reviewer-owned verification).
 
 ### Changes
 
-- Audit performed; sign-out fixes applied (below).
+- Audit performed; two accessibility fixes applied (below).
 
 ### Audit Notes
 
-Files/areas checked: every sign-out path (`ShellLayoutTopbar`, lock overlay, admin-MFA `cancel()`, legacy lockscreen, session-expired panel, denied panel, password-page terminal transitions), `AuthSessionStore.clear()` semantics, `AuthSessionBootstrap`, guards (`signInEntryGuard`, `signedOutOnlyGuard`, `activeSessionGuard`, `roleGuard`), shell-console route providers, `ShellLayout` data-scope effect, the orders new-order `canDeactivate` guard, the legacy workspaces `selectWorkspace` switch, and late-result races in the idle scheduler / unavailable-service panel.
+Files/areas checked: every Phase 00 auth surface in `libs/console/feature/auth` (sign-in, admin-MFA, activation, bootstrap, lock overlay, self-service/change/admin password pages, expired/denied/unavailable/rate-limited/unavailable-service panels), i18n catalogs (`apps/console/public/i18n/shell/en.json|id.json`), global reduced-motion/density styles (`apps/console/src/styles`, `m3.scss`, `ThemeService`), and shell overlay hosting.
 
 **Compliant as-is (no change):**
-- Lock overlay `signOut()` and admin-MFA `cancel()`: boundary `signOut` (stable key, single-flight after F2), then `store.clear()` (identity/email context, lock reason, persisted id), then navigate to sign-in. Expired/denied panels: boundary already terminated the session, so local clear + sign-in is the correct exit. Password pages' terminal transitions delegate to those panels/store states (§3.7/§3.8).
-- Back navigation: after any sign-out path the store is null (`UNAUTHENTICATED` writes remove the persisted id), so `signInEntryGuard` renders sign-in and protected guards redirect there; console data stores are route-scoped providers destroyed on leaving `/console/**`, and `ShellLayout`'s data-scope effect clears workspace stores on legacy user/workspace transitions. No protected screen is reachable from history after sign-out (Phase 00 store path; legacy fallback noted in F1 remains for legacy-only contexts).
-- Account switching: there is no Phase 00 in-place account/workspace switcher; switching means explicit sign-out then sign-in (shell unmounts, stores cleared). The only unsaved-work surface found, orders new-order, already requires an explicit discard confirmation via its `canDeactivate` dialog; the legacy workspace `selectWorkspace` action has no draft state on its own page and its context clearing is the audited data-scope effect. Sign-out from the topbar while a draft confirmation is pending resolves through that same guard on the subsequent navigation - the draft is never discarded silently (cancelling the dialog keeps the draft; the already-cleared session simply requires sign-in again).
+- Keyboard/focus on activation, admin-MFA, bootstrap, lock overlay (CDK trap + `cdkFocusInitial` + deterministic programmatic focus), and on all outcome panels (trap, heading focus once per appearance, keyboard-operable single actions, `aria-pressed` password reveals, native Material controls in DOM order). Dialog/overlay semantics (`role="dialog"`, `aria-modal`, labelled sections) are present on lock/expired/denied/unavailable-service panels.
+- Announcements: exactly one polite live region per outcome surface (status badges themselves are not live regions; ticking rate-limit countdown is `aria-hidden` so it is not re-announced); admin-MFA announces remaining attempts without per-second chatter.
+- i18n: script-verified completeness - all 190 `shell.auth.*` keys used in templates/TS (including dynamic `labelKey` strings) exist in BOTH en and id, en/id key sets are identical, no empty values, and no hard-coded user-facing strings in any auth template (grep-verified). Numbers interpolate through Transloco params.
+- Reduced motion: auth surfaces define no custom keyframes/transitions; the only motion is Material progress/ripple and shell view transitions, the latter already disabled under `prefers-reduced-motion` in global styles. No motion-dependent state anywhere.
+- Responsive/density: all surfaces use the same mobile-first pattern (`min-h-dvh` centered column, `max-w-md`, `px-4 sm:px-8`) with no fixed heights that compact density could clip; density itself is applied globally via `ThemeService` (`data-density` on `<html>`, compact Material spacing in `m3.scss`), which the Material/shared primitives on these surfaces inherit.
 
 **Findings fixed:**
-1. **Shell topbar sign-out left the Phase 00 session ACTIVE.** `ShellLayoutTopbar.signOut()` cleared only the legacy `AuthRepo` session and navigated, but never terminated/cleared the Phase 00 `AuthSessionStore`: `signInEntryGuard` then bounced the still-ACTIVE session straight back to `/console` (sign-out impossible, identity/email retained). Fixed: topbar now runs the shared `signOutPhase00Session()` helper (best-effort boundary `Phase00AuthRepo.signOut`, then `store.clear()`) before the legacy sign-out and navigation. The same fix was applied to the legacy lockscreen page's sign-out, which had the identical gap.
-2. **Late scheduler/panel results could resurrect a signed-out session.** An in-flight idle-lock `lockSession` or unavailable-service `refreshSession` resolving after an explicit sign-out could `store.set` a session back. Fixed: both continuations now re-check that the store still holds the same session id before applying any result (in addition to the existing abort signals).
+1. **Missing initial focus on four pages.** Sign-in, self-service password reset, change-password, and admin-password-reset had neither `cdkFocusInitial` nor programmatic focus (focus landed on `<body>`), unlike every other auth surface. Fixed with the established pattern: `A11yModule` + `cdkFocusInitial` on the first field plus a `viewChild`+`effect` deterministic focus (email/current-password input).
+2. **Dialog label double-announcement risk (expired/denied panels).** Each panel's `aria-labelledby` pointed at the same sr-only element used as the polite live-region announcement, so screen readers could announce the outcome twice (dialog label + live region). Fixed: the label id now sits on the heading container (`#panelHeading`, which contains the `PageHeader` title), and the announcement paragraph carries no id - label and live announcement are distinct, matching the lock overlay's separate heading pattern.
 
-**Residual notes (audited, not changed):** legacy console sign-out (`AuthRepo`) remains the preserved legacy behaviour; when both contexts exist, topbar/lockscreen now clear both. `AuthSessionStore.clear()` does not itself clear legacy `AuthRepo` state - callers that own the legacy surface clear it explicitly (topbar/lockscreen now do both, in Phase 00-first order).
-
-### Round 2 (Finding 1 fix)
-
-- Typecheck narrowing (`auth-idle-lock.ts`, `unavailable-service.panel.ts`): the late-resurrection guards read `session()?.id`, which fails `tsc` because `UNAUTHENTICATED` has no `id`. Both guards now bind the current session and treat missing/`UNAUTHENTICATED`/different-id as a mismatch (drop the late result), preserving the exact Round 1 semantics. No other behaviour changed.
+**Residual notes (audited, not changed):** inline unavailable/rate-limited outcomes render their own single polite live region inside hosts' existing live containers; the announcement text is static per appearance (countdown ticks are `aria-hidden`), so no repeated announcements occur. Legacy lockscreen/settings surfaces are outside the Phase 00 audit scope (F1 residual).
 
 ### Verification
 
 - Not run by the programmer (contract: tests/builds/linters are reviewer-owned).
 
-Next: Reviewer - re-review Round 2 (Finding 1 typecheck fix).
-
-Next: Reviewer - re-review Round 2 (Finding 1 typecheck fix).
+Next: Reviewer - review Round 1.

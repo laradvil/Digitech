@@ -14,7 +14,7 @@
         [cdkTrapFocusAutoCapture]="true"
         [attr.aria-label]="t('shell.auth.phase00Denied.panelLabel')"
       >
-        <div #panelHeading tabindex="-1">
+        <div #panelHeading id="pos-denied-heading" tabindex="-1">
           <pos-page-header
             [title]="t('shell.auth.phase00Denied.title')"
             [subtitle]="t('shell.auth.phase00Denied.subtitle')"
@@ -24,7 +24,7 @@
           />
         </div>
 
-        <p id="pos-denied-heading" class="sr-only" role="status" aria-live="polite">
+        <p class="sr-only" role="status" aria-live="polite">
           {{ t('shell.auth.phase00Denied.announcement') }}
         </p>
 

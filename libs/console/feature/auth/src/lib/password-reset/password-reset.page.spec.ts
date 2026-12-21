@@ -311,4 +311,18 @@ describe('PasswordResetPage', () => {
     fixture.detectChanges();
     expect(el.textContent).toContain('Check your email');
   });
+
+  it('focuses the email field on init', async () => {
+    const { store } = setup({});
+    store.set(activeSession);
+    const fixture = TestBed.createComponent(PasswordResetPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const email = fixture.nativeElement.querySelector(
+      'input[type="email"]',
+    ) as HTMLInputElement;
+    expect(document.activeElement).toBe(email);
+  });
 });

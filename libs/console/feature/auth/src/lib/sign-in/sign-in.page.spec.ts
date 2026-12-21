@@ -419,4 +419,15 @@ describe('SignInPage', () => {
     expect(navigateByUrl).not.toHaveBeenCalled();
     expect(page.failure()).toBeNull();
   });
+
+  it('focuses the email field on init', () => {
+    setup(vi.fn());
+    const fixture = TestBed.createComponent(SignInPage);
+    fixture.detectChanges();
+
+    const email = fixture.nativeElement.querySelector(
+      'input[type="email"]',
+    ) as HTMLInputElement;
+    expect(document.activeElement).toBe(email);
+  });
 });

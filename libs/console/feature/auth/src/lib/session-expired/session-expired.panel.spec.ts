@@ -280,8 +280,29 @@ describe('SessionExpiredPanel', () => {
     const heading = el.querySelector('div[tabindex="-1"]');
     expect(heading).toBeTruthy();
     expect(heading?.textContent).toContain('Session Expired');
-    expect(document.activeElement).toBe(heading);
+expect(document.activeElement).toBe(heading);
     expect(el.querySelectorAll('button').length).toBe(1);
+  });
+
+  it('labels the dialog with the heading and keeps the live region separate', async () => {
+    const { store } = setup();
+    store.set(expiredSession);
+    const fixture = createFixture();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const el = element(fixture);
+    const dialog = el.querySelector('[role="dialog"]') as HTMLElement;
+    expect(dialog.getAttribute('aria-labelledby')).toBe(
+      'pos-session-expired-heading',
+    );
+    const heading = el.querySelector('#pos-session-expired-heading') as HTMLElement;
+    expect(heading).toBeTruthy();
+    expect(heading.getAttribute('tabindex')).toBe('-1');
+    const live = el.querySelector('[aria-live="polite"]') as HTMLElement;
+    expect(live).toBeTruthy();
+    expect(live.id).toBe('');
   });
 
   it('does not extend absolute expiry on activity', async () => {

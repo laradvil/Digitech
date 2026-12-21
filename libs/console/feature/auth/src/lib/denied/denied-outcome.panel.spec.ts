@@ -193,4 +193,24 @@ describe('DeniedOutcomePanel', () => {
     expect(store.session()).toBeNull();
     expect(navigateByUrl).toHaveBeenCalledWith('/auth/sign-in');
   });
+
+  it('labels the dialog with the heading and keeps the live region separate', async () => {
+    const { store } = setup();
+    store.set(activeSession);
+    const fixture = createFixture();
+    fixture.componentRef.setInput('code', 'FORBIDDEN');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const el = element(fixture);
+    const dialog = el.querySelector('[role="dialog"]') as HTMLElement;
+    expect(dialog.getAttribute('aria-labelledby')).toBe('pos-denied-heading');
+    const heading = el.querySelector('#pos-denied-heading') as HTMLElement;
+    expect(heading).toBeTruthy();
+    expect(heading.getAttribute('tabindex')).toBe('-1');
+    const live = el.querySelector('[aria-live="polite"]') as HTMLElement;
+    expect(live).toBeTruthy();
+    expect(live.id).toBe('');
+  });
 });

@@ -14,7 +14,7 @@
         [cdkTrapFocusAutoCapture]="true"
         [attr.aria-label]="t('shell.auth.phase00SessionExpired.panelLabel')"
       >
-        <div #panelHeading tabindex="-1">
+        <div #panelHeading id="pos-session-expired-heading" tabindex="-1">
           <pos-page-header
             [title]="t('shell.auth.phase00SessionExpired.title')"
             [subtitle]="t('shell.auth.phase00SessionExpired.subtitle')"
@@ -24,7 +24,7 @@
           />
         </div>
 
-        <p id="pos-session-expired-heading" class="sr-only" role="status" aria-live="polite">
+        <p class="sr-only" role="status" aria-live="polite">
           {{ t('shell.auth.phase00SessionExpired.announcement') }}
         </p>
 

@@ -1,8 +1,12 @@
+import { A11yModule } from '@angular/cdk/a11y';
 import {
   Component,
   DestroyRef,
+  ElementRef,
+  effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -57,6 +61,7 @@ const SESSION_ENDED_CODES: ReadonlySet<string> = new Set([
   templateUrl: './change-password.page.html',
   providers: [provideTranslocoScope('shell')],
   imports: [
+    A11yModule,
     DeniedOutcomePanel,
     EmptyState,
     MatButtonModule,
@@ -81,6 +86,9 @@ export class ChangePasswordPage {
   private readonly destroyRef = inject(DestroyRef);
 
   private controller: AbortController | null = null;
+
+  private readonly currentPasswordInput =
+    viewChild<ElementRef<HTMLInputElement>>('currentPasswordInput');
   private idempotencyKey: string | null = null;
   private cooldownTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -107,6 +115,11 @@ export class ChangePasswordPage {
 
   constructor() {
     this.restoreStaleAttempt();
+
+    // Deterministic initial focus alongside the CDK focus marker.
+    effect(() => {
+      this.currentPasswordInput()?.nativeElement.focus();
+    });
     this.destroyRef.onDestroy(() => {
       this.controller?.abort();
       this.stopCooldown();

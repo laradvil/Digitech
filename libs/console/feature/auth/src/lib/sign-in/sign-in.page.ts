@@ -1,4 +1,14 @@
-import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { A11yModule } from '@angular/cdk/a11y';
+import {
+  Component,
+  ElementRef,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -36,6 +46,7 @@ const SIGN_IN_TIMEOUT_MS = 15_000;
   templateUrl: './sign-in.page.html',
   providers: [provideTranslocoScope('shell')],
   imports: [
+    A11yModule,
     MatButtonModule,
     MatFormFieldModule,
     MatIconModule,
@@ -58,6 +69,9 @@ export class SignInPage {
   private readonly destroyRef = inject(DestroyRef);
 
   private controller: AbortController | null = null;
+
+  private readonly emailInput =
+    viewChild<ElementRef<HTMLInputElement>>('emailInput');
   private cooldownTimer: ReturnType<typeof setInterval> | null = null;
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
@@ -80,6 +94,11 @@ export class SignInPage {
 
   constructor() {
     this.restoreStaleDraft();
+
+    // Deterministic initial focus alongside the CDK focus marker.
+    effect(() => {
+      this.emailInput()?.nativeElement.focus();
+    });
     this.destroyRef.onDestroy(() => {
       this.controller?.abort();
       this.stopCooldown();

@@ -391,6 +391,19 @@ describe('AdminPasswordResetPage', () => {
     fixture.detectChanges();
     expect(el.textContent).toContain('Reset email requested');
   });
+
+  it('focuses the email field on init', async () => {
+    setup({});
+    const fixture = TestBed.createComponent(AdminPasswordResetPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const email = fixture.nativeElement.querySelector(
+      'input[formcontrolname="email"]',
+    ) as HTMLInputElement;
+    expect(document.activeElement).toBe(email);
+  });
 });
 
 function storeSessionNull(): boolean {
