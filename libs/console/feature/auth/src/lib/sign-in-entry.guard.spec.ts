@@ -47,4 +47,15 @@ describe('signInEntryGuard', () => {
       '/signin:lock',
     );
   });
+
+  it('decides from the store, not a persisted id', () => {
+    sessionStorage.setItem('pos.phase00.session.id', 'phase00-session-1');
+    // The id alone must not grant a route/access.
+    expect(runGuard(null)).toBe(true);
+
+    const store = TestBed.inject(AuthSessionStore);
+    store.set({ status: 'ACTIVE' } as AuthSessionState);
+    sessionStorage.removeItem('pos.phase00.session.id');
+    expect(runGuard({ status: 'ACTIVE' } as AuthSessionState)).toBe('/console');
+  });
 });
