@@ -110,68 +110,77 @@ states; the manual cases below focus on what you can actually observe in the UI.
 
 Route: `/auth/sign-in`.
 
-- [ ] **TC-SI-01 [P0] · Workspace OWNER signs in**
+- [x] **TC-SI-01 [P0] · Workspace OWNER signs in**
   - **Does:** enter `owner@phase00.example.test` / `owner-password`, submit.
   - **Expect:** lands on the console (orders surface), topbar shows the identity,
-    nav filtered by the OWNER permissions.
+    nav filtered by the OWNER permissions: Dashboard, Orders, Products, Categories,
+    Reports, Image Gallery, Users, Settings - **no Workspaces** (admin-only).
   - **Edges:** with ~250 ms latency the submit is disabled in flight (double-click
-    once); reload keeps the session (startup revalidation) and returns to the console.
+    once). A hard reload signs you out in the dev mock (the in-memory mock loses the
+    session, so revalidation returns `UNAUTHENTICATED`); reload-restore is covered by
+    the automated bootstrap specs, not manually.
 
-- [ ] **TC-SI-02 [P0] · Platform ADMIN signs in with TOTP**
+- [x] **TC-SI-02 [P0] · Platform ADMIN signs in with TOTP**
   - **Does:** sign in as `admin@phase00.example.test` / `admin-password`.
   - **Expect:** navigates to `/auth/admin-mfa` (not the console), asks for the 6-digit code.
-  - **Edges:** entering `123456` completes sign-in and lands on the console; the
-    ADMIN sees admin-only nav entries (Users, Workspaces).
+  - **Edges:** entering `123456` completes sign-in and lands on the console. A global
+    ADMIN seeing the **full 9-entry menu** (including Users and Workspaces) is correct -
+    the admin-only entries are additions, not the only ones. Negative control: the
+    CASHIER must see only Dashboard, Orders, Reports, Settings.
 
-- [ ] **TC-SI-03 [P0] · ADMIN without TOTP enrolment**
-  - **Does:** sign in as `admin-unenrolled@phase00.example.test` / `admin-unenrolled-password`.
-  - **Expect:** the MFA screen shows the enrollment step first; after enrolling,
-    the code step completes with `123456` and lands on the console.
+- [x] **TC-SI-03 [P0] · ADMIN without TOTP enrolment**
+  - **Does:** sign in as `admin-unenrolled@phase00.example.test` / `admin-unenrolled-password`,
+    then use the **Setup authenticator** action below the code field.
+  - **Expect:** the MFA screen opens on the **challenge** form with a "Setup authenticator"
+    action; submitting `123456` before enrolling is rejected as **invalid code** by design
+    (`AUTH-06`: an unenrolled ADMIN can never reach `ACTIVE`). Clicking Setup authenticator
+    shows the enrollment step; entering `123456` there enrolls and completes the challenge,
+    landing on the console.
   - **Edges:** no path reaches the console before enrollment completes.
 
-- [ ] **TC-SI-04 [P0] · Wrong password**
+- [x] **TC-SI-04 [P0] · Wrong password**
   - **Does:** `owner@phase00.example.test` + a wrong password.
   - **Expect:** stays on the screen with generic copy; no hint about which field was wrong.
   - **Edges:** the form remains usable for a retry; no session is created.
 
-- [ ] **TC-SI-05 [P0] · Unknown email is indistinguishable from wrong password**
+- [x] **TC-SI-05 [P0] · Unknown email is indistinguishable from wrong password**
   - **Does:** `nobody@phase00.example.test` + any password.
   - **Expect:** exactly the same generic error as TC-SI-04 (no "account not found").
   - **Edges:** compare copy side by side with TC-SI-04.
 
-- [ ] **TC-SI-06 [P0] · Inactive accounts are indistinguishable**
+- [x] **TC-SI-06 [P0] · Inactive accounts are indistinguishable**
   - **Does:** try `pending-activation@…`, `suspended@…`, `revoked@…`, `disabled@…`
     (all `inactive-password`).
   - **Expect:** all four produce the same generic invalid-credentials outcome.
   - **Edges:** no account-status wording leaks; no route changes.
 
-- [ ] **TC-SI-07 [P1] · Client-side password policy**
+- [x] **TC-SI-07 [P1] · Client-side password policy**
   - **Does:** enter a 5-character password.
   - **Expect:** inline validation, no request sent (the provider minimum is 6, no
     extra character-class rules).
   - **Edges:** 6 lowercase-only characters are accepted by validation.
 
-- [ ] **TC-SI-08 [P1] · Password reveal toggle**
+- [x] **TC-SI-08 [P1] · Password reveal toggle**
   - **Does:** toggle the reveal icon inside the password field.
   - **Expect:** masks/unmasks the value, `aria-pressed` reflects the state, focus stays in the field.
   - **Edges:** the value is never shown in a URL or persisted.
 
-- [ ] **TC-SI-09 [P1] · Already signed in**
-  - **Does:** while signed in, navigate to `/auth/sign-in`.
-  - **Expect:** guard redirects to the console landing route; the sign-in form is not shown.
-  - **Edges:** same for `/auth/activation` and `/auth/bootstrap` (signed-out-only routes).
+- [x] **TC-SI-09 [P1] · Already signed in**
+  - **Does:** while signed in, navigate to `/auth/sign-in` (pasting the URL is a hard reload), and separately try an in-app navigation if one exists.
+  - **Expect:** an in-app navigation is redirected immediately to the console. A **hard reload** signs you out in the dev mock: the in-memory mock loses the session, so revalidation returns `UNAUTHENTICATED` and the sign-in page is correct (the persisted id alone must never grant access - F1 rule). Reload-restore is covered by the automated bootstrap specs.
+  - **Edges:** same for `/auth/activation` and `/auth/bootstrap` (signed-out-only routes). Browser Back is history/bfcache, not an authorization decision.
 
-- [ ] **TC-SI-10 [P0] · Keyboard and focus**
+- [x] **TC-SI-10 [P0] · Keyboard and focus**
   - **Does:** use Tab/Shift+Tab and Enter only.
   - **Expect:** focus starts on the email field, order email → password → actions,
     focus is always visible, Enter submits.
   - **Edges:** the reveal toggle and the reset affordance are reachable and operable.
 
-- [ ] **TC-SI-11 [P1] · Password-reset affordance**
+- [x] **TC-SI-11 [P1] · Password-reset affordance**
   - **Does:** follow the "forgot password" action.
   - **Expect:** navigates to `/auth/password-reset`.
 
-- [ ] **TC-SI-12 [P0] · Sign-out and back navigation**
+- [x] **TC-SI-12 [P0] · Sign-out and back navigation**
   - **Does:** sign in, sign out from the topbar, then press Back.
   - **Expect:** lands on sign-in; Back does not restore the console; the identity is gone.
   - **Edges:** reload after sign-out stays signed out; `sessionStorage` no longer holds a session id.
@@ -180,32 +189,32 @@ Route: `/auth/sign-in`.
 
 Route: `/auth/admin-mfa`.
 
-- [ ] **TC-MFA-01 [P0] · Correct code**
+- [x] **TC-MFA-01 [P0] · Correct code**
   - **Does:** after ADMIN password sign-in, enter `123456`.
   - **Expect:** session becomes ACTIVE, lands on the console, nav shows admin entries.
   - **Edges:** the code is cleared after submit; it is never persisted.
 
-- [ ] **TC-MFA-02 [P0] · Wrong code**
+- [x] **TC-MFA-02 [P0] · Wrong code**
   - **Does:** enter a wrong 6-digit code.
   - **Expect:** stays on the screen with generic copy and an attempt counter; the field is cleared.
   - **Edges:** the counter is announced; the session stays `MFA_PENDING`.
 
-- [ ] **TC-MFA-03 [P0] · Five failures escalate**
+- [x] **TC-MFA-03 [P0] · Five failures escalate**
   - **Does:** fail the code five times.
   - **Expect:** navigates to sign-in with a cooldown; the MFA challenge is terminated.
   - **Edges:** you cannot retry the same challenge; sign in again to get a new one.
 
-- [ ] **TC-MFA-04 [P1] · Cancel**
+- [x] **TC-MFA-04 [P1] · Cancel**
   - **Does:** use the cancel action.
   - **Expect:** returns to sign-in and ends the challenge.
   - **Edges:** Back from sign-in does not return to the challenge.
 
-- [ ] **TC-MFA-05 [P1] · Input constraints**
+- [x] **TC-MFA-05 [P1] · Input constraints**
   - **Does:** type letters, spaces, or more than 6 digits.
   - **Expect:** only a 6-digit numeric code can be submitted.
   - **Edges:** paste of a 6-digit code works.
 
-- [ ] **TC-MFA-06 [P1] · Keyboard and announcements**
+- [x] **TC-MFA-06 [P1] · Keyboard and announcements**
   - **Does:** operate the screen with the keyboard and a screen reader.
   - **Expect:** focus starts on the code input, one announcement per state change,
     the attempt counter update is announced, no per-keystroke noise.
