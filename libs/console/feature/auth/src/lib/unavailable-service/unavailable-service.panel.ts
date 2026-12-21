@@ -115,6 +115,16 @@ export class UnavailableServicePanel {
         { sessionId, idempotencyKey: this.idempotencyKey },
         { signal: controller.signal },
       );
+      // Signed out / switched while in flight: a late result must not
+      // resurrect (or transition) a session the user explicitly exited.
+      const current = this.store.session();
+      if (
+        !current ||
+        current.status === 'UNAUTHENTICATED' ||
+        current.id !== sessionId
+      ) {
+        return;
+      }
       if (result.outcome === 'SUCCEEDED') {
         // Boundary-authoritative state only - never a local promotion.
         this.idempotencyKey = null;

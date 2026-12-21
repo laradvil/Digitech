@@ -101,6 +101,16 @@ export class AuthIdleLockScheduler {
         { signal: controller.signal },
       );
       if (controller.signal.aborted) return;
+      // Signed out / switched while in flight: a late result must not
+      // resurrect a session the user explicitly exited (§6.5/§6.6).
+      const current = this.store.session();
+      if (
+        !current ||
+        current.status === 'UNAUTHENTICATED' ||
+        current.id !== session.id
+      ) {
+        return;
+      }
       if (result.outcome === 'SUCCEEDED') {
         this.lockIdempotencyKey = null;
         this.store.setLockReason('idle');

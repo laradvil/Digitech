@@ -1,6 +1,8 @@
 import { computed, Injectable, signal } from '@angular/core';
 import type { AuthSessionState } from '@console/domain';
 
+import type { Phase00AuthRepo } from '../repos/phase00-auth.repo';
+
 const SESSION_ID_STORAGE_KEY = 'pos.phase00.session.id';
 
 /** Why the current session is locked (drives the overlay announcement). */
@@ -72,6 +74,32 @@ export class AuthSessionStore {
       // in-memory session still works for this tab.
     }
   }
+}
+
+/**
+ * Shared explicit sign-out for the Phase 00 session (§6.5): best-effort
+ * boundary `signOut` (when a session and repo exist), then always
+ * clears the store - identity/email context, lock reason, and the
+ * persisted session id - so no protected screen remains reachable.
+ * Callers that also own other surfaces (e.g. the legacy console)
+ * clear those themselves and navigate to sign-in afterwards.
+ */
+export async function signOutPhase00Session(
+  store: AuthSessionStore,
+  repo: Phase00AuthRepo | null,
+): Promise<void> {
+  const session = store.session();
+  if (session && session.status !== 'UNAUTHENTICATED' && repo) {
+    try {
+      await repo.signOut({
+        sessionId: session.id,
+        idempotencyKey: crypto.randomUUID(),
+      });
+    } catch {
+      // Explicit exit still clears local identity below.
+    }
+  }
+  store.clear();
 }
 
 /** Reads the persisted (opaque) session id, if any. */

@@ -18,10 +18,13 @@ import {
 } from '@console/core';
 import {
   AuthRepo,
+  AuthSessionStore,
   ConsoleTranslationCatalog,
   LockScreenWidgetRepo,
+  Phase00AuthRepo,
   RoleAccessService,
   SessionReturnRouteService,
+  signOutPhase00Session,
 } from '@console/data-access';
 import type { LockScreenWidgetData } from '@console/data-access';
 import { Lockscreen, LockscreenConfig } from '@console/ui-lockscreen';
@@ -78,6 +81,8 @@ export class ConsoleLockscreenPage {
   protected readonly theme = inject(ThemeService);
   protected readonly lockscreenPrefs = inject(LockScreenService);
   protected readonly auth = inject(AuthRepo);
+  private readonly sessionStore = inject(AuthSessionStore);
+  private readonly phase00Auth = inject(Phase00AuthRepo, { optional: true });
   protected readonly access = inject(RoleAccessService);
   private readonly widgetRepo = inject(LockScreenWidgetRepo);
   private readonly workspaceCatalogs = inject(ConsoleTranslationCatalog);
@@ -301,6 +306,10 @@ export class ConsoleLockscreenPage {
   }
 
   protected async signOut(): Promise<void> {
+    // Clear BOTH contexts (§6.5), as in the shell topbar: the Phase 00
+    // session (identity/email, persisted id) via the boundary sign-out,
+    // then the legacy console session.
+    await signOutPhase00Session(this.sessionStore, this.phase00Auth);
     await this.auth.signOut();
     this.clearError();
     await this.router.navigateByUrl('/auth/sign-in');

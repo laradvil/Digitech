@@ -260,6 +260,24 @@ describe('UnavailableServicePanel', () => {
     },
   );
 
+  it('a late SUCCEEDED after sign-out cannot resurrect the session', async () => {
+    let resolveRefresh!: (value: any) => void;
+    const refreshSession = vi.fn(
+      () => new Promise((resolve) => (resolveRefresh = resolve)),
+    );
+    const { store } = setup(refreshSession);
+    store.set(activeSession);
+    const fixture = createFixture();
+    fixture.detectChanges(); // starts the in-flight revalidation
+
+    store.clear(); // explicit sign-out while in flight
+    resolveRefresh({ outcome: 'SUCCEEDED', value: activeSession });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(store.session()).toBeNull();
+  });
+
   it('focuses the outcome, announces once, and offers a keyboard-operable retry', async () => {
     const refreshSession = vi.fn().mockResolvedValue({
       outcome: 'FAILED',

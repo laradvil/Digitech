@@ -19,7 +19,10 @@ import {
 } from '@console/core';
 import {
   AuthRepo,
+  AuthSessionStore,
+  Phase00AuthRepo,
   RoleAccessService,
+  signOutPhase00Session,
   UserPreferencesRepo,
 } from '@console/data-access';
 import { CONSOLE_BASE_URL } from '@console/domain';
@@ -51,6 +54,8 @@ export class ShellLayoutTopbar {
   protected readonly glassView = inject(GlassViewService);
   protected readonly i18n = inject(LocalizationService);
   protected readonly auth = inject(AuthRepo);
+  private readonly sessionStore = inject(AuthSessionStore);
+  private readonly phase00Auth = inject(Phase00AuthRepo, { optional: true });
   protected readonly access = inject(RoleAccessService);
   private readonly preferences = inject(UserPreferencesRepo);
   private readonly dialog = inject(MatDialog);
@@ -101,6 +106,11 @@ export class ShellLayoutTopbar {
   }
 
   protected async signOut(): Promise<void> {
+    // Clear BOTH contexts (§6.5): the Phase 00 session (identity/email,
+    // persisted id) via the boundary sign-out, then the legacy console
+    // session - otherwise the sign-in entry guard bounces an ACTIVE
+    // Phase 00 session straight back to the console.
+    await signOutPhase00Session(this.sessionStore, this.phase00Auth);
     await this.auth.signOut();
     await this.router.navigateByUrl('/auth/sign-in');
   }

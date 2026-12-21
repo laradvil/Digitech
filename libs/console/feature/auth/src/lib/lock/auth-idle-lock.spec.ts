@@ -109,6 +109,24 @@ describe('AuthIdleLockScheduler', () => {
     expect(store.session()?.status).toBe('ACTIVE');
   });
 
+  it('a late SUCCEEDED after sign-out cannot resurrect the session', async () => {
+    let resolveLock!: (value: any) => void;
+    const lockSession = vi.fn(
+      () => new Promise((resolve) => (resolveLock = resolve)),
+    );
+    const { scheduler, store } = setup({ lockSession });
+    store.set(activeSession(NOW - 16 * 60_000));
+
+    scheduler.start();
+    await vi.advanceTimersByTimeAsync(15_000);
+    store.clear(); // explicit sign-out while in flight
+
+    resolveLock({ outcome: 'SUCCEEDED', value: lockedSession });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(store.session()).toBeNull();
+  });
+
   it('does not lock a freshly active session', async () => {
     const lockSession = vi.fn();
     const { scheduler, store } = setup({ lockSession });
