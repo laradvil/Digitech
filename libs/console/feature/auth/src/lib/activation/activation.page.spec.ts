@@ -55,6 +55,26 @@ const enJson = {
       staleForm: 'A previous password entry was cleared for this new invitation.',
       backToSignIn: 'Back to Sign In',
     },
+    phase00Unavailable: {
+      status: 'Service unavailable',
+      title: 'Service unavailable',
+      description:
+        'You are offline. The session is unchanged; try again when connection is restored.',
+      announcement:
+        'Service unavailable. The session is unchanged; try again when connection is restored.',
+    },
+  },
+  shell: {
+    auth: {
+      phase00Unavailable: {
+        status: 'Service unavailable',
+        title: 'Service unavailable',
+        description:
+          'You are offline. The session is unchanged; try again when connection is restored.',
+        announcement:
+          'Service unavailable. The session is unchanged; try again when connection is restored.',
+      },
+    },
   },
 };
 

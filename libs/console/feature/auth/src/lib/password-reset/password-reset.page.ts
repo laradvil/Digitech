@@ -25,6 +25,8 @@ import {
   StatusBadge,
 } from '@shared/ui-common';
 
+import { UnavailableOutcome } from '../unavailable/unavailable-outcome';
+
 const OPERATION_TIMEOUT_MS = 15_000;
 const STALE_EMAIL_KEY = 'pos.auth.passwordreset.email';
 
@@ -51,6 +53,7 @@ type ResetFailure = AuthFailure | AuthOperationError;
     PosCyberSurfaceDirective,
     ReactiveFormsModule,
     StatusBadge,
+    UnavailableOutcome,
     TranslocoDirective,
   ],
 })

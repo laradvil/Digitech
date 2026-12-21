@@ -30,6 +30,8 @@ import {
   StatusBadge,
 } from '@shared/ui-common';
 
+import { UnavailableOutcome } from '../unavailable/unavailable-outcome';
+
 const OPERATION_TIMEOUT_MS = 15_000;
 /** Non-sensitive marker only: credentials and the TOTP code are never persisted. */
 const STALE_ATTEMPT_KEY = 'pos.auth.bootstrap.attempt';
@@ -78,6 +80,7 @@ const SESSION_ENDED_CODES: ReadonlySet<string> = new Set([
     PosCyberSurfaceDirective,
     ReactiveFormsModule,
     StatusBadge,
+    UnavailableOutcome,
     TranslocoDirective,
   ],
 })

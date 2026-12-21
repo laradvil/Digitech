@@ -80,9 +80,8 @@
           <div class="flex flex-col gap-2">
             @switch (failure.code) {
               @case ('SERVICE_UNAVAILABLE') {
-                <pos-status-badge
-                  tone="dagon"
-                  [label]="t('shell.auth.phase00AdminMfa.serviceUnavailable')"
+                <pos-console-feature-auth-unavailable-outcome
+                  [visible]="true"
                 />
               }
               @case ('RATE_LIMITED') {

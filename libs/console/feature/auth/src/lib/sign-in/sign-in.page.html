@@ -122,9 +122,8 @@
                 />
               }
               @case ('SERVICE_UNAVAILABLE') {
-                <pos-status-badge
-                  tone="dagon"
-                  [label]="t('shell.auth.phase00SignIn.serviceUnavailable')"
+                <pos-console-feature-auth-unavailable-outcome
+                  [visible]="true"
                 />
               }
               @default {

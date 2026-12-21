@@ -1,0 +1,19 @@
+<ng-container *transloco="let t; scope: 'shell'">
+  @if (visible()) {
+    <div #heading tabindex="-1" class="flex flex-col gap-2">
+      <pos-status-badge
+        tone="dagon"
+        [label]="t('shell.auth.phase00Unavailable.status')"
+      />
+      <pos-empty-state
+        icon="cloud_off"
+        tone="dagon"
+        [title]="t('shell.auth.phase00Unavailable.title')"
+        [description]="t('shell.auth.phase00Unavailable.description')"
+      />
+      <p class="sr-only m-0" role="status" aria-live="polite">
+        {{ t('shell.auth.phase00Unavailable.announcement') }}
+      </p>
+    </div>
+  }
+</ng-container>

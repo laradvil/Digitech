@@ -16,6 +16,8 @@ import {
   StatusBadge,
 } from '@shared/ui-common';
 
+import { UnavailableOutcome } from '../unavailable/unavailable-outcome';
+
 const STALE_EMAIL_KEY = 'pos.auth.signin.email';
 const SIGN_IN_TIMEOUT_MS = 15_000;
 
@@ -41,6 +43,7 @@ const SIGN_IN_TIMEOUT_MS = 15_000;
     ReactiveFormsModule,
     StatusBadge,
     TranslocoDirective,
+    UnavailableOutcome,
   ],
 })
 export class SignInPage {

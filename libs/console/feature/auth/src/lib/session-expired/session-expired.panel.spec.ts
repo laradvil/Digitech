@@ -306,6 +306,9 @@ describe('SessionExpiredPanel', () => {
     store.set(activeSessionFresh);
     fixture.detectChanges();
     await fixture.whenStable();
+    // Flush the reschedule effect/timer before advancing, so the assertion
+    // is not sensitive to effect-scheduling under the full suite.
+    await vi.advanceTimersByTimeAsync(0);
 
     await vi.advanceTimersByTimeAsync(2_000);
     expect(panel(fixture).visible()).toBe(false);

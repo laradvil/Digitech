@@ -67,6 +67,24 @@ const enJson = {
       serviceUnavailable: 'Service unavailable, try again later.',
       timedOut: 'The request timed out.',
       genericFailure: 'Unable to unlock. Try again.',
+      lockAnnouncement: 'Session locked.',
+      lockAnnouncementIdle: 'Session idle-locked.',
+    },
+  },
+  shell: {
+    auth: {
+      phase00Lock: {
+        lockAnnouncement: 'Session locked.',
+        lockAnnouncementIdle: 'Session idle-locked.',
+      },
+      phase00Unavailable: {
+        status: 'Service unavailable',
+        title: 'Service unavailable',
+        description:
+          'You are offline. The session is unchanged; try again when connection is restored.',
+        announcement:
+          'Service unavailable. The session is unchanged; try again when connection is restored.',
+      },
     },
   },
 };

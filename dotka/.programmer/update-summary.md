@@ -10,26 +10,26 @@
 
 ## Recent Changes Summary
 
-**Branch:** `phase-00/frontend-auth-suspended-revoked`
-**Round:** 1
+**Branch:** `phase-00/frontend-auth-offline-outcomes`
+**Round:** 2
 
 ### Contract Compliance
 
-- Reuse order: the surface follows `FRONTEND-SCREENS.md` §3.8 and `FRONTEND-STATE-MACHINE.md` §5.8; it reuses the §3.7 session-expired panel pattern (shell-hosted fixed overlay via the lazy `NgComponentOutlet` mount in `ShellLayout`, plus per-surface embedding on the outside-shell password pages, CDK focus trap, heading focus, single polite live region, `PageHeader`/`StatusBadge`/`EmptyState`/`PosCyberSurfaceDirective` composition). Detection reuses existing boundaries only: `AuthSessionStore` `REVOKED` state for identity-level failures, and the typed operation failure codes (`FORBIDDEN`/`CONFLICT`) fed to the panel as an input by host surfaces. No Firebase SDK; no new auth abstractions; no locally synthesized failure codes; `SESSION_EXPIRED` (§3.7), `UNAUTHENTICATED` and `INVALID_OR_EXPIRED_PROOF` handling is left distinct and unchanged.
+- Reuse order: the surface follows `FRONTEND-SCREENS.md` §3.9 and `FRONTEND-STATE-MACHINE.md` §5.9; it reuses the established auth-screen outcome pattern (`StatusBadge` + `EmptyState` + `PosCyberSurfaceDirective` surfaces, single polite live region, deterministic programmatic focus alongside the existing form flow) as a shared inline component tied to each triggering control, replacing the duplicated per-page `SERVICE_UNAVAILABLE` badges. No new auth abstractions, no Firebase SDK, no locally synthesized failure codes, and no local credential verification: every retry re-submits the host surface's existing operation through `Phase00AuthRepo` with its existing stable idempotency key. Retained sessions are never cleared, locked, or promoted by local state.
 - Tailwind v4 primary: all layout/spacing/typography uses Tailwind v4 utilities; no new custom CSS and no new custom class names.
-- Material controls per mapping: `matButton` for the panel's single exit action (workspace-denial mode); the identity mode has no submitting operation and no unlock offer anywhere.
+- Material controls per mapping: the surface itself has no submitting operation and no button of its own - retry stays on the host surface's existing Material submit control, re-submitting the same operation; shared primitives `StatusBadge`/`EmptyState` reused.
 - No secrets, `apps/landing`/`libs/landing/**` untouched. No test files written by the programmer; no tests/builds/linters run, per the Programmer contract (reviewer-owned verification).
 
 ### Changes
 
-- Created the reusable denied-outcome panel (`libs/console/feature/auth/src/lib/denied/denied-outcome.panel.ts|html`, selector `pos-console-feature-auth-denied-panel`, exported from the feature `index.ts`), with exported `toRevokedSessionState()` derivation and `WorkspaceDenialCode` (`FORBIDDEN` | `CONFLICT`, extracted from `AuthOperationErrorCode`):
-  - Identity mode (no rendered panel): when the store session is `REVOKED`, the host effect fires once - clears the session store/protected state and navigates to `/auth/sign-in`, never offering unlock. Distinct from §3.7 expiry (the expired panel ignores `REVOKED`).
-  - Workspace mode (`code` input): renders a terminal fixed overlay on the current surface (CDK focus trap, `PageHeader`, code-driven `StatusBadge`, generic `EmptyState`, heading focus + single polite live-region announcement rendered with the panel). No submitting operation, no form, no retry implying a new authorization decision, no automatic redirect; the only action is a user-clicked filled `matButton` exit to `/console`. The session is retained. Copy is generic and driven only by the typed code - it names no cause (no cross-workspace/privilege/pending/last-owner/suspension inference).
-- Shell wiring (`libs/console/shell`): `ShellLayout` mounts `DeniedOutcomePanel` through the same lazy `NgComponentOutlet` pattern, rendered after (above) the lock and session-expired outlets, so identity revocation landing in the store on protected console surfaces clears + signs in centrally.
-- Identity transitions to `REVOKED` (derived from the retained session via `toRevokedSessionState()`, or the boundary value; password cleared where applicable): lock overlay (pre-check, post-unlock revalidation, unlock/session failures, remote `REVOKED` state), idle-lock scheduler (`SESSION_REVOKED` from `lockSession`, derived from the session the check started with), `ChangePasswordPage` and `AdminPasswordResetPage` (`SESSION_REVOKED` from their protected operations) - each returns without clear/navigate so the panel host performs the single transition. `UNAUTHENTICATED` keeps clear + sign-in everywhere.
-- Workspace-denial wiring: `ChangePasswordPage` and `AdminPasswordResetPage` set a `deniedCode` signal on `FORBIDDEN`/`CONFLICT`, embed the panel per-surface in their templates (routes outside `ShellLayout`), and block further submits while denied (terminal). No automatic redirect; session retained.
-- Startup (`auth-session.bootstrap.ts`): the `SESSION_EXPIRED` `readSession` fallback now also covers `SESSION_REVOKED` - a succeeded `REVOKED` state is restored for the denied host to clear + sign in, any other outcome keeps the previous clear.
-- i18n: added `shell.auth.phase00Denied.*` strings (en/id).
+- Created the shared unavailable outcome (`libs/console/feature/auth/src/lib/unavailable/unavailable-outcome.ts|html`, selector `pos-console-feature-auth-unavailable-outcome`, exported from the feature `index.ts`): inline surface tied to the triggering control (`visible` input) rendering `StatusBadge` + `EmptyState` ("Service unavailable... Your session is unchanged.") with a single polite live-region announcement and deterministic focus to the outcome container on appearance. It has no submitting operation and no button of its own - retry stays on the host surface's existing Material submit control, re-submitting the same operation with the host's stable idempotency key. It never clears, locks, or promotes a retained session and implies no cached success.
+- Wiring: replaced the duplicated per-page `SERVICE_UNAVAILABLE` status badges with the shared surface on all credential/live-check surfaces - sign-in (fresh sign-in blocked offline per §3.1 `retryBlocked`, session never stored), lock overlay unlock/revalidation (locked session stays locked, session retained), admin-MFA challenge/enrollment, activation, bootstrap (both steps), change-password, admin password reset, and self-service password reset. Each host retains its existing retry semantics (same operation, stable key) and distinct handling for `RATE_LIMITED`/`SESSION_EXPIRED`/`SESSION_REVOKED`/`INVALID_OR_EXPIRED_PROOF`.
+- Idle-lock retry stability (`auth-idle-lock.ts`): the `lockSession` idempotency key is no longer reset on non-terminal failures (e.g. offline `SERVICE_UNAVAILABLE`); it is cleared only on success or terminal session-state transitions, so the next check retries the same operation safely while the `ACTIVE` session is retained (no forced logout/lock).
+- i18n: added `shell.auth.phase00Unavailable.*` strings (en/id). No change to `AuthSessionBootstrap` offline snapshot retention or guards (retained sessions are never treated as a fresh trusted check by these surfaces).
+
+### Round 2 (Finding 1 fix)
+
+- Focus effect (`unavailable-outcome.ts`): removed the `wasVisible` transition guard, which marked the appearance handled before the `@if`-rendered heading existed and never retried. The effect now reads the `heading` viewChild signal (subscribing to its availability) plus `visible()`, and focuses once per appearance via a `focusedForAppearance` flag reset when hidden - so focus lands when the heading appears, and does not refocus while the user types in the host form (neither signal changes then). No other behaviour changed; suggestions left untouched.
 
 ### Verification
 
@@ -37,8 +37,8 @@
 
 ### Notes for Reviewer
 
-- Identity vs workspace split is deliberate: store `REVOKED` (identity-level) clears the store and navigates to sign-in from the panel host; typed `FORBIDDEN`/`CONFLICT` (workspace-scoped, `AUTHZ-03`-`AUTHZ-06`) renders the generic panel on the current surface with the session retained and no automatic redirect - copy is driven only by the typed code and names no cause.
-- `SESSION_REVOKED` paths in the lock overlay, idle lock and both password pages now transition the store to `REVOKED` (derived via the shared `toRevokedSessionState()`, or the boundary value) instead of clearing/navigating, so the panel host performs the single clear + sign-in transition. Existing specs asserting clear+navigate on `SESSION_REVOKED` for those surfaces will need updating to the panel path; `UNAUTHENTICATED` behaviour is unchanged.
-- Unauthenticated/challenge surfaces (sign-in, admin-MFA, bootstrap, activation, self-service reset request) keep their existing `SESSION_REVOKED` sign-in handling; the panel is hosted on protected surfaces only (shell + lock + the two password pages).
+- Sign-in keeps its §3.1 behaviour: offline blocks fresh credential retry (`retryBlocked`) with the unavailable surface shown; protected operations (change/admin password, lock revalidation/unlock, idle-lock) instead retain the session and retry by re-submitting the same operation with the stable key.
+- The idle-lock scheduler no longer resets its `lockSession` idempotency key on non-terminal failures (e.g. offline): the key is retained so the next check replays the same operation, and cleared only on success or terminal session-state transitions.
+- Existing per-page specs mock i18n without the new `phase00Unavailable` keys; rendered outcome text in component tests will need those mock strings added (copy starts "Service unavailable..." like the badges it replaces).
 
-Next: Reviewer - review Round 1.
+Next: Reviewer - re-review Round 2 (Finding 1 focus fix).

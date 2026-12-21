@@ -158,4 +158,23 @@ describe('AuthIdleLockScheduler', () => {
     expect(store.session()?.status).toBe('REVOKED');
     expect(store.session()?.email).toBe('cashier@example.com');
   });
+
+  it('retains the session and idempotency key across an offline lock check and retries the same operation', async () => {
+    const lockSession = vi.fn().mockResolvedValue({
+      outcome: 'FAILED',
+      error: { code: 'SERVICE_UNAVAILABLE' },
+    });
+    const { scheduler, store } = setup({ lockSession });
+    store.set(activeSession(NOW - 16 * 60_000));
+
+    scheduler.start();
+    await vi.advanceTimersByTimeAsync(15_000);
+    await vi.advanceTimersByTimeAsync(15_000);
+
+    expect(lockSession).toHaveBeenCalledTimes(2);
+    expect(lockSession.mock.calls[0][0].idempotencyKey).toBe(
+      lockSession.mock.calls[1][0].idempotencyKey,
+    );
+    expect(store.session()?.status).toBe('ACTIVE');
+  });
 });

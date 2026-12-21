@@ -100,9 +100,26 @@ const bootstrapStrings = {
     'Admin created. Enter the 6-digit code from your authenticator app to enroll it.',
 };
 
+const unavailableStrings = {
+  status: 'Service unavailable',
+  title: 'Service unavailable',
+  description:
+    'You are offline. The session is unchanged; try again when connection is restored.',
+  announcement:
+    'Service unavailable. The session is unchanged; try again when connection is restored.',
+};
+
 const enJson = {
-  auth: { phase00Bootstrap: bootstrapStrings },
-  shell: { auth: { phase00Bootstrap: bootstrapStrings } },
+  auth: {
+    phase00Bootstrap: bootstrapStrings,
+    phase00Unavailable: unavailableStrings,
+  },
+  shell: {
+    auth: {
+      phase00Bootstrap: bootstrapStrings,
+      phase00Unavailable: unavailableStrings,
+    },
+  },
 };
 
 class MockTranslocoLoader {

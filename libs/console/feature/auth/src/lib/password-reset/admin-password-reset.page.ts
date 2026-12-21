@@ -37,6 +37,7 @@ import {
   SessionExpiredPanel,
   toExpiredSessionState,
 } from '../session-expired/session-expired.panel';
+import { UnavailableOutcome } from '../unavailable/unavailable-outcome';
 
 const OPERATION_TIMEOUT_MS = 15_000;
 
@@ -72,6 +73,7 @@ const SESSION_ENDED_CODES: ReadonlySet<string> = new Set([
     ReactiveFormsModule,
     SessionExpiredPanel,
     StatusBadge,
+    UnavailableOutcome,
     TranslocoDirective,
   ],
 })

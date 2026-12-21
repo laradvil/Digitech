@@ -307,6 +307,12 @@
       "emptyTitle": "Akses ditolak",
       "emptyDescription": "Anda tidak memiliki akses untuk menyelesaikan tindakan ini. Kembali ke konsol; sesi Anda tidak berubah.",
       "exit": "Kembali ke Konsol"
+    },
+    "phase00Unavailable": {
+      "status": "Layanan tidak tersedia",
+      "title": "Layanan tidak tersedia",
+      "description": "Layanan tidak tersedia, coba lagi nanti. Sesi Anda tidak berubah.",
+      "announcement": "Layanan tidak tersedia. Coba lagi nanti; sesi Anda tidak berubah."
     }
   },
   "profile": {

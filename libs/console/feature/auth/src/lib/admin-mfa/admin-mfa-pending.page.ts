@@ -31,6 +31,8 @@ import {
   StatusBadge,
 } from '@shared/ui-common';
 
+import { UnavailableOutcome } from '../unavailable/unavailable-outcome';
+
 const OPERATION_TIMEOUT_MS = 15_000;
 const MAX_CHALLENGE_FAILURES = 5;
 /** Non-sensitive marker only: the TOTP code itself is never persisted. */
@@ -69,6 +71,7 @@ const SESSION_ENDED_CODES: ReadonlySet<string> = new Set([
     PosCyberSurfaceDirective,
     ReactiveFormsModule,
     StatusBadge,
+    UnavailableOutcome,
     TranslocoDirective,
   ],
 })

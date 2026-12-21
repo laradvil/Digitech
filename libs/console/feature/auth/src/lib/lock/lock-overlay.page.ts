@@ -29,6 +29,7 @@ import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { PosCyberSurfaceDirective, StatusBadge } from '@shared/ui-common';
 
 import { toRevokedSessionState } from '../denied/denied-outcome.panel';
+import { UnavailableOutcome } from '../unavailable/unavailable-outcome';
 
 const OPERATION_TIMEOUT_MS = 15_000;
 const SESSION_CHECK_INTERVAL_MS = 15_000;
@@ -73,6 +74,7 @@ const SESSION_ENDED_CODES: ReadonlySet<string> = new Set([
     PosCyberSurfaceDirective,
     ReactiveFormsModule,
     StatusBadge,
+    UnavailableOutcome,
     TranslocoDirective,
   ],
 })

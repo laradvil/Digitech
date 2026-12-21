@@ -307,6 +307,12 @@
       "emptyTitle": "Access denied",
       "emptyDescription": "You do not have access to complete this action. Return to the console; your session is unchanged.",
       "exit": "Back to Console"
+    },
+    "phase00Unavailable": {
+      "status": "Service unavailable",
+      "title": "Service unavailable",
+      "description": "Service unavailable, try again later. Your session is unchanged.",
+      "announcement": "Service unavailable. Try again later; your session is unchanged."
     }
   },
   "profile": {

@@ -152,9 +152,8 @@
             @if (failure(); as failure) {
               @switch (failure.code) {
                 @case ('SERVICE_UNAVAILABLE') {
-                  <pos-status-badge
-                    tone="dagon"
-                    [label]="t('shell.auth.phase00Activation.serviceUnavailable')"
+                  <pos-console-feature-auth-unavailable-outcome
+                    [visible]="true"
                   />
                 }
                 @case ('RATE_LIMITED') {

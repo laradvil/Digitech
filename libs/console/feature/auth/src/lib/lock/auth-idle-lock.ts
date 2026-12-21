@@ -96,8 +96,8 @@ export class AuthIdleLockScheduler {
         this.store.set(result.value);
         return;
       }
-      this.lockIdempotencyKey = null;
       if (result.error.code === 'SESSION_EXPIRED') {
+        this.lockIdempotencyKey = null;
         // §3.7: transition to `EXPIRED` (derived from the session this
         // check started with) so the session-expired panel latches
         // instead of a silent clear; the panel clears the store.
@@ -108,6 +108,7 @@ export class AuthIdleLockScheduler {
           this.store.clear();
         }
       } else if (result.error.code === 'SESSION_REVOKED') {
+        this.lockIdempotencyKey = null;
         // §3.8: transition to `REVOKED` so the denied-outcome host
         // clears protected state and lands on sign-in (never unlock).
         const revoked = toRevokedSessionState(session);
@@ -117,10 +118,14 @@ export class AuthIdleLockScheduler {
           this.store.clear();
         }
       } else if (result.error.code === 'UNAUTHENTICATED') {
+        this.lockIdempotencyKey = null;
         // The trusted boundary already invalidated the session; the
         // overlay's sign-in redirect is driven from the store.
         this.store.clear();
       }
+      // Any other failure (e.g. offline SERVICE_UNAVAILABLE) retains
+      // the session and the idempotency key, so the next check retries
+      // the same lock operation safely (§3.9).
     } catch {
       // Timeout/transport error: keep the key so the retry replays the
       // same operation safely.
