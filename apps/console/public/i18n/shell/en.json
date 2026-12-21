@@ -313,6 +313,11 @@
       "title": "Service unavailable",
       "description": "Service unavailable, try again later. Your session is unchanged.",
       "announcement": "Service unavailable. Try again later; your session is unchanged."
+    },
+    "phase00RateLimited": {
+      "rateLimited": "Too many attempts. Try again later.",
+      "cooldown": "Try again in {{seconds}} seconds.",
+      "announcement": "Too many attempts. Please wait for the cooldown to end, then try again."
     }
   },
   "profile": {

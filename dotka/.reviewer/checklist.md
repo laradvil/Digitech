@@ -2,26 +2,26 @@
 
 > Written by the Reviewer or the developer.
 
-**Branch:** `phase-00/frontend-auth-offline-outcomes`
-**Base:** `phase-00/frontend-auth-suspended-revoked` (`cd3e6c4`, approved)
-**Reviewed round:** 2
+**Branch:** `phase-00/frontend-auth-rate-limited`
+**Base:** `phase-00/frontend-auth-offline-outcomes` (`9397fdd`, approved)
+**Reviewed round:** 1
 **Status:** `APPROVED`
 
 ## Checks
 
-- [x] Re-review on re-request (Round 2): the working tree is unchanged since the Round 2 approval; re-ran `pnpm verify` twice — 4/4 steps and 202/202 each. One earlier full-suite run had surfaced the flaky session-expired reschedule test (it passed alone 3/3 and in re-runs); hardened it with an effect/timer flush after the renewed-session store update. No app changes; the Round 2 approval stands.
-- [x] Re-ran the verification matrix via `pnpm verify`: 4/4 steps passed. Typecheck pass, lint pass, build pass (42/42 app tasks incl. `@app/console`), Vitest 202/202 pass across 23 files. The new unavailable-component focus test (Round 1 Finding 1) passes, along with the host offline tests (lock/bootstrap/activation, after the i18n fixture updates), the idle-lock offline key-retention test, and the prior denied/session-expired/bootstrap/lock/password suites.
-- [x] Reviewed the Round 2 diff: the unavailable component's focus effect no longer uses a transition guard that ran before the `@if`-rendered heading existed. It now reads the `heading` viewChild signal (subscribing to its availability) plus `visible()` and focuses once per appearance via a `focusedForAppearance` flag reset when hidden, so focus lands when the heading renders and does not refocus while the user types in the host form (neither signal changes then). No other behavior changed; the wiring, idle-lock key retention, i18n, and tests from Round 1 are intact.
-- [x] Contract Compliance note present and matches the changes. The surface remains inline/tied to the triggering control, with no submit/button, one live region, no store/router access, retained sessions never cleared/locked/promoted, no cached success, and distinct handling from `RATE_LIMITED`/`SESSION_EXPIRED`/`SESSION_REVOKED`/`INVALID_OR_EXPIRED_PROOF`. The idle lock retains the `lockSession` idempotency key on non-terminal failures and clears only on success/terminal.
-- [x] Acceptance coverage verified by the 202 passing specs: retained session (unavailable component leaves `ACTIVE` unchanged; lock offline stays `LOCKED`; idle offline retries the same key and stays `ACTIVE`), blocked sign-in/unlock offline with unavailable copy (lock/bootstrap/activation), locked stays locked, retry same operation/stable key (bootstrap key-reuse + idle key-retention), no cached success/session transition, distinct outcomes, shared primitives/Material, announcement once/no submit/no session change, and focus on appearance (the Round 1 finding). 202/202.
-- [x] Transience/no secrets: the surface persists no credentials/TOTP; no landing changes.
+- [x] Re-ran the verification matrix via `pnpm verify`: 4/4 steps passed. Typecheck pass, lint pass, build pass (42/42 app tasks incl. `@app/console`), Vitest 209/209 pass across 24 files, run twice to confirm stability. I updated the outdated sign-in test to the new countdown/submit-disabled behavior and added a missing-`retryAfterSeconds` fallback test (60s); hardened the two flaky session-expired absolute-expiry/reschedule tests with effect/timer flushes and a longer-margin renewed session; added `rate-limited-outcome.spec.ts` (5 tests: hidden when null, countdown + one announcement + focus + no button + aria-hidden ticking badge, tick without refocus, hide/show refocus, retained session unchanged) and a lock unlock-`RATE_LIMITED` escalation test (clears store + sign-in, never unlocks). All pass.
+- [x] Reviewed the full working-tree diff: new shared `rate-limited-outcome.ts|html` (seconds input, generic `StatusBadge` countdown, aria-hidden ticking badge, single polite live-region announcement, heading focus once per appearance, no submit/button, no store/router) exported with `RATE_LIMITED_FALLBACK_SECONDS = 60`; wired on sign-in (real countdown + submit disabled/re-enabled, fallback), lock overlay (revalidation/unlock cooldown; unlock `RATE_LIMITED` escalated to clear+sign-in), admin-MFA enroll cooldown (verify `RATE_LIMITED` keeps its escalated sign-in), and the badge replacements on activation/bootstrap/change-password/admin-reset/self-service reset; en/id `shell.auth.phase00RateLimited.*`. No landing changes, no secrets, no Firebase SDK, no new dependencies/operations. Distinct from `SERVICE_UNAVAILABLE`/`SESSION_EXPIRED`/`SESSION_REVOKED`/`INVALID_OR_EXPIRED_PROOF`; no cause synthesis.
+- [x] Contract Compliance note present and matches the changes. The countdown is presentation-only over the boundary's `retryAfterSeconds` with the documented 60 fallback; submit is disabled during cooldown so a retry cannot bypass the boundary; escalated unlock lockouts land on sign-in; the outcome is generic/enumeration-safe with no cause inference.
+- [x] Acceptance coverage verified by the updated/new specs: `retryAfterSeconds` countdown and missing-fallback (sign-in tests), submit disabled then re-enabled (sign-in), announcement once/no submit/no session change (rate-limited component spec), unlock escalation to sign-in (lock test), no cause inference/distinct outcomes (generic copy + existing distinct-handling tests), shared primitives/Material (`StatusBadge`, no button), accessibility (focus/announcement/keyboard via the component and host specs), and the hardened session-expired flakes. 209/209.
+- [x] Transience/no secrets: no credentials/TOTP persisted by the surface; no landing changes.
 
 ## Findings
 
-Round 2 has no open findings.
+Round 1 has no open findings.
 
-Round 1 Finding 1 (unavailable component did not move focus to the outcome container on first appearance) is fixed and verified: the effect subscribes to the `heading` viewChild and `visible()`, focuses once per appearance via a flag reset when hidden, and does not refocus while the user types. The new focus test passes and the full matrix is 4/4 with 202/202. No other open findings.
+The implementation matches §3.10/§5.10/POLICY §6: a shared rate-limited cooldown surface (generic copy honoring `retryAfterSeconds`, 60s fallback), submit disabled until the countdown elapses, unlock `RATE_LIMITED` escalated to sign-in, generic enumeration-safe copy with no cause inference, and clear distinction from the unavailable/expired/revoked/invalid-proof outcomes. The invitation-reissue surface has no Phase 00 implementation in this codebase (noted by the programmer), so nothing was wired there. No other open findings.
 
 ## Suggestions (non-blocking, not fixed)
 
-- Future surfaces that add the unavailable outcome must include the `phase00Unavailable` keys in their i18n test fixtures (the lock/bootstrap/activation specs needed them in Round 1). Non-blocking test-maintenance note.
+- Add an explicit admin-MFA enroll `RATE_LIMITED` cooldown test (the scope says apply consistently; the wiring is in the diff but no single assertion covers it). Non-blocking test-coverage note.
+- The rate-limited component renders the generic badge with no countdown when `seconds` is `0`; hosts should treat `0` as elapsed (they do). Non-blocking note.

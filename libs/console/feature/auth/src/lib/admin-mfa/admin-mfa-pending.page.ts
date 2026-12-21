@@ -31,6 +31,10 @@ import {
   StatusBadge,
 } from '@shared/ui-common';
 
+import {
+  RateLimitedOutcome,
+  RATE_LIMITED_FALLBACK_SECONDS,
+} from '../rate-limited/rate-limited-outcome';
 import { UnavailableOutcome } from '../unavailable/unavailable-outcome';
 
 const OPERATION_TIMEOUT_MS = 15_000;
@@ -70,6 +74,7 @@ const SESSION_ENDED_CODES: ReadonlySet<string> = new Set([
     PageHeader,
     PosCyberSurfaceDirective,
     ReactiveFormsModule,
+    RateLimitedOutcome,
     StatusBadge,
     UnavailableOutcome,
     TranslocoDirective,
@@ -82,6 +87,7 @@ export class AdminMfaPendingPage {
   private readonly destroyRef = inject(DestroyRef);
 
   private controller: AbortController | null = null;
+  private cooldownTimer: ReturnType<typeof setInterval> | null = null;
   private enrollmentIdempotencyKey: string | null = null;
   private cancelIdempotencyKey: string | null = null;
 
@@ -102,6 +108,7 @@ export class AdminMfaPendingPage {
   protected readonly failureCount = signal(0);
   protected readonly timedOut = signal(false);
   protected readonly staleForm = signal(false);
+  protected readonly cooldownSeconds = signal(0);
   protected readonly mode = signal<MfaMode>('challenge');
 
   protected readonly session = computed<MfaPendingSessionState | null>(
@@ -114,7 +121,8 @@ export class AdminMfaPendingPage {
   protected readonly email = computed(() => this.session()?.email ?? null);
 
   protected readonly busy = computed(
-    () => this.submitting() || this.enrolling(),
+    () =>
+      this.submitting() || this.enrolling() || this.cooldownSeconds() > 0,
   );
 
   protected readonly remainingAttempts = computed(() =>
@@ -151,7 +159,10 @@ export class AdminMfaPendingPage {
       }
     });
 
-    this.destroyRef.onDestroy(() => this.controller?.abort());
+    this.destroyRef.onDestroy(() => {
+      this.controller?.abort();
+      this.stopCooldown();
+    });
   }
 
   protected toggleMode(): void {
@@ -339,9 +350,36 @@ export class AdminMfaPendingPage {
     ) {
       return;
     }
+    if (error.code === 'RATE_LIMITED') {
+      this.startCooldown(
+        error.retryAfterSeconds ?? RATE_LIMITED_FALLBACK_SECONDS,
+      );
+    }
     this.failure.set(error);
     this.form.controls.code.reset('');
     this.markStaleAttempt();
+  }
+
+  private startCooldown(seconds: number): void {
+    this.stopCooldown();
+    this.cooldownSeconds.set(Math.max(0, Math.ceil(seconds)));
+    if (this.cooldownSeconds() === 0) return;
+    this.cooldownTimer = setInterval(() => {
+      const next = this.cooldownSeconds() - 1;
+      if (next <= 0) {
+        this.cooldownSeconds.set(0);
+        this.stopCooldown();
+        return;
+      }
+      this.cooldownSeconds.set(next);
+    }, 1000);
+  }
+
+  private stopCooldown(): void {
+    if (this.cooldownTimer !== null) {
+      clearInterval(this.cooldownTimer);
+      this.cooldownTimer = null;
+    }
   }
 
   /**

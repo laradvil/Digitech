@@ -29,6 +29,10 @@ import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { PosCyberSurfaceDirective, StatusBadge } from '@shared/ui-common';
 
 import { toRevokedSessionState } from '../denied/denied-outcome.panel';
+import {
+  RateLimitedOutcome,
+  RATE_LIMITED_FALLBACK_SECONDS,
+} from '../rate-limited/rate-limited-outcome';
 import { UnavailableOutcome } from '../unavailable/unavailable-outcome';
 
 const OPERATION_TIMEOUT_MS = 15_000;
@@ -73,6 +77,7 @@ const SESSION_ENDED_CODES: ReadonlySet<string> = new Set([
     MatInputModule,
     PosCyberSurfaceDirective,
     ReactiveFormsModule,
+    RateLimitedOutcome,
     StatusBadge,
     UnavailableOutcome,
     TranslocoDirective,
@@ -96,6 +101,7 @@ export class LockOverlayPage {
    */
   private signOutIdempotencyKey: string | null = null;
   private refreshIdempotencyKey: string | null = null;
+  private cooldownTimer: ReturnType<typeof setInterval> | null = null;
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     password: ['', [Validators.required, Validators.minLength(6)]],
@@ -108,6 +114,7 @@ export class LockOverlayPage {
   protected readonly showPassword = signal(false);
   protected readonly timedOut = signal(false);
   protected readonly staleForm = signal(false);
+  protected readonly cooldownSeconds = signal(0);
 
   /** Session id of a successfully unlocked session awaiting revalidation. */
   private readonly pendingUnlockedSessionId = signal<string | null>(null);
@@ -123,7 +130,8 @@ export class LockOverlayPage {
   });
 
   protected readonly submitDisabled = computed(
-    () => this.submitting() || this.revalidating(),
+    () =>
+      this.submitting() || this.revalidating() || this.cooldownSeconds() > 0,
   );
 
   protected readonly submitLabelKey = computed(() => {
@@ -165,6 +173,8 @@ export class LockOverlayPage {
         this.staleForm.set(hadValue);
         this.signOutIdempotencyKey = null;
         this.refreshIdempotencyKey = null;
+        this.stopCooldown();
+        this.cooldownSeconds.set(0);
         this.pendingUnlockedSessionId.set(null);
       }
       this.wasLocked = locked;
@@ -172,6 +182,7 @@ export class LockOverlayPage {
 
     this.destroyRef.onDestroy(() => {
       this.controller?.abort();
+      this.stopCooldown();
       if (this.checkInterval !== null) {
         clearInterval(this.checkInterval);
       }
@@ -306,6 +317,11 @@ export class LockOverlayPage {
         await this.returnToSignIn();
         return;
       }
+      if (pre.error.code === 'RATE_LIMITED') {
+        this.startCooldown(
+          pre.error.retryAfterSeconds ?? RATE_LIMITED_FALLBACK_SECONDS,
+        );
+      }
       this.failure.set(pre.error);
       return;
     }
@@ -369,6 +385,11 @@ export class LockOverlayPage {
       }
       // Includes offline: stay locked and offer a retry (the key is
       // retained so the retry stays idempotent).
+      if (result.error.code === 'RATE_LIMITED') {
+        this.startCooldown(
+          result.error.retryAfterSeconds ?? RATE_LIMITED_FALLBACK_SECONDS,
+        );
+      }
       this.failure.set(result.error);
     } catch {
       if (controller.signal.aborted) {
@@ -410,8 +431,16 @@ export class LockOverlayPage {
       }
       return;
     }
-    // SERVICE_UNAVAILABLE (offline), RATE_LIMITED, ... are not password
-    // failures: never increment the counter (no local verification).
+    if (error.code === 'RATE_LIMITED') {
+      // Escalated unlock lockout (§3.10): the boundary has already
+      // decided the cooldown/account state, so land on sign-in like
+      // the fifth-failure escalation above (never unlock from here).
+      this.form.controls.password.reset('');
+      await this.returnToSignIn();
+      return;
+    }
+    // SERVICE_UNAVAILABLE (offline), ... are not password failures:
+    // never increment the counter (no local verification).
     this.failure.set(error);
   }
 
@@ -428,7 +457,34 @@ export class LockOverlayPage {
       await this.returnToSignIn();
       return;
     }
+    if (error.code === 'RATE_LIMITED') {
+      this.startCooldown(
+        error.retryAfterSeconds ?? RATE_LIMITED_FALLBACK_SECONDS,
+      );
+    }
     this.failure.set(error);
+  }
+
+  private startCooldown(seconds: number): void {
+    this.stopCooldown();
+    this.cooldownSeconds.set(Math.max(0, Math.ceil(seconds)));
+    if (this.cooldownSeconds() === 0) return;
+    this.cooldownTimer = setInterval(() => {
+      const next = this.cooldownSeconds() - 1;
+      if (next <= 0) {
+        this.cooldownSeconds.set(0);
+        this.stopCooldown();
+        return;
+      }
+      this.cooldownSeconds.set(next);
+    }, 1000);
+  }
+
+  private stopCooldown(): void {
+    if (this.cooldownTimer !== null) {
+      clearInterval(this.cooldownTimer);
+      this.cooldownTimer = null;
+    }
   }
 
   /**
@@ -482,6 +538,8 @@ export class LockOverlayPage {
   }
 
   private async returnToSignIn(): Promise<void> {
+    this.stopCooldown();
+    this.cooldownSeconds.set(0);
     this.pendingUnlockedSessionId.set(null);
     this.refreshIdempotencyKey = null;
     this.store.clear();

@@ -171,9 +171,8 @@
                   />
                 }
                 @case ('RATE_LIMITED') {
-                  <pos-status-badge
-                    tone="radiance"
-                    [label]="t('shell.auth.phase00Bootstrap.rateLimited')"
+                  <pos-console-feature-auth-rate-limited-outcome
+                    [seconds]="cooldownSeconds()"
                   />
                 }
                 @default {
@@ -183,16 +182,6 @@
                   />
                 }
               }
-            }
-            @if (cooldownSeconds() > 0) {
-              <pos-status-badge
-                tone="radiance"
-                [label]="
-                  t('shell.auth.phase00Bootstrap.cooldown', {
-                    seconds: cooldownSeconds(),
-                  })
-                "
-              />
             }
             @if (timedOut()) {
               <pos-status-badge
@@ -265,9 +254,8 @@
                   />
                 }
                 @case ('RATE_LIMITED') {
-                  <pos-status-badge
-                    tone="radiance"
-                    [label]="t('shell.auth.phase00Bootstrap.rateLimited')"
+                  <pos-console-feature-auth-rate-limited-outcome
+                    [seconds]="cooldownSeconds()"
                   />
                 }
                 @case ('INVALID_OR_EXPIRED_PROOF') {
@@ -283,16 +271,6 @@
                   />
                 }
               }
-            }
-            @if (cooldownSeconds() > 0) {
-              <pos-status-badge
-                tone="radiance"
-                [label]="
-                  t('shell.auth.phase00Bootstrap.cooldown', {
-                    seconds: cooldownSeconds(),
-                  })
-                "
-              />
             }
             @if (timedOut()) {
               <pos-status-badge

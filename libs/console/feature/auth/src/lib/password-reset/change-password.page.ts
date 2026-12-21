@@ -30,6 +30,7 @@ import {
   SessionExpiredPanel,
   toExpiredSessionState,
 } from '../session-expired/session-expired.panel';
+import { RateLimitedOutcome } from '../rate-limited/rate-limited-outcome';
 import { UnavailableOutcome } from '../unavailable/unavailable-outcome';
 
 const OPERATION_TIMEOUT_MS = 15_000;
@@ -67,6 +68,7 @@ const SESSION_ENDED_CODES: ReadonlySet<string> = new Set([
     PosCyberSurfaceDirective,
     ReactiveFormsModule,
     SessionExpiredPanel,
+    RateLimitedOutcome,
     StatusBadge,
     UnavailableOutcome,
     TranslocoDirective,

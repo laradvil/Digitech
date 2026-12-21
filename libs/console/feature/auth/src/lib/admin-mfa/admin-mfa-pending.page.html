@@ -85,9 +85,8 @@
                 />
               }
               @case ('RATE_LIMITED') {
-                <pos-status-badge
-                  tone="radiance"
-                  [label]="t('shell.auth.phase00AdminMfa.rateLimited')"
+                <pos-console-feature-auth-rate-limited-outcome
+                  [seconds]="cooldownSeconds()"
                 />
               }
               @case ('INVALID_OR_EXPIRED_PROOF') {

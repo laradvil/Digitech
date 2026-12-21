@@ -495,6 +495,28 @@ describe('LockOverlayPage', () => {
     expect(store.session()?.status).toBe('LOCKED');
   });
 
+  it('escalates an unlock RATE_LIMITED to sign-in (clears store, never unlocks)', async () => {
+    const unlockPassword = vi.fn().mockResolvedValue({
+      outcome: 'FAILED',
+      error: { code: 'RATE_LIMITED', retryAfterSeconds: 30 },
+    });
+    const refreshSession = vi.fn().mockResolvedValue({
+      outcome: 'SUCCEEDED',
+      value: unlockedSession,
+    });
+    const { store, navigateByUrl } = setup({ unlockPassword, refreshSession });
+    const page = createPage();
+    store.set(lockedSession);
+
+    fill(page, 'secret123');
+    await page.submit(submitEvent());
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(page.form.controls.password.value).toBe('');
+    expect(store.session()).toBeNull();
+    expect(navigateByUrl).toHaveBeenCalledWith('/auth/sign-in');
+  });
+
   it('clears a stale password when the overlay re-opens and reports it', () => {
     setup({});
     const store = TestBed.inject(AuthSessionStore);

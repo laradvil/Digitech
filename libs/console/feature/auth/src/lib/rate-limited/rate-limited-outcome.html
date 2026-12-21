@@ -1,0 +1,27 @@
+<ng-container *transloco="let t; scope: 'shell'">
+  @if (seconds() !== null) {
+    <div #heading tabindex="-1" class="flex flex-col gap-2">
+      <p class="sr-only m-0" role="status" aria-live="polite">
+        {{ t('shell.auth.phase00RateLimited.announcement') }}
+      </p>
+      <!-- Countdown updates every second; hidden from assistive tech so
+           it is announced once (above), not every tick. -->
+      <div aria-hidden="true" class="flex flex-col gap-2">
+        <pos-status-badge
+          tone="radiance"
+          [label]="t('shell.auth.phase00RateLimited.rateLimited')"
+        />
+        @if (remainingSeconds() > 0) {
+          <pos-status-badge
+            tone="radiance"
+            [label]="
+              t('shell.auth.phase00RateLimited.cooldown', {
+                seconds: remainingSeconds(),
+              })
+            "
+          />
+        }
+      </div>
+    </div>
+  }
+</ng-container>

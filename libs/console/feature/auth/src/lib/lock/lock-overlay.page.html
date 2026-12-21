@@ -57,13 +57,8 @@
                   />
                 }
                 @case ('RATE_LIMITED') {
-                  <pos-status-badge
-                    tone="radiance"
-                    [label]="
-                      t('shell.auth.phase00Lock.rateLimited', {
-                        seconds: failure.retryAfterSeconds ?? 60,
-                      })
-                    "
+                  <pos-console-feature-auth-rate-limited-outcome
+                    [seconds]="cooldownSeconds()"
                   />
                 }
                 @default {

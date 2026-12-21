@@ -45,6 +45,16 @@ const activeSessionFresh: ActiveSessionState = {
   lastActivityAt: new Date(NOW - 1_000).toISOString(),
 };
 
+const activeSessionFreshLong: ActiveSessionState = {
+  status: 'ACTIVE',
+  id: 'phase00-session-2',
+  actor,
+  activeWorkspaceId: 'ws-default',
+  authenticatedAt: new Date(NOW - (12 * 3600_000 - 15_000)).toISOString(),
+  expiresAt: new Date(NOW + 12 * 3600_000).toISOString(),
+  lastActivityAt: new Date(NOW - 1_000).toISOString(),
+};
+
 const lockedSessionExpiringSoon: LockedSessionState = {
   status: 'LOCKED',
   id: 'phase00-session-1',
@@ -288,6 +298,7 @@ describe('SessionExpiredPanel', () => {
     });
     fixture.detectChanges();
     await fixture.whenStable();
+    await vi.advanceTimersByTimeAsync(0);
 
     await vi.advanceTimersByTimeAsync(2_000);
 
@@ -303,7 +314,7 @@ describe('SessionExpiredPanel', () => {
     await fixture.whenStable();
 
     await vi.advanceTimersByTimeAsync(1_000);
-    store.set(activeSessionFresh);
+    store.set(activeSessionFreshLong);
     fixture.detectChanges();
     await fixture.whenStable();
     // Flush the reschedule effect/timer before advancing, so the assertion
@@ -314,7 +325,8 @@ describe('SessionExpiredPanel', () => {
     expect(panel(fixture).visible()).toBe(false);
     expect(store.session()?.id).toBe('phase00-session-2');
 
-    await vi.advanceTimersByTimeAsync(9_000);
+    // The renewed session has ~13s left after this point; let it expire.
+    await vi.advanceTimersByTimeAsync(20_000);
     expect(panel(fixture).visible()).toBe(true);
     expect(store.session()).toBeNull();
   });

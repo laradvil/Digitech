@@ -72,6 +72,22 @@ const enJson = {
       backToSignIn: '',
     },
     phase00PasswordReset: { title: 'Password reset', description: '' },
+    phase00RateLimited: {
+      rateLimited: 'Too many attempts. Try again later.',
+      cooldown: 'Try again in {{seconds}} seconds.',
+      announcement:
+        'Too many attempts. Please wait for the cooldown to end, then try again.',
+    },
+  },
+  shell: {
+    auth: {
+      phase00RateLimited: {
+        rateLimited: 'Too many attempts. Try again later.',
+        cooldown: 'Try again in {{seconds}} seconds.',
+        announcement:
+          'Too many attempts. Please wait for the cooldown to end, then try again.',
+      },
+    },
   },
 };
 
@@ -196,12 +212,16 @@ describe('SignInPage', () => {
     expect(sessionStorage.getItem('pos.auth.signin.password')).toBeNull();
   });
 
-  it('renders the RATE_LIMITED cooldown with retryAfterSeconds without blocking retry', async () => {
-    const signIn = vi.fn().mockResolvedValue({
-      outcome: 'FAILED',
-      error: { code: 'RATE_LIMITED', retryAfterSeconds: 42 },
-    });
-    const { navigateByUrl } = setup(signIn);
+  it('counts down the RATE_LIMITED cooldown, disables submit, and re-enables after it elapses', async () => {
+    vi.useFakeTimers();
+    const signIn = vi
+      .fn()
+      .mockResolvedValueOnce({
+        outcome: 'FAILED',
+        error: { code: 'RATE_LIMITED', retryAfterSeconds: 42 },
+      })
+      .mockResolvedValue({ outcome: 'AUTHENTICATED', session: activeSession });
+    const { navigateByUrl, store } = setup(signIn);
     const page = createComponent();
 
     fill(page, 'cashier@example.com', 'secret123');
@@ -210,6 +230,40 @@ describe('SignInPage', () => {
     expect(page.failure()?.code).toBe('RATE_LIMITED');
     expect(page.cooldownSeconds()).toBe(42);
     expect(page.retryBlocked()).toBe(false);
+    expect(page.submitDisabled()).toBe(true);
+    expect(navigateByUrl).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(42_000);
+    expect(page.cooldownSeconds()).toBe(0);
+    expect(page.submitDisabled()).toBe(false);
+
+    // Retry after the cooldown re-submits and succeeds (the page keeps the
+    // form transient, so refill before retrying).
+    fill(page, 'cashier@example.com', 'secret123');
+    await page.submit(submitEvent());
+    expect(signIn).toHaveBeenCalledTimes(2);
+    expect(store.session()).toEqual(activeSession);
+    expect(navigateByUrl).toHaveBeenCalledWith('/console');
+  });
+
+  it('falls back to 60 seconds when RATE_LIMITED omits retryAfterSeconds', async () => {
+    vi.useFakeTimers();
+    const signIn = vi.fn().mockResolvedValue({
+      outcome: 'FAILED',
+      error: { code: 'RATE_LIMITED' },
+    });
+    const { navigateByUrl } = setup(signIn);
+    const page = createComponent();
+
+    fill(page, 'cashier@example.com', 'secret123');
+    await page.submit(submitEvent());
+
+    expect(page.failure()?.code).toBe('RATE_LIMITED');
+    expect(page.cooldownSeconds()).toBe(60);
+    expect(page.submitDisabled()).toBe(true);
+
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(page.cooldownSeconds()).toBe(0);
     expect(page.submitDisabled()).toBe(false);
     expect(navigateByUrl).not.toHaveBeenCalled();
   });

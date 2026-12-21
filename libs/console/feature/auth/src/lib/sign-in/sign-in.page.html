@@ -110,15 +110,8 @@
                 />
               }
               @case ('RATE_LIMITED') {
-                <pos-status-badge
-                  tone="yasha"
-                  [label]="
-                    cooldownSeconds() === null
-                      ? t('shell.auth.phase00SignIn.rateLimited')
-                      : t('shell.auth.phase00SignIn.rateLimitedWithSeconds', {
-                          seconds: cooldownSeconds(),
-                        })
-                  "
+                <pos-console-feature-auth-rate-limited-outcome
+                  [seconds]="cooldownSeconds()"
                 />
               }
               @case ('SERVICE_UNAVAILABLE') {

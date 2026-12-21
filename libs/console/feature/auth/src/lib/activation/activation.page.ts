@@ -27,6 +27,7 @@ import {
   StatusBadge,
 } from '@shared/ui-common';
 
+import { RateLimitedOutcome } from '../rate-limited/rate-limited-outcome';
 import { UnavailableOutcome } from '../unavailable/unavailable-outcome';
 
 const OPERATION_TIMEOUT_MS = 15_000;
@@ -58,6 +59,7 @@ type ActivationFailure = AuthFailure | AuthOperationError;
     PageHeader,
     PosCyberSurfaceDirective,
     ReactiveFormsModule,
+    RateLimitedOutcome,
     StatusBadge,
     UnavailableOutcome,
     TranslocoDirective,

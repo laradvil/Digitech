@@ -16,6 +16,10 @@ import {
   StatusBadge,
 } from '@shared/ui-common';
 
+import {
+  RateLimitedOutcome,
+  RATE_LIMITED_FALLBACK_SECONDS,
+} from '../rate-limited/rate-limited-outcome';
 import { UnavailableOutcome } from '../unavailable/unavailable-outcome';
 
 const STALE_EMAIL_KEY = 'pos.auth.signin.email';
@@ -41,6 +45,7 @@ const SIGN_IN_TIMEOUT_MS = 15_000;
     PosCyberSurfaceDirective,
     PosInteractiveCardDirective,
     ReactiveFormsModule,
+    RateLimitedOutcome,
     StatusBadge,
     TranslocoDirective,
     UnavailableOutcome,
@@ -53,6 +58,7 @@ export class SignInPage {
   private readonly destroyRef = inject(DestroyRef);
 
   private controller: AbortController | null = null;
+  private cooldownTimer: ReturnType<typeof setInterval> | null = null;
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -66,16 +72,18 @@ export class SignInPage {
   protected readonly timedOut = signal(false);
   protected readonly staleForm = signal(false);
 
-  protected readonly cooldownSeconds = computed(
-    () => this.failure()?.retryAfterSeconds ?? null,
-  );
+  protected readonly cooldownSeconds = signal(0);
   protected readonly submitDisabled = computed(
-    () => this.submitting() || this.retryBlocked(),
+    () =>
+      this.submitting() || this.retryBlocked() || this.cooldownSeconds() > 0,
   );
 
   constructor() {
     this.restoreStaleDraft();
-    this.destroyRef.onDestroy(() => this.controller?.abort());
+    this.destroyRef.onDestroy(() => {
+      this.controller?.abort();
+      this.stopCooldown();
+    });
   }
 
   protected togglePassword(): void {
@@ -129,6 +137,12 @@ export class SignInPage {
           if (result.error.code === 'SERVICE_UNAVAILABLE') {
             this.retryBlocked.set(true);
           }
+          if (result.error.code === 'RATE_LIMITED') {
+            this.startCooldown(
+              result.error.retryAfterSeconds ??
+                RATE_LIMITED_FALLBACK_SECONDS,
+            );
+          }
           break;
         }
       }
@@ -150,6 +164,28 @@ export class SignInPage {
     // The password-reset route (FRONTEND-SCREENS.md §3.5) owns the
     // reset request/landing flow.
     void this.router.navigateByUrl('/auth/password-reset');
+  }
+
+  private startCooldown(seconds: number): void {
+    this.stopCooldown();
+    this.cooldownSeconds.set(Math.max(0, Math.ceil(seconds)));
+    if (this.cooldownSeconds() === 0) return;
+    this.cooldownTimer = setInterval(() => {
+      const next = this.cooldownSeconds() - 1;
+      if (next <= 0) {
+        this.cooldownSeconds.set(0);
+        this.stopCooldown();
+        return;
+      }
+      this.cooldownSeconds.set(next);
+    }, 1000);
+  }
+
+  private stopCooldown(): void {
+    if (this.cooldownTimer !== null) {
+      clearInterval(this.cooldownTimer);
+      this.cooldownTimer = null;
+    }
   }
 
   private restoreStaleDraft(): void {
