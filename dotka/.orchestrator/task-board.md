@@ -5,38 +5,7 @@
 
 ## Active Task
 
-**Branch:** `phase-00/frontend-auth-verify-f5`
-**Base:** `phase-00/frontend-auth-verify-f4` (commit `b393d9b`, approved; stacked until merged)
-**Roadmap reference:** [Phase 00 Frontend checklist item 7](../../docs/roadmap/00-Auth/PLAN.md) (Section F) — verify all UI states against contract-level scenarios
-**Spec reference:** [`PLAN.md`](../../docs/roadmap/00-Auth/PLAN.md) Section F item 7; [`CONFORMANCE.md`](../../docs/roadmap/00-Auth/CONFORMANCE.md); [`FRONTEND-STATE-MACHINE.md`](../../docs/roadmap/00-Auth/FRONTEND-STATE-MACHINE.md); [`FRONTEND-SCREENS.md`](../../docs/roadmap/00-Auth/FRONTEND-SCREENS.md) §4
-**Tests:** required (each UI state mapped to its contract scenario; wrong unlock password, identity/email retention while locked, logout clearing identity, stale/revoked sessions, offline sign-in/unlock denial)
-**Authorization:** Audit and fix UI-state/scenario-matrix coverage across the Phase 00 frontend; add tests. No Firebase SDK; provider-neutral. No `apps/landing` or `libs/landing/**` changes; no secrets.
-
-### Goal
-
-Verify every UI state against the contract-level scenarios and close any gaps between the implemented screens and the documented scenario matrix.
-
-### Scope
-
-- Build the traceability matrix: each frontend-relevant contract scenario (`AUTH-*`, `SESS-*`, `ONB-*`, `CONC-*`, `NET-*`) → the UI state(s)/screen(s) implementing it → the test covering it.
-- Explicitly verify the item's named scenarios: wrong unlock password, identity/email retention while locked, logout clearing identity, stale/revoked sessions, and offline sign-in/unlock denial.
-- Fix any unimplemented or incorrect UI state in application code; hand missing tests to the Reviewer.
-- Record the matrix result (covered/missing) in the Update Summary, with justified gaps.
-
-### Acceptance criteria
-
-- Every documented frontend UI state maps to a contract scenario and a passing test, or a recorded, justified gap.
-- The named scenarios are explicitly verified.
-- Gaps are fixed or documented as out of Phase 00 scope.
-- Any fixes are covered by tests.
-- Matrix notes are recorded in the summary.
-- No landing changes, no secrets.
-
----
-
-## After the Active Task
-
-F5 is the last Section F verification task. Once it is approved and merged, the `PLAN.md` Section F items can be ticked and the Phase 00 end-to-end Auth sign-off is the developer's final step.
+None. All Phase 00 implementation and verification tasks are approved and committed on the stacked branches; awaiting the developer's merge confirmation, manual testing (`dotka/.developer/testing-guides/phase-000.md`) and end-to-end sign-off.
 
 ---
 
@@ -44,6 +13,8 @@ F5 is the last Section F verification task. Once it is approved and merged, the 
 
 | Branch                                     | Summary                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `phase-00/frontend-auth-shell-session-source` | Fixed the post-sign-in drop: `ShellLayout` and the remaining legacy consumers resolve the actor Phase 00-first (`AuthSessionStore`), falling back to `AuthRepo` only for the preserved legacy console; `activeSessionToUser` uses `actor.userId` instead of the opaque session id so permissions populate; manual lock delegates to the boundary idle scheduler. A shell spec covers ACTIVE staying on the console, signed-out redirect once (no loop), EXPIRED redirect, LOCKED overlay precedence, legacy-without-Phase-00, and manual lock. Round 1 `CHANGES_REQUESTED` (4 findings) → Round 2 `APPROVED`; commit `004d687`. `pnpm verify` 4/4, 248/248 frontend tests (extended suites 259/259). Branch approved, merge pending. |
+| `phase-00/frontend-auth-verify-f5`          | Audited Section F item 7: recorded a 26-row traceability matrix mapping each frontend-relevant contract scenario (`AUTH-*`, `SESS-*`, `ONB-*`, `CONC-*`, `NET-*`) to the implemented UI state and its covering test; explicitly verified wrong unlock password, identity/email retention while locked, logout clearing identity, stale/revoked sessions and offline sign-in/unlock denial; justified gaps for scenarios with no Phase 00 screen (AUTHZ-03–06, CONC-02/04, REC-02, AUD-01, member management). No application-code changes were needed. Round 1 `APPROVED`; commit `141bafd`. 246/246 tests pass. PLAN.md Section F item 7 verified; ticking awaits merge confirmation. |
 | `phase-00/frontend-auth-verify-f4`          | Audited Section F item 6: added initial focus (CDK `cdkFocusInitial` + deterministic `viewChild`/`effect`) on the four unfocused pages (sign-in email, password-reset email, change-password current password, admin-password-reset email), and separated the expired/denied dialog label from the live announcement (`aria-labelledby` → `#panelHeading`; the polite live region has no id, so no double announcement). Keyboard/focus, one live region per outcome with `aria-hidden` ticking, reduced motion, mobile-first, global density (`data-density` via `ThemeService`) and en/id i18n parity/no-empty/no-hard-coded copy were audited and confirmed. Round 1 `APPROVED`; commit `b393d9b`. 246/246 tests pass (one intermittent session-expired flake re-ran green). PLAN.md Section F item 6 verified; ticking awaits merge confirmation. |
 | `phase-00/frontend-auth-verify-f3`          | Audited Section F item 4: sign-out clears both contexts through a shared helper (boundary `signOut` best-effort, then `AuthSessionStore.clear()` removing identity/email/lock reason/persisted id) and lands on sign-in; late idle-lock/unavailable results cannot resurrect the cleared session (id-narrowed guards). Back navigation restores nothing (store-only guards); account-switch discard audited (orders `canDeactivate` requires explicit confirmation; no Phase 00 in-place switcher, noted for the future). Round 1 `CHANGES_REQUESTED` (1 finding: typecheck `TS2339` in the late-resurrection guards) → Round 2 `APPROVED`; commit `0905926`. 236/236 tests pass. PLAN.md Section F item 4 verified; ticking awaits merge confirmation. |
 | `phase-00/frontend-auth-verify-f2`          | Audited Section F items 3 and 5 and fixed three cancellation races: admin-MFA `cancel()` invalidates an in-flight verify (generation + abort; a late `AUTHENTICATED` cannot store/navigate), lock `signOut()` is single-flight and invalidates in-flight unlock/revalidations (a late `UNLOCKED` cannot restore content), and idle-lock `stop()` aborts an in-flight lock (a late `SUCCEEDED` cannot lock the store; key retention unchanged; the repo-supported `{ signal }` is passed). Duplicate-submit guards, stable idempotency keys, stale forms, `DestroyRef` navigation cleanup and context-switch clearing were audited and confirmed. Round 1 `APPROVED`; commit `f4338a1`. 229/229 tests pass. PLAN.md Section F items 3 and 5 verified; ticking awaits merge confirmation. |
