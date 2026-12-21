@@ -1,4 +1,5 @@
 export * from './lib/activation/activation.page';
+export * from './lib/denied/denied-outcome.panel';
 export * from './lib/admin-mfa/admin-mfa-pending.page';
 export * from './lib/auth.routes';
 export * from './lib/bootstrap/bootstrap.page';

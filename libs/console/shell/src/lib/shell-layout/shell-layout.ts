@@ -155,6 +155,15 @@ export class ShellLayout {
     null,
   );
 
+  /**
+   * Suspended/revoked denied-outcome panel (§3.8), likewise hosted over
+   * the shell: identity revocation clears + signs in from here, and
+   * workspace-scoped denials are rendered by host surfaces per-surface.
+   */
+  protected readonly deniedOutcomeComponent = signal<Type<unknown> | null>(
+    null,
+  );
+
   readonly scrollRulerController: ScrollRulerController = {
     element: () => this.smoothScrollViewport.element(),
     scrollTo: (top, immediate) =>
@@ -409,10 +418,15 @@ export class ShellLayout {
   }
 
   private async mountLockOverlay(): Promise<void> {
-    const { AuthIdleLockScheduler, LockOverlayPage, SessionExpiredPanel } =
-      await import('@console/feature-auth');
+    const {
+      AuthIdleLockScheduler,
+      DeniedOutcomePanel,
+      LockOverlayPage,
+      SessionExpiredPanel,
+    } = await import('@console/feature-auth');
     this.injector.get(AuthIdleLockScheduler).start();
     this.lockOverlayComponent.set(LockOverlayPage);
     this.sessionExpiredComponent.set(SessionExpiredPanel);
+    this.deniedOutcomeComponent.set(DeniedOutcomePanel);
   }
 }

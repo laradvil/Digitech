@@ -142,4 +142,20 @@ describe('AuthIdleLockScheduler', () => {
     expect(store.session()?.status).toBe('EXPIRED');
     expect(store.session()?.email).toBe('cashier@example.com');
   });
+
+  it('transitions SESSION_REVOKED to REVOKED for the denied panel instead of clearing', async () => {
+    const lockSession = vi.fn().mockResolvedValue({
+      outcome: 'FAILED',
+      error: { code: 'SESSION_REVOKED' },
+    });
+    const { scheduler, store } = setup({ lockSession });
+    store.set(activeSession(NOW - 16 * 60_000));
+
+    scheduler.start();
+    await vi.advanceTimersByTimeAsync(15_000);
+
+    expect(lockSession).toHaveBeenCalledTimes(1);
+    expect(store.session()?.status).toBe('REVOKED');
+    expect(store.session()?.email).toBe('cashier@example.com');
+  });
 });

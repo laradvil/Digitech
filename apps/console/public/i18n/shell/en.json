@@ -295,6 +295,18 @@
       "emptyTitle": "Sign-in required",
       "emptyDescription": "This session has expired and protected content is no longer available. Sign in again with your email and password to continue.",
       "signIn": "Sign In"
+    },
+    "phase00Denied": {
+      "panelLabel": "Access denied",
+      "title": "Access Denied",
+      "subtitle": "This action is not available with your current access.",
+      "tag": "DENIED",
+      "statusForbidden": "Forbidden",
+      "statusConflict": "Conflict",
+      "announcement": "Access denied. This action is not available with your current access.",
+      "emptyTitle": "Access denied",
+      "emptyDescription": "You do not have access to complete this action. Return to the console; your session is unchanged.",
+      "exit": "Back to Console"
     }
   },
   "profile": {

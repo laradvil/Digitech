@@ -72,6 +72,7 @@ interface TestedChangePasswordPage {
   timedOut: any;
   staleForm: any;
   cooldownSeconds: any;
+  deniedCode: any;
   submit(event: Event): Promise<void>;
   toggle(field: 'current' | 'new' | 'confirm'): void;
   goToConsole(): void;
@@ -209,21 +210,64 @@ describe('ChangePasswordPage', () => {
     expect(navigateByUrl).not.toHaveBeenCalledWith('/auth/sign-in');
   });
 
-  it.each(['SESSION_REVOKED', 'UNAUTHENTICATED'])(
-    '%s clears the store and returns to sign-in',
-    async (code) => {
-      const changePassword = vi.fn().mockResolvedValue({
-        outcome: 'FAILED',
-        error: { code },
-      });
-      const { repo, navigateByUrl, store } = setup({ changePassword });
+  it('transitions SESSION_REVOKED to REVOKED instead of clearing/navigating (panel path)', async () => {
+    const changePassword = vi.fn().mockResolvedValue({
+      outcome: 'FAILED',
+      error: { code: 'SESSION_REVOKED' },
+    });
+    const { navigateByUrl, store } = setup({ changePassword });
+    const page = createPage();
+
+    fill(page, 'old-password', 'new-password');
+    await page.submit(submitEvent());
+
+    expect(store.session()?.status).toBe('REVOKED');
+    expect(store.session()?.email).toBe('admin@example.com');
+    expect(navigateByUrl).not.toHaveBeenCalledWith('/auth/sign-in');
+  });
+
+  it('UNAUTHENTICATED clears the store and returns to sign-in', async () => {
+    const changePassword = vi.fn().mockResolvedValue({
+      outcome: 'FAILED',
+      error: { code: 'UNAUTHENTICATED' },
+    });
+    const { navigateByUrl, store } = setup({ changePassword });
+    const page = createPage();
+
+    fill(page, 'old-password', 'new-password');
+    await page.submit(submitEvent());
+
+    expect(store.session()).toBeNull();
+    expect(navigateByUrl).toHaveBeenCalledWith('/auth/sign-in');
+  });
+
+  it.each([
+    ['cross-workspace', 'FORBIDDEN'],
+    ['privilege boundary', 'FORBIDDEN'],
+    ['pending workspace', 'CONFLICT'],
+    ['last-owner conflict', 'CONFLICT'],
+  ])(
+    'renders a terminal generic denial for %s (%s) with no retry',
+    async (_scenario, code) => {
+      const changePassword = vi
+        .fn()
+        .mockResolvedValueOnce({ outcome: 'FAILED', error: { code } })
+        .mockResolvedValue({ outcome: 'SUCCEEDED', value: { userId: 'admin-1' } });
+      const { navigateByUrl, store } = setup({ changePassword });
       const page = createPage();
 
       fill(page, 'old-password', 'new-password');
       await page.submit(submitEvent());
 
-      expect(store.session()).toBeNull();
-      expect(navigateByUrl).toHaveBeenCalledWith('/auth/sign-in');
+      expect(page.deniedCode()).toBe(code);
+      expect(store.session()?.status).toBe('ACTIVE');
+      expect(navigateByUrl).not.toHaveBeenCalledWith('/auth/sign-in');
+
+      // Terminal: a further submit must not re-attempt authorization.
+      await page.submit(submitEvent());
+      expect(changePassword).toHaveBeenCalledTimes(1);
+      expect(page.deniedCode()).toBe(code);
+      expect(navigateByUrl).not.toHaveBeenCalledWith('/auth/sign-in');
     },
   );
 

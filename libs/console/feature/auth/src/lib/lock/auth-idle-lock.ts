@@ -3,6 +3,7 @@ import { DestroyRef, Injectable, inject } from '@angular/core';
 import { AuthSessionStore, Phase00AuthRepo } from '@console/data-access';
 import { evaluateAuthIdleLock } from '@console/domain';
 
+import { toRevokedSessionState } from '../denied/denied-outcome.panel';
 import { toExpiredSessionState } from '../session-expired/session-expired.panel';
 
 const IDLE_LOCK_CHECK_INTERVAL_MS = 15_000;
@@ -106,10 +107,16 @@ export class AuthIdleLockScheduler {
         } else {
           this.store.clear();
         }
-      } else if (
-        result.error.code === 'SESSION_REVOKED' ||
-        result.error.code === 'UNAUTHENTICATED'
-      ) {
+      } else if (result.error.code === 'SESSION_REVOKED') {
+        // §3.8: transition to `REVOKED` so the denied-outcome host
+        // clears protected state and lands on sign-in (never unlock).
+        const revoked = toRevokedSessionState(session);
+        if (revoked) {
+          this.store.set(revoked);
+        } else {
+          this.store.clear();
+        }
+      } else if (result.error.code === 'UNAUTHENTICATED') {
         // The trusted boundary already invalidated the session; the
         // overlay's sign-in redirect is driven from the store.
         this.store.clear();

@@ -281,7 +281,7 @@ describe('LockOverlayPage', () => {
     );
   });
 
-  it('returns to sign-in when post-unlock revalidation reports a revoked session', async () => {
+  it('transitions to REVOKED (denied panel) when post-unlock revalidation reports a revoked session', async () => {
     const refreshSession = vi.fn().mockResolvedValue({
       outcome: 'FAILED',
       error: { code: 'SESSION_REVOKED' },
@@ -298,8 +298,9 @@ describe('LockOverlayPage', () => {
     await page.submit(submitEvent());
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(store.session()).toBeNull();
-    expect(navigateByUrl).toHaveBeenCalledWith('/auth/sign-in');
+    expect(store.session()?.status).toBe('REVOKED');
+    expect(store.session()?.email).toBe('cashier@example.com');
+    expect(navigateByUrl).not.toHaveBeenCalledWith('/auth/sign-in');
   });
 
   it('never persists the password and clears it after a failure', async () => {

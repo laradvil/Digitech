@@ -29,6 +29,11 @@ import {
 } from '@shared/ui-common';
 
 import {
+  DeniedOutcomePanel,
+  toRevokedSessionState,
+  type WorkspaceDenialCode,
+} from '../denied/denied-outcome.panel';
+import {
   SessionExpiredPanel,
   toExpiredSessionState,
 } from '../session-expired/session-expired.panel';
@@ -56,6 +61,7 @@ const SESSION_ENDED_CODES: ReadonlySet<string> = new Set([
   templateUrl: './admin-password-reset.page.html',
   providers: [provideTranslocoScope('shell')],
   imports: [
+    DeniedOutcomePanel,
     EmptyState,
     MatButtonModule,
     MatFormFieldModule,
@@ -85,6 +91,8 @@ export class AdminPasswordResetPage {
   });
 
   protected readonly submitting = signal(false);
+  /** Terminal workspace denial (§3.8): renders the denied panel, no retry. */
+  protected readonly deniedCode = signal<WorkspaceDenialCode | null>(null);
   protected readonly acknowledged = signal(false);
   protected readonly failure = signal<AdminResetFailure | null>(null);
   protected readonly timedOut = signal(false);
@@ -100,6 +108,7 @@ export class AdminPasswordResetPage {
   protected async submit(event: SubmitEvent): Promise<void> {
     event.preventDefault();
     if (this.submitting() || this.cooldownSeconds() > 0) return;
+    if (this.deniedCode()) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -147,6 +156,24 @@ export class AdminPasswordResetPage {
           this.store.set(expired);
           return;
         }
+      }
+      if (result.error.code === 'SESSION_REVOKED') {
+        // §3.8: transition to `REVOKED` so the denied-outcome host
+        // clears protected state and lands on sign-in (never unlock).
+        const revoked = toRevokedSessionState(this.store.session());
+        if (revoked) {
+          this.store.set(revoked);
+          return;
+        }
+      }
+      if (
+        result.error.code === 'FORBIDDEN' ||
+        result.error.code === 'CONFLICT'
+      ) {
+        // §3.8: workspace-scoped denial - terminal generic panel on
+        // this surface, session retained, no cause inferred.
+        this.deniedCode.set(result.error.code);
+        return;
       }
       if (SESSION_ENDED_CODES.has(result.error.code)) {
         this.store.clear();

@@ -10,35 +10,26 @@
 
 ## Recent Changes Summary
 
-**Branch:** `phase-00/frontend-auth-session-expired`
-**Round:** 2
+**Branch:** `phase-00/frontend-auth-suspended-revoked`
+**Round:** 1
 
 ### Contract Compliance
 
-- Reuse order: the surface follows `FRONTEND-SCREENS.md` §3.7 and `FRONTEND-STATE-MACHINE.md` §5.7; it is modelled on the lock overlay (§3.6) for the shell-hosted, fixed overlay presentation (mounted from `ShellLayout` through the same lazy `NgComponentOutlet` pattern as `LockOverlayPage`, stacked above it) and on the existing auth screens for `PageHeader`/`StatusBadge`/`EmptyState`/`PosCyberSurfaceDirective` composition. Detection reuses the existing boundaries only: `AuthSessionStore` (authoritative `EXPIRED` state), `evaluateAuthSessionAge` from `@console/domain` for the presentation-only 12-hour timer derived from `authenticatedAt`/`AUTH_SESSION_MAX_AGE_MS`, and `Phase00AuthRepo` outcomes already landing in the store. No Firebase SDK; no new auth abstractions; `SESSION_REVOKED`/`UNAUTHENTICATED` handling is left exactly as-is (§3.8 is a later task).
-- Tailwind v4 primary: all layout/spacing/typography uses Tailwind v4 utilities; no new custom CSS and no new custom class names (the panel mirrors the lock overlay/auth screens, whose Material/shared-primitive styles cover presentation).
-- Material controls per mapping: `matButton` filled for the single sign-in action; the panel has no submitting operation (retry/cancellation apply to the redirect action only). Shared primitives `PageHeader`, `StatusBadge`, `EmptyState`, `PosCyberSurfaceDirective` reused.
+- Reuse order: the surface follows `FRONTEND-SCREENS.md` §3.8 and `FRONTEND-STATE-MACHINE.md` §5.8; it reuses the §3.7 session-expired panel pattern (shell-hosted fixed overlay via the lazy `NgComponentOutlet` mount in `ShellLayout`, plus per-surface embedding on the outside-shell password pages, CDK focus trap, heading focus, single polite live region, `PageHeader`/`StatusBadge`/`EmptyState`/`PosCyberSurfaceDirective` composition). Detection reuses existing boundaries only: `AuthSessionStore` `REVOKED` state for identity-level failures, and the typed operation failure codes (`FORBIDDEN`/`CONFLICT`) fed to the panel as an input by host surfaces. No Firebase SDK; no new auth abstractions; no locally synthesized failure codes; `SESSION_EXPIRED` (§3.7), `UNAUTHENTICATED` and `INVALID_OR_EXPIRED_PROOF` handling is left distinct and unchanged.
+- Tailwind v4 primary: all layout/spacing/typography uses Tailwind v4 utilities; no new custom CSS and no new custom class names.
+- Material controls per mapping: `matButton` for the panel's single exit action (workspace-denial mode); the identity mode has no submitting operation and no unlock offer anywhere.
 - No secrets, `apps/landing`/`libs/landing/**` untouched. No test files written by the programmer; no tests/builds/linters run, per the Programmer contract (reviewer-owned verification).
 
 ### Changes
 
-- Created the reusable session-expired panel (`libs/console/feature/auth/src/lib/session-expired/session-expired.panel.ts|html`, selector `pos-console-feature-auth-session-expired-panel`, exported from the feature `index.ts`):
-  - Detection: latches visible exactly once when the store session is `EXPIRED` (boundary state from `refreshSession`/`readSession`, or translated by a host surface from a protected-operation `SESSION_EXPIRED` failure), capturing the expired email before clearing. Presentation-only 12-hour timer for `ACTIVE`/`LOCKED` sessions: `evaluateAuthSessionAge(authenticatedAt, now)` against `AUTH_SESSION_MAX_AGE_MS`, scheduled at the remaining milliseconds and re-checked against the same session id at fire time, so absolute expiry renders the panel even while offline; already-expired sessions latch immediately on entry. The boundary stays authoritative - no session is inferred or extended locally.
-  - On latch: session store cleared (protected identity/state dropped, persisted session id removed) while the panel stays visible; back navigation cannot restore protected content because the cleared store fails the guards and the panel covers the surface. `REVOKED`/`UNAUTHENTICATED`/`MFA_PENDING` never latch the panel.
-  - Presentation: fixed overlay above protected content mirroring the lock overlay (CDK focus trap), `PageHeader` + `StatusBadge` (sange) + `EmptyState` stating email + password sign-in is required, expired-email line, and exactly one action - filled `matButton` navigating to `/auth/sign-in`. Unlock is never offered. No submitting operation.
-  - Accessibility: deterministic focus to the panel heading container on latch (alongside the CDK trap), single polite live-region announcement rendered with the panel, keyboard-operable single action, no motion dependency, mobile-first Tailwind layout.
-- Shell wiring (`libs/console/shell`): `ShellLayout` mounts `SessionExpiredPanel` through the same lazy `NgComponentOutlet` dynamic-import pattern as `LockOverlayPage`, rendered after (above) the lock overlay outlet, so protected console surfaces are interrupted in place instead of silently redirecting.
-- Lock overlay (`lock-overlay.page.ts`): `SESSION_EXPIRED` is disentangled from `SESSION_REVOKED`/`UNAUTHENTICATED` - the local 12-hour check, remote `EXPIRED` state, and unlock/refresh `SESSION_EXPIRED` failures now transition the store to `EXPIRED` (idempotently; derived from the locked session or taken from the boundary value, password cleared) so the panel replaces the overlay, while revoked/unauthenticated still clear + navigate to sign-in.
-- Startup (`auth-session.bootstrap.ts`): a `SESSION_EXPIRED` `refreshSession` failure falls back to `readSession`; a succeeded `EXPIRED` state is restored for the panel to latch, any other outcome keeps the previous clear.
-- i18n: added `shell.auth.phase00SessionExpired.*` strings (en/id).
-
-### Round 2 (Findings 1-3 fixes)
-
-- Shared derivation: exported `toExpiredSessionState()` from `session-expired.panel.ts` (derives `EXPIRED` from an `ACTIVE`/`LOCKED` session or passes an existing `EXPIRED` through; `null` otherwise), reused by all three fixes below.
-- Finding 1 (idle lock, `auth-idle-lock.ts`): on `SESSION_EXPIRED` from the `lockSession` check, the scheduler now sets the store `EXPIRED` state derived from the session the check started with (transient key already reset) instead of clearing, so the shell-hosted panel latches; `SESSION_REVOKED`/`UNAUTHENTICATED` still clear.
-- Finding 2 (change password): on `SESSION_EXPIRED` from `changePassword`, the page sets the store `EXPIRED` state derived from the active session and no longer clears/navigates; the panel is embedded per-surface in `change-password.page.html` (route is outside `ShellLayout`), rendering as a fixed overlay when latched.
-- Finding 3 (admin password reset): same treatment - `SESSION_EXPIRED` from `initiateAdminPasswordReset` sets `EXPIRED`, and `admin-password-reset.page.html` embeds the panel per-surface.
-- `SESSION_REVOKED`/`UNAUTHENTICATED` behaviour on both password pages is unchanged (clear + sign-in). Suggestions were left untouched.
+- Created the reusable denied-outcome panel (`libs/console/feature/auth/src/lib/denied/denied-outcome.panel.ts|html`, selector `pos-console-feature-auth-denied-panel`, exported from the feature `index.ts`), with exported `toRevokedSessionState()` derivation and `WorkspaceDenialCode` (`FORBIDDEN` | `CONFLICT`, extracted from `AuthOperationErrorCode`):
+  - Identity mode (no rendered panel): when the store session is `REVOKED`, the host effect fires once - clears the session store/protected state and navigates to `/auth/sign-in`, never offering unlock. Distinct from §3.7 expiry (the expired panel ignores `REVOKED`).
+  - Workspace mode (`code` input): renders a terminal fixed overlay on the current surface (CDK focus trap, `PageHeader`, code-driven `StatusBadge`, generic `EmptyState`, heading focus + single polite live-region announcement rendered with the panel). No submitting operation, no form, no retry implying a new authorization decision, no automatic redirect; the only action is a user-clicked filled `matButton` exit to `/console`. The session is retained. Copy is generic and driven only by the typed code - it names no cause (no cross-workspace/privilege/pending/last-owner/suspension inference).
+- Shell wiring (`libs/console/shell`): `ShellLayout` mounts `DeniedOutcomePanel` through the same lazy `NgComponentOutlet` pattern, rendered after (above) the lock and session-expired outlets, so identity revocation landing in the store on protected console surfaces clears + signs in centrally.
+- Identity transitions to `REVOKED` (derived from the retained session via `toRevokedSessionState()`, or the boundary value; password cleared where applicable): lock overlay (pre-check, post-unlock revalidation, unlock/session failures, remote `REVOKED` state), idle-lock scheduler (`SESSION_REVOKED` from `lockSession`, derived from the session the check started with), `ChangePasswordPage` and `AdminPasswordResetPage` (`SESSION_REVOKED` from their protected operations) - each returns without clear/navigate so the panel host performs the single transition. `UNAUTHENTICATED` keeps clear + sign-in everywhere.
+- Workspace-denial wiring: `ChangePasswordPage` and `AdminPasswordResetPage` set a `deniedCode` signal on `FORBIDDEN`/`CONFLICT`, embed the panel per-surface in their templates (routes outside `ShellLayout`), and block further submits while denied (terminal). No automatic redirect; session retained.
+- Startup (`auth-session.bootstrap.ts`): the `SESSION_EXPIRED` `readSession` fallback now also covers `SESSION_REVOKED` - a succeeded `REVOKED` state is restored for the denied host to clear + sign in, any other outcome keeps the previous clear.
+- i18n: added `shell.auth.phase00Denied.*` strings (en/id).
 
 ### Verification
 
@@ -46,11 +37,8 @@
 
 ### Notes for Reviewer
 
-- Panel detection is store-driven: an `EXPIRED` session state latches the panel once and clears the store; the 12-hour timer uses `evaluateAuthSessionAge` on `ACTIVE`/`LOCKED` sessions only (`MFA_PENDING` has its own challenge expiry) and is presentation-only - the boundary remains authoritative and a retained session is never force-logged-out before expiry.
-- Lock overlay changes are behaviour changes to review: `SESSION_EXPIRED` paths now set the store `EXPIRED` state (derived from the locked session, or the boundary value) instead of clearing + navigating, so the shell-hosted panel replaces the overlay; `SESSION_REVOKED`/`UNAUTHENTICATED` still clear + navigate to sign-in. Existing lock specs asserting the old silent redirect on `SESSION_EXPIRED` will need updating.
-- Startup: `AuthSessionBootstrap` on a `SESSION_EXPIRED` refresh failure now falls back to `readSession`; only a succeeded `EXPIRED` state is restored (panel then latches), otherwise the previous clear behaviour applies. The existing bootstrap spec mock returns `undefined` for `readSession`, which the guarded fallback tolerates (clears).
-- Round 2: admin-MFA/bootstrap/self-service password-reset request pages still navigate to sign-in on `SESSION_EXPIRED` (unauthenticated/challenge surfaces, not protected shell surfaces; not part of Findings 1-3).
-- Embedded-panel note: the per-surface panels in the two password pages latch from the store `EXPIRED` state and clear it, exactly like the shell-hosted panel; the pages' direct-instantiation specs observe the intermediate `EXPIRED` store state because no panel instance is rendered there.
-- Idle-lock derivation uses the session captured at check entry (the session `lockSession` was called with), not a later store value.
+- Identity vs workspace split is deliberate: store `REVOKED` (identity-level) clears the store and navigates to sign-in from the panel host; typed `FORBIDDEN`/`CONFLICT` (workspace-scoped, `AUTHZ-03`-`AUTHZ-06`) renders the generic panel on the current surface with the session retained and no automatic redirect - copy is driven only by the typed code and names no cause.
+- `SESSION_REVOKED` paths in the lock overlay, idle lock and both password pages now transition the store to `REVOKED` (derived via the shared `toRevokedSessionState()`, or the boundary value) instead of clearing/navigating, so the panel host performs the single clear + sign-in transition. Existing specs asserting clear+navigate on `SESSION_REVOKED` for those surfaces will need updating to the panel path; `UNAUTHENTICATED` behaviour is unchanged.
+- Unauthenticated/challenge surfaces (sign-in, admin-MFA, bootstrap, activation, self-service reset request) keep their existing `SESSION_REVOKED` sign-in handling; the panel is hosted on protected surfaces only (shell + lock + the two password pages).
 
-Next: Reviewer - re-review Round 2 (Findings 1-3 fixes).
+Next: Reviewer - review Round 1.

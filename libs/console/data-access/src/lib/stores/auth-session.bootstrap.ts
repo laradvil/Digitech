@@ -36,17 +36,22 @@ export class AuthSessionBootstrap {
           this.restoreSession(result.value);
           return;
         }
-        if (result.error.code === 'SESSION_EXPIRED') {
-          // §3.7: restore the `EXPIRED` state when the boundary can
-          // still describe it, so the session-expired panel renders
-          // instead of a silent clear; any other read outcome keeps
-          // the previous clear behaviour.
+        if (
+          result.error.code === 'SESSION_EXPIRED' ||
+          result.error.code === 'SESSION_REVOKED'
+        ) {
+          // §3.7/§3.8: restore the terminal state when the boundary can
+          // still describe it, so the session-expired / denied-outcome
+          // panel renders instead of a silent clear; any other read
+          // outcome keeps the previous clear behaviour.
+          const terminalStatus =
+            result.error.code === 'SESSION_EXPIRED' ? 'EXPIRED' : 'REVOKED';
           return repo
             .readSession({ sessionId })
             .then((readResult) => {
               if (
                 readResult?.outcome === 'SUCCEEDED' &&
-                readResult.value.status === 'EXPIRED'
+                readResult.value.status === terminalStatus
               ) {
                 this.restoreSession(readResult.value);
               } else {

@@ -295,6 +295,18 @@
       "emptyTitle": "Masuk diperlukan",
       "emptyDescription": "Sesi ini telah berakhir dan konten terlindungi tidak lagi tersedia. Masuk lagi dengan email dan kata sandi untuk melanjutkan.",
       "signIn": "Masuk"
+    },
+    "phase00Denied": {
+      "panelLabel": "Akses ditolak",
+      "title": "Akses Ditolak",
+      "subtitle": "Tindakan ini tidak tersedia dengan akses Anda saat ini.",
+      "tag": "DITOLAK",
+      "statusForbidden": "Dilarang",
+      "statusConflict": "Konflik",
+      "announcement": "Akses ditolak. Tindakan ini tidak tersedia dengan akses Anda saat ini.",
+      "emptyTitle": "Akses ditolak",
+      "emptyDescription": "Anda tidak memiliki akses untuk menyelesaikan tindakan ini. Kembali ke konsol; sesi Anda tidak berubah.",
+      "exit": "Kembali ke Konsol"
     }
   },
   "profile": {

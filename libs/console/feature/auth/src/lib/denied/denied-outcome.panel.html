@@ -1,0 +1,67 @@
+<ng-container *transloco="let t; scope: 'shell'">
+  @if (code(); as denialCode) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-md"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pos-denied-heading"
+    >
+      <section
+        posCyberSurface="panel"
+        [posBrackets]="true"
+        class="relative w-full max-w-md"
+        cdkTrapFocus
+        [cdkTrapFocusAutoCapture]="true"
+        [attr.aria-label]="t('shell.auth.phase00Denied.panelLabel')"
+      >
+        <div #panelHeading tabindex="-1">
+          <pos-page-header
+            [title]="t('shell.auth.phase00Denied.title')"
+            [subtitle]="t('shell.auth.phase00Denied.subtitle')"
+            [tag]="t('shell.auth.phase00Denied.tag')"
+            tagTone="sange"
+            icon="block"
+          />
+        </div>
+
+        <p id="pos-denied-heading" class="sr-only" role="status" aria-live="polite">
+          {{ t('shell.auth.phase00Denied.announcement') }}
+        </p>
+
+        <div class="mt-4 flex flex-col items-start gap-2">
+          @switch (denialCode) {
+            @case ('FORBIDDEN') {
+              <pos-status-badge
+                tone="sange"
+                [label]="t('shell.auth.phase00Denied.statusForbidden')"
+              />
+            }
+            @default {
+              <pos-status-badge
+                tone="sange"
+                [label]="t('shell.auth.phase00Denied.statusConflict')"
+              />
+            }
+          }
+        </div>
+
+        <pos-empty-state
+          class="mt-4 block"
+          icon="gpp_maybe"
+          tone="sange"
+          [title]="t('shell.auth.phase00Denied.emptyTitle')"
+          [description]="t('shell.auth.phase00Denied.emptyDescription')"
+        />
+
+        <button
+          type="button"
+          matButton="filled"
+          class="mt-4 w-full"
+          (click)="goToConsole()"
+        >
+          {{ t('shell.auth.phase00Denied.exit') }}
+        </button>
+      </section>
+    </div>
+  }
+</ng-container>

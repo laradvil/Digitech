@@ -63,6 +63,15 @@ const expiredSession: AuthSessionState = {
   expiresAt: '2026-12-20T12:00:00.000Z',
 };
 
+const revokedSession: AuthSessionState = {
+  status: 'REVOKED',
+  id: SESSION_ID,
+  userId: 'user-1',
+  email: 'cashier@example.com',
+  authenticatedAt: NOW,
+  expiresAt: '2026-12-20T12:00:00.000Z',
+};
+
 function setup(
   refreshSession: Mock,
   readSession: Mock,
@@ -188,6 +197,48 @@ describe('AuthSessionBootstrap', () => {
     bootstrap.bootstrap();
     await flush();
 
+    expect(store.session()).toBeNull();
+    expect(sessionStorage.getItem('pos.phase00.session.id')).toBeNull();
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
+  });
+
+  it('restores REVOKED when readSession confirms the revoked session', async () => {
+    const refreshSession = vi.fn().mockResolvedValue({
+      outcome: 'FAILED',
+      error: { code: 'SESSION_REVOKED' },
+    });
+    const readSession = vi.fn().mockResolvedValue({
+      outcome: 'SUCCEEDED',
+      value: revokedSession,
+    });
+    const { bootstrap, store, router } = setup(refreshSession, readSession);
+    seedSessionId();
+
+    bootstrap.bootstrap();
+    await flush();
+
+    expect(readSession).toHaveBeenCalledWith({ sessionId: SESSION_ID });
+    expect(store.session()).toEqual(revokedSession);
+    expect(sessionStorage.getItem('pos.phase00.session.id')).toBe(SESSION_ID);
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
+  });
+
+  it('clears when readSession cannot confirm revocation', async () => {
+    const refreshSession = vi.fn().mockResolvedValue({
+      outcome: 'FAILED',
+      error: { code: 'SESSION_REVOKED' },
+    });
+    const readSession = vi.fn().mockResolvedValue({
+      outcome: 'FAILED',
+      error: { code: 'UNAUTHENTICATED' },
+    });
+    const { bootstrap, store, router } = setup(refreshSession, readSession);
+    seedSessionId();
+
+    bootstrap.bootstrap();
+    await flush();
+
+    expect(readSession).toHaveBeenCalledWith({ sessionId: SESSION_ID });
     expect(store.session()).toBeNull();
     expect(sessionStorage.getItem('pos.phase00.session.id')).toBeNull();
     expect(router.navigateByUrl).not.toHaveBeenCalled();

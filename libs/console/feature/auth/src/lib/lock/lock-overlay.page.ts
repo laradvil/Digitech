@@ -23,9 +23,12 @@ import {
   type AuthOperationResult,
   type AuthSessionState,
   type ExpiredSessionState,
+  type RevokedSessionState,
 } from '@console/domain';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { PosCyberSurfaceDirective, StatusBadge } from '@shared/ui-common';
+
+import { toRevokedSessionState } from '../denied/denied-outcome.panel';
 
 const OPERATION_TIMEOUT_MS = 15_000;
 const SESSION_CHECK_INTERVAL_MS = 15_000;
@@ -52,8 +55,10 @@ const SESSION_ENDED_CODES: ReadonlySet<string> = new Set([
  *
  * Absolute expiry while locked is not unlockable (§3.7): the store
  * transitions to `EXPIRED` and the shell-hosted session-expired panel
- * replaces this overlay with sign-in as the only action. Revoked and
- * unauthenticated sessions keep the direct sign-in redirect (§3.8).
+ * replaces this overlay with sign-in as the only action. Identity
+ * revocation while locked (§3.8) transitions the store to `REVOKED` so
+ * the denied-outcome host clears and signs in; unauthenticated
+ * sessions keep the direct sign-in redirect.
  */
 @Component({
   selector: 'pos-console-feature-auth-lock-overlay',
@@ -291,6 +296,10 @@ export class LockOverlayPage {
         this.expireSession();
         return;
       }
+      if (pre.error.code === 'SESSION_REVOKED') {
+        this.revokeSession();
+        return;
+      }
       if (SESSION_ENDED_CODES.has(pre.error.code)) {
         await this.returnToSignIn();
         return;
@@ -300,10 +309,9 @@ export class LockOverlayPage {
     }
     if (pre.value.status === 'EXPIRED') {
       this.expireSession(pre.value);
-    } else if (
-      pre.value.status === 'REVOKED' ||
-      pre.value.status === 'UNAUTHENTICATED'
-    ) {
+    } else if (pre.value.status === 'REVOKED') {
+      this.revokeSession(pre.value);
+    } else if (pre.value.status === 'UNAUTHENTICATED') {
       await this.returnToSignIn();
     }
   }
@@ -349,6 +357,10 @@ export class LockOverlayPage {
         this.expireSession();
         return;
       }
+      if (result.error.code === 'SESSION_REVOKED') {
+        this.revokeSession();
+        return;
+      }
       if (SESSION_ENDED_CODES.has(result.error.code)) {
         await this.returnToSignIn();
         return;
@@ -377,6 +389,10 @@ export class LockOverlayPage {
       this.expireSession();
       return;
     }
+    if (error.code === 'SESSION_REVOKED') {
+      this.revokeSession();
+      return;
+    }
     if (SESSION_ENDED_CODES.has(error.code)) {
       await this.returnToSignIn();
       return;
@@ -400,6 +416,10 @@ export class LockOverlayPage {
   private async handleSessionFailure(error: LockFailure): Promise<void> {
     if (error.code === 'SESSION_EXPIRED') {
       this.expireSession();
+      return;
+    }
+    if (error.code === 'SESSION_REVOKED') {
+      this.revokeSession();
       return;
     }
     if (SESSION_ENDED_CODES.has(error.code)) {
@@ -438,6 +458,25 @@ export class LockOverlayPage {
       return;
     }
     this.store.clear();
+  }
+
+  /**
+   * Transitions the store to `REVOKED` (§3.8) instead of clearing and
+   * navigating: the shell-hosted denied-outcome panel clears protected
+   * state and lands on sign-in. Idempotent - deriving from an already
+   * `REVOKED` store state returns it unchanged, so a second revocation
+   * outcome must not clear the state before the panel handles it.
+   */
+  private revokeSession(revoked?: RevokedSessionState): void {
+    this.pendingUnlockedSessionId.set(null);
+    this.refreshIdempotencyKey = null;
+    this.form.controls.password.reset('');
+    const next = revoked ?? toRevokedSessionState(this.store.session());
+    if (next) {
+      this.store.set(next);
+    } else {
+      this.store.clear();
+    }
   }
 
   private async returnToSignIn(): Promise<void> {
@@ -485,6 +524,8 @@ export class LockOverlayPage {
         await this.revalidateAfterUnlock();
       } else if (state.status === 'EXPIRED') {
         this.expireSession(state);
+      } else if (state.status === 'REVOKED') {
+        this.revokeSession(state);
       } else if (state.status !== 'LOCKED') {
         await this.returnToSignIn();
       }
