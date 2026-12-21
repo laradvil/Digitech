@@ -46,8 +46,15 @@ export class RoleAccessService {
   readonly activeWorkspaceId = computed<WorkspaceId | null>(() => {
     const user = this.resolvedUser();
     if (!user) return null;
-    if (this.store.session()) {
-      return user.workspaceId ?? DEFAULT_WORKSPACE_ID;
+    const session = this.store.session();
+    if (session) {
+      // The session's selected workspace is context for a global ADMIN
+      // (whose user.workspaceId is null), so it takes precedence.
+      const selected =
+        session.status === 'ACTIVE' || session.status === 'LOCKED'
+          ? session.activeWorkspaceId
+          : null;
+      return selected ?? user.workspaceId ?? DEFAULT_WORKSPACE_ID;
     }
     return (
       this.auth.activeWorkspaceId?.() ??

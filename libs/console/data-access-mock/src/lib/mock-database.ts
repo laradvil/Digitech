@@ -92,11 +92,12 @@ import {
   WorkspacePosIconSchema,
   WorkspaceSchema,
 } from '@console/domain';
-import { ObjectUtil } from '@shared/utils';
+import { ObjectUtil, TimeUtil } from '@shared/utils';
 
 import { MockAccessControlCollection } from './collections/access-control.collection';
 import { MockImageTagsCollection } from './collections/image-tags.collection';
 import { MockDataStoreContext } from './collections/mock-data-store-context';
+import { phase00BridgeIdentities } from './access/phase00-actor-bridge';
 import { MockOrdersCollection } from './collections/orders.collection';
 import { MockPresetsCollection } from './collections/presets.collection';
 import { MockProductCategoriesCollection } from './collections/product-categories.collection';
@@ -1196,8 +1197,39 @@ export class MockDatabase {
     const migratedUsers = this.migrateLegacyUsers(
       mergeSeedRecords(data.users, fallbackSeed.users),
     );
+    // Phase 00 repository actor records (dev mock): console repositories
+    // resolve ownership by stored User.id, and the access layer resolves
+    // Phase 00 actors from the Phase 00 session (MockAccessEvaluator).
+    // Only identities whose workspace already exists in this store are
+    // projected - Phase 00-only workspaces (harbor/pending) stay out, so
+    // tenant integrity holds. Permissions are not duplicated: the
+    // projected users get the existing built-in role assignment.
+    const knownWorkspaceIds = new Set(
+      this.workspaces.map((workspace) => workspace.id),
+    );
+    const bridgeIdentities = phase00BridgeIdentities(
+      TimeUtil.toUTCNoMs(this.clock()),
+    ).filter(
+      (user) =>
+        user.workspaceId === null || knownWorkspaceIds.has(user.workspaceId),
+    );
+    const knownUserIds = new Set(migratedUsers.map((user) => user.id));
+    const bridgedUsers = [
+      ...migratedUsers,
+      ...bridgeIdentities.filter((user) => !knownUserIds.has(user.id)),
+    ];
+    const knownAssignmentUsers = new Set(
+      this.userRoleAssignments.map((assignment) => assignment.userId),
+    );
+    for (const user of bridgedUsers) {
+      if (knownAssignmentUsers.has(user.id)) continue;
+      this.userRoleAssignments.push(
+        createUserRoleAssignmentSeed(user, user.id, user.createdAt),
+      );
+      knownAssignmentUsers.add(user.id);
+    }
     this.ctx = new MockDataStoreContext(
-      migratedUsers,
+      bridgedUsers,
       this.clock,
       seq,
       () => this.writeSnapshot(),

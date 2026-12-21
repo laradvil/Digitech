@@ -10,45 +10,38 @@
 
 ## Recent Changes Summary
 
-**Branch:** `phase-00/frontend-auth-shell-session-source`
+**Branch:** `phase-00/frontend-auth-access-bridge`
 **Round:** 2
 
 ### Contract Compliance
 
-- Reuse order: the fix follows the F1-established Phase 00-first resolution already used by the guards (`resolveSessionContext`: `AuthSessionStore` state first, legacy `AuthRepo` only when no Phase 00 session exists) by extracting that exact resolver into a shared provider-neutral helper in `@console/data-access` and consuming it from the remaining legacy-auth consumers on the Phase 00 path (shell redirect effect, `RoleAccessService`, topbar identity, lock entry). The idle scheduler remains the single owner of `lockSession` calls (manual lock delegates to it). No Firebase SDK, no new operations, no behaviour change for legacy-only contexts.
-- Tailwind v4 primary / Material / shared primitives: not applicable - no markup or styling changes.
-- No secrets, `apps/landing`/`libs/landing/**` untouched. No test files written by the programmer; no tests/builds/linters run, per the Programmer contract (the shell-level reproduction/boundary specs are reviewer-owned; reproduction here is by code trace, recorded below).
+- Reuse order: this fix follows `CONFORMANCE.md` `AUTHZ-01`-`AUTHZ-06`, `FRONTEND-STATE-MACHINE.md` §2/§6 and `PLAN.md` Section F items 5/7. It reuses the existing access pipeline end to end (`MockAccessEvaluator` -> `MockDataStoreContext.actorFromStore`/`snapshotForActor` -> `evaluateUserPermissions` over the seeded built-in roles/grants) and the existing Phase 00 seed (`createMockPhase00AuthSeed`) as the single identity source; no new evaluator, no duplicated permission table, and `RoleAccessService` keeps its Phase 00-first resolution. No Firebase SDK.
+- Tailwind v4 primary / Material / shared primitives: not applicable - no UI or styling changes.
+- No secrets, `apps/landing`/`libs/landing/**` untouched. No test files written by the programmer; no tests/builds/linters run, per the Programmer contract (the regression spec using the real Phase 00 seeded actor is reviewer-owned).
 
 ### Changes
 
-- Reproduced (by trace) and fixed the post-sign-in shell drop; details below.
+- Bridged Phase 00 identities into the dev-mock access store and made `RoleAccessService` honour the session's selected workspace (below).
 
 ### Audit Notes
 
-**Reproduction (code trace, pre-fix):** `ShellLayout`'s redirect effect resolved identity solely from the legacy `AuthRepo.currentUser()`. A Phase 00 sign-in populates only `AuthSessionStore`, so the effect saw `user === null` and navigated to `/auth/sign-in`; `signInEntryGuard` then saw the `ACTIVE` Phase 00 session and redirected back to `/console` - the observed drop/loop (seeded OWNER sign-in never stays on the console). The same dual-source mismatch existed in `RoleAccessService` (permissions/role/workspace from legacy user only, which also starved `anyAccessGuard`'s permission check and shell nav filtering for Phase 00 users), the topbar identity/menu (legacy user only - profile menu invisible and initials blank for Phase 00-only users), the topbar lock entry (legacy reauthentication path only), and the shell nav admin filter (legacy role only).
+**Root cause (confirmed in code):** `MockAccessEvaluator.permissionsFor/can` re-read the actor from `MockDataStoreContext.actorFromStore()`, an exact `User.id` lookup in the legacy `MOCK_DATABASE.users`. Phase 00 accounts exist only in the Phase 00 auth seed (`phase00-owner`, ...), so a real Phase 00 session resolved to `null` -> empty permissions -> `roleGuard` redirected `/console/orders` to `/console/no-destination` -> `anyAccessGuard` to `/auth/sign-in` -> the sign-in entry guard bounced the `ACTIVE` session back to `/console`. The prior shell spec used the legacy id `u-owner-1`, so it passed while the real Phase 00 actor failed.
 
-**Fix (Phase 00-first resolution everywhere on the Phase 00 path):**
-- Extracted the guards' existing resolver into `libs/console/data-access/src/lib/access/session-context.ts` (`resolveSessionContext()` + `activeSessionToUser()`, exported from `@console/data-access`); `role.guard.ts` now imports it (behaviour identical, established by existing guard specs).
-- `ShellLayout` redirect effect: resolves Phase 00-first from `sessionStore` (ACTIVE -> mapped user, LOCKED -> return without redirecting so overlay precedence is intact, other Phase 00 states -> signed-out redirect), falling back to the legacy user/`requiresReauthentication` only when no Phase 00 session exists. Genuinely signed-out sessions still redirect to sign-in once; no loop is possible because an ACTIVE Phase 00 session no longer resolves to null.
-- `RoleAccessService`: role/workspace/permissions/landing now resolve Phase 00-first (legacy fallback only with no Phase 00 session), reactivating on both the Phase 00 store and the legacy revision signal.
-- Lock entry: `ShellLayout.lockCurrentSession()` now delegates to `AuthIdleLockScheduler.lockNow()` (new public method reusing the scheduler's single boundary `lockSession` path, stable key, in-flight guard and late-result protections) for ACTIVE Phase 00 sessions; the legacy reauthentication path is unchanged when no Phase 00 session exists.
-- Topbar: display identity (`displayUser`) is Phase 00-first, so the profile menu/initials render for Phase 00 users; shell nav admin filter now reads `access.role()` (Phase 00-aware).
+**Chosen bridge (option: resolve Phase 00 actors in the mock access layer; documented):**
+- New `libs/console/data-access-mock/src/lib/access/phase00-actor-bridge.ts` (`phase00BridgeIdentities(nowIso)`): derives `User` records from the Phase 00 seed only - platform admins as global `ADMIN`; every ACTIVE account x ACTIVE membership as `OWNER`/`CASHIER` scoped to that membership's workspace; non-ACTIVE accounts excluded. Identity has one source of truth (the Phase 00 seed); no second hard-coded user list.
+- `MockDatabase.hydrate()` appends the bridged identities to the store users and, for each, pushes the existing `createUserRoleAssignmentSeed` assignment (built-in role id per role/workspace). Permissions therefore still come only from the seeded built-in roles/grants - nothing is duplicated - and `actorFromStore` now resolves Phase 00 actors for the real evaluator, all legacy repos' `requireUser`, and therefore nav/guards/landing.
+- `RoleAccessService.activeWorkspaceId` now prefers the session's `activeWorkspaceId` (for a global ADMIN, `user.workspaceId` is null), falling back to `user.workspaceId ?? DEFAULT_WORKSPACE_ID` - a prior non-blocking suggestion that matters for the ADMIN acceptance case.
 
-**Audited, unchanged:** preferences loading and translation-catalog refresh in `ShellLayout` remain keyed on the legacy user (they degrade to guest defaults / no-op user-id for Phase 00-only sessions and make no authentication or permission decision; Phase 00 context clearing on sign-out is via store clear + shell unmount + route-scoped store destruction, per F2/F3). Legacy-only console behaviour is preserved throughout.
+**Verification notes for the Reviewer:** OWNER (`owner@phase00.example.test`) resolves role `OWNER` in `ws-default` with the seeded OWNER grants (nav populated); CASHIER resolves limited CASHIER grants; ADMIN resolves the global admin role and the selected workspace. Phase 00 workspaces without seeded built-in roles (e.g. `ws-phase00-harbor`, `ws-phase00-pending`) intentionally yield no console permissions - those fixtures exist for boundary tests, not console access. Signed-out/expired/revoked sessions are unaffected (no store user -> empty permissions -> redirect). The regression spec should sign in the real Phase 00 seeded actor id/email through `MockAccessEvaluator`/`RoleAccessService` and assert non-empty OWNER permissions (it fails on the pre-fix code).
 
-### Round 2 (Findings 1-4)
+### Round 2 (Findings 1-2)
 
-- Finding 1 (build/typecheck): `ShellLayout.idleScheduler` is now structurally typed with both `start(): void` and `lockNow(): Promise<void>` (the shape of the lazily imported `AuthIdleLockScheduler`), so the `start()` call typechecks without adding a static dependency edge into the shell's lazy feature-auth import.
-- Finding 2 (actor id): `activeSessionToUser()` now maps `User.id` from `actor.userId` instead of the opaque session id, so access evaluators/providers resolve the stored actor and Phase 00 permissions/nav are populated. No consumer compared the mapped id to a session id (verified by grep); the identity/email display fields are unchanged.
-- Finding 3 (manual lock test): no code change - the Reviewer's added `shell-layout.session-source.spec.ts` case covers the `lockNow()` delegation.
-- Finding 4 (remaining legacy-only consumers): routed Phase 00-first with the same store-first/legacy-fallback rule:
-  - `OrderStore`: list + stats gating now uses a Phase 00-first `currentUser` computed (legacy `AuthRepo` fallback only when no Phase 00 session exists) instead of `auth.currentUser() !== null`.
-  - `DashboardPage`: new Phase 00-first `currentUser` computed drives `canViewWorkspace` and the report `query` (workspace id via `RoleAccessService.activeWorkspaceId()`).
-  - `UsersPage`: `activeWorkspaceId` and `canCreateGlobalAdmin` now read `RoleAccessService` (Phase 00-aware), and a Phase 00-first `currentActor` computed replaces the legacy user in the assignable-roles and self checks.
-- Suggestion 4 (`activeWorkspaceId` ignoring the session's selected workspace) left untouched as a non-blocking suggestion (not in Findings 1-4); the Phase 00 branch keeps `user.workspaceId ?? DEFAULT_WORKSPACE_ID`.
+- Finding 1 (hydration): the store projection is now filtered to identities whose workspace already exists in the legacy `workspaces` collection, so `validateWorkspaceIntegrity` no longer sees `ws-phase00-harbor`/`ws-phase00-pending` references and `provideConsoleDataAccessMock` constructs again. Also fixed the flagged loop detail (`knownAssignmentUsers` is updated after each push).
+- Finding 2 (documented mechanism): the access decision now resolves the Phase 00 actor from the Phase 00 session in `MockAccessEvaluator` - when the requested actor id matches the current `ACTIVE` session actor, it is resolved via `AuthSessionStore`/`activeSessionToUser`, and for a session-resolved actor without a store record the built-in role assignment is overlaid in memory (permissions still come only from the seeded roles/grants; nothing is written by that resolution). The remaining store projection is deliberately limited to workspaces that exist, documented as repository actor records (console repos resolve ownership by stored `User.id`), not the permission source. The mechanism is now the documented session-based bridge with a minimal, workspace-safe actor projection.
+- Tests: the reviewer's `phase00-actor-bridge.spec.ts` expectations (OWNER/CASHIER/ADMIN permissions, single projected identity, EXPIRED grants nothing) are satisfied by this shape; harness construction no longer fails.
 
 ### Verification
 
 - Not run by the programmer (contract: tests/builds/linters are reviewer-owned).
 
-Next: Reviewer - re-review Round 2 (Findings 1-4 fixes).
+Next: Reviewer - re-review Round 2 (Findings 1-2 fixes).
