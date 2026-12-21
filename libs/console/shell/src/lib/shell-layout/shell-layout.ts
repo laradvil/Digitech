@@ -33,6 +33,7 @@ import {
   ThemeService,
 } from '@console/core';
 import {
+  activeSessionToUser,
   AuthRepo,
   AuthSessionStore,
   consoleDataScopeTransition,
@@ -244,7 +245,20 @@ export class ShellLayout {
     });
     effect(() => {
       this.auth.sessionRevision?.();
-      const user = this.auth.currentUser();
+      // Phase 00-first (mirrors the guards via session-context): a
+      // Phase 00 ACTIVE session must never be bounced to sign-in just
+      // because the legacy AuthRepo user is null, and a LOCKED Phase 00
+      // session is owned by the lock overlay, never a redirect.
+      const phase00 = this.sessionStore.session();
+      if (phase00?.status === 'LOCKED') {
+        return;
+      }
+      const user =
+        phase00?.status === 'ACTIVE'
+          ? activeSessionToUser(phase00)
+          : phase00
+            ? null
+            : this.auth.currentUser();
       if (!user || user.status !== 'ACTIVE') {
         if (
           !this.router.url.startsWith('/signin') &&
@@ -254,7 +268,7 @@ export class ShellLayout {
         }
         return;
       }
-      if (this.auth.requiresReauthentication()) {
+      if (!phase00 && this.auth.requiresReauthentication()) {
         return;
       }
       const currentUrl = this.router.url;
@@ -403,7 +417,7 @@ export class ShellLayout {
     this.allNavItems.filter(
       (item) =>
         this.access.can(item.capability) &&
-        (!item.adminOnly || this.auth.currentUser()?.role === 'ADMIN'),
+        (!item.adminOnly || this.access.role() === 'ADMIN'),
     ),
   );
 
@@ -417,7 +431,24 @@ export class ShellLayout {
     this.lockCurrentSession();
   }
 
+  /**
+   * The lazily loaded `AuthIdleLockScheduler` (structural type keeps the
+   * shell's lazy dependency on `@console/feature-auth`).
+   */
+  private idleScheduler: {
+    start(): void;
+    lockNow(): Promise<void>;
+  } | null = null;
+
   private lockCurrentSession(): void {
+    // Phase 00-first: an ACTIVE Phase 00 session locks through the
+    // boundary `lockSession` path (the overlay then owns the terminal);
+    // only the preserved legacy console uses the legacy reauthentication.
+    if (this.sessionStore.session()?.status === 'ACTIVE') {
+      void this.idleScheduler?.lockNow();
+      return;
+    }
+    if (this.sessionStore.session()) return;
     if (this.auth.requiresReauthentication()) return;
     this.sessionReturnRoute.remember(this.router.url);
     this.auth.requireReauthentication();
@@ -432,7 +463,8 @@ export class ShellLayout {
       SessionExpiredPanel,
       UnavailableServicePanel,
     } = await import('@console/feature-auth');
-    this.injector.get(AuthIdleLockScheduler).start();
+    this.idleScheduler = this.injector.get(AuthIdleLockScheduler);
+    this.idleScheduler.start();
     this.lockOverlayComponent.set(LockOverlayPage);
     this.sessionExpiredComponent.set(SessionExpiredPanel);
     this.deniedOutcomeComponent.set(DeniedOutcomePanel);

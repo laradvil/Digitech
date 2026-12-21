@@ -18,6 +18,7 @@ import {
   ThemeService,
 } from '@console/core';
 import {
+  activeSessionToUser,
   AuthRepo,
   AuthSessionStore,
   Phase00AuthRepo,
@@ -67,8 +68,19 @@ export class ShellLayoutTopbar {
   readonly drawerToggle = output<void>();
   readonly lockScreen = output<void>();
 
+  /** Phase 00-first display identity (legacy only when no Phase 00 session). */
+  protected readonly displayUser = computed<User | null>(() => {
+    const session = this.sessionStore.session();
+    if (session) {
+      return session.status === 'ACTIVE'
+        ? activeSessionToUser(session)
+        : null;
+    }
+    return this.auth.currentUser();
+  });
+
   protected readonly userInitials = computed(() => {
-    const displayName = this.auth.currentUser()?.displayName ?? '';
+    const displayName = this.displayUser()?.displayName ?? '';
     return displayName
       .split(/[\s._-]+/)
       .filter(Boolean)

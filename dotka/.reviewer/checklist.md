@@ -2,24 +2,34 @@
 
 > Written by the Reviewer or the developer.
 
-**Branch:** `phase-00/frontend-auth-verify-f5`
-**Base:** `phase-00/frontend-auth-verify-f4` (`b393d9b`, approved)
-**Reviewed round:** 1
+**Branch:** `phase-00/frontend-auth-shell-session-source`
+**Base:** `phase-00/frontend-auth-verify-f5` (`b6caceb`, approved)
+**Reviewed round:** 2
 **Status:** `APPROVED`
 
 ## Checks
 
-- [x] Re-ran the verification matrix via `pnpm verify`: 4/4 steps passed. Typecheck pass, lint pass, build pass (42/42 app tasks incl. `@app/console`), Vitest 246/246 pass across 31 files. The programmer recorded the 26-row scenario matrix and made no application-code changes; I verified the matrix against the actual tests. The named scenarios are explicitly covered: SESS-01 retained email (`lock-overlay.page.spec` "exposes the retained email"), SESS-03 wrong unlock/offline-not-counting (`"stays locked for wrong passwords and escalates on the fifth"`, `"does not count offline SERVICE_UNAVAILABLE attempts toward escalation"`, `"shows the unavailable outcome offline and stays locked"`), SESS-06 sign-out (`sign-out-phase00-session.spec`, `sign-out-back-nav.spec`, lock `signOut`/single-flight/late-result tests), NET-01 offline sign-in/unlock denial (`sign-in.page.spec` "blocks retry after SERVICE_UNAVAILABLE", lock offline tests), SESS-05 stale/revoked (denied panel/lock/idle/password/bootstrap transitions + `mock-phase00-auth.sess05.spec.ts`), and boundary outcomes pinned by `mock-phase00-auth.conformance.spec.ts` (AUTH-01..NET-02). AUTHZ-03..06/CONC-02/04/REC-02/AUD-01/member-management are recorded justified gaps (no Phase 00 screen defined in FRONTEND-SCREENS §3); the generic denied rendering covers the typed-code cases.
-- [x] Contract Compliance note present and matches. No application-code changes were needed; the matrix is accurate; no unimplemented or incorrect UI state was found in the implemented screens.
-- [x] Acceptance coverage: every documented UI state maps to a contract scenario and a passing test, or a recorded justified gap; the named scenarios are explicitly verified; gaps are fixed or documented as out of Phase 00 scope; matrix notes are recorded. 246/246.
-- [x] Transience/no secrets: no secrets/landing changes.
+- [x] Verification matrix `pnpm verify`: 4/4 steps passed. Typecheck ✔, lint ✔, build ✔ (incl. `@console/shell` and `@app/console`), Vitest 248/248 across 32 files.
+- [x] Shell project typecheck (previously failing): `pnpm exec nx run-many -t typecheck --projects=@console/shell` succeeded; the `idleScheduler` structural type now includes `start()` and `lockNow()`.
+- [x] Extended suites for the touched features: `pnpm exec vitest run libs/console/data-access-mock libs/console/data-access libs/console/feature/auth libs/console/shell libs/console/feature/dashboard libs/console/feature/users` = 259/259 across 35 files; `nx run-many -t typecheck --projects=@console/feature-dashboard,@console/feature-users` = 2/2 succeeded.
+- [x] Contract Compliance note present and matches the changes.
+- [x] Acceptance criteria: Phase 00 ACTIVE owner stays on the console (shell spec), signed-out redirects once without a loop, EXPIRED redirects, LOCKED does not redirect (overlay precedence), legacy console still works without a Phase 00 session, manual lock delegates to the boundary scheduler. ADMIN TOTP flow and expired/denied/unavailable panels are covered by the passing existing suites.
+- [x] No secrets; no `apps/landing` or `libs/landing/**` changes.
 
 ## Findings
 
-Round 1 has no open findings.
+Round 1 findings, all verified fixed:
 
-The scenario matrix is accurate and every row maps to a passing frontend or boundary/mock conformance test, or a recorded justified gap (no Phase 00 screen). The named scenarios (wrong unlock password, identity/email retention while locked, logout clearing identity, stale/revoked sessions, offline sign-in/unlock denial) are explicitly verified by existing specs, and the boundary outcomes are pinned by the mock conformance specs. No application-code changes were needed. No other open findings.
+1. [x] `@console/shell` typecheck/build (`TS2339` on `idleScheduler.start`): fixed by the structural type `{ start(): void; lockNow(): Promise<void> }`; typecheck and build pass.
+2. [x] `activeSessionToUser` used the opaque session id: fixed to `id: actor.userId`; the access evaluator now resolves the stored actor, Phase 00 permissions are populated, and `session-context.spec.ts` passes (permissions include `orders:read`).
+3. [x] Manual lock delegation untested: covered by the reviewer's `shell-layout.session-source.spec.ts` case ("routes a manual lock for an ACTIVE Phase 00 session through the idle scheduler", 6/6 in that file).
+4. [x] Remaining legacy-only consumers: `OrderStore` gating, `DashboardPage` role filter/report query and `UsersPage` actor/admin checks now resolve Phase 00-first. Confirmed by reading the diffs and by the extended suite/typecheck above.
+
+Round 2 has no open findings.
 
 ## Suggestions / scope notes (non-blocking)
 
-- If Phase 00 screens for REC-02/AUD-01/CONC-02/CONC-04/member-management are added later, add matrix rows and tests; the generic denied rendering covers the typed-code cases that exist. Non-blocking scope note.
+- `scripts/verify.mjs` still omits `@console/shell` from its default projects/tests even though this task's main changes live there; adding it would catch a shell typecheck/build failure without relying on the `@app/console` build.
+- `RoleAccessService.activeWorkspaceId` still ignores the session's `activeWorkspaceId` for Phase 00 sessions (`user.workspaceId ?? DEFAULT_WORKSPACE_ID`), so a global ADMIN's selected workspace is discarded. Not in this task's findings.
+- `firestore-debug.log` remains untracked in the repo root; ignore or delete it before committing.
+- `pnpm verify --projects ...` does not forward the option through pnpm; use `pnpm run verify -- --projects ...` or the `nx`/`vitest` commands directly.

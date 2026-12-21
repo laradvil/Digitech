@@ -18,10 +18,11 @@ import {
   UpdateOrdersStatus,
 } from '@console/domain';
 
-import { AuthRepo } from '../repos/auth.repo';
 import { OrderRepo } from '../repos/order.repo';
 import { AuthSessionStore } from './auth-session.store';
 import { ItemsStore } from './items.store';
+import { activeSessionToUser } from '../access/session-context';
+import { AuthRepo } from '../repos/auth.repo';
 
 const EMPTY_ORDER_STATS: OrderStats = {
   active: 0,
@@ -41,9 +42,21 @@ export class OrderStore extends ItemsStore<Order, OrderQuery> {
     const sessionStore = inject(AuthSessionStore);
     // Sensitive background refreshes (list + stats) pause while the
     // Phase 00 lock overlay is open and resume automatically on unlock.
+    // Identity is Phase 00-first (the Phase 00 store, legacy fallback
+    // only when no Phase 00 session exists) - never legacy-only, which
+    // left a Phase 00 session's orders surface empty.
+    const currentUser = computed(() => {
+      const session = sessionStore.session();
+      if (session) {
+        return session.status === 'ACTIVE'
+          ? activeSessionToUser(session)
+          : null;
+      }
+      return auth.currentUser();
+    });
     const isAuthenticated = computed(
       () =>
-        auth.currentUser() !== null &&
+        currentUser() !== null &&
         sessionStore.backgroundRefreshEnabled(),
     );
     super({

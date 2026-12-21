@@ -41,7 +41,7 @@
         <mat-icon>{{ btn.icon }}</mat-icon>
       </button>
 
-      @if (auth.currentUser(); as user) {
+      @if (displayUser(); as user) {
         <button
           matButton
           type="button"

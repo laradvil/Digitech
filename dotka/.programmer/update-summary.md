@@ -10,63 +10,45 @@
 
 ## Recent Changes Summary
 
-**Branch:** `phase-00/frontend-auth-verify-f5`
-**Round:** 1
+**Branch:** `phase-00/frontend-auth-shell-session-source`
+**Round:** 2
 
 ### Contract Compliance
 
-- Reuse order: this is an audit task against `PLAN.md` Section F item 7, `CONFORMANCE.md` (contract-level scenarios), `FRONTEND-STATE-MACHINE.md` and `FRONTEND-SCREENS.md` §3-§4. The matrix below maps each frontend-relevant scenario to the implemented UI state and its covering tests (frontend specs plus, where the scenario is boundary-owned, the mock conformance spec that pins the operation outcome the UI consumes). No new abstractions; no Firebase SDK.
-- Tailwind v4 primary / Material / shared primitives: not applicable - no UI changes made.
-- No secrets, `apps/landing`/`libs/landing/**` untouched. No test files written by the programmer; no tests/builds/linters run, per the Programmer contract (reviewer-owned verification).
+- Reuse order: the fix follows the F1-established Phase 00-first resolution already used by the guards (`resolveSessionContext`: `AuthSessionStore` state first, legacy `AuthRepo` only when no Phase 00 session exists) by extracting that exact resolver into a shared provider-neutral helper in `@console/data-access` and consuming it from the remaining legacy-auth consumers on the Phase 00 path (shell redirect effect, `RoleAccessService`, topbar identity, lock entry). The idle scheduler remains the single owner of `lockSession` calls (manual lock delegates to it). No Firebase SDK, no new operations, no behaviour change for legacy-only contexts.
+- Tailwind v4 primary / Material / shared primitives: not applicable - no markup or styling changes.
+- No secrets, `apps/landing`/`libs/landing/**` untouched. No test files written by the programmer; no tests/builds/linters run, per the Programmer contract (the shell-level reproduction/boundary specs are reviewer-owned; reproduction here is by code trace, recorded below).
 
 ### Changes
 
-- Audit performed; scenario matrix recorded below. No application-code changes were needed.
+- Reproduced (by trace) and fixed the post-sign-in shell drop; details below.
 
-### Scenario Matrix
+### Audit Notes
 
-Boundary outcomes for every `CONFORMANCE.md` scenario are pinned by `mock-phase00-auth.conformance.spec.ts` (named cases `AUTH-01`..`NET-02`, plus `mock-phase00-auth.sess05.spec.ts`); the frontend rows below map each scenario to the UI state consuming those outcomes and its frontend spec. All 11 screen families in `FRONTEND-SCREENS.md` §3 are implemented (sign-in, admin-MFA, activation, bootstrap, recovery x3, lock, expired, denied, offline, rate-limited, unavailable-service).
+**Reproduction (code trace, pre-fix):** `ShellLayout`'s redirect effect resolved identity solely from the legacy `AuthRepo.currentUser()`. A Phase 00 sign-in populates only `AuthSessionStore`, so the effect saw `user === null` and navigated to `/auth/sign-in`; `signInEntryGuard` then saw the `ACTIVE` Phase 00 session and redirected back to `/console` - the observed drop/loop (seeded OWNER sign-in never stays on the console). The same dual-source mismatch existed in `RoleAccessService` (permissions/role/workspace from legacy user only, which also starved `anyAccessGuard`'s permission check and shell nav filtering for Phase 00 users), the topbar identity/menu (legacy user only - profile menu invisible and initials blank for Phase 00-only users), the topbar lock entry (legacy reauthentication path only), and the shell nav admin filter (legacy role only).
 
-| Scenario | UI state(s) | Frontend coverage | Verdict |
-| --- | --- | --- | --- |
-| `AUTH-01` valid sign-in | Sign-in `AUTHENTICATED` -> store `ACTIVE`, `/console` | `sign-in.page.spec` happy path | Covered |
-| `AUTH-02` anti-enumeration | Sign-in generic `INVALID_CREDENTIALS` copy (boundary returns one code for unknown/wrong/inactive); reset pages' identical acknowledgment | `sign-in.page.spec`, `password-reset.page.spec` (unknown account acknowledged), `admin-password-reset.page.spec` | Covered |
-| `AUTH-03` rate limit | Sign-in countdown surface, submit disabled until elapsed, 60s fallback when absent | `sign-in.page.spec` (countdown + fallback), `rate-limited-outcome.spec` | Covered |
-| `AUTH-04` ADMIN MFA | Sign-in `MFA_PENDING` -> admin-MFA guard/screen; verify -> `ACTIVE` | `sign-in.page.spec`, `admin-mfa-pending.page.spec`, `mfa-pending.guard.spec` | Covered |
-| `AUTH-05` TOTP fail | Wrong code stays on challenge (code cleared, attempts announced), 5th/`RATE_LIMITED` -> sign-in | `admin-mfa-pending.page.spec` (wrong-code escalation, rate-limit navigation) | Covered |
-| `AUTH-06` un-enrolled ADMIN | `MFA_PENDING` cannot reach console; enrollment mode on admin-MFA, then verify | `admin-mfa-pending.page.spec` enrollment, `mfaPendingGuard` | Covered |
-| `AUTH-07` password policy | Min-6 validation only on every password field, no character-class rules | Per-page specs (min-length cases); mock conformance `AUTH-07` | Covered |
-| `SESS-01` idle lock | Idle scheduler -> `lockSession` boundary -> `LOCKED` overlay retaining actor/email | `auth-idle-lock.spec`, `lock-overlay.page.spec` (retained email) | Covered |
-| `SESS-02` online unlock | Password-only unlock + post-unlock `refreshSession` revalidation before content restore | `lock-overlay.page.spec` (no email field, revalidates) | Covered |
-| `SESS-03` wrong unlock | Stays `LOCKED` on `INVALID_CREDENTIALS`; 5th failure -> sign-in | `lock-overlay.page.spec` (explicit wrong-password test) | Covered |
-| `SESS-04` max-age expiry | Expired panel (ACTIVE or LOCKED, incl. offline timer); unlock never offered | `session-expired.panel.spec`, lock 12h test | Covered |
-| `SESS-05` stale/revoked | `SESSION_REVOKED` -> store `REVOKED` -> denied host clears + sign-in (lock/idle/password/bootstrap transitions) | `denied-outcome.panel.spec`, lock/idle/password specs, `sess05` mock spec | Covered |
-| `SESS-06` explicit sign-out | Boundary sign-out + store clear (identity/email/id) + sign-in (lock, admin-MFA cancel, topbar/lockscreen via shared helper) | `sign-out-phase00-session.spec`, `sign-out-back-nav.spec`, lock/admin-MFA specs | Covered |
-| `AUTHZ-01` unauthenticated | Store-only guards deny/redirect and never render protected screens | `f1-guards.spec`, `role.guard.spec`, `mfa-pending.guard.spec` | Covered |
-| `AUTHZ-02` caller spoofing | No surface sends actor/role/workspace authority fields; inputs are the strict operation schemas | Screen specs assert exact operation input shapes (e.g. bootstrap/sign-in/activation); domain strict-schema specs | Covered (no UI gap) |
-| `AUTHZ-03` cross-workspace | Denied panel `FORBIDDEN` generic rendering (no cause inference) | `denied-outcome.panel.spec`, password-page denied tables | Covered as generic denial; no member-management surface exists (see gaps) |
-| `AUTHZ-04` privilege boundary | Same `FORBIDDEN` denied rendering; `roleGuard('users:manage')` on admin reset | Denied panel spec; `role.guard.spec` | Covered as generic denial |
-| `AUTHZ-05` pending workspace | Same `FORBIDDEN`/`CONFLICT` denied rendering, session retained | Denied panel + page denied tables | Covered as generic denial |
-| `AUTHZ-06` last OWNER | Same `CONFLICT` denied rendering | Denied panel + page denied tables | Covered as generic denial |
-| `ONB-01` bootstrap once | Restricted `/auth/bootstrap`; 2nd attempt (`CONFLICT`/`FORBIDDEN`) -> terminal unavailable `EmptyState`, no retry | `bootstrap.page.spec` closed-bootstrap cases; mock `ONB-01` (incl. concurrency) | Covered |
-| `ONB-02` invite consumption | Activation success -> `ACTIVE` session + `/console` (workspace activation is boundary-side) | `activation.page.spec` valid invitation; mock `ONB-02` | Covered |
-| `ONB-03` expired/reused/revoked invite | Terminal generic invalid `EmptyState`, no partial activation, no retry | `activation.page.spec` terminal cases | Covered |
-| `REC-01` admin reset | Privileged page: generic acknowledgment, operator never sees password/link | `admin-password-reset.page.spec`; mock `REC-01` audit | Covered |
-| `REC-02` support recovery | No frontend surface (see gaps) | Mock conformance `REC-02` only | Justified gap: no screen defined in §3; §3.2 references recovery as help copy only, which the admin-MFA screen shows |
-| `AUD-01` audit redaction | No audit UI surface in Phase 00 screens | Mock conformance `AUD-01` only | Justified gap: boundary-owned, no frontend UI state exists to render |
-| `CONC-01` duplicate/replay | Stable per-series idempotency keys + in-flight guards on every submitting surface; late results generation-guarded | Per-page duplicate-submit specs; F2 cancellation tests; mock `CONC-01` | Covered |
-| `CONC-02` stale version | Generic `CONFLICT` denied rendering exists; no frontend op sends `expectedStatus`/`expectedUpdatedAt` | Denied panel spec | Justified gap: no surface calls the expected-version operations (`revokeSession`/membership ops have no Phase 00 page) |
-| `CONC-03` concurrent consumption | Activation/bootstrap duplicate-submit guards + terminal `CONFLICT`/`INVALID_OR_EXPIRED_PROOF` handling | `activation.page.spec`, `bootstrap.page.spec`; mock `CONC-03` | Covered |
-| `CONC-04` concurrent OWNER removal | Same generic `CONFLICT` denial rendering | Denied panel spec | Justified gap: no membership-removal surface in Phase 00 screens (boundary conformance only) |
-| `NET-01` offline sign-in/unlock | Sign-in offline blocked (`SERVICE_UNAVAILABLE` + retry blocked §3.1, no session); unlock offline stays `LOCKED` with unavailable outcome, never counts toward escalation | `sign-in.page.spec`, `lock-overlay.page.spec` offline cases; mock `NET-01` | Covered |
-| `NET-02` offline ACTIVE session | Session retained (no logout/lock); per-operation unavailable outcomes; 12h panel still fires offline | `unavailable-outcome.spec`, `session-expired.panel.spec` offline case, lock/idle specs; mock `NET-02` | Covered |
+**Fix (Phase 00-first resolution everywhere on the Phase 00 path):**
+- Extracted the guards' existing resolver into `libs/console/data-access/src/lib/access/session-context.ts` (`resolveSessionContext()` + `activeSessionToUser()`, exported from `@console/data-access`); `role.guard.ts` now imports it (behaviour identical, established by existing guard specs).
+- `ShellLayout` redirect effect: resolves Phase 00-first from `sessionStore` (ACTIVE -> mapped user, LOCKED -> return without redirecting so overlay precedence is intact, other Phase 00 states -> signed-out redirect), falling back to the legacy user/`requiresReauthentication` only when no Phase 00 session exists. Genuinely signed-out sessions still redirect to sign-in once; no loop is possible because an ACTIVE Phase 00 session no longer resolves to null.
+- `RoleAccessService`: role/workspace/permissions/landing now resolve Phase 00-first (legacy fallback only with no Phase 00 session), reactivating on both the Phase 00 store and the legacy revision signal.
+- Lock entry: `ShellLayout.lockCurrentSession()` now delegates to `AuthIdleLockScheduler.lockNow()` (new public method reusing the scheduler's single boundary `lockSession` path, stable key, in-flight guard and late-result protections) for ACTIVE Phase 00 sessions; the legacy reauthentication path is unchanged when no Phase 00 session exists.
+- Topbar: display identity (`displayUser`) is Phase 00-first, so the profile menu/initials render for Phase 00 users; shell nav admin filter now reads `access.role()` (Phase 00-aware).
 
-Named scenarios explicitly re-verified this round: wrong unlock password (`lock-overlay.page.spec` "stays locked for wrong passwords and escalates on the fifth", offline attempts not counted); identity/email retention while locked (`lockedEmail` from the `LOCKED` actor, overlay shows it, wrong/offline attempts keep the `LOCKED` store state); logout clearing identity (`sign-out-phase00-session.spec`, `sign-out-back-nav.spec` - store/email/id cleared, entry guard stays on sign-in, back navigation restores nothing); stale/revoked sessions (denied panel identity mode on lock/idle/password/bootstrap transitions, plus `SESS-05` mock spec); offline sign-in/unlock denial (sign-in blocked with no stored session, unlock stays locked with the unavailable outcome).
+**Audited, unchanged:** preferences loading and translation-catalog refresh in `ShellLayout` remain keyed on the legacy user (they degrade to guest defaults / no-op user-id for Phase 00-only sessions and make no authentication or permission decision; Phase 00 context clearing on sign-out is via store clear + shell unmount + route-scoped store destruction, per F2/F3). Legacy-only console behaviour is preserved throughout.
 
-**Gaps (justified, no fixes):** `REC-02` support recovery, `AUD-01` audit viewing, `CONC-02` expected-version operations, and `CONC-04`/member-management surfaces have no Phase 00 frontend screen defined in `FRONTEND-SCREENS.md` §3 - their UI equivalents are the generic denied rendering where typed codes exist, and the rest is boundary-only conformance. The self-service reset-email *landing* completion (§3.5) likewise has no Phase 00 operation; the screens doc assigns it to the provider's reset path, while the implemented request/change/admin surfaces cover the Phase 00 operations. No unimplemented or incorrect UI state was found in the implemented screens, so no application-code changes were made.
+### Round 2 (Findings 1-4)
+
+- Finding 1 (build/typecheck): `ShellLayout.idleScheduler` is now structurally typed with both `start(): void` and `lockNow(): Promise<void>` (the shape of the lazily imported `AuthIdleLockScheduler`), so the `start()` call typechecks without adding a static dependency edge into the shell's lazy feature-auth import.
+- Finding 2 (actor id): `activeSessionToUser()` now maps `User.id` from `actor.userId` instead of the opaque session id, so access evaluators/providers resolve the stored actor and Phase 00 permissions/nav are populated. No consumer compared the mapped id to a session id (verified by grep); the identity/email display fields are unchanged.
+- Finding 3 (manual lock test): no code change - the Reviewer's added `shell-layout.session-source.spec.ts` case covers the `lockNow()` delegation.
+- Finding 4 (remaining legacy-only consumers): routed Phase 00-first with the same store-first/legacy-fallback rule:
+  - `OrderStore`: list + stats gating now uses a Phase 00-first `currentUser` computed (legacy `AuthRepo` fallback only when no Phase 00 session exists) instead of `auth.currentUser() !== null`.
+  - `DashboardPage`: new Phase 00-first `currentUser` computed drives `canViewWorkspace` and the report `query` (workspace id via `RoleAccessService.activeWorkspaceId()`).
+  - `UsersPage`: `activeWorkspaceId` and `canCreateGlobalAdmin` now read `RoleAccessService` (Phase 00-aware), and a Phase 00-first `currentActor` computed replaces the legacy user in the assignable-roles and self checks.
+- Suggestion 4 (`activeWorkspaceId` ignoring the session's selected workspace) left untouched as a non-blocking suggestion (not in Findings 1-4); the Phase 00 branch keeps `user.workspaceId ?? DEFAULT_WORKSPACE_ID`.
 
 ### Verification
 
 - Not run by the programmer (contract: tests/builds/linters are reviewer-owned).
 
-Next: Reviewer - review Round 1.
+Next: Reviewer - re-review Round 2 (Findings 1-4 fixes).

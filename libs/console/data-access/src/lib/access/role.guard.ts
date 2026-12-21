@@ -6,75 +6,17 @@ import {
   RouterStateSnapshot,
   UrlTree,
 } from '@angular/router';
-import type {
-  ActiveSessionState,
-  ConsolePermissionInput,
-  User,
-} from '@console/domain';
+import type { ConsolePermissionInput, User } from '@console/domain';
 import { DEFAULT_WORKSPACE_ID } from '@console/domain';
 
-import { AuthRepo } from '../repos/auth.repo';
 import { AccessEvaluator } from './access-evaluator.service';
 import { RoleAccessService } from './role-access.service';
+import { resolveSessionContext } from './session-context';
 import { SessionReturnRouteService } from './session-return-route.service';
 import { AuthSessionStore } from '../stores/auth-session.store';
 
 const SIGN_IN_URL = '/auth/sign-in';
 const LOCK_URL = '/signin:lock';
-
-interface ResolvedSessionContext {
-  readonly user: User | null;
-  readonly locked: boolean;
-}
-
-/**
- * Resolves the current session context from the shared Phase 00 session
- * store (populated by the `Phase00AuthRepo` sign-in flow and revalidated
- * at startup), falling back to the legacy `AuthRepo` user when the
- * Phase 00 flow has not established a session.
- */
-function resolveSessionContext(): ResolvedSessionContext {
-  const store = inject(AuthSessionStore);
-  const session = store.session();
-  if (session) {
-    switch (session.status) {
-      case 'ACTIVE': {
-        return { user: activeSessionToUser(session), locked: false };
-      }
-      case 'LOCKED':
-        return { user: null, locked: true };
-      default:
-        return { user: null, locked: false };
-    }
-  }
-  const auth = inject(AuthRepo);
-  return {
-    user: auth.currentUser(),
-    locked: auth.requiresReauthentication(),
-  };
-}
-
-/**
- * Maps an `ACTIVE` session state to the legacy `User` view the guards
- * evaluate. The session is trusted; remaining display fields are
- * convenience only (the trusted boundary owns identity).
- */
-function activeSessionToUser(session: ActiveSessionState): User {
-  const actor = session.actor;
-  const isGlobal = actor.scope === 'GLOBAL';
-  return {
-    id: session.id,
-    handle: actor.email,
-    displayName: actor.email,
-    email: actor.email,
-    role: isGlobal ? 'ADMIN' : actor.workspaceRole,
-    status: 'ACTIVE',
-    workspaceId: isGlobal ? null : actor.workspaceId,
-    avatarUrl: null,
-    bio: null,
-    createdAt: session.authenticatedAt,
-  };
-}
 
 function workspaceIdFor(user: User): string | null {
   return user.workspaceId ?? (user.role === 'ADMIN' ? DEFAULT_WORKSPACE_ID : null);

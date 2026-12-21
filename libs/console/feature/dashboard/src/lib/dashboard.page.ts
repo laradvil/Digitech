@@ -9,7 +9,9 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatTableModule } from '@angular/material/table';
 import { LocalizationService } from '@console/core';
 import {
+  activeSessionToUser,
   AuthRepo,
+  AuthSessionStore,
   RoleAccessService,
   TransactionReportRepo,
 } from '@console/data-access';
@@ -97,8 +99,24 @@ const RANGE_LABELS: Record<TransactionReportDateWindow, string> = {
 export class DashboardPage {
   readonly i18n = inject(LocalizationService);
   readonly auth = inject(AuthRepo);
+  private readonly sessionStore = inject(AuthSessionStore);
   private readonly access = inject(RoleAccessService);
   private readonly reports = inject(TransactionReportRepo);
+
+  /**
+   * Phase 00-first identity (legacy fallback only when no Phase 00
+   * session exists), matching the guards' resolution so the dashboard's
+   * role filter and report query work for Phase 00 users.
+   */
+  private readonly currentUser = computed(() => {
+    const session = this.sessionStore.session();
+    if (session) {
+      return session.status === 'ACTIVE'
+        ? activeSessionToUser(session)
+        : null;
+    }
+    return this.auth.currentUser();
+  });
 
   readonly dateWindow = signal<TransactionReportDateWindow>('today');
   readonly selectedDate = signal(localCalendarDate(new Date()));
@@ -108,7 +126,7 @@ export class DashboardPage {
   readonly canReadReports = computed(() => this.access.can('reports:read'));
   readonly canViewWorkspace = computed(
     () =>
-      this.auth.currentUser()?.role !== 'CASHIER' &&
+      this.currentUser()?.role !== 'CASHIER' &&
       this.access.can('orders:filter-any-date'),
   );
   readonly canChooseDateWindow = this.canViewWorkspace;
@@ -121,8 +139,8 @@ export class DashboardPage {
       : this.i18n.t(RANGE_LABELS[this.effectiveDateWindow()]),
   );
   readonly query = computed<TransactionReportQueryInput | undefined>(() => {
-    const user = this.auth.currentUser();
-    const workspaceId = this.auth.activeWorkspaceId();
+    const user = this.currentUser();
+    const workspaceId = this.access.activeWorkspaceId();
     if (
       !this.canReadReports() ||
       !user ||

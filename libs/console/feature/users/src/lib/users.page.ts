@@ -19,7 +19,9 @@ import {
 import {
   AccessAuditRepo,
   AccessControlRepo,
+  activeSessionToUser,
   AuthRepo,
+  AuthSessionStore,
   RoleAccessService,
   UserManagementRepo,
 } from '@console/data-access';
@@ -92,6 +94,7 @@ type StatusFilter = 'ALL' | UserStatus;
 export class UsersPage implements OnInit {
   protected readonly breakpoint = inject(BreakpointService);
   private readonly auth = inject(AuthRepo);
+  private readonly sessionStore = inject(AuthSessionStore);
   private readonly access = inject(RoleAccessService);
   private readonly usersRepo = inject(UserManagementRepo);
   private readonly accessControlRepo = inject(AccessControlRepo);
@@ -138,12 +141,26 @@ export class UsersPage implements OnInit {
   ]);
 
   protected readonly activeWorkspaceId = computed(
-    () => this.auth.activeWorkspaceId() ?? DEFAULT_WORKSPACE_ID,
+    () => this.access.activeWorkspaceId() ?? DEFAULT_WORKSPACE_ID,
   );
 
   protected readonly canCreateGlobalAdmin = computed(
-    () => this.auth.currentUser()?.role === 'ADMIN',
+    () => this.access.role() === 'ADMIN',
   );
+
+  /**
+   * Phase 00-first actor (legacy fallback only when no Phase 00 session
+   * exists), matching the guards' resolution for admin management checks.
+   */
+  private readonly currentActor = computed<User | null>(() => {
+    const session = this.sessionStore.session();
+    if (session) {
+      return session.status === 'ACTIVE'
+        ? activeSessionToUser(session)
+        : null;
+    }
+    return this.auth.currentUser();
+  });
 
   protected readonly summary = computed(() => {
     const all = this.users();
@@ -205,7 +222,7 @@ export class UsersPage implements OnInit {
   });
 
   protected readonly assignableCreateRoles = computed(() => {
-    const actor = this.auth.currentUser();
+    const actor = this.currentActor();
     if (!actor) return [];
     const actorPermissions = this.access.permissions();
     const permsByRole = this.permissionsByRoleId();
@@ -280,7 +297,7 @@ export class UsersPage implements OnInit {
   }
 
   protected isSelf(user: User): boolean {
-    return user.id === this.auth.currentUser()?.id;
+    return user.id === this.currentActor()?.id;
   }
 
   protected canManageTarget(user: User): boolean {
@@ -317,7 +334,7 @@ export class UsersPage implements OnInit {
   }
 
   protected assignableRolesForUser(user: User): AccessRole[] {
-    const actor = this.auth.currentUser();
+    const actor = this.currentActor();
     if (!actor) return [];
     const actorPermissions = this.access.permissions();
     const permsByRole = this.permissionsByRoleId();

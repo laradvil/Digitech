@@ -1,7 +1,10 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, inject } from '@angular/core';
 import { AuthSessionStore, Phase00AuthRepo } from '@console/data-access';
-import { evaluateAuthIdleLock } from '@console/domain';
+import {
+  evaluateAuthIdleLock,
+  type ActiveSessionState,
+} from '@console/domain';
 
 import { toRevokedSessionState } from '../denied/denied-outcome.panel';
 import { toExpiredSessionState } from '../session-expired/session-expired.panel';
@@ -87,6 +90,21 @@ export class AuthIdleLockScheduler {
       now: new Date().toISOString(),
     });
     if (!evaluation.locked) return;
+
+    await this.lock(session);
+  }
+
+  /** Manual lock entry (e.g. shell topbar): same boundary path as idle. */
+  async lockNow(): Promise<void> {
+    const session = this.store.session();
+    if (session?.status !== 'ACTIVE') return;
+    await this.lock(session);
+  }
+
+  private async lock(session: ActiveSessionState): Promise<void> {
+    if (this.locking) return;
+    const repo = this.repo;
+    if (!repo) return;
 
     this.locking = true;
     this.lockIdempotencyKey ??= crypto.randomUUID();

@@ -6,25 +6,49 @@ import {
 import {
   type AccessPermission,
   DEFAULT_WORKSPACE_ID,
+  type User,
   type UserRole,
   type WorkspaceId,
 } from '@console/domain';
 
 import { AuthRepo } from '../repos/auth.repo';
+import { AuthSessionStore } from '../stores/auth-session.store';
 import { AccessEvaluator } from './access-evaluator.service';
+import { activeSessionToUser } from './session-context';
 
+/**
+ * Phase 00-first access resolution: when a Phase 00 session exists it
+ * is the only source (mirroring `resolveSessionContext` in the guards);
+ * the legacy `AuthRepo` user is consulted only when no Phase 00 session
+ * has been established (preserved legacy console behaviour).
+ */
 @Service({ autoProvided: false })
 export class RoleAccessService {
   private readonly auth = inject(AuthRepo);
+  private readonly store = inject(AuthSessionStore);
   private readonly evaluator = inject(AccessEvaluator);
 
+  private readonly resolvedUser = computed<User | null>(() => {
+    this.auth.sessionRevision?.();
+    const session = this.store.session();
+    if (session) {
+      return session.status === 'ACTIVE'
+        ? activeSessionToUser(session)
+        : null;
+    }
+    return this.auth.currentUser();
+  });
+
   readonly role = computed<UserRole | null>(
-    () => this.auth.currentUser()?.role ?? null,
+    () => this.resolvedUser()?.role ?? null,
   );
 
   readonly activeWorkspaceId = computed<WorkspaceId | null>(() => {
-    const user = this.auth.currentUser();
+    const user = this.resolvedUser();
     if (!user) return null;
+    if (this.store.session()) {
+      return user.workspaceId ?? DEFAULT_WORKSPACE_ID;
+    }
     return (
       this.auth.activeWorkspaceId?.() ??
       user.workspaceId ??
@@ -35,7 +59,7 @@ export class RoleAccessService {
   readonly permissions = computed<ReadonlySet<AccessPermission>>(() => {
     this.auth.sessionRevision?.();
     return this.evaluator.permissionsFor(
-      this.auth.currentUser(),
+      this.resolvedUser(),
       this.activeWorkspaceId(),
     );
   });
@@ -46,7 +70,7 @@ export class RoleAccessService {
 
   landingRoute(): string {
     return this.evaluator.landingRouteFor(
-      this.auth.currentUser(),
+      this.resolvedUser(),
       this.activeWorkspaceId(),
     );
   }
