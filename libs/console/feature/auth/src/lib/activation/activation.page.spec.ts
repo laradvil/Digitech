@@ -2,7 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
 import { provideTransloco } from '@jsverse/transloco';
-import { AuthSessionStore, Phase00AuthRepo } from '@console/data-access';
+import {
+  AuthSessionStore,
+  Phase00AuthRepo,
+  RepoError,
+} from '@console/data-access';
 import type { AuthSessionState } from '@console/domain';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -384,6 +388,50 @@ describe('ActivationPage', () => {
     expect(p.staleForm()).toBe(true);
     expect(p.form.controls.password.value).toBe('');
     expect(p.form.controls.confirmPassword.value).toBe('');
+  });
+
+  it('renders the terminal invalid state for a malformed bound email param without submitting', () => {
+    const consumeInvitation = vi.fn();
+    setup({ consumeInvitation });
+    const fixture = createFixture(TOKEN, 'https://example.test/auth/activation?x=1');
+    const p = page(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(p.hasInvitation()).toBe(false);
+    expect(el.textContent).toContain('Invalid or expired invitation');
+    expect(el.querySelector('form')).toBeNull();
+    expect(el.textContent).not.toContain('temporarily unavailable');
+    expect(consumeInvitation).not.toHaveBeenCalled();
+  });
+
+  it('maps a thrown boundary VALIDATION error to the terminal invalid state, not unavailable', async () => {
+    const consumeInvitation = vi
+      .fn()
+      .mockRejectedValue(new RepoError('VALIDATION', 'Validation failed'));
+    setup({ consumeInvitation });
+    const p = page(createFixture(TOKEN, EMAIL));
+
+    fill(p, 'new-password');
+    await p.submit(submitEvent());
+
+    expect(p.invalidInvitation()).toBe(true);
+    expect(p.failure()).toBeNull();
+    expect(p.timedOut()).toBe(false);
+  });
+
+  it('keeps a thrown transport error on the unavailable outcome', async () => {
+    const consumeInvitation = vi
+      .fn()
+      .mockRejectedValue(new TypeError('Failed to fetch'));
+    setup({ consumeInvitation });
+    const p = page(createFixture(TOKEN, EMAIL));
+
+    fill(p, 'new-password');
+    await p.submit(submitEvent());
+
+    expect(p.failure()?.code).toBe('SERVICE_UNAVAILABLE');
+    expect(p.invalidInvitation()).toBe(false);
+    expect(p.timedOut()).toBe(false);
   });
 
   it('accessibility: focus, reveals with aria-pressed, keyboard order, and live region', async () => {

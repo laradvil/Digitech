@@ -17,8 +17,16 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router } from '@angular/router';
-import { AuthSessionStore, Phase00AuthRepo } from '@console/data-access';
-import type { AuthFailure, AuthOperationError } from '@console/domain';
+import {
+  AuthSessionStore,
+  Phase00AuthRepo,
+  RepoError,
+} from '@console/data-access';
+import {
+  AuthEmailAddressSchema,
+  type AuthFailure,
+  type AuthOperationError,
+} from '@console/domain';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import {
   EmptyState,
@@ -99,7 +107,14 @@ export class ActivationPage {
   protected readonly showConfirm = signal(false);
 
   protected readonly hasInvitation = computed(
-    () => this.token().length > 0 && this.email().length > 0,
+    () =>
+      this.token().length > 0 &&
+      this.email().length > 0 &&
+      // A malformed bound email (e.g. a whole URL pasted into the param)
+      // can never be a valid invitation: render the terminal generic
+      // invalid state instead of submitting into a boundary validation
+      // throw. The format check mirrors the boundary schema only.
+      AuthEmailAddressSchema.safeParse(this.email()).success,
   );
   protected readonly busy = computed(
     () => this.submitting() || this.cooldownSeconds() > 0,
@@ -219,10 +234,18 @@ export class ActivationPage {
         default:
           this.failure.set(result.error);
       }
-    } catch {
+    } catch (error) {
       this.form.reset({ password: '', confirmPassword: '' });
       if (controller.signal.aborted) {
         this.timedOut.set(true);
+      } else if (
+        error instanceof RepoError &&
+        error.code === 'VALIDATION'
+      ) {
+        // Malformed token/email input rejected by boundary validation:
+        // same terminal generic invalid state as a failed proof - never
+        // the unavailable outcome, and no retry.
+        this.invalidInvitation.set(true);
       } else {
         this.failure.set({ code: 'SERVICE_UNAVAILABLE' });
       }
