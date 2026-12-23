@@ -6,7 +6,7 @@
 
 ## Active Task
 
-None. All implementation tasks are approved; awaiting the developer's manual testing with the new dev panel, merge confirmation and Phase 00 sign-off.
+None. Awaiting the developer's merge confirmation of the last fix branches, the remaining manual testing and the Phase 00 sign-off.
 
 ---
 
@@ -14,6 +14,6 @@ None. All implementation tasks are approved; awaiting the developer's manual tes
 
 ## Latest Completed (context only)
 
-**Branch:** `phase-00/dev-testing-controls` (commits `ff69aa7`, `1716239`, `11c4345`; `APPROVED` Round 4)
-**Summary:** Dev-only floating testing panel: offline toggle wired to `MockPhase00AuthRepo.setOnline`, quick-login dropdown for all nine seeded Phase 00 accounts with role labels and admin TOTP hints, prefilled sign-in (transient). Production exclusion verified in the emitted bundle (1.29 MB, no panel code or credentials); the dev build still includes it. `pnpm verify` 263/263 tests.
+**Branch:** `phase-00/frontend-auth-activation-param-mapping` (commit `c66bd33`; `APPROVED` Round 1)
+**Summary:** Malformed activation params now render the generic terminal invalid/expired `EmptyState` (pre-validated with the domain email schema; boundary `RepoError('VALIDATION')` maps to the same state) instead of `SERVICE_UNAVAILABLE`; transport errors and aborts keep their existing mappings, and the valid-link path is unchanged. `pnpm verify --no-build` 3/3, 266/266 tests.
 **Full history:** [`archive/task-board-completed.md`](./archive/task-board-completed.md).

@@ -4,6 +4,8 @@
 > (`FRONTEND-SCREENS.md`, `FRONTEND-STATE-MACHINE.md`, `CONFORMANCE.md`, `POLICY.md`).
 > This guide is **not** a sign-off: the final Phase 00 approval is yours, after
 > reviewing the automated matrices and running the manual cases below.
+> **Keep in sync:** Bahasa Indonesia version [`testing-instruction-id.md`](./testing-instruction-id.md) -
+> update both files whenever either changes (same case ids).
 
 ## Contents
 
@@ -72,22 +74,22 @@
 
 ### Dev testing panel cases
 
-- [ ] **TC-DP-01 [P0] · Panel presence and gating**
+- [x] **TC-DP-01 [P0] · Panel presence and gating**
   - **Does:** load any route in the dev app and expand the panel; then check the production build output (`nx build @app/console --configuration=production`).
   - **Expect:** the panel is present in dev on auth and console routes; the production bundle contains no panel code or seeded credentials.
   - **Edges:** collapse/expand works and the panel does not block page content.
 
-- [ ] **TC-DP-02 [P0] · Offline toggle**
+- [x] **TC-DP-02 [P0] · Offline toggle**
   - **Does:** uncheck ONLINE (→ OFFLINE), try a fresh sign-in or unlock, then check it again.
   - **Expect:** while OFFLINE, fresh credential operations fail with the unavailable outcome and no local verification; an already `ACTIVE` session is retained and not locked; ONLINE restores normal operations.
   - **Edges:** only the Phase 00 auth mock is affected (legacy console data is not); the indicator and the polite announcement update.
 
-- [ ] **TC-DP-03 [P0] · Quick-login prefill**
+- [x] **TC-DP-03 [P0] · Quick-login prefill**
   - **Does:** pick an OWNER from the dropdown, then an ADMIN.
   - **Expect:** navigates to `/auth/sign-in` with email + password prefilled; the ADMIN selection also shows the TOTP hint `123456`. Submit stays yours to press (MFA remains part of the flow).
   - **Edges:** the handoff is single-use (reloading sign-in does not re-prefill); the password is not persisted beyond the form.
 
-- [ ] **TC-DP-04 [P1] · Accessibility**
+- [x] **TC-DP-04 [P1] · Accessibility**
   - **Does:** operate the panel with keyboard and a screen reader.
   - **Expect:** the expand button exposes `aria-expanded`, controls are labelled, the online/offline change is announced once, no motion dependency.
 
@@ -246,40 +248,41 @@ Route: `/auth/admin-mfa`.
 
 ## 7. Activation
 
-Route: `/auth/activation?token=…&email=…` (invitation link).
+Route: `http:localhost:4200/auth/activation?token=phase00-seed-invitation-token&email=invitee@phase00.example.test` (invitation link).
 
-- [ ] **TC-AC-01 [P0] · Valid member invitation**
+- [x] **TC-AC-01 [P0] · Valid member invitation**
   - **Does:** open the seeded link (token `phase00-seed-invitation-token`,
     email `invitee@phase00.example.test`), set a 6+ password twice, submit.
   - **Expect:** the bound email is shown read-only; success stores the ACTIVE
     session and lands on the console. The invitation is consumed (one-time).
   - **Edges:** reloading the link afterwards is a terminal invalid/expired outcome.
 
-- [ ] **TC-AC-02 [P0] · Reused link**
+- [x] **TC-AC-02 [P0] · Reused link**
   - **Does:** reopen the same link after TC-AC-01 (sign out first).
   - **Expect:** generic invalid/expired `EmptyState`, no form, no retry.
+  - **Dev-mock note:** reopening reloads the app and the in-memory mock re-seeds (the consumed invitation is forgotten), so the form reappears - expected in dev, not a failure. The terminal reused-link state is covered by the automated specs; it is only observable without a reload, which has no in-app path.
 
-- [ ] **TC-AC-03 [P0] · Expired link**
+- [x] **TC-AC-03 [P0] · Expired link**
   - **Does:** open `/auth/activation?token=phase00-expired-invitation-token&email=expired-invitee@phase00.example.test`.
   - **Expect:** the same generic terminal invalid/expired state (no reason disclosed).
 
-- [ ] **TC-AC-04 [P0] · Email mismatch**
+- [x] **TC-AC-04 [P0] · Email mismatch**
   - **Does:** use the valid token with a different `email` query value.
   - **Expect:** the same generic terminal state; nothing is activated.
 
-- [ ] **TC-AC-05 [P1] · Password mismatch / too short**
+- [x] **TC-AC-05 [P1] · Password mismatch / too short**
   - **Does:** enter different confirm values, then a 5-character password.
   - **Expect:** inline validation; no operation is sent.
 
-- [ ] **TC-AC-06 [P1] · Duplicate submit**
+- [x] **TC-AC-06 [P1] · Duplicate submit**
   - **Does:** double-click submit during the latency window.
   - **Expect:** only one operation runs (in-flight guard); no double activation.
 
-- [ ] **TC-AC-07 [P1] · Stale form**
+- [x] **TC-AC-07 [P1] · Stale form**
   - **Does:** fill the form, then navigate to a different invitation link in the same tab.
   - **Expect:** the previous values/state are discarded and the new link starts fresh.
 
-- [ ] **TC-AC-08 [P1] · Password fields**
+- [x] **TC-AC-08 [P1] · Password fields**
   - **Does:** reveal/hide both password fields.
   - **Expect:** masked by default, `aria-pressed` toggles, values are cleared after the attempt, never persisted.
 
@@ -287,25 +290,26 @@ Route: `/auth/activation?token=…&email=…` (invitation link).
 
 Route: `/auth/bootstrap` (restricted operator path; tested on the mock).
 
-- [ ] **TC-BS-01 [P0] · Bootstrap the first ADMIN**
+- [x] **TC-BS-01 [P0] · Bootstrap the first ADMIN**
   - **Does:** open `/auth/bootstrap` signed out; enter a **new** email (e.g.
     `bootstrap@phase00.example.test`) and a matching 6+ password.
   - **Expect:** a TOTP enrollment step appears; entering `123456` completes enrollment and challenge, the session becomes ACTIVE admin, and the console opens.
   - **Edges:** the bootstrap completion is one-time; the password is transient.
 
-- [ ] **TC-BS-02 [P0] · Closed after first success**
+- [x] **TC-BS-02 [P0] · Closed after first success**
   - **Does:** sign out, return to `/auth/bootstrap`, try again.
   - **Expect:** submitting yields the permanently-unavailable `EmptyState`
     ("Bootstrap unavailable"), with no retry and no form.
   - **Edges:** the same terminal result appears for any input.
 
-- [ ] **TC-BS-03 [P0] · Existing account email**
+- [x] **TC-BS-03 [P0] · Existing account email**
   - **Does:** enter `owner@phase00.example.test` with a valid password.
   - **Expect:** the same terminal unavailable outcome (no takeover of an existing account).
 
 - [ ] **TC-BS-04 [P1] · Resume enrollment after reload**
   - **Does:** after the credentials submit (TOTP step showing), reload the page.
   - **Expect:** the TOTP step is restored, not the credentials form (the MFA_PENDING session is revalidated) and no `CONFLICT`/closed state is shown.
+  - **Note:** the dev mock loses the session on reload (see TC-SI-01); this case targets a persistent boundary.
 
 - [ ] **TC-BS-05 [P1] · Password mismatch / short password**
   - **Does:** mismatched confirmation, then a 5-character password.
