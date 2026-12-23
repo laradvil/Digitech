@@ -52,9 +52,9 @@
   (`provideConsoleDataAccessMock`, ~250 ms simulated latency), so no Firebase
   project or emulator is needed for manual UI testing.
 - **Reset between cases:** sign out from the topbar; or clear site data
-  (Application → Storage → Clear site data) in devtools. The mock remembers the
-  signed-in user across reloads (`persistUser: true`) via `sessionStorage`, so a
-  reload alone is *not* a reset.
+  (Application → Storage → Clear site data) in devtools. A reload ends the Phase 00
+  mock session (its state is in memory; the persisted id alone grants nothing), but
+  the legacy mock may restore its own user, so a reload alone is *not* a full reset.
 - **Two-context tests** (session revocation, account switching): use a normal
   window plus a private window, or two browsers.
 - **Viewport/density:** test at 360 px, 768 px and 1280 px; switch
@@ -62,9 +62,34 @@
 - **Reduced motion:** enable it in the OS/browser settings.
 - **Screen reader:** NVDA (Windows) or VoiceOver (macOS/iOS) for the announcement
   cases.
-- **Mock-only limits:** connectivity loss, mock clock advancing and boundary
-  revocation have no UI controls in the dev app. Their manual simulation would
-  require a temporary code change (see §13/§17); use the automated suites.
+- **Dev testing panel:** in dev builds a floating panel sits bottom-right on every
+  screen (collapsed by default). Expand it to switch the Phase 00 auth mock
+  **ONLINE/OFFLINE** and to **quick-login** any seeded account (it prefills the
+  sign-in form and shows the TOTP hint for admins). It is mock-only and excluded
+  from production builds.
+- **Remaining limits:** advancing the mock clock (12-hour expiry, idle lock) and
+  boundary revocation have no UI controls (see §17); use the automated suites.
+
+### Dev testing panel cases
+
+- [ ] **TC-DP-01 [P0] · Panel presence and gating**
+  - **Does:** load any route in the dev app and expand the panel; then check the production build output (`nx build @app/console --configuration=production`).
+  - **Expect:** the panel is present in dev on auth and console routes; the production bundle contains no panel code or seeded credentials.
+  - **Edges:** collapse/expand works and the panel does not block page content.
+
+- [ ] **TC-DP-02 [P0] · Offline toggle**
+  - **Does:** uncheck ONLINE (→ OFFLINE), try a fresh sign-in or unlock, then check it again.
+  - **Expect:** while OFFLINE, fresh credential operations fail with the unavailable outcome and no local verification; an already `ACTIVE` session is retained and not locked; ONLINE restores normal operations.
+  - **Edges:** only the Phase 00 auth mock is affected (legacy console data is not); the indicator and the polite announcement update.
+
+- [ ] **TC-DP-03 [P0] · Quick-login prefill**
+  - **Does:** pick an OWNER from the dropdown, then an ADMIN.
+  - **Expect:** navigates to `/auth/sign-in` with email + password prefilled; the ADMIN selection also shows the TOTP hint `123456`. Submit stays yours to press (MFA remains part of the flow).
+  - **Edges:** the handoff is single-use (reloading sign-in does not re-prefill); the password is not persisted beyond the form.
+
+- [ ] **TC-DP-04 [P1] · Accessibility**
+  - **Does:** operate the panel with keyboard and a screen reader.
+  - **Expect:** the expand button exposes `aria-expanded`, controls are labelled, the online/offline change is announced once, no motion dependency.
 
 ## 3. Test data: accounts, codes, tokens
 
@@ -378,7 +403,7 @@ The panel is latched when the boundary reports `SESSION_EXPIRED` (absolute 12-ho
   - **Expect:** the expired panel replaces the lock overlay (sign-in only, no unlock).
 
 - [ ] **TC-SX-03 [P1] · Expired while offline**
-  - **Does:** see §17 (needs the mock offline flag); the local 12-hour presentation timer renders the panel even when the boundary is unreachable.
+  - **Does:** with the dev panel OFFLINE (§2), let the local 12-hour presentation timer pass (or see §17); the panel renders even when the boundary is unreachable.
   - **Expect:** the panel is shown; the boundary remains authoritative; the session is not force-logged-out before expiry.
 
 - [ ] **TC-SX-04 [P1] · Accessibility**
@@ -410,26 +435,26 @@ The panel is latched when the boundary reports `SESSION_EXPIRED` (absolute 12-ho
 
 ## 13. Offline (`SERVICE_UNAVAILABLE`)
 
-Manual simulation is not exposed in the dev app (the mock has `setOnline` but no UI). The automated suites cover it; if you temporarily flip it, expect:
+Simulate it with the dev testing panel's OFFLINE toggle (§2, TC-DP-02). It affects the Phase 00 auth mock only. Expect:
 
 - [ ] **TC-OF-01 [P0] · Active session retained**
-  - **Does:** with an ACTIVE session, lose connectivity (mock `online = false`).
+  - **Does:** with an ACTIVE session, toggle OFFLINE in the dev panel.
   - **Expect:** no logout and no lock; the session stays until normal expiry.
 
 - [ ] **TC-OF-02 [P0] · Fresh sign-in blocked**
-  - **Does:** signed out and offline, try to sign in.
+  - **Does:** signed out and OFFLINE, try to sign in.
   - **Expect:** an unavailable outcome; no local password verification or fallback; no session.
 
 - [ ] **TC-OF-03 [P0] · Unlock blocked**
-  - **Does:** locked and offline, try to unlock.
+  - **Does:** locked and OFFLINE, try to unlock.
   - **Expect:** stays locked with unavailable copy.
 
 - [ ] **TC-OF-04 [P1] · Per-operation outcome**
-  - **Does:** trigger a protected operation that needs a live check.
+  - **Does:** trigger a protected operation that needs a live check while OFFLINE.
   - **Expect:** an inline unavailable outcome tied to the triggering control, announced once without implying success; the retained session is unchanged.
 
 - [ ] **TC-OF-05 [P1] · Retry is idempotent**
-  - **Does:** retry the same operation after reconnecting.
+  - **Does:** toggle ONLINE and retry the same operation.
   - **Expect:** the same operation/idempotency key is re-submitted; it never unlocks or signs in from cached state.
 
 ## 14. Rate-limited outcomes
@@ -459,7 +484,7 @@ Reachable manually through repeated failures (mock policy: 5 failed sign-ins, 5 
 ## 15. Unavailable service on protected operations
 
 - [ ] **TC-US-01 [P0] · Retryable protected-operation outcome**
-  - **Does:** cause a protected operation to fail with `SERVICE_UNAVAILABLE` (offline simulation, §17).
+  - **Does:** cause a protected operation to fail with `SERVICE_UNAVAILABLE` (dev panel OFFLINE, §2).
   - **Expect:** a retryable unavailable overlay/outcome; the retained session is not cleared, locked or promoted; no cached success.
   - **Edges:** retry re-submits the same operation with the same idempotency key.
 
@@ -515,7 +540,6 @@ The dev app exposes no controls for these; do not mark them as manual passes. Th
 
 | State | Why manual is impractical | Covered by |
 | --- | --- | --- |
-| Offline / connectivity loss | mock `setOnline` has no UI; would need a temporary provider change | §3.9, §3.11 specs; idle-lock offline tests |
 | 12-hour absolute expiry | requires waiting or changing the OS clock (the mock reads the system clock); changing the clock is invasive | session-expired panel spec, lock/bootstrap expiry tests |
 | Idle 15-minute lock | too slow to observe manually | idle-lock spec |
 | Identity-level revocation / suspension mid-session | no UI operation revokes the session | denied-outcome panel spec, bootstrap/lock/password revocation tests |
@@ -535,6 +559,7 @@ reset the mock state (clear site data) before further testing.
 | Date | |
 | Branch / commit under test | |
 | `pnpm verify` result | |
+| Dev panel checked (TC-DP-01–04) | |
 | P0 cases passed | / |
 | P1 cases passed / attempted | / |
 | Open deviations (with case ids) | |
