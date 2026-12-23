@@ -1,0 +1,19 @@
+{
+  "name": "@console/data-access-firebase",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/console/data-access-firebase/src",
+  "projectType": "library",
+  "tags": ["type:data-access", "provider:firebase", "scope:console", "platform:web"],
+  "// targets": "to see all targets run: nx show project @console/data-access-firebase --web",
+  "targets": {
+    "test": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "outputs": [],
+      "options": {
+        "command": "pnpm exec vitest run {projectRoot}",
+        "cwd": "{workspaceRoot}"
+      }
+    }
+  }
+}

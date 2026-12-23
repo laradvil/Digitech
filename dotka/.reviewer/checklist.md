@@ -2,24 +2,36 @@
 
 > Written by the Reviewer or the developer.
 
-**Branch:** `phase-00/frontend-auth-activation-param-mapping`
-**Base:** `main` (`bf38d83`)
-**Reviewed round:** 1
+**Branch:** `phase-00/frontend-auth-production-adapter`
+**Base:** `main` (after the Phase 00 sign-off)
+**Reviewed round:** 4
 **Status:** `APPROVED`
 
 ## Checks
 
-- [x] Verification matrix `pnpm verify --no-build`: 3/3 steps passed. Typecheck ✔, lint ✔, Vitest 266/266 across 35 files. (No app-composition or markup change, so the build step was skipped for this quick review; the activation change is typechecked and linted.)
-- [x] Contract Compliance note present and matches: pre-validation reuses the domain `AuthEmailAddressSchema`, the boundary `RepoError('VALIDATION')` maps to the existing terminal invalid state, transport/abort keep their existing mappings, no new abstractions.
-- [x] Acceptance criteria: malformed `email` param renders the generic invalid/expired `EmptyState` with no form and no unavailable badge (pre-validated, nothing submitted); thrown `RepoError('VALIDATION')` sets the terminal invalid state with no failure/retry; a thrown transport error still yields `SERVICE_UNAVAILABLE`; aborts still yield timed-out; the valid-link success path is unchanged (existing spec).
-- [x] Tests added by the Reviewer in `activation.page.spec.ts` (15/15 in the folder): malformed bound email param, thrown boundary VALIDATION vs thrown transport error. The existing specs cover the returned `SERVICE_UNAVAILABLE` outcome, timeout and terminal proof failures.
-- [x] No secrets; no `apps/landing` or `libs/landing/**` changes.
+- [x] Verification matrix `pnpm verify`: 4/4 steps passed. Typecheck ✔, lint ✔, build ✔, Vitest **271/271 across 36 files**.
+- [x] Adapter project: `nx run-many -t typecheck,build --projects=@console/data-access-firebase` = 6/6 succeeded (the round 3 `TS2339` is fixed by handling the `FAILED` branch before reading `session.id`).
+- [x] `nx run @console/shell:lint` = 1/1 succeeded (module-boundary tag fix holds).
+- [x] Feature-page revert verified: `admin-mfa-pending.page.ts/html` are unmodified relative to the base, and the two enrollment i18n keys are gone.
+- [x] Contract Compliance note present and matches the changes.
+- [x] Acceptance criteria: adapter provided for the firebase configuration, dev default stays mock, Firebase SDK confined to the adapter lib, typed failures map to the domain error codes, feature components/guards/stores unchanged.
+- [x] Reviewer adapter spec 5/5 passes within the suite (failsafe without config, input validation, config token, SDK confinement).
+- [x] No secrets committed.
 
 ## Findings
 
-Round 1 has no open findings.
+Rounds 1-3 findings, all verified fixed:
+
+1. [x] Typecheck/build of the adapter: passes.
+2. [x] `functions/` error-code matching: `functionsCode()` strips the prefix.
+3. [x] ADMIN TOTP: MFA-required sign-in now resolves a routing `MFA_PENDING` state; `verifyTotpChallenge` completes the second factor through the resolver, establishes the real boundary session and verifies against it. Enrollment secret display was reverted with the feature-page change (see scope note).
+4. [x] Shell module boundary: adapter tagged `type:data-access`; shell lint passes.
+
+Round 4 has no open findings.
 
 ## Suggestions / scope notes (non-blocking)
 
-- Uncommitted `package.json`/`pnpm-lock.yaml` add `@firebase/app@0.16.8` as a dev dependency; it is unrelated to this activation change and not mentioned in the summary (the task also says no Firebase SDK). Please confirm whether it belongs or remove it before committing.
-- `firestore-debug.log` is a tracked generated emulator log and is modified in the working tree; it should probably not be committed.
+- Enrollment secret display is not wired anywhere now that the feature-page change was reverted: `beginTotpEnrollment()` exists as a documented adapter-only extension but has no consumer, so an unenrolled ADMIN cannot see a secret to enroll with. This needs a separate approved scope (feature page change), as noted in the Round 4 summary.
+- The routing-only `MFA_PENDING` placeholder uses the email as `userId` and a synthetic `pending-mfa-<timestamp>` id that `AuthSessionStore` persists; on reload, bootstrap revalidates that fake id. Prefer the resolver hint's real uid and a non-persisted routing state.
+- No test yet covers the MFA-required -> `MFA_PENDING` routing, `beginTotpEnrollment`, or the `functions/` prefix mapping through the repo; mocking `firebase/auth`/`firebase/functions` would pin them.
+- `shell.config.ts` statically imports the Firebase adapter, so the Firebase SDK is also in the development bundle; a lazy/dev-gated registration would avoid that.

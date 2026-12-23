@@ -53,6 +53,7 @@
       */
       "@console/core": ["./libs/console/core/src/index.ts"],
       "@console/data-access": ["./libs/console/data-access/src/index.ts"],
+      "@console/data-access-firebase": ["./libs/console/data-access-firebase/src/index.ts"],
       "@console/data-access-mock": ["./libs/console/data-access-mock/src/index.ts"],
       "@console/domain": ["./libs/console/domain/src/index.ts"],
       "@console/shell": ["./libs/console/shell/src/index.ts"],
