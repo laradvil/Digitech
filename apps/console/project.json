@@ -34,6 +34,14 @@
             {
               "replace": "libs/console/data-access/src/lib/build-specifics/index.ts",
               "with": "libs/console/data-access/src/lib/build-specifics/index.prod.ts"
+            },
+            {
+              "replace": "libs/console/data-access-mock/src/lib/mock-data.config.ts",
+              "with": "libs/console/data-access-mock/src/lib/mock-data.config.prod.ts"
+            },
+            {
+              "replace": "libs/console/data-access-mock/src/index.ts",
+              "with": "libs/console/data-access-mock/src/index.prod.ts"
             }
           ],
           "budgets": [

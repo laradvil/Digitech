@@ -11,7 +11,7 @@
 ## Recent Changes Summary
 
 **Branch:** `phase-00/dev-testing-controls`
-**Round:** 3
+**Round:** 4
 
 ### Contract Compliance
 
@@ -51,4 +51,10 @@
 
 - Developer-directed runs this round: `nx lint @console/feature-auth` pass; `nx sync` done; development build 42/42 pass with the chunk evidence above; production-configuration build fails on the pre-existing initial-bundle budget only.
 
-Next: Reviewer - re-review Round 3 (lint fix, nx sync committed, production-exclusion evidence).
+### Round 4 (initial-bundle regression + production exclusion)
+
+- Production file replacements now also swap `libs/console/data-access-mock/src/lib/mock-data.config.ts` -> `mock-data.config.prod.ts` (stub `provideConsoleDataAccessMock` returning no providers) AND the mock barrel `src/index.ts` -> `src/index.prod.ts` (re-exporting only the stub). The barrel swap matters: `shell.config.ts` imports the mock layer through the barrel, so stubbing only the config file left the barrel's repos/seeds exports reachable.
+- Evidence (developer-directed `nx build @app/console --configuration=production`): **42/42 succeeded** (previously failed on the initial budget at 1.67 MB; the config stub alone brought it to 1.62 MB, the barrel stub to the final **1.29 MB**, under the 1.5 MB maximumError). Grep of the production `dist/apps/console/browser`: no `pos-dev-testing-panel`, no `owner@phase00.example.test`, no `owner-password` anywhere; `index.html` loads only `main-*.js`. The dev-configuration build is unaffected (replacements are production-only) and the panel still loads there via the mock registration.
+- No waiver needed: the regression is resolved by excluding the mock layer, and the panel/seeds are verified absent from the production bundle, not merely unloaded.
+
+Next: Reviewer - re-review Round 4 (bundle resolved + production-exclusion evidence).
