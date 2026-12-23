@@ -23,6 +23,9 @@ const PHASE00_PATHS = [
 // guards and none decide auth/access from storage.
 const STORAGE_SOURCE_ALLOWLIST = new Set([
   'libs/console/data-access/src/lib/stores/auth-session.store.ts',
+  // Defines the single-use dev quick-login handoff key (comment mentions
+  // sessionStorage); never read by a guard or an access decision.
+  'libs/console/data-access/src/lib/build-specifics/dev-testing-panel.ts',
   'libs/console/feature/auth/src/lib/admin-mfa/admin-mfa-pending.page.ts',
   'libs/console/feature/auth/src/lib/bootstrap/bootstrap.page.ts',
   'libs/console/feature/auth/src/lib/password-reset/change-password.page.ts',

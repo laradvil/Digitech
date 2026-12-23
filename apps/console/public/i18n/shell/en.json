@@ -99,7 +99,8 @@
       "clearStaleForm": "Clear",
       "mfaPendingTitle": "Second factor required",
       "mfaPendingDescription": "Your admin account needs TOTP verification. The challenge screen is coming in the next task.",
-      "backToSignIn": "Back to sign in"
+      "backToSignIn": "Back to sign in",
+      "quickLoginTotpHint": "Dev quick-login TOTP: {{code}}"
     },
     "phase00PasswordReset": {
       "title": "Password Reset",
@@ -437,5 +438,25 @@
     "initialize": "Initialize workspace",
     "save": "Save profile",
     "saveFailed": "Workspace could not be saved."
+  },
+  "devTesting": {
+    "panelLabel": "Dev testing panel",
+    "title": "Dev Testing",
+    "expand": "Expand dev testing panel",
+    "collapse": "Collapse dev testing panel",
+    "online": "Online",
+    "offline": "Offline",
+    "onlineAnnouncement": "Phase 00 auth mock is online.",
+    "offlineAnnouncement": "Phase 00 auth mock is offline.",
+    "quickLogin": "Quick login",
+    "accountAdmin": "Admin (enrolled)",
+    "accountAdminUnenrolled": "Admin (unenrolled)",
+    "accountOwner": "Owner",
+    "accountCashier": "Cashier",
+    "accountHarborOwnerA": "Harbor owner A",
+    "accountHarborOwnerB": "Harbor owner B",
+    "accountHarborCashier": "Harbor cashier",
+    "accountPendingOwner": "Pending owner",
+    "accountPendingCashier": "Pending cashier"
   }
 }

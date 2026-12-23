@@ -99,7 +99,8 @@
       "clearStaleForm": "Bersihkan",
       "mfaPendingTitle": "Faktor kedua diperlukan",
       "mfaPendingDescription": "Akun admin Anda memerlukan verifikasi TOTP. Layar tantangan akan dibuat pada tugas berikutnya.",
-      "backToSignIn": "Kembali ke masuk"
+      "backToSignIn": "Kembali ke masuk",
+      "quickLoginTotpHint": "TOTP masuk cepat dev: {{code}}"
     },
     "phase00PasswordReset": {
       "title": "Atur Ulang Kata Sandi",
@@ -437,5 +438,25 @@
     "initialize": "Siapkan workspace",
     "save": "Simpan profil",
     "saveFailed": "Workspace tidak dapat disimpan."
+  },
+  "devTesting": {
+    "panelLabel": "Panel pengujian dev",
+    "title": "Pengujian Dev",
+    "expand": "Luaskan panel pengujian dev",
+    "collapse": "Ciutkan panel pengujian dev",
+    "online": "Daring",
+    "offline": "Luring",
+    "onlineAnnouncement": "Mock auth Phase 00 daring.",
+    "offlineAnnouncement": "Mock auth Phase 00 luring.",
+    "quickLogin": "Masuk cepat",
+    "accountAdmin": "Admin (terdaftar)",
+    "accountAdminUnenrolled": "Admin (belum terdaftar)",
+    "accountOwner": "Pemilik",
+    "accountCashier": "Kasir",
+    "accountHarborOwnerA": "Pemilik harbor A",
+    "accountHarborOwnerB": "Pemilik harbor B",
+    "accountHarborCashier": "Kasir harbor",
+    "accountPendingOwner": "Pemilik tertunda",
+    "accountPendingCashier": "Kasir tertunda"
   }
 }

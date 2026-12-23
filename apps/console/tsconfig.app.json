@@ -17,6 +17,9 @@
   "references": [
     {
       "path": "../../libs/console/shell"
+    },
+    {
+      "path": "../../libs/console/data-access"
     }
   ]
 }

@@ -10,38 +10,45 @@
 
 ## Recent Changes Summary
 
-**Branch:** `phase-00/frontend-auth-access-bridge`
-**Round:** 2
+**Branch:** `phase-00/dev-testing-controls`
+**Round:** 3
 
 ### Contract Compliance
 
-- Reuse order: this fix follows `CONFORMANCE.md` `AUTHZ-01`-`AUTHZ-06`, `FRONTEND-STATE-MACHINE.md` §2/§6 and `PLAN.md` Section F items 5/7. It reuses the existing access pipeline end to end (`MockAccessEvaluator` -> `MockDataStoreContext.actorFromStore`/`snapshotForActor` -> `evaluateUserPermissions` over the seeded built-in roles/grants) and the existing Phase 00 seed (`createMockPhase00AuthSeed`) as the single identity source; no new evaluator, no duplicated permission table, and `RoleAccessService` keeps its Phase 00-first resolution. No Firebase SDK.
-- Tailwind v4 primary / Material / shared primitives: not applicable - no UI or styling changes.
-- No secrets, `apps/landing`/`libs/landing/**` untouched. No test files written by the programmer; no tests/builds/linters run, per the Programmer contract (the regression spec using the real Phase 00 seeded actor is reviewer-owned).
+- Reuse order: dev-only tooling following the task board (dev decision 2026-12-24), reusing the existing build-specifics dev/prod swap mechanism (`build-specifics/index.ts` replaced by `index.prod.ts` in production builds, as already used for QA accounts) so the panel and mock seeds stay out of production bundles; the panel lives in `@console/data-access-mock` and wires only to `MockPhase00AuthRepo.setOnline` and the seeded Phase 00 credentials, while sign-in consumes a single-use transient prefill (no provider-specific types in feature code, no Firebase SDK).
+- Tailwind v4 primary: panel layout uses Tailwind v4 utilities; no custom CSS and no new custom class names. Material controls per mapping: `mat-select` for quick-login, `mat-checkbox` for the binary online toggle, `matButton`/`matIconButton` actions - each imported by the standalone panel component.
+- No secrets beyond the already-seeded fake dev credentials in the mock seed (dev bundle only), `apps/landing`/`libs/landing/**` untouched. No test files written by the programmer; no tests/builds/linters run, per the Programmer contract (reviewer-owned verification).
 
 ### Changes
 
-- Bridged Phase 00 identities into the dev-mock access store and made `RoleAccessService` honour the session's selected workspace (below).
+- Dev-only floating testing panel, app-wide, with offline toggle and quick-login prefill (below).
 
 ### Audit Notes
 
-**Root cause (confirmed in code):** `MockAccessEvaluator.permissionsFor/can` re-read the actor from `MockDataStoreContext.actorFromStore()`, an exact `User.id` lookup in the legacy `MOCK_DATABASE.users`. Phase 00 accounts exist only in the Phase 00 auth seed (`phase00-owner`, ...), so a real Phase 00 session resolved to `null` -> empty permissions -> `roleGuard` redirected `/console/orders` to `/console/no-destination` -> `anyAccessGuard` to `/auth/sign-in` -> the sign-in entry guard bounced the `ACTIVE` session back to `/console`. The prior shell spec used the legacy id `u-owner-1`, so it passed while the real Phase 00 actor failed.
+- Progress: explored app bootstrap, dev/prod build swap, mock repo online API and sign-in wiring; panel, gating, prefill and i18n are implemented - summary recording now, nothing blocking.
 
-**Chosen bridge (option: resolve Phase 00 actors in the mock access layer; documented):**
-- New `libs/console/data-access-mock/src/lib/access/phase00-actor-bridge.ts` (`phase00BridgeIdentities(nowIso)`): derives `User` records from the Phase 00 seed only - platform admins as global `ADMIN`; every ACTIVE account x ACTIVE membership as `OWNER`/`CASHIER` scoped to that membership's workspace; non-ACTIVE accounts excluded. Identity has one source of truth (the Phase 00 seed); no second hard-coded user list.
-- `MockDatabase.hydrate()` appends the bridged identities to the store users and, for each, pushes the existing `createUserRoleAssignmentSeed` assignment (built-in role id per role/workspace). Permissions therefore still come only from the seeded built-in roles/grants - nothing is duplicated - and `actorFromStore` now resolves Phase 00 actors for the real evaluator, all legacy repos' `requireUser`, and therefore nav/guards/landing.
-- `RoleAccessService.activeWorkspaceId` now prefers the session's `activeWorkspaceId` (for a global ADMIN, `user.workspaceId` is null), falling back to `user.workspaceId ?? DEFAULT_WORKSPACE_ID` - a prior non-blocking suggestion that matters for the ADMIN acceptance case.
+**Gating (production exclusion):** registration lives in `build-specifics/dev-testing-panel.ts` (`DEV_TESTING_PANEL_REGISTRATION`, default disabled). The dev `build-specifics/index.ts` registers a lazy loader (`import('@console/data-access-mock')` -> `DevTestingPanel`); the production `index.prod.ts` (swapped in by the existing Angular `fileReplacements` entry) registers a disabled loader returning `null` and references no mock code, so the panel and the seeded credentials are absent from production bundles. `App` (composition root) mounts the loaded component via `NgComponentOutlet` only when enabled, and the panel additionally self-gates on the injected repo being `MockPhase00AuthRepo`.
 
-**Verification notes for the Reviewer:** OWNER (`owner@phase00.example.test`) resolves role `OWNER` in `ws-default` with the seeded OWNER grants (nav populated); CASHIER resolves limited CASHIER grants; ADMIN resolves the global admin role and the selected workspace. Phase 00 workspaces without seeded built-in roles (e.g. `ws-phase00-harbor`, `ws-phase00-pending`) intentionally yield no console permissions - those fixtures exist for boundary tests, not console access. Signed-out/expired/revoked sessions are unaffected (no store user -> empty permissions -> redirect). The regression spec should sign in the real Phase 00 seeded actor id/email through `MockAccessEvaluator`/`RoleAccessService` and assert non-empty OWNER permissions (it fails on the pre-fix code).
+**Panel (`libs/console/data-access-mock/src/lib/access/dev-testing.panel.ts|html`):** fixed bottom-right, collapsible (collapsed by default, `aria-expanded` toggle), Material controls only (`mat-checkbox` online toggle, `mat-select` quick-login, icon buttons), single polite live-region status line, no motion dependency. Toggle calls only `MockPhase00AuthRepo.setOnline()` (Phase 00 auth mock connectivity; retained sessions untouched by the toggle itself) with a visible ONLINE/OFFLINE label. Quick-login lists all nine seeded Phase 00 accounts with role labels (admin enrolled/unenrolled with TOTP hint `123456`, owner, cashier, harbor owner A/B, harbor cashier, pending owner/cashier) - all derived from the existing seed credential exports; selecting one writes the single-use handoff and navigates to `/auth/sign-in`.
 
-### Round 2 (Findings 1-2)
+**Prefill (`sign-in.page.ts`):** on mount the sign-in page consumes `DEV_QUICK_LOGIN_STORAGE_KEY` from `sessionStorage` exactly once (read + remove before parsing), fills email/password, clears any stale-email draft state, and shows the TOTP hint badge for admin accounts when present. Malformed/absent entries are ignored; in production nothing writes the key, so the form stays empty. Credentials exist only in that transient handoff and the prefilled form - never logged or persisted beyond it.
 
-- Finding 1 (hydration): the store projection is now filtered to identities whose workspace already exists in the legacy `workspaces` collection, so `validateWorkspaceIntegrity` no longer sees `ws-phase00-harbor`/`ws-phase00-pending` references and `provideConsoleDataAccessMock` constructs again. Also fixed the flagged loop detail (`knownAssignmentUsers` is updated after each push).
-- Finding 2 (documented mechanism): the access decision now resolves the Phase 00 actor from the Phase 00 session in `MockAccessEvaluator` - when the requested actor id matches the current `ACTIVE` session actor, it is resolved via `AuthSessionStore`/`activeSessionToUser`, and for a session-resolved actor without a store record the built-in role assignment is overlaid in memory (permissions still come only from the seeded roles/grants; nothing is written by that resolution). The remaining store projection is deliberately limited to workspaces that exist, documented as repository actor records (console repos resolve ownership by stored `User.id`), not the permission source. The mechanism is now the documented session-based bridge with a minimal, workspace-safe actor projection.
-- Tests: the reviewer's `phase00-actor-bridge.spec.ts` expectations (OWNER/CASHIER/ADMIN permissions, single projected identity, EXPIRED grants nothing) are satisfied by this shape; harness construction no longer fails.
+**Wiring:** `shell.config.ts` registers `provideDevTestingPanel()` alongside the existing QA/mocks providers; `apps/console` root mounts the outlet on every route. i18n: added `shell.devTesting.*` and `shell.auth.phase00SignIn.quickLoginTotpHint` (en/id).
+
+### Round 2 (Findings 1-3)
+
+- Finding 1 (cycle): removed `provideDevTestingPanel()` and its dynamic `@console/data-access-mock` import from both build-specifics entries (the token and key remain, exported from the shared `dev-testing-panel.ts`). The loader is now registered inside `provideConsoleDataAccessMock` (mock layer implements the `@console/data-access` token - inverted dependency, no cycle); production configs never call that function, so the token's disabled factory applies and the panel never mounts in production.
+- Finding 2 (i18n path): moved the `devTesting` block from `auth.devTesting` to top-level `devTesting` in both en/id catalogs, matching the scoped `shell.devTesting.*` keys the template requests.
+- Finding 3 (same-route prefill): the panel now navigates with `onSameUrlNavigation: 'reload'`, and `SignInPage` also consumes the handoff on every `NavigationEnd` (guarded for partial Router test doubles), not only in its constructor - selecting an account while already on `/auth/sign-in` now prefills the mounted form.
+
+### Round 3 (lint, sync, production-exclusion verification)
+
+- Lint: fixed the `no-useless-assignment` in `consumeQuickLoginPrefill` (`let raw: string | null;` - the catch returns, so no initial value is needed); `@console/feature-auth` lint passes (developer-directed verification run).
+- `nx sync` run (developer-directed): workspace synced; the only generated change is `apps/console/tsconfig.app.json` gaining the `libs/console/data-access` project reference. Committed with this round per instruction.
+- Production exclusion: the panel loader in `mock-data.config.ts` is now a dynamic `import('./access/dev-testing.panel')` (no static edge), and registration exists only inside `provideConsoleDataAccessMock`, which production configs never call (token factory stays disabled). Verified on a development-configuration build (42/42 tasks): `pos-dev-testing-panel` and the seeded Phase 00 credentials appear only in one lazy chunk (`chunk-H2NLDUXX.js`), absent from `main.js` (0 matches) and not referenced by `index.html` (loads only `main.js`). A production-configuration build currently fails only on the pre-existing initial-bundle budget (1.67 MB vs 1.50 MB max; the panel is lazy, not initial), unrelated to this change.
 
 ### Verification
 
-- Not run by the programmer (contract: tests/builds/linters are reviewer-owned).
+- Developer-directed runs this round: `nx lint @console/feature-auth` pass; `nx sync` done; development build 42/42 pass with the chunk evidence above; production-configuration build fails on the pre-existing initial-bundle budget only.
 
-Next: Reviewer - re-review Round 2 (Findings 1-2 fixes).
+Next: Reviewer - re-review Round 3 (lint fix, nx sync committed, production-exclusion evidence).

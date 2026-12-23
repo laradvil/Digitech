@@ -15,8 +15,14 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { Router } from '@angular/router';
-import { AuthSessionStore, Phase00AuthRepo } from '@console/data-access';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs';
+import {
+  AuthSessionStore,
+  DEV_QUICK_LOGIN_STORAGE_KEY,
+  Phase00AuthRepo,
+} from '@console/data-access';
 import type { AuthFailure } from '@console/domain';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import {
@@ -87,6 +93,8 @@ export class SignInPage {
   protected readonly staleForm = signal(false);
 
   protected readonly cooldownSeconds = signal(0);
+  /** Dev quick-login TOTP hint, shown only for a consumed prefill. */
+  protected readonly quickLoginTotpHint = signal<string | null>(null);
   protected readonly submitDisabled = computed(
     () =>
       this.submitting() || this.retryBlocked() || this.cooldownSeconds() > 0,
@@ -94,6 +102,17 @@ export class SignInPage {
 
   constructor() {
     this.restoreStaleDraft();
+    this.consumeQuickLoginPrefill();
+
+    // Quick-login can also be selected while already on this route
+    // (same-URL reload navigation): consume the handoff on each
+    // completed navigation to this page, not only on construction.
+    this.router.events
+      ?.pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      ?.subscribe(() => this.consumeQuickLoginPrefill());
 
     // Deterministic initial focus alongside the CDK focus marker.
     effect(() => {
@@ -204,6 +223,45 @@ export class SignInPage {
     if (this.cooldownTimer !== null) {
       clearInterval(this.cooldownTimer);
       this.cooldownTimer = null;
+    }
+  }
+
+  /**
+   * Dev quick-login handoff (single use): prefill email + password from
+   * the dev panel's transient storage entry, removing it immediately.
+   * Production never writes this key, so the form simply stays empty.
+   */
+  private consumeQuickLoginPrefill(): void {
+    let raw: string | null;
+    try {
+      raw = globalThis.sessionStorage?.getItem(
+        DEV_QUICK_LOGIN_STORAGE_KEY,
+      ) ?? null;
+      globalThis.sessionStorage?.removeItem(DEV_QUICK_LOGIN_STORAGE_KEY);
+    } catch {
+      return;
+    }
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw) as {
+        email?: unknown;
+        password?: unknown;
+        totpHint?: unknown;
+      };
+      if (
+        typeof parsed.email === 'string' &&
+        typeof parsed.password === 'string'
+      ) {
+        this.form.controls.email.setValue(parsed.email);
+        this.form.controls.password.setValue(parsed.password);
+        this.persistEmail(null);
+        this.staleForm.set(false);
+        if (typeof parsed.totpHint === 'string' && parsed.totpHint) {
+          this.quickLoginTotpHint.set(parsed.totpHint);
+        }
+      }
+    } catch {
+      // Malformed entry: ignore (already removed above).
     }
   }
 

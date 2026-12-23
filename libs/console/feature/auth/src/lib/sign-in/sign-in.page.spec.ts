@@ -1,13 +1,17 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { Router, NavigationEnd } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
 import { provideTransloco } from '@jsverse/transloco';
-import { AuthSessionStore, Phase00AuthRepo } from '@console/data-access';
+import {
+  AuthSessionStore,
+  DEV_QUICK_LOGIN_STORAGE_KEY,
+  Phase00AuthRepo,
+} from '@console/data-access';
 import type {
   ActiveSessionState,
   MfaPendingSessionState,
 } from '@console/domain';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SignInPage } from './sign-in.page';
@@ -106,6 +110,7 @@ interface TestedSignInPage {
   staleForm: any;
   showPassword: any;
   cooldownSeconds: any;
+  quickLoginTotpHint: any;
   submitDisabled: any;
   submit(event: Event): Promise<void>;
   togglePassword(): void;
@@ -115,10 +120,11 @@ interface TestedSignInPage {
 
 function setup(signIn: (input: any, opts?: any) => Promise<any>) {
   const navigateByUrl = vi.fn(() => Promise.resolve(true));
+  const events = new Subject<unknown>();
   TestBed.configureTestingModule({
     providers: [
       { provide: Phase00AuthRepo, useValue: { signIn } },
-      { provide: Router, useValue: { navigateByUrl } },
+      { provide: Router, useValue: { navigateByUrl, events } },
       provideTransloco({
         loader: MockTranslocoLoader,
         config: {
@@ -131,7 +137,7 @@ function setup(signIn: (input: any, opts?: any) => Promise<any>) {
     ],
   });
   const store = TestBed.inject(AuthSessionStore);
-  return { signIn, navigateByUrl, store };
+  return { signIn, navigateByUrl, store, events };
 }
 
 function createComponent(): TestedSignInPage {
@@ -418,6 +424,58 @@ describe('SignInPage', () => {
     expect(signIn).not.toHaveBeenCalled();
     expect(navigateByUrl).not.toHaveBeenCalled();
     expect(page.failure()).toBeNull();
+  });
+
+  it('consumes the dev quick-login handoff once and prefills email/password with the TOTP hint', () => {
+    setup(vi.fn());
+    sessionStorage.setItem(
+      DEV_QUICK_LOGIN_STORAGE_KEY,
+      JSON.stringify({
+        email: 'admin@phase00.example.test',
+        password: 'admin-password',
+        totpHint: '123456',
+      }),
+    );
+
+    const page = createComponent();
+
+    expect(page.form.controls.email.value).toBe('admin@phase00.example.test');
+    expect(page.form.controls.password.value).toBe('admin-password');
+    expect(page.quickLoginTotpHint()).toBe('123456');
+    expect(sessionStorage.getItem(DEV_QUICK_LOGIN_STORAGE_KEY)).toBeNull();
+    expect(page.staleForm()).toBe(false);
+  });
+
+  it('consumes the handoff on a later NavigationEnd (quick-login on the same route)', () => {
+    const { events } = setup(vi.fn());
+    const page = createComponent();
+    expect(page.form.controls.email.value).toBe('');
+
+    sessionStorage.setItem(
+      DEV_QUICK_LOGIN_STORAGE_KEY,
+      JSON.stringify({
+        email: 'owner@phase00.example.test',
+        password: 'owner-password',
+      }),
+    );
+    events.next(new NavigationEnd(1, '/auth/sign-in', '/auth/sign-in'));
+
+    expect(page.form.controls.email.value).toBe('owner@phase00.example.test');
+    expect(page.form.controls.password.value).toBe('owner-password');
+    expect(page.quickLoginTotpHint()).toBeNull();
+    expect(sessionStorage.getItem(DEV_QUICK_LOGIN_STORAGE_KEY)).toBeNull();
+  });
+
+  it('ignores and removes a malformed dev quick-login entry', () => {
+    setup(vi.fn());
+    sessionStorage.setItem(DEV_QUICK_LOGIN_STORAGE_KEY, '{not-json');
+
+    const page = createComponent();
+
+    expect(page.form.controls.email.value).toBe('');
+    expect(page.form.controls.password.value).toBe('');
+    expect(page.quickLoginTotpHint()).toBeNull();
+    expect(sessionStorage.getItem(DEV_QUICK_LOGIN_STORAGE_KEY)).toBeNull();
   });
 
   it('focuses the email field on init', () => {

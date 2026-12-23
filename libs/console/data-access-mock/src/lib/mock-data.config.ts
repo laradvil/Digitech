@@ -22,6 +22,7 @@ import {
   AccessControlRepo,
   AccessEvaluator,
   AuthRepo,
+  DEV_TESTING_PANEL_REGISTRATION,
   ImagePresetRepo,
   ImageStorageRepo,
   ImageTagRepo,
@@ -122,5 +123,18 @@ export function provideConsoleDataAccessMock(
     { provide: ProductRepo, useClass: MockProductRepo },
     { provide: OrderRepo, useClass: MockOrderRepo },
     { provide: Phase00AuthRepo, useClass: MockPhase00AuthRepo },
+    // Dev testing panel registration (inverted dependency): the token
+    // lives in @console/data-access, implemented here in the mock layer.
+    // The panel itself is behind a dynamic import so it is not statically
+    // reachable from this config; production configs never call this
+    // function, so the token falls back to its disabled factory.
+    {
+      provide: DEV_TESTING_PANEL_REGISTRATION,
+      useValue: {
+        enabled: true,
+        load: async () =>
+          (await import('./access/dev-testing.panel')).DevTestingPanel,
+      },
+    },
   ]);
 }

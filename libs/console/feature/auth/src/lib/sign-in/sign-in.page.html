@@ -135,6 +135,16 @@
               [label]="t('shell.auth.phase00SignIn.timedOut')"
             />
           }
+          @if (quickLoginTotpHint(); as totpHint) {
+            <pos-status-badge
+              tone="kaya"
+              [label]="
+                t('shell.auth.phase00SignIn.quickLoginTotpHint', {
+                  code: totpHint,
+                })
+              "
+            />
+          }
         </div>
 
         <button
