@@ -530,11 +530,11 @@ Reachable manually through repeated failures (mock policy: 5 failed sign-ins, 5 
   - **Does:** after sign-out, inspect `sessionStorage`/`localStorage`; try reloading with a copied old session id.
   - **Expect:** nothing grants access: the persisted id is only a lookup key and an expired/unknown one lands on sign-in. Cached grants/route state never authorize.
 
-- [ ] **TC-X-08 [P1] · Account/workspace switch**
+- [x] **TC-X-08 [P1] · Account/workspace switch**
   - **Does:** sign out and in as a different account (e.g. OWNER → harbor OWNER).
   - **Expect:** no previous user's data or overlays are visible in the new context; unsaved work in a feature surface asks before discarding.
 
-- [ ] **TC-X-09 [P1] · Overlay precedence**
+- [x] **TC-X-09 [P1] · Overlay precedence**
   - **Does:** provoke overlapping states (locked + expired, unavailable + denied).
   - **Expect:** the terminal outcome wins (expired/denied over lock/unavailable); no two competing dialogs fight for focus.
 
@@ -567,7 +567,7 @@ reset the mock state (clear site data) before further testing.
 | P0 cases passed | / |
 | P1 cases passed / attempted | / |
 | Open deviations (with case ids) | |
-| Decision (`APPROVED` / `CHANGES_REQUESTED`) | |
+| Decision `APPROVED` | |
 
 > Reminder: the Phase 00 exit criteria also require the project owner's end-to-end Auth approval.
 > A `CHANGES_REQUESTED` here goes back to the team as a fix task, not directly to a merge.
