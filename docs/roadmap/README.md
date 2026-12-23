@@ -4,7 +4,7 @@ This is the only current planning source of truth for the planned from-scratch f
 
 ## Important Notice
 
-- This rule should be updated after current active Phase 00 items has completed.
+- Phase 00 checklist items are complete (developer merge confirmed 2026-12-24); the end-to-end Auth sign-off is the remaining exit step.
 - MUST complete and review every Phase 00 checklist item and exit criterion before starting implementation or planning implementation of non-Auth flow. Former checklists are archived as historical context and MUST NOT be used to bypass this gate.
 - MUST finish the Phase 00 backend checklist and obtain approval of its backend freeze gate before beginning frontend Auth flow implementation.
 - MUST keep frontend features behind the provider-neutral contracts in [`docs/roadmap/00-Auth/CONTRACT.md`](./docs/roadmap/00-Auth/CONTRACT.md); Firebase/provider details belong behind the approved backend boundary.

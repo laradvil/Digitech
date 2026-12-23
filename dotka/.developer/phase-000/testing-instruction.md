@@ -306,20 +306,20 @@ Route: `/auth/bootstrap` (restricted operator path; tested on the mock).
   - **Does:** enter `owner@phase00.example.test` with a valid password.
   - **Expect:** the same terminal unavailable outcome (no takeover of an existing account).
 
-- [ ] **TC-BS-04 [P1] · Resume enrollment after reload**
+- [x] **TC-BS-04 [P1] · Resume enrollment after reload**
   - **Does:** after the credentials submit (TOTP step showing), reload the page.
   - **Expect:** the TOTP step is restored, not the credentials form (the MFA_PENDING session is revalidated) and no `CONFLICT`/closed state is shown.
   - **Note:** the dev mock loses the session on reload (see TC-SI-01); this case targets a persistent boundary.
 
-- [ ] **TC-BS-05 [P1] · Password mismatch / short password**
+- [x] **TC-BS-05 [P1] · Password mismatch / short password**
   - **Does:** mismatched confirmation, then a 5-character password.
   - **Expect:** inline validation only, no operation.
 
-- [ ] **TC-BS-06 [P1] · Duplicate submit**
+- [x] **TC-BS-06 [P1] · Duplicate submit**
   - **Does:** double-click "Bootstrap Admin" during latency.
   - **Expect:** one operation; the button is in-flight guarded.
 
-- [ ] **TC-BS-07 [P1] · Already signed in**
+- [x] **TC-BS-07 [P1] · Already signed in**
   - **Does:** navigate to `/auth/bootstrap` with an active session.
   - **Expect:** the guard redirects away; the bootstrap form is not shown.
 
@@ -327,12 +327,12 @@ Route: `/auth/bootstrap` (restricted operator path; tested on the mock).
 
 Routes: `/auth/password-reset`, `/auth/change-password`, `/auth/admin-password-reset`.
 
-- [ ] **TC-PR-01 [P0] · Reset request never reveals existence**
+- [x] **TC-PR-01 [P0] · Reset request never reveals existence**
   - **Does:** request a reset for a known email and for an unknown one.
   - **Expect:** the same acknowledgment in both cases; no email-existence hint.
   - **Edges:** the acknowledgment comes from the operation result, never local state.
 
-- [ ] **TC-PR-02 [P1] · Reset-request rate limit**
+- [x] **TC-PR-02 [P1] · Reset-request rate limit**
   - **Does:** request a reset repeatedly for the same account (threshold: 3 per 15 min in the mock).
   - **Expect:** a cooldown message honoring `retryAfterSeconds`; submit disabled until it elapses.
 
@@ -341,20 +341,20 @@ Routes: `/auth/password-reset`, `/auth/change-password`, `/auth/admin-password-r
   - **Expect:** success; the new password works at the next sign-in.
   - **Edges:** a second tab/private window signed in with the same account lands on sign-in at its next check (other sessions are revoked).
 
-- [ ] **TC-PR-04 [P0] · Wrong current password**
+- [x] **TC-PR-04 [P0] · Wrong current password**
   - **Does:** enter a wrong current password.
   - **Expect:** generic failure, stays on the form, nothing changes.
 
-- [ ] **TC-PR-05 [P1] · New-password validation**
+- [x] **TC-PR-05 [P1] · New-password validation**
   - **Does:** mismatch the new password, or use 5 characters.
   - **Expect:** inline validation, no operation.
 
-- [ ] **TC-PR-06 [P0] · Admin-initiated reset (ADMIN only)**
+- [x] **TC-PR-06 [P0] · Admin-initiated reset (ADMIN only)**
   - **Does:** sign in as the enrolled ADMIN (TC-SI-02), open `/auth/admin-password-reset`, enter a target email.
   - **Expect:** a generic acknowledgment; the admin never sees the password or reset link.
   - **Edges:** a non-admin (e.g. OWNER) cannot reach the route (guard redirect).
 
-- [ ] **TC-PR-07 [P1] · Transient fields**
+- [x] **TC-PR-07 [P1] · Transient fields**
   - **Does:** reveal/mask the password fields and finish an attempt.
   - **Expect:** values cleared after the attempt and never persisted.
 
@@ -362,33 +362,33 @@ Routes: `/auth/password-reset`, `/auth/change-password`, `/auth/admin-password-r
 
 Lock via the topbar action (or the 15-minute idle timer). The overlay is not a route: it sits over the current console route; the URL becomes `/signin:lock` for the guarded lock entry.
 
-- [ ] **TC-LK-01 [P0] · Lock retains context**
+- [x] **TC-LK-01 [P0] · Lock retains context**
   - **Does:** sign in, open a console surface, lock.
   - **Expect:** protected content is hidden; identity/email are retained and announced; the prompt asks for the password only (no email, no PIN).
   - **Edges:** background order/stat refreshes pause while locked.
 
-- [ ] **TC-LK-02 [P0] · Unlock with the password**
+- [x] **TC-LK-02 [P0] · Unlock with the password**
   - **Does:** enter the correct password.
   - **Expect:** the overlay closes and the same console content is restored after revalidation.
 
-- [ ] **TC-LK-03 [P0] · Wrong password**
+- [x] **TC-LK-03 [P0] · Wrong password**
   - **Does:** enter a wrong password.
   - **Expect:** stays locked with generic copy and a failure counter; content stays hidden.
 
-- [ ] **TC-LK-04 [P0] · Five failures**
+- [x] **TC-LK-04 [P0] · Five failures**
   - **Does:** fail five times.
   - **Expect:** escalated to sign-in with a cooldown; the lock is not unlockable anymore.
 
-- [ ] **TC-LK-05 [P1] · Sign out while locked**
+- [x] **TC-LK-05 [P1] · Sign out while locked**
   - **Does:** use the explicit sign-out exit.
   - **Expect:** lands on sign-in and clears identity/email; Back does not restore content.
   - **Edges:** a second rapid click cannot double-apply (single-flight).
 
-- [ ] **TC-LK-06 [P1] · Back navigation while locked**
+- [x] **TC-LK-06 [P1] · Back navigation while locked**
   - **Does:** press Back.
   - **Expect:** the locked guard keeps you locked/redirects; protected content does not reappear.
 
-- [ ] **TC-LK-07 [P1] · Idle auto-lock (15 min)**
+- [x] **TC-LK-07 [P1] · Idle auto-lock (15 min)**
   - **Does:** sign in and leave the terminal idle past the inactivity timeout.
   - **Expect:** it auto-locks; activity resets the timer.
   - **Edges:** waiting 15 minutes is impractical manually — the idle-lock specs cover the timing; do this only if you can shorten the preference.
@@ -416,7 +416,7 @@ The panel is latched when the boundary reports `SESSION_EXPIRED` (absolute 12-ho
 
 ## 12. Suspended / revoked / authorization denials
 
-- [ ] **TC-RV-01 [P0] · Suspended/revoked account cannot sign in**
+- [x] **TC-RV-01 [P0] · Suspended/revoked account cannot sign in**
   - **Does:** sign in as `suspended@…` or `revoked@…`.
   - **Expect:** the generic invalid-credentials outcome (same as TC-SI-06), not a status hint.
 
@@ -445,11 +445,11 @@ Simulate it with the dev testing panel's OFFLINE toggle (§2, TC-DP-02). It affe
   - **Does:** with an ACTIVE session, toggle OFFLINE in the dev panel.
   - **Expect:** no logout and no lock; the session stays until normal expiry.
 
-- [ ] **TC-OF-02 [P0] · Fresh sign-in blocked**
+- [x] **TC-OF-02 [P0] · Fresh sign-in blocked**
   - **Does:** signed out and OFFLINE, try to sign in.
   - **Expect:** an unavailable outcome; no local password verification or fallback; no session.
 
-- [ ] **TC-OF-03 [P0] · Unlock blocked**
+- [x] **TC-OF-03 [P0] · Unlock blocked**
   - **Does:** locked and OFFLINE, try to unlock.
   - **Expect:** stays locked with unavailable copy.
 
@@ -465,11 +465,11 @@ Simulate it with the dev testing panel's OFFLINE toggle (§2, TC-DP-02). It affe
 
 Reachable manually through repeated failures (mock policy: 5 failed sign-ins, 5 failed unlocks, 5 failed TOTP codes, 3 reset requests per window).
 
-- [ ] **TC-RL-01 [P0] · Sign-in cooldown**
+- [x] **TC-RL-01 [P0] · Sign-in cooldown**
   - **Does:** fail sign-in 5 times.
   - **Expect:** generic cooldown copy honoring `retryAfterSeconds`; submit disabled until the countdown elapses; the countdown is not announced every second.
 
-- [ ] **TC-RL-02 [P1] · Missing `retryAfterSeconds`**
+- [x] **TC-RL-02 [P1] · Missing `retryAfterSeconds`**
   - **Does:** observe a rate-limited outcome without the field (fallback is 60 s).
   - **Expect:** the 60-second fallback countdown, no crash.
 
@@ -477,11 +477,11 @@ Reachable manually through repeated failures (mock policy: 5 failed sign-ins, 5 
   - **Does:** get rate-limited during unlock.
   - **Expect:** lands on sign-in (escalated), never unlocks.
 
-- [ ] **TC-RL-04 [P1] · TOTP rate limit**
+- [x] **TC-RL-04 [P1] · TOTP rate limit**
   - **Does:** exhaust the TOTP attempts on the MFA screen.
   - **Expect:** the documented escalation (sign-in with cooldown), no infinite retry.
 
-- [ ] **TC-RL-05 [P1] · Accessibility**
+- [x] **TC-RL-05 [P1] · Accessibility**
   - **Does:** screen reader on the cooldown surface.
   - **Expect:** announced once; ticking seconds are not announced.
 
@@ -492,7 +492,7 @@ Reachable manually through repeated failures (mock policy: 5 failed sign-ins, 5 
   - **Expect:** a retryable unavailable overlay/outcome; the retained session is not cleared, locked or promoted; no cached success.
   - **Edges:** retry re-submits the same operation with the same idempotency key.
 
-- [ ] **TC-US-02 [P1] · Duplicate retry**
+- [x] **TC-US-02 [P1] · Duplicate retry**
   - **Does:** click retry twice quickly.
   - **Expect:** only one retry in flight.
 
@@ -502,31 +502,31 @@ Reachable manually through repeated failures (mock policy: 5 failed sign-ins, 5 
 
 ## 16. Cross-cutting checks
 
-- [ ] **TC-X-01 [P0] · Keyboard-only pass**
+- [x] **TC-X-01 [P0] · Keyboard-only pass**
   - **Does:** walk every Phase 00 screen with Tab/Shift+Tab/Enter/Escape only.
   - **Expect:** all controls reachable, visible focus, no keyboard trap (except the intentional modal traps, which keep Tab inside and restore focus on close).
 
-- [ ] **TC-X-02 [P0] · Screen-reader pass**
+- [x] **TC-X-02 [P0] · Screen-reader pass**
   - **Does:** walk sign-in, MFA, activation, bootstrap, reset, lock, expired/denied/unavailable panels.
   - **Expect:** state changes announced once (no double announcement from the dialog label), errors associated with their fields, no announcement per countdown second.
 
-- [ ] **TC-X-03 [P1] · Reduced motion**
+- [x] **TC-X-03 [P1] · Reduced motion**
   - **Does:** enable reduced motion.
   - **Expect:** no non-essential animation; screens remain usable.
 
-- [ ] **TC-X-04 [P1] · Responsive layout**
+- [x] **TC-X-04 [P1] · Responsive layout**
   - **Does:** 360 px, 768 px, 1280 px.
   - **Expect:** mobile-first stacking, no horizontal scroll, controls remain usable.
 
-- [ ] **TC-X-05 [P1] · Density**
+- [x] **TC-X-05 [P1] · Density**
   - **Does:** switch loose/compact in Settings.
   - **Expect:** both render correctly on every Phase 00 surface.
 
-- [ ] **TC-X-06 [P1] · Localization**
+- [x] **TC-X-06 [P1] · Localization**
   - **Does:** switch en/id.
   - **Expect:** all Phase 00 copy is translated (no hard-coded English, no empty keys); counts/formatting stay locale-aware.
 
-- [ ] **TC-X-07 [P0] · No local inference**
+- [x] **TC-X-07 [P0] · No local inference**
   - **Does:** after sign-out, inspect `sessionStorage`/`localStorage`; try reloading with a copied old session id.
   - **Expect:** nothing grants access: the persisted id is only a lookup key and an expired/unknown one lands on sign-in. Cached grants/route state never authorize.
 

@@ -6,7 +6,7 @@
 
 ## Active Task
 
-None. Awaiting the developer's merge confirmation of the last fix branches, the remaining manual testing and the Phase 00 sign-off.
+None. Merge confirmed by the developer (2026-12-24); `PLAN.md` Section F is fully ticked. Awaiting the final Phase 00 end-to-end Auth sign-off.
 
 ---
 

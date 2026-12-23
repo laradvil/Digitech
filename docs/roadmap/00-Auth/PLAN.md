@@ -104,14 +104,14 @@ Work inside this phase is backend-first:
 - [x] Translate the approved backend state machine into route transitions and UI state diagrams before changing screens. (Commit `f883bc7`: `FRONTEND-STATE-MACHINE.md`, Round 2 `APPROVED`, merged to `main` on 2026-12-20.)
 - [x] Define public sign-in, platform ADMIN TOTP challenge/enrollment/recovery, activation, recovery, lock/unlock, session-expired, suspended/revoked, offline, rate-limited, and unavailable-service screens. (Commit `fac2eda`: `FRONTEND-SCREENS.md`, Round 3 `APPROVED`, merged to `main` on 2026-12-20.)
 - [x] Make email and password the account sign-in flow. (Commit `d6a3c0d`: sign-in page, entry guard, auth routes, session store, role guards, 36 passing tests, Round 2 `APPROVED`, merged to `main` on 2026-12-20.) Locking hides protected content while retaining the current user's identity/email and session context. Unlock prompts only for that user's password; it does not ask for email or clear the current identity. Verify the password at the trusted identity provider and recheck session validity and access before restoring protected content.
-- [ ] Never infer successful authentication, membership, active workspace, or permission from local storage or UI state.
-- [ ] Integrate only through provider-neutral auth/session/access contracts; no Firebase SDK in feature components.
-- [ ] Handle duplicate submit, slow response, timeout, retry, cancellation, stale forms, and navigation interruption without accidental duplicate state transitions.
-- [ ] Ensure sign-out clears the current identity/email context and cannot leave a signed-out user on a protected terminal screen; account switching cannot discard data without an explicit decision.
+- [x] Never infer successful authentication, membership, active workspace, or permission from local storage or UI state. (F1 audit; merge confirmed 2026-12-24.)
+- [x] Integrate only through provider-neutral auth/session/access contracts; no Firebase SDK in feature components. (F1 audit; merge confirmed 2026-12-24.)
+- [x] Handle duplicate submit, slow response, timeout, retry, cancellation, stale forms, and navigation interruption without accidental duplicate state transitions. (F2 audit; merge confirmed 2026-12-24.)
+- [x] Ensure sign-out clears the current identity/email context and cannot leave a signed-out user on a protected terminal screen; account switching cannot discard data without an explicit decision. (F3 audit; merge confirmed 2026-12-24.)
 - [x] Auto-lock after 15 minutes idle; hide protected content and stop sensitive background refreshes while preserving current identity/email and session context. On unlock, accept only the current user's password and verify it online through the trusted identity provider, then revalidate the existing session and permissions before restoring content. Offline unlock is unavailable. After 12 hours or on expiry/revocation, return to email + password sign-in. (Commit `a3b8e8c`: lock/unlock overlay with idle auto-lock timer, Round 2 `APPROVED`, merged to `main` on 2026-12-20.)
-- [ ] On user/workspace change, clear protected cached state and overlays before displaying the next context.
-- [ ] Meet accessibility, keyboard, screen-reader, localization, reduced-motion, responsive, and loose/compact density requirements from the project contract.
-- [ ] Verify all UI states against contract-level scenarios, including wrong unlock password, identity/email retention while locked, logout clearing identity, stale/revoked sessions, and offline sign-in/unlock denial.
+- [x] On user/workspace change, clear protected cached state and overlays before displaying the next context. (F2 audit; merge confirmed 2026-12-24.)
+- [x] Meet accessibility, keyboard, screen-reader, localization, reduced-motion, responsive, and loose/compact density requirements from the project contract. (F4 audit; merge confirmed 2026-12-24.)
+- [x] Verify all UI states against contract-level scenarios, including wrong unlock password, identity/email retention while locked, logout clearing identity, stale/revoked sessions, and offline sign-in/unlock denial. (F5 audit; merge confirmed 2026-12-24.)
 
 ## Exit criteria
 
