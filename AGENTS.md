@@ -1,22 +1,5 @@
-# Repository Guidance
+## Team workflow
 
-This document will leads each roles to their tasks, documents related, etc.
+This repository uses a three-role agent workflow kept in `.team/`.
 
-## Role assignment
-
-Each should pick only one from the following based on role that' assigned:
-
-- Programmer role should start from [here](./dotka/.programmer/README.md)
-- Reviewer role should start from [here](./dotka/.reviewer/README.md)
-
-## Useful Skills
-
-Each should pick at least one skill(s) that's related to their role and tasks:
-
-- Nx Workspace Best Practice [here](./docs/nx-guide.md)
-- Angular Development Best Practice [here](~/.agents/skills/angular-developer/)
-- Tailwindcss Best Practice [here](~/.agents/skills/tailwind-css-patterns/)
-- Typescript Best Practice [here](~/.agents/skills/angular-developer/)
-- Zod Best Practice [here](~/.agents/skills/zod/)
-- Technical Writer Best Practice [here](~/.agents/skills/documentation-writer/SKILL.md)
-
+If the developer names a role (Orchestrator, Programmer or Reviewer), read `.team/TEAM.md` and that role's README before doing anything else, and act only in that role. If no role is named, ignore `.team/`.
