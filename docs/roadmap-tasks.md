@@ -27,9 +27,9 @@
 
 ## Progress snapshot
 
-- Current phase: **P0 - Clean start**
-- Active task: **P0T7** (`p0t7-console-ci-baseline`)
-- Next planned task: **P1T1** (after P0 complete / P1 checkpoint)
+- Current phase: **P0 complete (console scope) / P1 checkpoint**
+- Active task: none (waiting for developer P1 go-ahead)
+- Next planned task: **P1T1**
 
 ---
 
@@ -45,16 +45,16 @@
 - Goal: Make console-focused tests pass; remove/ignore excluded-lib (`libs/shared/ui/popover`, `libs/landing`, `apps/landing`) dependencies from console/test config.
 - Depends on: none
 - Subtasks:
-  - [ ] Reproduce failing tests and capture exact failures/commands.
-  - [ ] Inspect `vitest.config.mts` for stale aliases (including `@pos/popover`, `@pos/popover/playground`) and remove aliases/usages tied to excluded libs.
-  - [ ] If any console code/dependency imports or depends on excluded libs, remove that dependency/usage (do not touch excluded libs; do not ask for confirmation).
-  - [ ] Exclude/avoid running tests from excluded areas; focus on console + its dependencies.
-  - [ ] Fix remaining console-related test failures (minimal, focused).
-  - [ ] Re-run affected console tests until passing; record commands/results.
+  - [x] Reproduce failing tests and capture exact failures/commands.
+  - [x] Inspect `vitest.config.mts` for stale aliases (including `@pos/popover`, `@pos/popover/playground`) and remove aliases/usages tied to excluded libs.
+  - [x] If any console code/dependency imports or depends on excluded libs, remove that dependency/usage (do not touch excluded libs; do not ask for confirmation).
+  - [x] Exclude/avoid running tests from excluded areas; focus on console + its dependencies.
+  - [x] Fix remaining console-related test failures (minimal, focused).
+  - [x] Re-run affected console tests until passing; record commands/results.
 - Acceptance:
-  - [ ] Console-focused tests pass for the scoped run.
-  - [ ] No `@pos/popover` / landing/popover-lib dependency remains in console/test config or console code.
-  - [ ] No files under `apps/landing/`, `libs/landing/`, `libs/shared/ui/popover/` edited.
+  - [x] Console-focused tests pass for the scoped run.
+  - [x] No `@pos/popover` / landing/popover-lib dependency remains in console/test config or console code.
+  - [x] No files under `apps/landing/`, `libs/landing/`, `libs/shared/ui/popover/` edited.
 - Notes/Risks:
   - Developer instruction overrides roadmap's popover-spec detail: do not touch/fix excluded libs; remove their usage from console scope instead.
 
@@ -78,15 +78,15 @@
 - Goal: Ensure product timestamps default at instance creation/validation time, not module-load time.
 - Depends on: P0T1 recommended.
 - Subtasks:
-  - [ ] Locate the product schema (`libs/console/domain/src/lib/schemas/product.ts`) and confirm current defaults (`createdAt`/`updatedAt` use `TimeUtil.toUTCNoMs(new Date())` at schema construction).
-  - [ ] Check for same timestamp-default anti-pattern in nearby console domain schemas touched by product flows (only fix what is in-scope / necessary; avoid broad refactor).
-  - [ ] Replace module-load defaults with runtime defaults (Zod-safe pattern) while preserving ISO/no-ms format and type safety.
-  - [ ] Verify create/add/patch product flows still validate (types + schema behavior).
-  - [ ] Run affected typecheck/lint (per project rules) and record results.
+  - [x] Locate the product schema (`libs/console/domain/src/lib/schemas/product.ts`) and confirm current defaults (`createdAt`/`updatedAt` use `TimeUtil.toUTCNoMs(new Date())` at schema construction).
+  - [x] Check for same timestamp-default anti-pattern in nearby console domain schemas touched by product flows (only fix what is in-scope / necessary; avoid broad refactor).
+  - [x] Replace module-load defaults with runtime defaults (Zod-safe pattern) while preserving ISO/no-ms format and type safety.
+  - [x] Verify create/add/patch product flows still validate (types + schema behavior).
+  - [x] Run affected typecheck/lint (per project rules) and record results.
 - Acceptance:
-  - [ ] `createdAt`/`updatedAt` defaults are evaluated when schema defaulting runs, not once at import time.
-  - [ ] Product schema/types remain valid and exported as before.
-  - [ ] No console behavior regression in product flows.
+  - [x] `createdAt`/`updatedAt` defaults are evaluated when schema defaulting runs, not once at import time.
+  - [x] Product schema/types remain valid and exported as before.
+  - [x] No console behavior regression in product flows.
 - Notes/Risks:
   - Roadmap names `product.ts`; actual schema file is `libs/console/domain/src/lib/schemas/product.ts`. Keep scope explicit in task board.
 
@@ -97,18 +97,18 @@
 - Goal: Keep tax invisible when default (0) but persist the tax rate on orders for future use.
 - Depends on: P0T3 recommended (domain schema changes discipline), not strictly required.
 - Subtasks:
-  - [ ] Trace current tax flow: order schema/totals, cart/order creation, checkout/payment, receipt/order detail UI.
-  - [ ] Confirm roadmap decision: "Tax defaults to 0 and stays hidden. It can be set per order later."
-  - [ ] Update domain schemas/types so each order stores tax rate (and totals remain consistent). Validate with Zod at boundaries.
-  - [ ] Ensure mock data-access/repos create/save orders with the tax rate field.
-  - [ ] Hide tax line in UI only when tax is zero/default (do not remove tax support). Keep non-zero tax visible.
-  - [ ] Verify receipt/order summary math still matches stored totals.
-  - [ ] Run affected typecheck/lint/build checks as appropriate; record results.
+  - [x] Trace current tax flow: order schema/totals, cart/order creation, checkout/payment, receipt/order detail UI.
+  - [x] Confirm roadmap decision: "Tax defaults to 0 and stays hidden. It can be set per order later."
+  - [x] Update domain schemas/types so each order stores tax rate (and totals remain consistent). Validate with Zod at boundaries.
+  - [x] Ensure mock data-access/repos create/save orders with the tax rate field.
+  - [x] Hide tax line in UI only when tax is zero/default (do not remove tax support). Keep non-zero tax visible.
+  - [x] Verify receipt/order summary math still matches stored totals.
+  - [x] Run affected typecheck/lint/build checks as appropriate; record results.
 - Acceptance:
-  - [ ] Orders persist a tax rate value (default 0).
-  - [ ] Zero-tax UI lines are hidden in relevant order/checkout/receipt views.
-  - [ ] Non-zero tax can still be represented/displayed correctly.
-  - [ ] No regression in order totals/payment flow.
+  - [x] Orders persist a tax rate value (default 0).
+  - [x] Zero-tax UI lines are hidden in relevant order/checkout/receipt views.
+  - [x] Non-zero tax can still be represented/displayed correctly.
+  - [x] No regression in order totals/payment flow.
 - Notes/Risks:
   - Touches domain + data-access-mock + console UI; keep provider-neutral boundaries.
 
@@ -119,15 +119,15 @@
 - Goal: Reduce initial bundle so build passes budget with safe margin.
 - Depends on: P0T1-P0T4 recommended (stabilize first).
 - Subtasks:
-  - [ ] Reproduce build/budget failure and capture current bundle stats.
-  - [ ] Identify largest contributors in initial bundle (source-map/bundle analyzer or Nx/Angular build stats).
-  - [ ] Apply low-risk optimizations first (lazy loading, route-level code splitting, removing accidental eager imports, icon/material import cleanup) following existing architecture.
-  - [ ] Re-measure after each change; avoid UX regressions (especially shell/orders flows).
-  - [ ] Confirm build passes budget and document resulting size in task summary.
+  - [x] Reproduce build/budget failure and capture current bundle stats.
+  - [x] Identify largest contributors in initial bundle (source-map/bundle analyzer or Nx/Angular build stats).
+  - [x] Apply low-risk optimizations first (lazy loading, route-level code splitting, removing accidental eager imports, icon/material import cleanup) following existing architecture.
+  - [x] Re-measure after each change; avoid UX regressions (especially shell/orders flows).
+  - [x] Confirm build passes budget and document resulting size in task summary.
 - Acceptance:
-  - [ ] Production build passes configured budget.
-  - [ ] Initial load is measurably reduced (record before/after).
-  - [ ] No broken routes/lazy-load regressions in console.
+  - [x] Production build passes configured budget.
+  - [x] Initial load is measurably reduced (record before/after).
+  - [x] No broken routes/lazy-load regressions in console.
 - Notes/Risks:
   - May require trade-offs; if optimization needs risky architectural change, escalate to developer with options.
 
@@ -138,34 +138,34 @@
 - Goal: Remove stale generated functions output safely.
 - Depends on: none (can run independently), but safer after P0T1.
 - Subtasks:
-  - [ ] Confirm current repo state: root `functions/` exists with `lib/` and no `src/` (verify at execution time).
-  - [ ] Check `main` (and current dev branch context) for `functions/src` as roadmap requires; record findings.
-  - [ ] If `functions/src` exists on `main` or is needed, STOP and ask developer (do not delete blindly).
-  - [ ] If safe, remove `functions/lib` and any references/config that only point to generated lib output (minimal, verified).
-  - [ ] Ensure lint/test/build are not broken by the cleanup.
+  - [x] Confirm current repo state: root `functions/` exists with `lib/` and no `src/` (verify at execution time).
+  - [x] Check `main` (and current dev branch context) for `functions/src` as roadmap requires; record findings.
+  - [x] If `functions/src` exists on `main` or is needed, STOP and ask developer (do not delete blindly).
+  - [x] If safe, remove `functions/lib` and any references/config that only point to generated lib output (minimal, verified).
+  - [x] Ensure lint/test/build are not broken by the cleanup.
 - Acceptance:
-  - [ ] `main` checked for `functions/src` and result recorded.
-  - [ ] `functions/lib` removed only when confirmed safe.
-  - [ ] No broken scripts/config references.
+  - [x] `main` checked for `functions/src` and result recorded.
+  - [x] `functions/lib` removed only when confirmed safe.
+  - [x] No broken scripts/config references.
 - Notes/Risks:
   - Repo currently has root `functions/` (not `apps/functions/`). Roadmap text mentions `apps/functions` elsewhere; confirm actual intended path during task.
 
 ### P0T7 - Run console lint, tests and build in CI
-- Status: [~] In progress
+- Status: [x] Done (merged to dev/v2 as `51c4df3`; merge performed by Orchestrator per developer instruction)
 - Suggested branch: `p0t7-console-ci-baseline`
 - Roadmap item: `P0T7 Run lint, tests and build in CI` (console-scoped by developer instruction)
 - Goal: CI enforces lint, tests, and build for console scope on pushes/PRs.
 - Depends on: P0T1, P0T3-P0T6 should be green first (P0T2 skipped).
 - Subtasks:
-  - [ ] Inspect existing GitHub Actions/workflows and package/nx scripts.
-  - [ ] Add/update CI workflow to run lint, tests, and build for console + dependencies (scope commands to console; do not touch/fix landing/popover libs).
-  - [ ] Ensure commands use workspace package manager (`pnpm`) and Nx where appropriate.
-  - [ ] If workspace-wide commands pull excluded libs, scope CI to console targets/projects instead of editing excluded libs.
-  - [ ] Verify workflow YAML/config locally as much as possible (static check) and document exact commands.
+  - [x] Inspect existing GitHub Actions/workflows and package/nx scripts.
+  - [x] Add/update CI workflow to run lint, tests, and build for console + dependencies (scope commands to console; do not touch/fix landing/popover libs).
+  - [x] Ensure commands use workspace package manager (`pnpm`) and Nx where appropriate.
+  - [x] If workspace-wide commands pull excluded libs, scope CI to console targets/projects instead of editing excluded libs.
+  - [x] Verify workflow YAML/config locally as much as possible (static check) and document exact commands.
 - Acceptance:
-  - [ ] CI workflow runs console-scoped lint, tests, and build.
-  - [ ] Workflow is deterministic and uses repo-approved commands.
-  - [ ] Excluded libs (`apps/landing`, `libs/landing`, `libs/shared/ui/popover`) are not modified.
+  - [x] CI workflow runs console-scoped lint, tests, and build.
+  - [x] Workflow is deterministic and uses repo-approved commands.
+  - [x] Excluded libs (`apps/landing`, `libs/landing`, `libs/shared/ui/popover`) are not modified.
 - Notes/Risks:
   - Workspace-wide CI may fail due to excluded landing/popover areas; prefer console-scoped targets.
 
@@ -514,7 +514,7 @@
 
 - [x] **Console-only scope (developer instruction):** Do not touch/consume `apps/landing/`, `libs/landing/`, `libs/shared/ui/popover/`. Focus on `apps/console/` + its dependencies. If console/deps depend on those excluded libs, remove the dependency/usage. No confirmation needed; do not get stuck.
 - [x] **P0T2 skipped:** landing-only task, out of console scope.
-- [ ] **Functions path mismatch (observe during execution):** roadmap mentions `apps/functions` in "Code rules" but repo currently has root `functions/` (`lib/` present, no `src/`). Handle during P0T6 with evidence.
+- [x] **Functions path mismatch (observed in P0T6):** roadmap mentions `apps/functions` in "Code rules" but repo currently has root `functions/` (`lib/` present on this branch before P0T6, no `src/`). P0T6 confirmed `main`/`origin/main` contain canonical `functions/src` (lib gitignored) and removed stale tracked `functions/lib` on `dev/v2` + added `functions/.gitignore`. Follow-up still open: sync `functions/src` from `main` into `dev/v2` (developer decision).
 - [ ] **Verify command is `none`:** with unit tests disabled and no verify script, Reviewer/Programmer will rely on scoped console typecheck/lint/build/test commands per task (per PROJECT verification matrix).
 
 ## Suggested execution order (strict)
