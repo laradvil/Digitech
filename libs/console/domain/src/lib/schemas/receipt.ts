@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { ISODateSchema } from './date';
 import { IdSchema } from './id';
 import { MoneySchema } from './money';
+import { DEFAULT_TAX_RATE_PERCENT } from './order-totals';
 import { PaymentMethodSchema } from './payment-method';
 import { ReceiptLineSchema } from './receipt-line';
 
@@ -19,6 +20,7 @@ export const ReceiptSchema = z
     subtotal: MoneySchema,
     discount: MoneySchema,
     tax: MoneySchema,
+    taxRatePercent: z.number().nonnegative().default(DEFAULT_TAX_RATE_PERCENT),
     total: MoneySchema,
     paymentMethod: PaymentMethodSchema,
     amountPaid: MoneySchema,
@@ -36,6 +38,21 @@ export const ReceiptSchema = z
         message: 'Receipt subtotal must equal the sum of its line subtotals.',
         path: ['subtotal'],
       });
+    }
+    if (receipt.discount <= receipt.subtotal) {
+      const expectedTax = Math.round(
+        ((receipt.subtotal - receipt.discount) *
+          Math.max(receipt.taxRatePercent, 0)) /
+          100,
+      );
+      if (receipt.tax !== expectedTax) {
+        context.addIssue({
+          code: 'custom',
+          message:
+            'Receipt tax must equal the taxable amount at the saved tax rate.',
+          path: ['tax'],
+        });
+      }
     }
     if (
       receipt.total !== receipt.subtotal - receipt.discount + receipt.tax ||

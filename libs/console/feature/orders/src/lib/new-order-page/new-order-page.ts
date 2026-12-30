@@ -524,10 +524,15 @@ export class NewOrderPage {
               this.i18n.formatCurrency(totals.discount) ??
               String(totals.discount),
           },
-          {
-            label: this.i18n.t('console.orders.tax'),
-            value: this.i18n.formatCurrency(totals.tax) ?? String(totals.tax),
-          },
+          ...(totals.tax !== 0
+            ? [
+                {
+                  label: this.i18n.t('console.orders.tax'),
+                  value:
+                    this.i18n.formatCurrency(totals.tax) ?? String(totals.tax),
+                },
+              ]
+            : []),
           {
             label: this.i18n.t('console.orders.total'),
             value:

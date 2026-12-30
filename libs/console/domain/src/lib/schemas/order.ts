@@ -5,6 +5,7 @@ import { IdSchema } from './id';
 import { MoneySchema } from './money';
 import { OrderItemSchema } from './order-item';
 import { OrderStatusSchema } from './order-status';
+import { DEFAULT_TAX_RATE_PERCENT } from './order-totals';
 import { makePaginatedSchema } from './paging';
 import { QuerySchema } from './query';
 import { WorkspaceIdSchema } from './workspace';
@@ -20,6 +21,7 @@ export const OrderSchema = z
     subtotal: MoneySchema,
     discount: MoneySchema,
     tax: MoneySchema,
+    taxRatePercent: z.number().nonnegative().default(DEFAULT_TAX_RATE_PERCENT),
     total: MoneySchema,
     status: OrderStatusSchema,
     createdAt: ISODateSchema,
@@ -41,6 +43,21 @@ export const OrderSchema = z
         message: 'Order discount cannot exceed its subtotal.',
         path: ['discount'],
       });
+    }
+    if (order.discount <= order.subtotal) {
+      const expectedTax = Math.round(
+        ((order.subtotal - order.discount) *
+          Math.max(order.taxRatePercent, 0)) /
+          100,
+      );
+      if (order.tax !== expectedTax) {
+        context.addIssue({
+          code: 'custom',
+          message:
+            'Order tax must equal the taxable amount at the saved tax rate.',
+          path: ['tax'],
+        });
+      }
     }
     if (order.total !== order.subtotal - order.discount + order.tax) {
       context.addIssue({
@@ -94,6 +111,7 @@ export const CreateOrderSchema = z.object({
   customerName: z.string().max(120).optional(),
   items: z.array(OrderItemSchema).min(1),
   discount: MoneySchema.optional(),
+  taxRatePercent: z.number().nonnegative().optional(),
 });
 
 export type CreateOrder = z.infer<typeof CreateOrderSchema>;

@@ -4,4 +4,5 @@
 
 | Date | Branch | Summary | Commit |
 | --- | --- | --- | --- |
+| 2026-12-31 | `p0t3-fix-product-timestamp-defaults` | P0T3 fixed product schema timestamp defaults to runtime factory defaults (ISO UTC no-ms) in console domain; scoped checks passed; merged to dev/v2 by Orchestrator per developer instruction. | `afa3b79` |
 | 2026-12-31 | `p0t1-console-test-baseline` | P0T1 console test baseline: removed excluded popover/landing deps from console/test config, added provideConsoleData mock switch + test shim exception, console-scoped checks green; merged to dev/v2 by Orchestrator per developer instruction. | `9497645` |

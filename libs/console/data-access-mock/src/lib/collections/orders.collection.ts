@@ -110,6 +110,7 @@ export class MockOrdersCollection {
     const totals = calculateOrderTotals(
       items.map(({ unitPrice, quantity }) => ({ unitPrice, quantity })),
       validatedInput.discount ?? 0,
+      validatedInput.taxRatePercent,
     );
     const now = this.ctx.now();
     const created: Order = {
@@ -121,6 +122,7 @@ export class MockOrdersCollection {
       subtotal: totals.subtotal,
       discount: totals.discount,
       tax: totals.tax,
+      taxRatePercent: totals.taxRatePercent,
       total: totals.total,
       status: 'PENDING',
       createdAt: now,

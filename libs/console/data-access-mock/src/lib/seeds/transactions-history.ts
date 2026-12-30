@@ -1,4 +1,4 @@
-import { Order, TransactionHistory } from '@console/domain';
+import { Order, Receipt, TransactionHistory } from '@console/domain';
 
 import { orders } from './orders';
 import { payments } from './payments';
@@ -15,7 +15,9 @@ export const transactionHistories: TransactionHistory[] = transactions
     const receiptId = transaction.receiptId;
     const order = byId(orders).get(transaction.orderId) as Order;
     const payment = paymentId ? byId(payments).get(paymentId) : undefined;
-    const receipt = receiptId ? byId(receipts).get(receiptId) : undefined;
+    const receipt = (receiptId ? byId(receipts).get(receiptId) : undefined) as
+      | Receipt
+      | undefined;
     return {
       workspaceId: transaction.workspaceId,
       transaction,

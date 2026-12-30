@@ -10,7 +10,7 @@ export const DEFAULT_TAX_RATE_PERCENT = 0;
 export const OrderTotalsSchema = z.object({
   subtotal: MoneySchema, // before discount and tax
   discount: MoneySchema, // after clamping to [0, subtotal]
-  taxRatePercent: z.number(), // snapshot of the rate used, e.g. 11
+  taxRatePercent: z.number().nonnegative(), // snapshot of the rate used, e.g. 11
   tax: MoneySchema, // on (subtotal - discount), rounded once
   total: MoneySchema, // subtotal - discount + tax
 });
