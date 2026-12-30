@@ -4,33 +4,29 @@
 
 ## Active Task
 
-- **Branch:** `p0t5-reduce-console-bundle`
-- **Goal:** Reduce console app initial bundle so production build passes the configured budget (roadmap: ~1.39 MB now, fails at 1.5 MB).
+- **Branch:** `p0t6-clean-functions-lib`
+- **Goal:** Safely clean up stale `functions/lib` output per roadmap P0T6 (after checking `main` for `functions/src`).
 - **Scope:**
-  - Console scope only (`apps/console/` + its dependencies). Do not touch/consume `apps/landing/`, `libs/landing/`, `libs/shared/ui/popover/`, `apps/image-cropper-demo/`.
-  - Reproduce the budget failure with a console production build; capture before/after size evidence (commands + key numbers).
-  - Identify largest initial-bundle contributors and apply low-risk fixes consistent with existing architecture (lazy loading / route/code splitting / remove accidental eager imports / icon or Material import cleanup / build config tuning only if justified).
-  - Preserve console routes/behavior; no unrelated refactors.
-  - If blocked by pre-existing workspace issue (e.g. nx sync/tsconfig refs), record evidence and use the narrowest safe workaround to measure/fix the console bundle.
-  - Run scoped verification (build + affected lint/typecheck as appropriate) and record commands/results.
+  - Do not touch/consume `apps/landing/`, `libs/landing/`, `libs/shared/ui/popover/`, `apps/image-cropper-demo/`.
+  - Check `main` (and record) whether `functions/src` exists; inspect current `functions/` layout (`lib/` present, `src/` absent currently).
+  - If evidence shows `functions/lib` is stale generated output and not required, remove `functions/lib` and any direct references to it (minimal).
+  - If `functions/src` exists on `main` or removal is unsafe, do not guess: record evidence and hand off via Orchestrator with options.
+  - Run scoped verification relevant to touched area (at minimum confirm no broken references/scripts); record commands/results.
 - **Acceptance criteria:**
-  - Console production build passes configured budget (or documented equivalent console build command passes budget) with evidence.
-  - Initial bundle size reduced vs baseline (before/after recorded).
-  - No unrelated refactors; console routes still build/load.
-  - No excluded libs touched.
+  - `main` checked for `functions/src` and result recorded.
+  - `functions/lib` removed only when safe; if removed, no broken references remain.
+  - No unrelated refactors; no excluded libs touched.
 - **Unit tests:** not required
 - **Out of scope:**
-  - P0T6/P0T7 (functions cleanup, CI).
-  - Landing/image-cropper/popover work.
-  - Large redesigns or dependency upgrades unless strictly necessary and justified.
-  - Firebase/P1+ work.
+  - P0T7 CI changes.
+  - Reworking Firebase Functions architecture (P2+).
+  - Landing/popover excluded areas.
 
 ## Backlog
 
-1. `P0T6` Check `main` for `functions/src`, then safely remove `functions/lib` if appropriate.
-2. `P0T7` Add/adjust CI for console-scoped lint, test, build.
-3. `P1` Full day on mock data (P1T1-P1T7) after P0 complete.
-4. `P2+` Firebase/real sale/ready/pilot per `docs/roadmap.md`.
+1. `P0T7` Add/adjust CI for console-scoped lint, test, build.
+2. `P1` Full day on mock data (P1T1-P1T7) after P0 complete.
+3. `P2+` Firebase/real sale/ready/pilot per `docs/roadmap.md`.
 
 ## Known Flakes
 

@@ -28,8 +28,8 @@
 ## Progress snapshot
 
 - Current phase: **P0 - Clean start**
-- Active task: **P0T5** (`p0t5-reduce-console-bundle`)
-- Next planned task: **P0T6**
+- Active task: **P0T6** (`p0t6-clean-functions-lib`)
+- Next planned task: **P0T7**
 
 ---
 
@@ -113,7 +113,7 @@
   - Touches domain + data-access-mock + console UI; keep provider-neutral boundaries.
 
 ### P0T5 - Shrink first load (budget failure at 1.5 MB)
-- Status: [~] In progress
+- Status: [x] Done (merged to dev/v2 as `a5e14b9`; merge performed by Orchestrator per developer instruction)
 - Suggested branch: `p0t5-reduce-initial-bundle`
 - Roadmap item: `P0T5 Shrink the first load: 1.39 MB now, and the build fails at 1.5 MB`
 - Goal: Reduce initial bundle so build passes budget with safe margin.
@@ -132,7 +132,7 @@
   - May require trade-offs; if optimization needs risky architectural change, escalate to developer with options.
 
 ### P0T6 - Remove `functions/lib` (after `main` check)
-- Status: [ ] Not started
+- Status: [~] In progress
 - Suggested branch: `p0t6-clean-functions-lib`
 - Roadmap item: `P0T6 Check \`main\` for \`functions/src\`, then remove \`functions/lib\``
 - Goal: Remove stale generated functions output safely.
