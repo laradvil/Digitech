@@ -16,9 +16,6 @@
     "skipDefaultLibCheck": true,
     "strict": false,
     "paths": {
-      "@pos/popover": ["./libs/shared/ui/popover/src/index.ts"],
-      "@pos/popover/playground": ["./libs/shared/ui/popover/playground/index.ts"],
-
       /**
       * @landing libs
       */
