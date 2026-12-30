@@ -97,10 +97,12 @@
           <span>-{{ order.discount | posCurrency }}</span>
         </div>
       }
-      <div class="text-on-surface-variant flex justify-between">
-        <span>{{ i18n.t('console.orders.tax') }}</span>
-        <span>{{ order.tax | posCurrency }}</span>
-      </div>
+      @if (order.tax !== 0) {
+        <div class="text-on-surface-variant flex justify-between">
+          <span>{{ i18n.t('console.orders.tax') }}</span>
+          <span>{{ order.tax | posCurrency }}</span>
+        </div>
+      }
       <div
         class="border-outline-variant text-on-surface flex justify-between border-t pt-2 text-sm font-extrabold"
       >

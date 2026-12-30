@@ -129,6 +129,7 @@ export const orders: SchemaInput<typeof OrderSchema>[] = Array.from(
       subtotal: totals.subtotal,
       discount: totals.discount,
       tax: totals.tax,
+      taxRatePercent: totals.taxRatePercent,
       total: totals.total,
     };
   },

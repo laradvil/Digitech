@@ -1544,6 +1544,7 @@ export class MockDatabase {
         subtotal: order.subtotal,
         discount: order.discount,
         tax: order.tax,
+        taxRatePercent: order.taxRatePercent,
         total: order.total,
         paymentMethod: request.method,
         amountPaid: request.amountTendered,

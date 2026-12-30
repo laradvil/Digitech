@@ -320,12 +320,14 @@ export class OrderPaymentDialog {
       this.i18n.t('console.payment.discount'),
       this.i18n.formatCurrency(receipt.discount) ?? '',
     );
-    this.appendPrintLine(
-      printDocument,
-      content,
-      this.i18n.t('console.payment.tax'),
-      this.i18n.formatCurrency(receipt.tax) ?? '',
-    );
+    if (receipt.tax !== 0) {
+      this.appendPrintLine(
+        printDocument,
+        content,
+        this.i18n.t('console.payment.tax'),
+        this.i18n.formatCurrency(receipt.tax) ?? '',
+      );
+    }
     this.appendPrintLine(
       printDocument,
       content,
