@@ -1,0 +1,47 @@
+{
+  "skills": {
+    "angular-developer": {
+      "commit": "bf8165216937df46c6c2d62af7886fd3ca9296ea",
+      "computedHash": "9b35012ac0bdd4c4c311016b29fecb6cb88a86c344dad3372993dbcaf96b9640",
+      "skillPath": "angular-developer/SKILL.md",
+      "source": "angular/skills",
+      "sourceType": "github"
+    },
+    "angular-new-app": {
+      "commit": "bf8165216937df46c6c2d62af7886fd3ca9296ea",
+      "computedHash": "0be79572cc707eaf995feb4f3d767594765656edc5deda33b9afa5c7bb177d00",
+      "skillPath": "angular-new-app/SKILL.md",
+      "source": "angular/skills",
+      "sourceType": "github"
+    },
+    "documentation-writer": {
+      "commit": "ea868734db309b254d2aad21a2e6bc04b71f2304",
+      "computedHash": "b2de0a266264b7a994d9bf1b771d3b35ab3780d16ccd658ffceb2936d3df1db6",
+      "skillPath": "skills/documentation-writer/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "tailwind-design-system": {
+      "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+      "computedHash": "c807f0c9619e8c389879f55846c2e395956f1073ab6d01a93fbb30b340015ab1",
+      "skillPath": "plugins/frontend-mobile-development/skills/tailwind-design-system/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "typescript-advanced-types": {
+      "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+      "computedHash": "b5d0037172e60e7a98f18d6689e0059f247e46fc8e3f75333f5dee1042eb6b81",
+      "skillPath": "plugins/javascript-typescript/skills/typescript-advanced-types/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "zod": {
+      "commit": "cf93c57cac89d6fc3e4194686000411567f5caf3",
+      "computedHash": "0dda8a9c32affa99f4981924798d7399f0f5bd3ecc37910cfc4b05f260f442cd",
+      "skillPath": "skills/.curated/zod/SKILL.md",
+      "source": "pproenca/dot-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

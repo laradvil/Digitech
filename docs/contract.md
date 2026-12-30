@@ -12,13 +12,7 @@ The current planning source of truth is in [Roadmap file](./roadmap/README.md).
 
 0. Exclude everything under `../apps/landing/`, `../apps/image-cropper-demo/`, `../libs/shared/ui/popover/`, `../libs/landing/`.
 1. Read this entire contract.
-2. Load the required skills for the work:
-
-   | Work | Skill |
-   | --- | --- |
-   | Angular | `angular-developer` |
-   | TypeScript | `typescript-advanced-types` |
-   | Schemas and validation | `zod` |
+2. Load the required skills for the work under `../.agents/`.
 
 ## 2. Reuse and UI
 
@@ -31,7 +25,7 @@ The current planning source of truth is in [Roadmap file](./roadmap/README.md).
 
 ### Visual language
 
-- MUST keep the cyberpunk / Steam Big Picture (Material 3) style, including ripple and glow effects.
+- MUST keep the cyberpunk / Material 3 (Steam Big Picture Like) style, including ripple and glow effects.
 - NEVER replace it with browser defaults or a generic admin template.
 - MUST build a clear visual hierarchy.
 - MUST use `--pos-*` and `--mat-sys-*` tokens and the accent roles `kaya`, `sange`, `yasha`, `radiance`, `dagon` before adding values.

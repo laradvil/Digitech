@@ -45,7 +45,7 @@ Prefer skills kept inside the repository. If a listed skill is missing, say so a
 | Orchestrator | angular-developer | `../.agents/skills/angular-developer/` | Scoping Angular tasks |
 | Programmer, Reviewer | angular-developer | `../.agents/skills/angular-developer/` | Angular |
 | Programmer, Reviewer | typescript-advanced-types | `../.agents/skills/typescript-advanced-types/` | TypeScript types |
-| Programmer, Reviewer | tailwind-css-patterns | `../.agents/skills/tailwind-css-patterns/` | Tailwind CSS |
+| Programmer, Reviewer | tailwind-design-system | `../.agents/skills/tailwind-design-system/` | Tailwind CSS |
 | Programmer, Reviewer | zod | `../.agents/skills/zod/` | Schema validation |
 
 ## Rules for the Programmer
