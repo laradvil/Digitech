@@ -13,8 +13,8 @@
 
 - **Main branch:** dev/v2
 - **Branch pattern:** `P<phase-number>T<task-number>-short-name`
-- **Project Contract:** `none` (path from the repository root, or `none`)
-- **Roadmap:** `none` (path, or `none`; without one the Orchestrator plans from the task board's Backlog)
+- **Project Contract:** `../docs/contract.md` (or `none`)
+- **Roadmap:** `../docs/roadmap.md` (`none`; without one the Orchestrator plans from the task board's Backlog)
 - **Documentation folder:** `docs/`
 
 ## Testing
@@ -41,12 +41,12 @@ Prefer skills kept inside the repository. If a listed skill is missing, say so a
 
 | Role | Skill | Location | Use for |
 | --- | --- | --- | --- |
-| Orchestrator | documentation-writer | `.agents/skills/documentation-writer/` | Documentation and plans |
-| Orchestrator | angular-developer | `.agents/skills/angular-developer/` | Scoping Angular tasks |
-| Programmer, Reviewer | angular-developer | `.agents/skills/angular-developer/` | Angular |
-| Programmer, Reviewer | typescript-advanced-types | `.agents/skills/typescript-advanced-types/` | TypeScript types |
-| Programmer, Reviewer | tailwind-css-patterns | `.agents/skills/tailwind-css-patterns/` | Tailwind CSS |
-| Programmer, Reviewer | zod | `.agents/skills/zod/` | Schema validation |
+| Orchestrator | documentation-writer | `../.agents/skills/documentation-writer/` | Documentation and plans |
+| Orchestrator | angular-developer | `../.agents/skills/angular-developer/` | Scoping Angular tasks |
+| Programmer, Reviewer | angular-developer | `../.agents/skills/angular-developer/` | Angular |
+| Programmer, Reviewer | typescript-advanced-types | `../.agents/skills/typescript-advanced-types/` | TypeScript types |
+| Programmer, Reviewer | tailwind-css-patterns | `../.agents/skills/tailwind-css-patterns/` | Tailwind CSS |
+| Programmer, Reviewer | zod | `../.agents/skills/zod/` | Schema validation |
 
 ## Rules for the Programmer
 
