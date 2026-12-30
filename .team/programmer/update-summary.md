@@ -11,30 +11,29 @@
 
 ## Recent Changes Summary
 
-**Branch:** `p0t6-clean-functions-lib`
+**Branch:** `p0t7-console-ci-baseline`
 **Round:** 1
 
 ### Contract Compliance
 
-- Follows Project Contract (`docs/contract.md` current version): no touch/consume of excluded libs; minimal, evidence-based cleanup only; no unrelated refactors, no Firebase architecture rework (P2+ out of scope).
-- Follows PROJECT.md Rules for the Programmer: reuse/existing patterns only; if removal is unsafe, record evidence and hand off via Orchestrator instead of guessing.
-- Testing policy `shared`, but `reviewer.unitTests=disabled` and task `Unit tests: not required`: no new unit tests or test-file edits; verification via reference/build-config checks recorded below.
+- Follows Project Contract (`docs/contract.md` current version): console-only CI scope; no touch/consume of excluded libs; reuse existing pnpm/Nx targets and Vitest config; minimal workflow, no deployment/release automation.
+- Follows PROJECT.md Rules for the Programmer: reuse order respected (existing scripts/targets before new config); strict YAML, deterministic commands.
+- Testing policy `shared`, but `reviewer.unitTests=disabled` locally: CI test step runs only the existing console-scoped specs (no new tests, no excluded-area specs); task `Unit tests: not required` refers to new unit-test creation.
 
 ### Changes
 
-- Removed tracked `functions/lib/` (135 generated JS/map files, ~1.8 MB) from this branch via `git rm -r functions/lib`.
-- Added `functions/.gitignore` (`lib/`, `node_modules/`), mirroring `main`'s `functions/.gitignore`, to prevent re-committing generated output.
-- No other files changed by Programmer (Orchestrator bookkeeping files were already modified at task start).
+- Added `.github/workflows/console-ci.yml` ("Console CI"): triggers on push/PR targeting `dev/v2` (PROJECT.md main branch), `permissions: contents: read`, concurrency cancel-in-progress per ref, 30-min timeout, single `console` job on `ubuntu-latest`. Steps: checkout@v4 → pnpm/action-setup@v4 (version from `packageManager`) → setup-node@v4 (Node 22, pnpm cache) → `pnpm install --frozen-lockfile` → console lint → console tests → `pnpm nx sync` (ephemeral build workaround, see Verification) → production build. No deployment/release steps.
 
 ### Verification
 
-- `main` check (recorded): `git ls-tree -r main -- functions/src` → **src exists on main** (3 files: `handlers.ts`, `index.ts`, `trusted-boundary.ts`); same on `origin/main`. Also on `main`: `functions/package.json` (build = `tsc --noEmit && esbuild src/index.ts --bundle ... --outfile=lib/index.js`, `"main": "lib/index.js"`), `functions/tsconfig.json` (`outDir: lib`), `functions/.gitignore` (`lib/`, `node_modules/`), `functions/project.json`, root `firebase.json`. Conclusion: on `main`, `functions/lib` is generated deployment output, gitignored and reproducible from src.
-- Current branch before removal: `git ls-files functions/` = 135 files, all under `functions/lib/`; no `functions/src`, `package.json`, `tsconfig.json`, or root `firebase.json` on this branch. Lib last committed 2026-12-29 (`5b59dbc Init firebase functions` / `d8ba4b5 V2: Reinitialize roadmap`) and is stale (e.g. contains `libs/console/domain/.../schemas/auth-invitation.js`, which no longer exists in current domain schemas).
-- Reference check: `git grep -n "functions/lib"` (excluding docs/task descriptions) → no remaining references in tracked files after removal; no scripts/configs on this branch point at `functions/lib`.
-- `git diff --cached --stat` → 136 files changed (135 deletions + `functions/.gitignore`), 31,804 deletions. Removal is recoverable from git history if ever needed.
-- Existing console tests still pass: `pnpm exec vitest run <users spec> <order-payment-dialog spec>` → `Test Files 2 passed (2), Tests 4 passed (4)` (sanity: unrelated console code unaffected).
+- YAML validity: parsed with Python `yaml.safe_load` → name/triggers/8 steps as intended; `oxfmt --check` passes.
+- Lint (exact CI command): `pnpm nx run-many -t lint --projects=@app/console,tag:scope:console` → exit 0, **37 tasks succeeded** (console-tagged + app; verified project selection includes `@app/console` and excludes `@shared/ui-popover`/`@app/landing`).
+- Test (exact CI command): `pnpm exec vitest run libs/console/feature/users/src/lib/users.page.spec.ts libs/console/feature/orders/src/lib/order-payment-dialog/order-payment-dialog.spec.ts` → `Test Files 2 passed (2), Tests 4 passed (4)`. Explicit console spec files only — bare `vitest run` would also pick up the excluded popover spec.
+- Build (exact CI sequence): `pnpm nx sync` then `pnpm nx run @app/console:build:production` → exit 0, initial total **807.53 kB** (main 167.69 kB), no initial-budget warnings. Sync is required on fresh checkouts because the pre-existing workspace-sync block (committed root `tsconfig.json` `"references": []`, documented since P0T5) otherwise prevents the Nx app build from starting; in CI it only mutates the ephemeral checkout. Locally the sync-generated `apps/console/tsconfig.app.json` change was reverted after verification (not committed).
+- Install step (`pnpm install --frozen-lockfile`) not re-run locally (would prune the existing `node_modules` due to the known local lockfile mismatch noted in P0T1; correct on a fresh CI checkout).
+- No excluded-area files changed; no existing workflows existed to modify (`.github/` had no `workflows/` directory).
 
 ### Notes for the Reviewer
 
-- Decision evidence: src is canonical on `main` (and `origin/main`); this branch's `lib/` was stale tracked build output with zero references, so removal is safe and matches `main`'s gitignore treatment. This branch still has no `functions/src`/Firebase config — bringing functions source from `main` into `dev/v2` is a separate sync decision (not done here, per scope/no-guessing on architecture; flagged for Orchestrator).
-- If Orchestrator prefers lib retained until src is synced from `main`, this commit is easily reverted on the branch before merge (git history retains lib).
+- Lint scope is tag-based (`tag:scope:console` + `@app/console`), so future console libs are covered automatically while landing/popover/image-cropper-demo projects stay excluded. Shared libs used by console are covered transitively via the production build.
+- The `pnpm nx sync` step should be removed once the committed tsconfig project references are fixed (pre-existing issue, out of P0T7 scope; flagged in workflow comment).

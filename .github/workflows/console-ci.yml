@@ -1,0 +1,59 @@
+name: Console CI
+
+# Console-scoped baseline only (apps/console + its console-tagged libs).
+# Landing, popover, and image-cropper-demo projects are intentionally excluded.
+
+on:
+  push:
+    branches:
+      - dev/v2
+  pull_request:
+    branches:
+      - dev/v2
+
+permissions:
+  contents: read
+
+concurrency:
+  group: console-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  console:
+    name: Console lint, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint console projects
+        run: pnpm nx run-many -t lint --projects=@app/console,tag:scope:console
+
+      - name: Test console specs
+        run: >-
+          pnpm exec vitest run
+          libs/console/feature/users/src/lib/users.page.spec.ts
+          libs/console/feature/orders/src/lib/order-payment-dialog/order-payment-dialog.spec.ts
+
+      # Pre-existing workspace-sync block (committed root tsconfig.json has
+      # empty project references) prevents the Nx app build from starting on
+      # a fresh checkout. Syncing is ephemeral in CI and does not modify the
+      # committed tree.
+      - name: Sync Nx workspace (build workaround)
+        run: pnpm nx sync
+
+      - name: Build console app (production)
+        run: pnpm nx run @app/console:build:production

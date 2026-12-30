@@ -4,29 +4,30 @@
 
 ## Active Task
 
-- **Branch:** `p0t6-clean-functions-lib`
-- **Goal:** Safely clean up stale `functions/lib` output per roadmap P0T6 (after checking `main` for `functions/src`).
+- **Branch:** `p0t7-console-ci-baseline`
+- **Goal:** Add console-scoped CI (lint, tests, build) so P0 baseline is enforced on push/PR.
 - **Scope:**
-  - Do not touch/consume `apps/landing/`, `libs/landing/`, `libs/shared/ui/popover/`, `apps/image-cropper-demo/`.
-  - Check `main` (and record) whether `functions/src` exists; inspect current `functions/` layout (`lib/` present, `src/` absent currently).
-  - If evidence shows `functions/lib` is stale generated output and not required, remove `functions/lib` and any direct references to it (minimal).
-  - If `functions/src` exists on `main` or removal is unsafe, do not guess: record evidence and hand off via Orchestrator with options.
-  - Run scoped verification relevant to touched area (at minimum confirm no broken references/scripts); record commands/results.
+  - Console scope only (`apps/console/` + its dependencies). Do not touch/consume `apps/landing/`, `libs/landing/`, `libs/shared/ui/popover/`, `apps/image-cropper-demo/`.
+  - Inspect repo scripts/Nx targets and add a GitHub Actions workflow under `.github/workflows/` for console-scoped lint, test, and build.
+  - Use `pnpm` and Nx commands; prefer deterministic console-scoped targets (avoid workspace-wide commands that pull excluded landing/popover projects).
+  - Include install/setup steps appropriate for repo (`pnpm install --frozen-lockfile` etc.) and Node version aligned with project.
+  - Keep workflow minimal/reliable; document exact commands in summary.
+  - Verify workflow file is valid YAML/sane by static inspection (and local command checks where possible).
 - **Acceptance criteria:**
-  - `main` checked for `functions/src` and result recorded.
-  - `functions/lib` removed only when safe; if removed, no broken references remain.
+  - CI workflow exists and runs console-scoped lint, test, and build for push/PR (or clearly defined triggers).
+  - Commands use pnpm/Nx and avoid editing/touching excluded libs.
+  - Workflow/config is documented in Programmer summary with exact commands.
   - No unrelated refactors; no excluded libs touched.
 - **Unit tests:** not required
 - **Out of scope:**
-  - P0T7 CI changes.
-  - Reworking Firebase Functions architecture (P2+).
-  - Landing/popover excluded areas.
+  - P1+ features.
+  - Fixing landing/popover/image-cropper projects.
+  - Deployment/release workflows.
 
 ## Backlog
 
-1. `P0T7` Add/adjust CI for console-scoped lint, test, build.
-2. `P1` Full day on mock data (P1T1-P1T7) after P0 complete.
-3. `P2+` Firebase/real sale/ready/pilot per `docs/roadmap.md`.
+1. `P1` Full day on mock data (P1T1-P1T7) after P0 complete (next checkpoint).
+2. `P2+` Firebase/real sale/ready/pilot per `docs/roadmap.md`.
 
 ## Known Flakes
 

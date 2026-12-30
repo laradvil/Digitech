@@ -4,6 +4,7 @@
 
 | Date | Branch | Summary | Commit |
 | --- | --- | --- | --- |
+| 2026-12-31 | `p0t6-clean-functions-lib` | P0T6 removed stale tracked `functions/lib` generated output and added `functions/.gitignore` (main has canonical functions/src); merged to dev/v2 by Orchestrator per developer instruction. | `addb919` |
 | 2026-12-31 | `p0t5-reduce-console-bundle` | P0T5 reduced console production initial bundle below budget (1.40 MB -> 807.53 kB) via console-scope lazy/data-provider split and narrow imports; merged to dev/v2 by Orchestrator per developer instruction. | `a5e14b9` |
 | 2026-12-31 | `p0t4-hide-zero-tax-save-rate` | P0T4 persisted order/receipt taxRatePercent (default 0) and hid zero-tax UI lines in console orders flows; explicit dev exception for minimal spec type-alignment; merged to dev/v2 by Orchestrator per developer instruction. | `969d35d` |
 | 2026-12-31 | `p0t3-fix-product-timestamp-defaults` | P0T3 fixed product schema timestamp defaults to runtime factory defaults (ISO UTC no-ms) in console domain; scoped checks passed; merged to dev/v2 by Orchestrator per developer instruction. | `afa3b79` |
