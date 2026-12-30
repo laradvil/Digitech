@@ -30,13 +30,6 @@ export const shellRoutes: Routes = [
     redirectTo: 'signin',
   },
   {
-    path: 'examples',
-    title: 'Examples',
-    canActivate: [signedOutOnlyGuard],
-    loadChildren: async () =>
-      (await import('@pos/popover/playground')).posPopoverPlaygroundRoutes,
-  },
-  {
     path: 'console',
     title: 'Console',
     loadChildren: async () =>

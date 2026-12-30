@@ -16,7 +16,6 @@ The current planning source of truth is in [Roadmap file](./roadmap/README.md).
 
 ## 2. Reuse and UI
 
-- MUST preserve existing behavior of the console app.
 - MUST reuse or extend existing feature, UI, domain and data-access abstractions before creating new ones.
 - MUST follow the composition and interaction patterns of the [Orders page](./libs/console/feature/orders/src/index.ts).
 - Use these shared primitives where they fit: `PageHeader`, `EmptyState`, `LoadingState`, `StatusBadge`, `PosToneDirective`, `PosCyberSurfaceDirective`, `PosInteractiveCardDirective`, `PosCascadeItemDirective`.

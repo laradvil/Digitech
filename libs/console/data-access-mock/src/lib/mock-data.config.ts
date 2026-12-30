@@ -74,6 +74,16 @@ export type ConsoleDataConfig = {
   persistUser?: boolean;
 };
 
+export type ConsoleDataConfigWithMode = ConsoleDataConfig & {
+  mode: 'mock';
+};
+
+export function provideConsoleData(
+  config: ConsoleDataConfigWithMode,
+): EnvironmentProviders {
+  return provideConsoleDataAccessMock(config);
+}
+
 export function provideConsoleDataAccessMock(
   config: ConsoleDataConfig,
 ): EnvironmentProviders {
