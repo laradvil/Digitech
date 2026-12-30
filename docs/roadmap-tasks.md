@@ -28,8 +28,8 @@
 ## Progress snapshot
 
 - Current phase: **P0 - Clean start**
-- Active task: **P0T6** (`p0t6-clean-functions-lib`)
-- Next planned task: **P0T7**
+- Active task: **P0T7** (`p0t7-console-ci-baseline`)
+- Next planned task: **P1T1** (after P0 complete / P1 checkpoint)
 
 ---
 
@@ -132,7 +132,7 @@
   - May require trade-offs; if optimization needs risky architectural change, escalate to developer with options.
 
 ### P0T6 - Remove `functions/lib` (after `main` check)
-- Status: [~] In progress
+- Status: [x] Done (merged to dev/v2 as `addb919`; merge performed by Orchestrator per developer instruction)
 - Suggested branch: `p0t6-clean-functions-lib`
 - Roadmap item: `P0T6 Check \`main\` for \`functions/src\`, then remove \`functions/lib\``
 - Goal: Remove stale generated functions output safely.
@@ -151,7 +151,7 @@
   - Repo currently has root `functions/` (not `apps/functions/`). Roadmap text mentions `apps/functions` elsewhere; confirm actual intended path during task.
 
 ### P0T7 - Run console lint, tests and build in CI
-- Status: [ ] Not started
+- Status: [~] In progress
 - Suggested branch: `p0t7-console-ci-baseline`
 - Roadmap item: `P0T7 Run lint, tests and build in CI` (console-scoped by developer instruction)
 - Goal: CI enforces lint, tests, and build for console scope on pushes/PRs.
