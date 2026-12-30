@@ -23,8 +23,8 @@ export const ProductSchema = z.object({
   imagePath: z.string().trim().min(1).or(z.literal('')).default(''),
   /** @deprecated Use imagePath for stored references; retained during migration. */
   imageUrl: z.string().optional(),
-  createdAt: ISODateSchema.default(TimeUtil.toUTCNoMs(new Date())),
-  updatedAt: ISODateSchema.default(TimeUtil.toUTCNoMs(new Date())),
+  createdAt: ISODateSchema.default(() => TimeUtil.toUTCNoMs(new Date())),
+  updatedAt: ISODateSchema.default(() => TimeUtil.toUTCNoMs(new Date())),
   tags: z.array(z.string()).optional(),
 });
 

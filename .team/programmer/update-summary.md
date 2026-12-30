@@ -11,37 +11,30 @@
 
 ## Recent Changes Summary
 
-**Branch:** `p0t1-console-test-baseline`
+**Branch:** `p0t3-fix-product-timestamp-defaults`
 **Round:** 1
 
 ### Contract Compliance
 
-- Follows Project Contract (`docs/contract.md`): console-only scope, no touch/consume of excluded libs (`apps/landing/`, `apps/image-cropper-demo/`, `libs/landing/`, `libs/shared/ui/popover/`); reuse existing patterns, no new abstractions; strict TypeScript, no unrelated refactors.
-- Follows PROJECT.md Rules for the Programmer: reuse order respected, Tailwind/custom-CSS rules N/A (test-config only), strict TS.
-- Testing policy `shared`, but `reviewer.unitTests=disabled` and task `Unit tests: not required`: no new unit tests; verification via existing console-scoped checks only.
-- Adjusted 2026-12-31 per developer direct instruction: `docs/contract.md` §2 bullet "MUST preserve existing behavior of the console app" was removed by the developer (verified in git diff). Compliance reassessed against the current contract; no code change required (removal relaxes that prior constraint; remaining §2–§5 rules still followed). Task-board acceptance was likewise updated to "No unrelated refactors outside task scope".
+- Follows Project Contract (`docs/contract.md` current version, §2 "MUST preserve existing behavior" removed by developer): console-only scope; no touch/consume of excluded libs; reuse existing `TimeUtil.toUTCNoMs` and Zod schema patterns; strict TypeScript; shared shapes stay in shared domain modules (§5).
+- Follows PROJECT.md Rules for the Programmer: reuse order respected (existing util/schema, no new abstraction); Tailwind/custom-CSS rules N/A (domain schema only).
+- Testing policy `shared`, but `reviewer.unitTests=disabled` and task `Unit tests: not required`: no new unit tests or test files; verification via scoped typecheck/lint and existing console checks only.
 
 ### Changes
 
-- `libs/console/shell/src/lib/shell.routes.ts`: removed the `examples` route (`@pos/popover/playground`); no other console code referenced it.
-- `vitest.config.mts`: replaced stale/incomplete manual aliases with aliases derived from `tsconfig.base.json`, excluding `@pos/popover*` and `@lp/*`; test-only `@console/data-access` shim (`test/console-data-access.ts`) added (see Notes).
-- `tsconfig.base.json`: removed `@pos/popover` and `@pos/popover/playground` path aliases. `@lp/*` aliases kept: they serve the excluded landing apps' own tsconfigs, not console; removing them would break excluded area we must not touch.
-- `libs/console/data-access-mock/src/lib/mock-data.config.ts`: implemented documented composition switch `provideConsoleData({ mode: 'mock', ... })` delegating to `provideConsoleDataAccessMock`.
-- No files under excluded areas changed; no spec files changed; no new unit tests.
+- `libs/console/domain/src/lib/schemas/product.ts` (lines 26–27): changed `ISODateSchema.default(TimeUtil.toUTCNoMs(new Date()))` to factory defaults `ISODateSchema.default(() => TimeUtil.toUTCNoMs(new Date()))` for `createdAt`/`updatedAt`, so values are generated at parse/defaulting time instead of module-load time. Format unchanged (ISO UTC, no ms). Schema/type exports (`ProductSchema`, `AddProductSchema`, `PatchProductSchema`, inferred types) untouched.
+- Nearby-schema check (no changes): `grep -rn "new Date" libs/console/domain/src/lib/schemas/ libs/shared/domain/src/` matched only the two `product.ts` lines above. Other `.default(...)` values in console domain schemas are static primitives/arrays/objects, not timestamps. `transaction-report-date-window.ts` `now = new Date()` is a function-parameter default evaluated per call, not the same anti-pattern.
 
-### Verification (exact)
+### Verification
 
-- Before (repro): `pnpm exec vitest run libs/console/feature/users/src/lib/users.page.spec.ts libs/console/feature/orders/src/lib/order-payment-dialog/order-payment-dialog.spec.ts` → 2 failed suites, `Failed to resolve import "@shared/ui-common"`.
-- After alias fix, before `provideConsoleData`: orders passed; users 3 failed `provideConsoleData is not a function`.
-- Final: same command → `Test Files 2 passed (2), Tests 4 passed (4)`.
-- `pnpm nx run @console/shell:typecheck` → succeeded. `pnpm nx run @console/data-access-mock:typecheck` → succeeded.
-- `pnpm nx run @console/shell:lint`, `pnpm nx run @console/data-access-mock:lint` → succeeded.
-- `pnpm exec tsc -p apps/console/tsconfig.app.json --noEmit` → exit 0.
-- `pnpm exec oxfmt --check <changed TS files>` → all correct format.
-- Grep `@pos/popover|@lp/|libs/landing|shared/ui/popover` in `apps/console` and `libs/console` → no matches. In `vitest.config.mts` the popover strings remain only as the exclusion filter/comment, not a dependency.
-- `pnpm nx run @app/console:build:development` → blocked before building by Nx workspace-sync check (`nx sync:check` reports root `tsconfig.json` missing references for nearly all projects). Pre-existing: committed root `tsconfig.json` has `"references": []` and is unchanged by this task; running `nx sync` would create a huge unrelated diff, so left as-is and noted here.
+- Repro (isolated Zod pattern, installed `zod`, no spec file created): static `.default(toUTCNoMs(new Date()))` parsed twice 1.1s apart → identical timestamps (`same=true`), reproducing the module-load freeze. After fix pattern `.default(() => toUTCNoMs(new Date()))` → timestamps differ (`same=false`), both ISO UTC no-ms (`...Z`, no `.mmm`).
+- `pnpm nx run @console/domain:typecheck` → succeeded.
+- `pnpm nx run @console/domain:lint` → succeeded.
+- `pnpm exec vitest run libs/console/feature/users/src/lib/users.page.spec.ts libs/console/feature/orders/src/lib/order-payment-dialog/order-payment-dialog.spec.ts` → `Test Files 2 passed (2), Tests 4 passed (4)` (existing console tests, unchanged).
+- `pnpm exec oxfmt --check libs/console/domain/src/lib/schemas/product.ts` → correct format.
+- No excluded-area files changed; no test files created/edited.
 
 ### Notes for the Reviewer
 
-- Users spec imports `provideConsoleData` from `@console/data-access`, but spec files are Reviewer-owned and were not edited. Re-exporting the mock switch from provider-neutral `@console/data-access` would violate Nx boundaries (`type:data-access` cannot depend on `type:mock`, see `tools/eslint/boundaries.mjs`). The Vitest-only shim in `test/console-data-access.ts` resolves the existing spec import in tests; app/shell wiring is unchanged. Flagging explicitly in case you prefer a different resolution.
-- Reproduction note: first `pnpm exec vitest` run pruned 629 packages from `node_modules` (lockfile mismatch in checkout); no tracked files changed by that.
+- `AddProductSchema` omits `createdAt`/`updatedAt` and `PatchProductSchema` derives from it, so the timestamp defaults only apply when parsing full `ProductSchema` values.
+- Orchestrator bookkeeping files (`history.md`, `task-board.md`, `docs/roadmap-tasks.md`) were already modified in the working tree at task start (carried in per handoff); not changed by Programmer in this task.

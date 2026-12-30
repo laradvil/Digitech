@@ -28,8 +28,8 @@
 ## Progress snapshot
 
 - Current phase: **P0 - Clean start**
-- Active task: none yet (will be registered as P0T1 on kickstart)
-- Next planned task: **P0T1** (console-scope; excluded libs removed/ignored per developer instruction)
+- Active task: **P0T3** (`p0t3-fix-product-timestamp-defaults`)
+- Next planned task: **P0T4**
 
 ---
 
@@ -39,7 +39,7 @@
 **Phase exit:** Lint, tests and build pass (locally and in CI per P0T7).
 
 ### P0T1 - Make console tests pass (remove excluded-lib deps/aliases)
-- Status: [~] In progress
+- Status: [x] Done (merged to dev/v2 as `9497645`; merge performed by Orchestrator per developer instruction)
 - Suggested branch: `p0t1-console-test-baseline`
 - Roadmap item: `P0T1 Make tests pass: old aliases in vitest.config.mts, popover spec` (re-scoped by developer instruction)
 - Goal: Make console-focused tests pass; remove/ignore excluded-lib (`libs/shared/ui/popover`, `libs/landing`, `apps/landing`) dependencies from console/test config.
@@ -72,7 +72,7 @@
   - If console CI/lint later fails because landing is included in workspace-wide commands, handle by scoping commands to console + dependencies (not by editing landing).
 
 ### P0T3 - Fix timestamp defaults in product schema
-- Status: [ ] Not started
+- Status: [~] In progress
 - Suggested branch: `p0t3-fix-product-timestamp-defaults`
 - Roadmap item: `P0T3 Fix the timestamp defaults in product.ts`
 - Goal: Ensure product timestamps default at instance creation/validation time, not module-load time.
