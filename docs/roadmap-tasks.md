@@ -28,8 +28,8 @@
 ## Progress snapshot
 
 - Current phase: **P0 - Clean start**
-- Active task: **P0T4** (`p0t4-hide-zero-tax-save-rate`)
-- Next planned task: **P0T5**
+- Active task: **P0T5** (`p0t5-reduce-console-bundle`)
+- Next planned task: **P0T6**
 
 ---
 
@@ -91,7 +91,7 @@
   - Roadmap names `product.ts`; actual schema file is `libs/console/domain/src/lib/schemas/product.ts`. Keep scope explicit in task board.
 
 ### P0T4 - Hide zero tax line and save tax rate on each order
-- Status: [~] In progress
+- Status: [x] Done (merged to dev/v2 as `969d35d`; merge performed by Orchestrator per developer instruction)
 - Suggested branch: `p0t4-hide-zero-tax-save-rate`
 - Roadmap item: `P0T4 Hide the zero tax line and save the tax rate on each order`
 - Goal: Keep tax invisible when default (0) but persist the tax rate on orders for future use.
@@ -113,7 +113,7 @@
   - Touches domain + data-access-mock + console UI; keep provider-neutral boundaries.
 
 ### P0T5 - Shrink first load (budget failure at 1.5 MB)
-- Status: [ ] Not started
+- Status: [~] In progress
 - Suggested branch: `p0t5-reduce-initial-bundle`
 - Roadmap item: `P0T5 Shrink the first load: 1.39 MB now, and the build fails at 1.5 MB`
 - Goal: Reduce initial bundle so build passes budget with safe margin.

@@ -4,7 +4,6 @@ import {
   inject,
   isDevMode,
   provideBrowserGlobalErrorListeners,
-  Provider,
 } from '@angular/core';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { MAT_ICON_DEFAULT_OPTIONS } from '@angular/material/icon';
@@ -14,24 +13,16 @@ import {
   withViewTransitions,
 } from '@angular/router';
 import { RouteTransitionService } from '@console/core';
-import {
-  provideConsoleTranslationData,
-  provideQAAccountsConfig,
-} from '@console/data-access';
-import { provideConsoleDataAccessMock } from '@console/data-access-mock';
+import { provideQAAccountsConfig } from '@console/data-access/build-specifics';
+import { provideConsoleTranslationData } from '@console/data-access/translation';
 
+import { provideConsoleData } from './console-data-provider';
 import { shellRoutes } from './shell.routes';
 
 const provideMaterialIcons = () => ({
   provide: MAT_ICON_DEFAULT_OPTIONS,
   useValue: { fontSet: 'material-symbols-outlined' },
 });
-
-const provideConsoleData = (devMode: boolean) => {
-  return devMode
-    ? provideConsoleDataAccessMock({ latencyMs: 250, initialUserId: null })
-    : ([] as Provider[]);
-};
 
 export const consoleShellConfig: ApplicationConfig = {
   providers: [

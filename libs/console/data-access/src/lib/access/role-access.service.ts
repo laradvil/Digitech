@@ -1,14 +1,8 @@
 import { computed, inject, Service } from '@angular/core';
-import {
-  type ConsolePermissionInput,
-  toAccessPermission,
-} from '@console/domain';
-import {
-  type AccessPermission,
-  DEFAULT_WORKSPACE_ID,
-  type UserRole,
-  type WorkspaceId,
-} from '@console/domain';
+import type { ConsolePermissionInput } from '@console/domain';
+import type { AccessPermission, UserRole, WorkspaceId } from '@console/domain';
+import { toAccessPermission } from '@console/domain/access-policy';
+import { DEFAULT_WORKSPACE_ID } from '@console/domain/constants';
 
 import { AuthRepo } from '../repos/auth.repo';
 import { AccessEvaluator } from './access-evaluator.service';
