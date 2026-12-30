@@ -34,6 +34,10 @@
             {
               "replace": "libs/console/data-access/src/lib/build-specifics/index.ts",
               "with": "libs/console/data-access/src/lib/build-specifics/index.prod.ts"
+            },
+            {
+              "replace": "libs/console/shell/src/lib/console-data-provider.ts",
+              "with": "libs/console/shell/src/lib/console-data-provider.prod.ts"
             }
           ],
           "budgets": [

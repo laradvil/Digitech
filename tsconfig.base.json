@@ -50,6 +50,11 @@
       */
       "@console/core": ["./libs/console/core/src/index.ts"],
       "@console/data-access": ["./libs/console/data-access/src/index.ts"],
+      "@console/data-access/build-specifics": ["./libs/console/data-access/src/lib/build-specifics/index.ts"],
+      "@console/data-access/guards": ["./libs/console/data-access/src/lib/access/role.guard.ts"],
+      "@console/data-access/translation": ["./libs/console/data-access/src/lib/translation/console-translation.provider.ts"],
+      "@console/domain/access-policy": ["./libs/console/domain/src/lib/access-policy.ts"],
+      "@console/domain/constants": ["./libs/console/domain/src/lib/constants/index.ts"],
       "@console/data-access-mock": ["./libs/console/data-access-mock/src/index.ts"],
       "@console/domain": ["./libs/console/domain/src/index.ts"],
       "@console/shell": ["./libs/console/shell/src/index.ts"],
