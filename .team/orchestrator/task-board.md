@@ -4,40 +4,34 @@
 
 ## Active Task
 
-- **Branch:** `p1t3-lock-screen-switch-user`
-- **Goal:** Add lock-screen switch-user flow and session/cart rules for shared-tablet mock mode (console scope).
+- **Branch:** `p1t4-order-stock-receipt-fixes`
+- **Goal:** Fix mock day-flow order/payment behavior: reduce stock on payment, show local-time receipts, and use workspace/store settings name on receipts.
 - **Scope:**
   - Console scope only (`apps/console/`, `libs/console/**` as needed). Do not touch/consume `apps/landing/`, `libs/landing/`, `libs/shared/ui/popover/`, `apps/image-cropper-demo/`.
-  - Track staff who have signed in on this tablet (mock/local source, no secrets; e.g. localStorage list of id/handle/displayName/avatarUrl). Expose via console data-access/mock auth (or small focused service) so lock screen can render them.
-  - Update lock screen UI (`libs/console/feature/lockscreen`) to show known tablet users and support:
-    - same person unlocks with password (existing path kept),
-    - selecting a different person goes to sign-in flow for that person (prefill identifier) and signing in replaces the session.
-  - Enforce session/cart rules: unfinished cart survives lock; cart is cleared when a different user signs in (including activation path). Persist new-order cart in local storage keyed by user/workspace (minimal, safe JSON/Zod-validated parse) and clear on user change / successful submit as appropriate.
-  - Lock screen must reveal no customer details in widgets/visible content (verify active-orders widget shows no customer name/details; adjust only if needed).
-  - Apply "turn off password saving in tablet browser" for lock-screen password entry (e.g. `autocomplete="off"` / appropriate attributes) without breaking current password-manager-unfriendly mock QA where unnecessary.
-  - Keep Material/a11y/mobile-first/cyberpunk styling rules and existing notification patterns.
-  - Run affected typecheck/lint/build (and existing targeted tests if impacted); record commands/results.
+  - In mock payment completion (`libs/console/data-access-mock/src/lib/mock-database.ts` / related), reduce product stock when payment completes (once per successful completion), using safe validation (no negative stock; handle missing product defensively). Ensure existing requestId dedupe prevents double-reduction on retry path.
+  - Use store name from workspace/settings (workspace name) for generated receipts instead of hardcoded `"Warung Kendari"`; keep schema/provider-neutral behavior.
+  - Ensure receipt display uses local time formatting for `issuedAt` in console receipt UI (verify/fix as needed; stored timestamp may remain ISO).
+  - Update any affected mock seeds/fixtures only as needed for consistency (console scope).
+  - Run affected typecheck/lint/build and existing targeted tests; record commands/results.
 - **Acceptance criteria:**
-  - Lock screen lists staff who signed in on this tablet and supports switch-user flow in mock mode.
-  - Same user unlocks with password; different user sign-in replaces session.
-  - Unfinished cart survives lock and is cleared when a different user signs in.
-  - Lock screen reveals no customer details.
+  - Stock decreases on completed payment (mock mode) with no obvious double-reduction on retry.
+  - Receipt shows local time.
+  - Receipt/store display uses configured workspace/store name (not hardcoded).
   - Affected console checks pass with commands recorded.
   - No files under excluded libs changed.
 - **Unit tests:** not required
 - **Out of scope:**
-  - Real Firebase auth/device management (P2+).
-  - Full offline/multi-device sync.
+  - Real Firebase/payment functions (P2/P3).
   - New spec files.
+  - Inventory management UI beyond stock value correctness.
   - Editing excluded landing/popover/image-cropper-demo areas.
 
 ## Backlog
 
-1. `P1T4` Reduce stock on payment, use local time on receipts, take store name from settings.
-2. `P1T5` Make orders live and page them with "Load more".
-3. `P1T6` Keep mock data after a reload (`persistDb`).
-4. `P1T7` Walk through the day with an owner and update roadmap.
-5. `P2+` Firebase/real sale/ready/pilot per `docs/roadmap.md`.
+1. `P1T5` Make orders live and page them with "Load more".
+2. `P1T6` Keep mock data after a reload (`persistDb`).
+3. `P1T7` Walk through the day with an owner and update roadmap.
+4. `P2+` Firebase/real sale/ready/pilot per `docs/roadmap.md`.
 
 ## Known Flakes
 

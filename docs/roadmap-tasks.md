@@ -28,8 +28,8 @@
 ## Progress snapshot
 
 - Current phase: **P1 - A full day on mock data**
-- Active task: **P1T3** (`p1t3-lock-screen-switch-user`)
-- Next planned task: **P1T4**
+- Active task: **P1T4** (`p1t4-order-stock-receipt-fixes`)
+- Next planned task: **P1T5**
 
 ---
 
@@ -215,21 +215,21 @@
   - [x] A11y/focus/keyboard behavior preserved.
 
 ### P1T3 - Add switch user to the lock screen
-- Status: [ ] Not started
+- Status: [x] Done (merged to dev/v2 as `495a501`; merge performed by Orchestrator per developer instruction)
 - Suggested branch: `p1t3-lock-screen-switch-user`
 - Roadmap item: `P1T3 Add switch user to the lock screen`
 - Goal: Support switching staff from lock screen with clear session rules.
 - Depends on: P1T2.
 - Subtasks:
-  - [ ] Show staff who have signed in on this tablet (mock/local source as appropriate).
-  - [ ] Same person unlocks with password; different person signs in and replaces session.
-  - [ ] Preserve unfinished cart on lock; clear cart when a different user signs in.
-  - [ ] Ensure lock screen reveals no customer details in widgets/visible content.
-  - [ ] Keep UX consistent with console visual language and Material patterns.
+  - [x] Show staff who have signed in on this tablet (mock/local source as appropriate).
+  - [x] Same person unlocks with password; different person signs in and replaces session.
+  - [x] Preserve unfinished cart on lock; clear cart when a different user signs in.
+  - [x] Ensure lock screen reveals no customer details in widgets/visible content.
+  - [x] Keep UX consistent with console visual language and Material patterns.
 - Acceptance:
-  - [ ] Switch-user flow works in mock mode.
-  - [ ] Session/cart rules match roadmap.
-  - [ ] No customer details exposed on lock screen.
+  - [x] Switch-user flow works in mock mode.
+  - [x] Session/cart rules match roadmap.
+  - [x] No customer details exposed on lock screen.
 
 ### P1T4 - Stock reduction, local-time receipts, store-name setting
 - Status: [ ] Not started

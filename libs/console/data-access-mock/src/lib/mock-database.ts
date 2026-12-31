@@ -488,9 +488,14 @@ export class MockDatabase {
     readonly passwordCredential: PasswordCredentialMetadata;
     readonly activatedAt: string;
   }): void {
-    const credential = PasswordCredentialMetadataSchema.parse(input.passwordCredential);
+    const credential = PasswordCredentialMetadataSchema.parse(
+      input.passwordCredential,
+    );
     if (credential.userId !== input.userId) {
-      throw new RepoError('VALIDATION', 'Password credential must match its user.');
+      throw new RepoError(
+        'VALIDATION',
+        'Password credential must match its user.',
+      );
     }
     const user = this.ctx.must(this.ctx.users, input.userId, 'User');
     const proof = this.activationProofs.find(
@@ -577,7 +582,9 @@ export class MockDatabase {
     this.ctx.persist();
   }
 
-  private replacePasswordCredential(credential: PasswordCredentialMetadata): void {
+  private replacePasswordCredential(
+    credential: PasswordCredentialMetadata,
+  ): void {
     this.passwordCredentials = [
       ...this.passwordCredentials.filter(
         (entry) => entry.userId !== credential.userId,
@@ -1532,7 +1539,11 @@ export class MockDatabase {
         transactionId,
         receiptNumber: this.receiptNumber(receiptId, now),
         orderId: order.id,
-        storeName: 'Warung Kendari',
+        storeName: this.ctx.must(
+          this.workspaces,
+          order.workspaceId,
+          'Workspace',
+        ).name,
         cashierName: this.ctx.resolveUserHandle(cashier.id),
         ...(order.customerName ? { customerName: order.customerName } : {}),
         lines: order.items.map((item) => ({
@@ -1590,6 +1601,26 @@ export class MockDatabase {
     ].sort((a, b) =>
       b.transaction.completedAt.localeCompare(a.transaction.completedAt),
     );
+    const stockReductionByProductId = new Map<string, number>();
+    for (const completion of completions) {
+      for (const item of completion.order.items) {
+        stockReductionByProductId.set(
+          item.productId,
+          (stockReductionByProductId.get(item.productId) ?? 0) + item.quantity,
+        );
+      }
+    }
+    if (stockReductionByProductId.size > 0) {
+      this.productsCol.items = this.productsCol.items.map((product) => {
+        const reduction = stockReductionByProductId.get(product.id);
+        if (!reduction) return product;
+        return ProductSchema.parse({
+          ...product,
+          stock: Math.max(product.stock - reduction, 0),
+          updatedAt: now,
+        });
+      });
+    }
     this.ctx.persist();
 
     return ObjectUtil.copy(completions);
