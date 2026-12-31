@@ -98,13 +98,30 @@
           <mat-label>{{ t('shell.auth.createPassword') }}</mat-label>
           <input
             matInput
-            type="password"
+            [type]="passwordVisible() ? 'text' : 'password'"
             autocomplete="new-password"
             maxlength="128"
             [value]="password()"
             [disabled]="submitting()"
             (input)="password.set($any($event.target).value); clearError()"
           />
+          <button
+            type="button"
+            matIconButton
+            matIconSuffix
+            [attr.aria-label]="
+              passwordVisible()
+                ? t('shell.auth.hidePassword')
+                : t('shell.auth.showPassword')
+            "
+            [attr.aria-pressed]="passwordVisible()"
+            [disabled]="submitting()"
+            (click)="togglePasswordVisibility()"
+          >
+            <mat-icon>{{
+              passwordVisible() ? 'visibility_off' : 'visibility'
+            }}</mat-icon>
+          </button>
           @if (hasPasswordError()) {
             <mat-error>{{ t('shell.auth.passwordFormatError') }}</mat-error>
           }

@@ -4,43 +4,35 @@
 
 ## Active Task
 
-- **Branch:** `p1t1-password-auth-contract`
-- **Goal:** Replace PIN-based auth with password-based auth in console domain schemas, `AuthRepo` contract, mock data-access, and compile-safe console consumers (console scope only).
+- **Branch:** `p1t2-password-auth-ui`
+- **Goal:** Finalize password UX for sign-in, activation, and lock screens (console scope) so P1T2 acceptance is met.
 - **Scope:**
-  - Console scope only (`apps/console/` + `libs/console/**` + console-shared deps as needed). Do not touch/consume `apps/landing/`, `libs/landing/`, `libs/shared/ui/popover/`, `apps/image-cropper-demo/`.
-  - Inventory PIN contract/usages in console auth flow: `libs/console/domain/src/lib/schemas/auth-credential.ts` (+ exports/index), `libs/console/data-access/src/lib/repos/auth.repo.ts` and `user-management.repo.ts` (+ indexes), mock auth/user-management repos, mock DB, mock seeds/seed wiring, QA accounts config, lockscreen feature pages (signin/activate/lockscreen), users feature reset action/labels wiring, and console i18n strings under `apps/console/public/i18n/**` that reference PIN for these flows.
-  - Replace PIN with password in domain schemas/types: remove/replace PIN-specific schemas/constants with password-based equivalents (Zod-validated). Keep provider-neutral names/shapes. Use a sensible password policy (trimmed string, min 8 chars, max 128 chars unless an existing constraint suggests otherwise); document via schema validation/messages. Keep activation code as single-use activation proof (not a password).
-  - Update `AuthRepo` contract to password-based methods/inputs (sign-in, activate+set-password, unlock/reauthenticate, enroll/change password, cooldown/state naming as appropriate). Remove PIN-named methods/inputs from active contract.
-  - Update `UserManagementRepo` reset method naming/semantics to password terminology (e.g. initiate password reset / reset credential to pending activation) and update mock implementation accordingly.
-  - Update mock DB/seeds: `pinCredentials` -> password credential metadata naming/storage, reset/record/failure methods, audit actions/messages (`PIN_*` -> password equivalent), QA accounts config field (`pin` -> `password`) and seed fixtures.
-  - Update console consumers for compile safety and contract consistency: lockscreen signin/activate/lockscreen pages + templates, users page/spec references to reset method/labels, any other console code importing PIN types/methods. Keep UI changes minimal/functional (P1T2 will refine UX), but no PIN wording/contract remains in active console auth flow.
-  - Update affected console i18n JSON keys/values (en/id) for touched auth/user-management flows so UI text matches password model.
-  - Run affected typecheck/lint/tests (per repo rules / testing policy `shared`; no new unit tests). Record commands/results.
+  - Console scope only (`apps/console/`, `libs/console/feature/lockscreen/**`, console i18n/assets as needed). Do not touch/consume `apps/landing/`, `libs/landing/`, `libs/shared/ui/popover/`, `apps/image-cropper-demo/`.
+  - Verify P1T1 left no PIN UI/contract remnants in the three flows (sign-in, activation, lock screen) and that templates/bindings match password model.
+  - Add password visibility toggle (show/hide) to password fields on sign-in, activation, and lock screens using Material icon button (`matIconButton` + icon), with accessible `aria-label`/`aria-pressed` (or equivalent) and i18n labels; keep existing `type="password"` default and autocomplete attributes.
+  - Confirm activation remains "activation code + set password" and lock screen unlock uses password for current user.
+  - Keep Material semantics, mobile-first layout, keyboard/focus behavior, and existing notification/error patterns.
+  - Run affected typecheck/lint/build (and existing targeted tests if impacted) and record commands/results.
 - **Acceptance criteria:**
-  - No PIN-based auth contract remains in active console auth flow (domain schemas/repos, mock repos/db/seeds, QA config, console lockscreen/users consumers, touched i18n).
-  - Mock auth supports password-based sign-in and activation (activation code + set password) path; lock/unlock uses password.
-  - Domain/data-access interfaces remain provider-neutral and validate inputs with Zod.
-  - Affected console projects typecheck/lint pass (and existing targeted tests still pass) with commands recorded.
+  - Sign-in/activation/lock screens work with password model in mock mode (no PIN UI remains).
+  - Password fields have accessible show/hide toggle; a11y/focus/keyboard behavior preserved.
+  - Affected console checks pass with commands recorded.
   - No files under `apps/landing/`, `libs/landing/`, `libs/shared/ui/popover/`, `apps/image-cropper-demo/` changed.
 - **Unit tests:** not required
 - **Out of scope:**
-  - P1T2/P1T3 UX polish beyond compile-safe/minimal functional password flow (switch-user UI, broader redesign).
-  - Firebase/Auth emulator/real auth provider (P2+).
-  - Changing business permissions/roles unrelated to password auth.
+  - P1T3 switch-user flow / session replacement rules.
+  - Firebase/real auth (P2+).
+  - New spec files.
   - Editing excluded landing/popover/image-cropper-demo areas.
-- **Review status (Round 1):** `CHANGES_REQUESTED` (see `.team/reviewer/checklist.md`).
-  - F1 (resolved by developer decision): existing-spec edit allowed for this exact minimal rename in `libs/console/feature/users/src/lib/users.page.spec.ts` (3 literals). No further spec edits unless required.
-  - F2 (blocking, Programmer-fixable, Round 2): lockscreen password inputs still enforce PIN-era `maxlength="6"` / `pattern="[0-9]{6}"` in signin/activate/lockscreen templates, blocking >=8-char passwords.
 
 ## Backlog
 
-1. `P1T2` Update sign-in, activation and lock screens.
-2. `P1T3` Add switch user to the lock screen.
-3. `P1T4` Reduce stock on payment, use local time on receipts, take store name from settings.
-4. `P1T5` Make orders live and page them with "Load more".
-5. `P1T6` Keep mock data after a reload (`persistDb`).
-6. `P1T7` Walk through the day with an owner and update roadmap.
-7. `P2+` Firebase/real sale/ready/pilot per `docs/roadmap.md`.
+1. `P1T3` Add switch user to the lock screen.
+2. `P1T4` Reduce stock on payment, use local time on receipts, take store name from settings.
+3. `P1T5` Make orders live and page them with "Load more".
+4. `P1T6` Keep mock data after a reload (`persistDb`).
+5. `P1T7` Walk through the day with an owner and update roadmap.
+6. `P2+` Firebase/real sale/ready/pilot per `docs/roadmap.md`.
 
 ## Known Flakes
 

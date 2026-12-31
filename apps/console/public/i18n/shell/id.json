@@ -58,6 +58,8 @@
     "activationDescription": "Masukkan detail dan kode sekali pakai dari administrator workspace, lalu buat kata sandi (minimal 8 karakter).",
     "identifier": "Nama pengguna atau email",
     "password": "Kata sandi",
+    "showPassword": "Tampilkan kata sandi",
+    "hidePassword": "Sembunyikan kata sandi",
     "passwordFormatError": "Kata sandi minimal 8 karakter.",
     "identifierError": "Masukkan nama pengguna atau alamat email.",
     "createPassword": "Buat kata sandi",

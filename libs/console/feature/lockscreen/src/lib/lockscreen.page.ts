@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
 import {
@@ -70,6 +71,7 @@ const LOCKSCREEN_LOCATIONS = [
     Lockscreen,
     MatButtonModule,
     MatFormFieldModule,
+    MatIconModule,
     MatInputModule,
     TranslocoDirective,
   ],
@@ -87,6 +89,7 @@ export class ConsoleLockscreenPage {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly password = signal('');
+  protected readonly passwordVisible = signal(false);
   protected readonly unlocking = signal(false);
   protected readonly unlockFading = signal(false);
   protected readonly unlockWidgetsFading = signal(false);
@@ -251,6 +254,10 @@ export class ConsoleLockscreenPage {
       (passwordLength < PASSWORD_MIN_LENGTH ||
         passwordLength > PASSWORD_MAX_LENGTH)
     );
+  }
+
+  protected togglePasswordVisibility(): void {
+    this.passwordVisible.update((visible) => !visible);
   }
 
   protected clearError(): void {
