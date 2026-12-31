@@ -62,13 +62,15 @@ This is a draft of the flow. P1 tests it with an owner.
 
 ## P1 · A full day on mock data
 
-- [ ] P1T1 Replace PIN with password in schemas, `AuthRepo` and mock
-- [ ] P1T2 Update the sign-in, activation and lock screens
-- [ ] P1T3 Add switch user to the lock screen
-- [ ] P1T4 Reduce stock on payment, use local time on receipts, take the store name from settings
-- [ ] P1T5 Make orders live and page them with "Load more"
-- [ ] P1T6 Keep mock data after a reload (`persistDb`)
-- [ ] P1T7 Walk through the day with an owner and update this roadmap
+- [x] P1T1 Replace PIN with password in schemas, `AuthRepo` and mock
+- [x] P1T2 Update the sign-in, activation and lock screens
+- [x] P1T3 Add switch user to the lock screen
+- [x] P1T4 Reduce stock on payment, use local time on receipts, take the store name from settings
+- [x] P1T5 Make orders live and page them with "Load more"
+- [x] P1T6 Keep mock data after a reload (`persistDb`)
+- [x] P1T7 Walk through the day with an owner and update this roadmap
+
+Owner walkthrough (mock, 2026-12-31): passed. Gap noted: kitchen ticket/print flow not available in UI yet (tracked under P4T1).
 
 ## P2 · Real accounts
 
