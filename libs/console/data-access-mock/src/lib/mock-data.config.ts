@@ -66,7 +66,11 @@ export type ConsoleDataConfig = {
   latencyMs?: number;
   /** Probability [0..1] of simulated API failure. Default 0. */
   failureRate?: number;
-  /** Persist mock database state in localStorage across reloads. Default false. */
+  /**
+   * Persist mock database state in localStorage across reloads. Default false.
+   * When enabled, `__resetMockDb()` is exposed on globalThis (dev console)
+   * to clear the snapshot and reseed.
+   */
   persistDb?: boolean;
   /** User signed in at startup (see seed.ts for ids). Default null = signed out. */
   initialUserId?: string | null;
@@ -102,9 +106,19 @@ export function provideConsoleDataAccessMock(
       provide: MOCK_DATABASE,
       useFactory: () => {
         const options = inject(MOCK_DATA_OPTIONS);
-        return new MockDatabase(loadSeed(), {
+        const db = new MockDatabase(loadSeed(), {
           persistDb: options.persistDb,
         });
+        if (options.persistDb) {
+          try {
+            (
+              globalThis as unknown as { __resetMockDb?: () => void }
+            ).__resetMockDb = () => db.reset();
+          } catch {
+            // Dev reset hook is a convenience only.
+          }
+        }
+        return db;
       },
     },
     MockAuthRepo,
