@@ -25,67 +25,67 @@ If mock data looks stale/corrupt: clear localStorage keys used by mock DB/sessio
 ## Walkthrough script (map to roadmap “A day at the shop”)
 
 ### 1) Staff account provisioning (owner)
-- [ ] Sign in as owner (`watchmankeeper`).
-- [ ] Open Users/Access management.
-- [ ] Create a new staff account (pending activation).
-- [ ] Confirm activation code is shown/handled as designed (mock flow).
+- [x] Sign in as owner (`watchmankeeper`).
+- [x] Open Users/Access management.
+- [x] Create a new staff account (pending activation).
+- [x] Confirm activation code is shown/handled as designed (mock flow).
 
 ### 2) Staff activation
-- [ ] Go to activation screen.
-- [ ] Activate a pending account with activation code + set password.
-- [ ] Confirm the activated user can sign in.
+- [x] Go to activation screen.
+- [x] Activate a pending account with activation code + set password.
+- [x] Confirm the activated user can sign in.
 
 ### 3) Staff sign-in
-- [ ] Sign in as cashier (`pulse-judge`).
-- [ ] Confirm landing page/navigation is role-appropriate.
+- [x] Sign in as cashier (`pulse-judge`).
+- [x] Confirm landing page/navigation is role-appropriate.
 
 ### 4) Take an order (pending)
-- [ ] Create a new order with multiple items and a note (if supported).
-- [ ] Save/confirm order is created as **PENDING**.
-- [ ] Confirm totals look right (discount/tax as applicable; tax is hidden when zero).
+- [x] Create a new order with multiple items and a note (if supported).
+- [x] Save/confirm order is created as **PENDING**.
+- [x] Confirm totals look right (discount/tax as applicable; tax is hidden when zero).
 
 ### 5) Kitchen ticket (manual/print expectation)
-- [ ] Open/print kitchen ticket for the pending order (if available in UI).
-- [ ] If not available, note as gap (P4/P-later candidate).
+- [-] Open/print kitchen ticket for the pending order (if available in UI).
+- [-] If not available, note as gap (P4/P-later candidate).
 
 ### 6) Payment + receipt
-- [ ] Complete payment (cash/QRIS/card/e-wallet as available in mock).
-- [ ] Confirm order becomes **PAID**.
-- [ ] Confirm receipt shows: store name from settings, local time, correct totals.
-- [ ] Confirm stock decreased for purchased items.
+- [x] Complete payment (cash/QRIS/card/e-wallet as available in mock).
+- [x] Confirm order becomes **PAID**.
+- [x] Confirm receipt shows: store name from settings, local time, correct totals.
+- [x] Confirm stock decreased for purchased items.
 
 ### 7) Lock screen (step away)
-- [ ] Lock the screen.
-- [ ] Confirm open orders/widget state is visible as intended.
-- [ ] Confirm **no customer details** are exposed on lock screen.
-- [ ] Unlock as the same user with password.
-- [ ] Confirm unfinished cart survives lock (if a cart was in progress).
+- [x] Lock the screen.
+- [x] Confirm open orders/widget state is visible as intended.
+- [x] Confirm **no customer details** are exposed on lock screen.
+- [x] Unlock as the same user with password.
+- [x] Confirm unfinished cart survives lock (if a cart was in progress).
 
 ### 8) Switch user on same tablet
-- [ ] Lock screen again.
-- [ ] Switch to a different staff member (or go to sign-in as different user).
-- [ ] Sign in as `half-crab`.
-- [ ] Confirm session is replaced by the new user.
-- [ ] Confirm unfinished cart from previous user is cleared.
+- [x] Lock screen again.
+- [x] Switch to a different staff member (or go to sign-in as different user).
+- [x] Sign in as `half-crab`.
+- [x] Confirm session is replaced by the new user.
+- [x] Confirm unfinished cart from previous user is cleared.
 
 ### 9) Cancel pending order
-- [ ] Create another pending order.
-- [ ] Cancel it with a reason.
-- [ ] Confirm status/reason are recorded and visible.
+- [x] Create another pending order.
+- [x] Cancel it with a reason.
+- [x] Confirm status/reason are recorded and visible.
 
 ### 10) End-of-day check (mock)
-- [ ] Review orders list (live updates / load more).
-- [ ] Filter by date/status and confirm counts/totals make sense.
-- [ ] Do a quick “cash count vs sales” sanity check (manual).
+- [x] Review orders list (live updates / load more).
+- [x] Filter by date/status and confirm counts/totals make sense.
+- [x] Do a quick “cash count vs sales” sanity check (manual).
 
 ## P1 checks to confirm
 
-- [ ] No PIN UI remains; password flow works (sign-in, activation, lock/unlock, switch user).
-- [ ] Mock data persists after reload (`persistDb`).
-- [ ] Orders list updates live and supports “Load more”.
-- [ ] Stock decreases on payment.
-- [ ] Receipt uses store name from settings and local time.
-- [ ] Zero tax stays hidden (but tax rate is stored on order).
+- [x] No PIN UI remains; password flow works (sign-in, activation, lock/unlock, switch user).
+- [x] Mock data persists after reload (`persistDb`).
+- [x] Orders list updates live and supports “Load more”.
+- [x] Stock decreases on payment.
+- [x] Receipt uses store name from settings and local time.
+- [x] Zero tax stays hidden (but tax rate is stored on order).
 
 ## Feedback capture (fill during walkthrough)
 

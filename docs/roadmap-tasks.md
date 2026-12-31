@@ -27,9 +27,9 @@
 
 ## Progress snapshot
 
-- Current phase: **P1 - A full day on mock data**
-- Active task: **P1T6** (`p1t6-persist-mock-db`)
-- Next planned task: **P1T7**
+- Current phase: **P1 complete (mock, owner walkthrough passed) / P2 checkpoint**
+- Active task: none (waiting for developer go-ahead for P2T1)
+- Next planned task: **P2T1**
 
 ---
 
@@ -266,39 +266,39 @@
   - [x] Existing orders screen behavior remains intact.
 
 ### P1T6 - Keep mock data after reload (`persistDb`)
-- Status: [ ] Not started
+- Status: [x] Done (merged to dev/v2 as `6fbee84`; merge performed by Orchestrator per developer instruction)
 - Suggested branch: `p1t6-persist-mock-db`
 - Roadmap item: `P1T6 Keep mock data after a reload (\`persistDb\`)`
 - Goal: Mock-mode data survives browser reload for realistic walkthroughs.
 - Depends on: P1T5 recommended.
 - Subtasks:
-  - [ ] Identify mock DB/state bootstrap and persistence points.
-  - [ ] Implement/enable `persistDb` (or equivalent) with safe versioning/reset behavior.
-  - [ ] Ensure persisted state includes orders/auth-relevant mock session data needed for walkthrough continuity.
-  - [ ] Add a safe dev reset path if needed (documented, minimal).
-  - [ ] Verify reload preserves data and app still starts cleanly when storage is empty/corrupt.
+  - [x] Identify mock DB/state bootstrap and persistence points.
+  - [x] Implement/enable `persistDb` (or equivalent) with safe versioning/reset behavior.
+  - [x] Ensure persisted state includes orders/auth-relevant mock session data needed for walkthrough continuity.
+  - [x] Add a safe dev reset path if needed (documented, minimal).
+  - [x] Verify reload preserves data and app still starts cleanly when storage is empty/corrupt.
 - Acceptance:
-  - [ ] Mock data persists across reload.
-  - [ ] Corrupt/missing persisted state falls back safely.
-  - [ ] No blocking regressions in mock startup.
+  - [x] Mock data persists across reload.
+  - [x] Corrupt/missing persisted state falls back safely.
+  - [x] No blocking regressions in mock startup.
 
 ### P1T7 - Owner walkthrough and roadmap update
-- Status: [ ] Not started
+- Status: [x] Done (developer-confirmed walkthrough pass on mock; docs updated on branch `p1t7-owner-walkthrough-update`)
 - Suggested branch: `p1t7-owner-walkthrough-update`
 - Roadmap item: `P1T7 Walk through the day with an owner and update this roadmap`
 - Goal: Validate the full-day flow with owner feedback and capture updates.
 - Depends on: P1T1-P1T6.
 - Subtasks:
-  - [ ] Prepare walkthrough script covering roadmap "A day at the shop" steps.
-  - [ ] Run walkthrough with owner (developer coordinates owner session).
-  - [ ] Record findings/gaps/decisions.
-  - [ ] Update `docs/roadmap.md` (and this reference file if needed) based on confirmed feedback.
-  - [ ] Create follow-up tasks for P4T6/P2+ adjustments as needed.
+  - [x] Prepare walkthrough script covering roadmap "A day at the shop" steps.
+  - [x] Run walkthrough with owner (developer coordinates owner session).
+  - [x] Record findings/gaps/decisions.
+  - [x] Update `docs/roadmap.md` (and this reference file if needed) based on confirmed feedback.
+  - [x] Create follow-up tasks for P4T6/P2+ adjustments as needed.
 - Acceptance:
-  - [ ] Walkthrough completed and feedback recorded.
-  - [ ] Roadmap/docs updated to reflect agreed flow.
+  - [x] Walkthrough completed and feedback recorded.
+  - [x] Roadmap/docs updated to reflect agreed flow.
 - Notes/Risks:
-  - Requires developer/owner availability; Orchestrator may block for confirmation.
+  - Owner walkthrough passed (2026-12-31, mock). Gap noted: kitchen ticket/print flow not available in UI yet (tracked under P4T1).
 
 ---
 

@@ -4,6 +4,8 @@
 
 | Date | Branch | Summary | Commit |
 | --- | --- | --- | --- |
+| 2026-12-31 | `p1t7-owner-walkthrough-update` | P1T7 owner walkthrough passed (developer-confirmed, mock). Updated walkthrough checklist and roadmap/docs; kitchen-ticket gap noted for P4T1. | pending (docs branch) |
+| 2026-12-31 | `p1t6-persist-mock-db` | P1T6 enabled mock DB persistence across reloads with safe corrupt-snapshot fallback and dev reset hook; merged to dev/v2 by Orchestrator. | `6fbee84` |
 | 2026-12-31 | `p1t5-live-orders-pagination` | P1T5 made orders live in mock mode (revision-based refresh) and replaced paginator with Load more accumulation; merged to dev/v2 by Orchestrator. | `6df63ac` |
 | 2026-12-31 | `p1t4-order-stock-receipt-fixes` | P1T4 reduced mock stock on payment (dedupe-safe), used workspace store name on receipts, and showed local-time receipt issued row; merged to dev/v2 by Orchestrator. | `132a919` |
 | 2026-12-31 | `p1t3-lock-screen-switch-user` | P1T3 added lock-screen switch-user (tablet known users) and cart/session rules (persisted draft cart cleared on user change); merged to dev/v2 by Orchestrator. | `495a501` |

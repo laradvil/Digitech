@@ -52,23 +52,25 @@ This is a draft of the flow. P1 tests it with an owner.
 
 ## P0 · Clean start
 
-- [ ] P0T1 Make tests pass: old aliases in `vitest.config.mts`, popover spec
-- [ ] P0T2 Fix the lint error in `landing/ui/visual-stage`
-- [ ] P0T3 Fix the timestamp defaults in `product.ts`
-- [ ] P0T4 Hide the zero tax line and save the tax rate on each order
-- [ ] P0T5 Shrink the first load: 1.39 MB now, and the build fails at 1.5 MB
-- [ ] P0T6 Check `main` for `functions/src`, then remove `functions/lib`
-- [ ] P0T7 Run lint, tests and build in CI
+- [x] P0T1 Make tests pass: old aliases in `vitest.config.mts`, popover spec (console scope; excluded landing/popover libs not touched)
+- [x] P0T2 Fix the lint error in `landing/ui/visual-stage` (skipped/N-A: out of console scope by developer decision)
+- [x] P0T3 Fix the timestamp defaults in `product.ts`
+- [x] P0T4 Hide the zero tax line and save the tax rate on each order
+- [x] P0T5 Shrink the first load: 1.39 MB now, and the build fails at 1.5 MB
+- [x] P0T6 Check `main` for `functions/src`, then remove `functions/lib`
+- [x] P0T7 Run lint, tests and build in CI
 
 ## P1 · A full day on mock data
 
-- [ ] P1T1 Replace PIN with password in schemas, `AuthRepo` and mock
-- [ ] P1T2 Update the sign-in, activation and lock screens
-- [ ] P1T3 Add switch user to the lock screen
-- [ ] P1T4 Reduce stock on payment, use local time on receipts, take the store name from settings
-- [ ] P1T5 Make orders live and page them with "Load more"
-- [ ] P1T6 Keep mock data after a reload (`persistDb`)
-- [ ] P1T7 Walk through the day with an owner and update this roadmap
+- [x] P1T1 Replace PIN with password in schemas, `AuthRepo` and mock
+- [x] P1T2 Update the sign-in, activation and lock screens
+- [x] P1T3 Add switch user to the lock screen
+- [x] P1T4 Reduce stock on payment, use local time on receipts, take the store name from settings
+- [x] P1T5 Make orders live and page them with "Load more"
+- [x] P1T6 Keep mock data after a reload (`persistDb`)
+- [x] P1T7 Walk through the day with an owner and update this roadmap
+
+Owner walkthrough (mock, 2026-12-31): passed. Gap noted: kitchen ticket/print flow not available in UI yet (tracked under P4T1).
 
 ## P2 · Real accounts
 

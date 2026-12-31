@@ -4,30 +4,25 @@
 
 ## Active Task
 
-- **Branch:** `p1t6-persist-mock-db`
-- **Goal:** Persist mock console data across reloads (`persistDb`) with safe fallback/reset behavior.
+- **Branch:** `none` (P1 complete; P2 checkpoint)
+- **Goal:** Await developer go-ahead for P2 (`P2T1` Firebase setup).
 - **Scope:**
-  - Console scope only (`apps/console/`, `libs/console/**` as needed). Do not touch/consume `apps/landing/`, `libs/landing/`, `libs/shared/ui/popover/`, `apps/image-cropper-demo/`.
-  - Enable mock DB persistence for console mock mode (`persistDb: true` in console mock provider/config) while keeping behavior safe.
-  - Verify persisted snapshot covers orders/auth-relevant mock DB state needed for walkthrough continuity; keep/adjust snapshot validation so corrupt/missing/old-shape data falls back to seed cleanly.
-  - Add a minimal safe dev reset path if needed (e.g. existing reset hook/console command documented in summary) without adding new UX surface area unless necessary.
-  - Run affected typecheck/lint/build and existing targeted tests; record commands/results.
+  - No active implementation task. P0 and P1T1-P1T6 merged locally to `dev/v2` (P1T2-P1T6 merged during P1 execution). P1T7 owner walkthrough passed (developer confirmed, 2026-12-31, mock mode); roadmap/docs updated on branch `p1t7-owner-walkthrough-update`.
 - **Acceptance criteria:**
-  - Mock data persists across reload in mock mode.
-  - Corrupt/missing persisted state falls back safely to seed.
-  - No blocking regression in mock startup.
-  - Affected console checks pass with commands recorded.
-  - No files under excluded libs changed.
+  - Developer confirms P2 start and gives any Firebase/project constraints.
 - **Unit tests:** not required
 - **Out of scope:**
-  - Firebase persistence/offline (P2+).
-  - New spec files.
-  - Editing excluded landing/popover/image-cropper-demo areas.
+  - Starting P2 without developer go-ahead.
 
 ## Backlog
 
-1. `P1T7` Walk through the day with an owner and update roadmap (requires developer/owner availability).
-2. `P2+` Firebase/real sale/ready/pilot per `docs/roadmap.md`.
+1. `P2T1` Add `firebase.json`, emulators, dev/prod projects, Firestore `asia-southeast2`.
+2. `P2T2` Move to Blaze plan and set budget alert (may require manual developer action).
+3. `P2T3` Write Functions: create workspace, create staff, activate, suspend.
+4. `P2T4` Write Security Rules with tests (workspace + permissions from custom claims).
+5. `P2T5` Build Firebase `AuthRepo`: sign-in, lock, switch user.
+6. `P2T6` Register providers in production and choose mock or Firebase per repository.
+7. `P3+` First real sale / ready for one store / pilot per `docs/roadmap.md`.
 
 ## Known Flakes
 
@@ -47,3 +42,4 @@
 | 2026-12-31 | P0T6 note: Programmer flagged possible follow-up to sync `functions/src` from `main` into `dev/v2` (not done; needs developer decision/scope). |
 | 2026-12-31 | P1T1 scope note (Orchestrator): roadmap splits P1T1 (contract/mock) and P1T2 (screens), but active console screens compile against auth contract; P1T1 includes minimal compile-safe consumer/i18n updates so no PIN contract remains in active console auth flow, while P1T2 handles remaining UX polish. |
 | 2026-12-31 | Developer (P1T1 F1 / standing rule): if an existing spec file needs adjustment to stay correct with a task change, no developer confirmation is needed to adjust it; Programmer/Reviewer may make the minimal necessary change. **Never introduce any new spec files.** (Applied to P1T1 F1: one-time exception for exact 3-literal rename in `libs/console/feature/users/src/lib/users.page.spec.ts` recorded/approved.) |
+| 2026-12-31 | Developer confirmed P1 owner walkthrough passed (mock). Gap noted: kitchen ticket/print flow not available in UI yet (tracked under P4T1). |
