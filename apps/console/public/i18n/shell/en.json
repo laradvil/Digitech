@@ -58,6 +58,8 @@
     "activationDescription": "Enter the details and one-time code from your workspace administrator, then create a password (at least 8 characters).",
     "identifier": "Handle or email",
     "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "passwordFormatError": "Password must be at least 8 characters.",
     "identifierError": "Enter a handle or email address.",
     "createPassword": "Create a password",

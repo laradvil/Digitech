@@ -1,6 +1,7 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router, RouterLink } from '@angular/router';
@@ -23,6 +24,7 @@ import { enterConsole } from '../enter-console';
   imports: [
     MatButtonModule,
     MatFormFieldModule,
+    MatIconModule,
     MatInputModule,
     MatProgressBarModule,
     RouterLink,
@@ -40,6 +42,7 @@ export class ConsoleLockscreenActivatePage {
   protected readonly identifier = signal('');
   protected readonly activationCode = signal('');
   protected readonly password = signal('');
+  protected readonly passwordVisible = signal(false);
   protected readonly submitting = signal(false);
   protected readonly error = signal<string | null>(null);
 
@@ -101,6 +104,10 @@ export class ConsoleLockscreenActivatePage {
       value.length > 0 &&
       (value.length < PASSWORD_MIN_LENGTH || value.length > PASSWORD_MAX_LENGTH)
     );
+  }
+
+  protected togglePasswordVisibility(): void {
+    this.passwordVisible.update((visible) => !visible);
   }
 
   protected clearError(): void {

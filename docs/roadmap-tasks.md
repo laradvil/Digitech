@@ -28,8 +28,8 @@
 ## Progress snapshot
 
 - Current phase: **P1 - A full day on mock data**
-- Active task: **P1T1** (`p1t1-password-auth-contract`)
-- Next planned task: **P1T2**
+- Active task: **P1T2** (`p1t2-password-auth-ui`)
+- Next planned task: **P1T3**
 
 ---
 
@@ -177,27 +177,27 @@
 **Phase exit:** Owner walkthrough passes using mock data only (no Firebase).
 
 ### P1T1 - Replace PIN with password in schemas, AuthRepo and mock
-- Status: [~] In progress
+- Status: [x] Done (merged to dev/v2 as `a8067d9`; merge performed by Orchestrator per developer instruction)
 - Suggested branch: `p1t1-password-auth-contract`
 - Roadmap item: `P1T1 Replace PIN with password in schemas, \`AuthRepo\` and mock`
 - Goal: Move auth contract from PIN to email+password across domain and mock data-access.
 - Depends on: P0 complete.
 - Subtasks:
-  - [ ] Inventory PIN-based types/schemas/repos/mocks (`auth-credential`, user management, mock auth repo, seeds, QA accounts config).
-  - [ ] Design password-based contract changes (sign-in, activation/set-password, unlock/switch) with Zod validation.
-  - [ ] Update domain schemas/types and repository interfaces (`AuthRepo` and related) in a provider-neutral way.
-  - [ ] Update mock implementations and seed data to password model.
-  - [ ] Update/adjust affected console consumers to compile with new contract (minimal, within scope).
-  - [ ] Run affected typecheck/lint; record results.
+  - [x] Inventory PIN-based types/schemas/repos/mocks (`auth-credential`, user management, mock auth repo, seeds, QA accounts config).
+  - [x] Design password-based contract changes (sign-in, activation/set-password, unlock/switch) with Zod validation.
+  - [x] Update domain schemas/types and repository interfaces (`AuthRepo` and related) in a provider-neutral way.
+  - [x] Update mock implementations and seed data to password model.
+  - [x] Update/adjust affected console consumers to compile with new contract (minimal, within scope).
+  - [x] Run affected typecheck/lint; record results.
 - Acceptance:
-  - [ ] No PIN-based auth contract remains in active console auth flow.
-  - [ ] Mock auth supports password-based sign-in/activation path as defined.
-  - [ ] Domain/data-access interfaces stay provider-neutral and Zod-validated.
+  - [x] No PIN-based auth contract remains in active console auth flow.
+  - [x] Mock auth supports password-based sign-in/activation path as defined.
+  - [x] Domain/data-access interfaces stay provider-neutral and Zod-validated.
 - Notes/Risks:
   - Cross-cutting; keep task focused on contract + mock + compile-safe consumers.
 
 ### P1T2 - Update sign-in, activation and lock screens
-- Status: [ ] Not started
+- Status: [~] In progress
 - Suggested branch: `p1t2-password-auth-ui`
 - Roadmap item: `P1T2 Update the sign-in, activation and lock screens`
 - Goal: UI supports password flow (no PIN UX) using existing console patterns.
