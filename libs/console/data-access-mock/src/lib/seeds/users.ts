@@ -84,7 +84,7 @@ export const users: SchemaInput<typeof UserSchema>[] = [
     'CASHIER',
     {
       status: 'SUSPENDED',
-      bio: 'Suspended cashier fixture retaining stored PIN metadata.',
+      bio: 'Suspended cashier fixture retaining stored password metadata.',
     },
   ),
 ];

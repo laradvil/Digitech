@@ -35,7 +35,7 @@ import type {
   Payment,
   PaymentCompletion,
   PaymentRequest,
-  PinCredentialMetadata,
+  PasswordCredentialMetadata,
   PosIcon,
   Product,
   ProductCategory,
@@ -67,13 +67,13 @@ import {
   ImagePresetSchema,
   ImageTagSchema,
   OrderSchema,
-  PIN_COOLDOWN_MINUTES,
-  PIN_MAX_FAILED_ATTEMPTS,
+  PASSWORD_COOLDOWN_MINUTES,
+  PASSWORD_MAX_FAILED_ATTEMPTS,
   parseQrisPayload,
   PaymentCompletionSchema,
   PaymentRequestSchema,
   PaymentSchema,
-  PinCredentialMetadataSchema,
+  PasswordCredentialMetadataSchema,
   ProductCategorySchema,
   ProductSchema,
   ReceiptSchema,
@@ -123,7 +123,7 @@ interface PersistedSnapshot {
     | 'accessRoles'
     | 'accessGrants'
     | 'userRoleAssignments'
-    | 'pinCredentials'
+    | 'passwordCredentials'
     | 'activationProofs'
     | 'accessAuditEvents'
   > & {
@@ -133,7 +133,7 @@ interface PersistedSnapshot {
     readonly accessRoles?: AccessRole[];
     readonly accessGrants?: AccessGrant[];
     readonly userRoleAssignments?: UserRoleAssignment[];
-    readonly pinCredentials?: PinCredentialMetadata[];
+    readonly passwordCredentials?: PasswordCredentialMetadata[];
     readonly activationProofs?: ActivationProofMetadata[];
     readonly accessAuditEvents?: AccessAuditEvent[];
     readonly userPreferences?: UserPreferences[];
@@ -194,7 +194,7 @@ export class MockDatabase {
 
   workspaces!: Workspace[];
   userRoleAssignments!: UserRoleAssignment[];
-  pinCredentials!: PinCredentialMetadata[];
+  passwordCredentials!: PasswordCredentialMetadata[];
   activationProofs!: ActivationProofMetadata[];
   accessAuditEvents!: AccessAuditEvent[];
   userPreferences!: UserPreferences[];
@@ -485,12 +485,12 @@ export class MockDatabase {
   completeAccountActivation(input: {
     readonly userId: Id;
     readonly proofId: Id;
-    readonly pinCredential: PinCredentialMetadata;
+    readonly passwordCredential: PasswordCredentialMetadata;
     readonly activatedAt: string;
   }): void {
-    const credential = PinCredentialMetadataSchema.parse(input.pinCredential);
+    const credential = PasswordCredentialMetadataSchema.parse(input.passwordCredential);
     if (credential.userId !== input.userId) {
-      throw new RepoError('VALIDATION', 'PIN credential must match its user.');
+      throw new RepoError('VALIDATION', 'Password credential must match its user.');
     }
     const user = this.ctx.must(this.ctx.users, input.userId, 'User');
     const proof = this.activationProofs.find(
@@ -523,7 +523,7 @@ export class MockDatabase {
           })
         : proof,
     );
-    this.replacePinCredential(credential);
+    this.replacePasswordCredential(credential);
     this.replaceStoredUser(updatedUser);
     if (updatedWorkspace) {
       this.workspaces = this.workspaces.map((entry) =>
@@ -533,7 +533,7 @@ export class MockDatabase {
     this.ctx.persist();
   }
 
-  resetUserPin(input: {
+  resetUserPassword(input: {
     readonly user: User;
     readonly activationProof: ActivationProofMetadata;
     readonly resetAt: string;
@@ -548,7 +548,7 @@ export class MockDatabase {
     ) {
       throw new RepoError(
         'VALIDATION',
-        'PIN reset proof must match a pending user and workspace.',
+        'Password reset proof must match a pending user and workspace.',
       );
     }
     this.activationProofs = [
@@ -564,22 +564,22 @@ export class MockDatabase {
       ),
       proof,
     ];
-    this.pinCredentials = this.pinCredentials.filter(
+    this.passwordCredentials = this.passwordCredentials.filter(
       (entry) => entry.userId !== user.id,
     );
     this.replaceStoredUser(user);
     this.ctx.persist();
   }
 
-  upsertPinCredentialRecord(input: PinCredentialMetadata): void {
-    const credential = PinCredentialMetadataSchema.parse(input);
-    this.replacePinCredential(credential);
+  upsertPasswordCredentialRecord(input: PasswordCredentialMetadata): void {
+    const credential = PasswordCredentialMetadataSchema.parse(input);
+    this.replacePasswordCredential(credential);
     this.ctx.persist();
   }
 
-  private replacePinCredential(credential: PinCredentialMetadata): void {
-    this.pinCredentials = [
-      ...this.pinCredentials.filter(
+  private replacePasswordCredential(credential: PasswordCredentialMetadata): void {
+    this.passwordCredentials = [
+      ...this.passwordCredentials.filter(
         (entry) => entry.userId !== credential.userId,
       ),
       credential,
@@ -591,15 +591,15 @@ export class MockDatabase {
     if (index >= 0) this.ctx.users[index] = user;
   }
 
-  removePinCredential(userId: Id): void {
-    this.pinCredentials = this.pinCredentials.filter(
+  removePasswordCredential(userId: Id): void {
+    this.passwordCredentials = this.passwordCredentials.filter(
       (credential) => credential.userId !== userId,
     );
     this.ctx.persist();
   }
 
-  recordFailedPinAttempt(userId: Id, now: Date, nowIso: string): void {
-    this.pinCredentials = this.pinCredentials.map((credential) => {
+  recordFailedPasswordAttempt(userId: Id, now: Date, nowIso: string): void {
+    this.passwordCredentials = this.passwordCredentials.map((credential) => {
       if (credential.userId !== userId) return credential;
       const expiredCooldown =
         credential.cooldownUntil !== null &&
@@ -607,12 +607,12 @@ export class MockDatabase {
       const failedAttempts =
         (expiredCooldown ? 0 : credential.failedAttempts) + 1;
       const cooldownUntil =
-        failedAttempts >= PIN_MAX_FAILED_ATTEMPTS
+        failedAttempts >= PASSWORD_MAX_FAILED_ATTEMPTS
           ? new Date(
-              now.getTime() + PIN_COOLDOWN_MINUTES * 60_000,
+              now.getTime() + PASSWORD_COOLDOWN_MINUTES * 60_000,
             ).toISOString()
           : null;
-      return PinCredentialMetadataSchema.parse({
+      return PasswordCredentialMetadataSchema.parse({
         ...credential,
         failedAttempts,
         cooldownUntil,
@@ -622,11 +622,11 @@ export class MockDatabase {
     this.ctx.persist();
   }
 
-  resetPinAttempts(userId: Id, nowIso: string): void {
-    this.pinCredentials = this.pinCredentials.map((credential) =>
+  resetPasswordAttempts(userId: Id, nowIso: string): void {
+    this.passwordCredentials = this.passwordCredentials.map((credential) =>
       credential.userId === userId &&
       (credential.failedAttempts !== 0 || credential.cooldownUntil !== null)
-        ? PinCredentialMetadataSchema.parse({
+        ? PasswordCredentialMetadataSchema.parse({
             ...credential,
             failedAttempts: 0,
             cooldownUntil: null,
@@ -1138,10 +1138,10 @@ export class MockDatabase {
         fallbackSeed.userRoleAssignments,
       ),
     );
-    this.pinCredentials = PinCredentialMetadataSchema.array().parse(
+    this.passwordCredentials = PasswordCredentialMetadataSchema.array().parse(
       mergeSeedRecordsBy(
-        data.pinCredentials,
-        fallbackSeed.pinCredentials,
+        data.passwordCredentials,
+        fallbackSeed.passwordCredentials,
         (credential) => credential.userId,
       ),
     );
@@ -1699,7 +1699,7 @@ export class MockDatabase {
           accessRoles: this.accessRoles,
           accessGrants: this.accessGrants,
           userRoleAssignments: this.userRoleAssignments,
-          pinCredentials: this.pinCredentials,
+          passwordCredentials: this.passwordCredentials,
           activationProofs: this.activationProofs,
           accessAuditEvents: this.accessAuditEvents,
           userPreferences: this.userPreferences,

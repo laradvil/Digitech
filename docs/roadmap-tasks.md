@@ -27,9 +27,9 @@
 
 ## Progress snapshot
 
-- Current phase: **P0 complete (console scope) / P1 checkpoint**
-- Active task: none (waiting for developer P1 go-ahead)
-- Next planned task: **P1T1**
+- Current phase: **P1 - A full day on mock data**
+- Active task: **P1T1** (`p1t1-password-auth-contract`)
+- Next planned task: **P1T2**
 
 ---
 
@@ -177,7 +177,7 @@
 **Phase exit:** Owner walkthrough passes using mock data only (no Firebase).
 
 ### P1T1 - Replace PIN with password in schemas, AuthRepo and mock
-- Status: [ ] Not started
+- Status: [~] In progress
 - Suggested branch: `p1t1-password-auth-contract`
 - Roadmap item: `P1T1 Replace PIN with password in schemas, \`AuthRepo\` and mock`
 - Goal: Move auth contract from PIN to email+password across domain and mock data-access.

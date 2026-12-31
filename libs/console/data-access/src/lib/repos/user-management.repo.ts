@@ -38,6 +38,6 @@ export abstract class UserManagementRepo {
   abstract assignRole(input: AssignUserRoleInput): Promise<UserRoleAssignment>;
   abstract reissueActivationCode(userId: Id): Promise<IssuedActivationResult>;
   abstract revokeActivationCode(userId: Id): Promise<void>;
-  /** Clears PIN enrollment into PENDING_ACTIVATION and issues a fresh 24h code. */
-  abstract initiatePinReset(userId: Id): Promise<IssuedActivationResult>;
+  /** Clears password enrollment into PENDING_ACTIVATION and issues a fresh 24h code. */
+  abstract initiatePasswordReset(userId: Id): Promise<IssuedActivationResult>;
 }

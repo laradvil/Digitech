@@ -11,29 +11,40 @@
 
 ## Recent Changes Summary
 
-**Branch:** `p0t7-console-ci-baseline`
-**Round:** 1
+**Branch:** `p1t1-password-auth-contract`
+**Round:** 2
 
 ### Contract Compliance
 
-- Follows Project Contract (`docs/contract.md` current version): console-only CI scope; no touch/consume of excluded libs; reuse existing pnpm/Nx targets and Vitest config; minimal workflow, no deployment/release automation.
-- Follows PROJECT.md Rules for the Programmer: reuse order respected (existing scripts/targets before new config); strict YAML, deterministic commands.
-- Testing policy `shared`, but `reviewer.unitTests=disabled` locally: CI test step runs only the existing console-scoped specs (no new tests, no excluded-area specs); task `Unit tests: not required` refers to new unit-test creation.
+- Follows Project Contract (`docs/contract.md` current version): console-only scope (`apps/console`, `libs/console/**`); no touch/consume of `apps/landing/`, `libs/landing/`, `libs/shared/ui/popover/`, `apps/image-cropper-demo/`; provider-neutral auth naming, Zod-validated inputs; reuse existing PBKDF2/cooldown/activation mechanisms, rename/replace only.
+- Follows PROJECT.md Rules for the Programmer: reuse order respected; strict TypeScript; external/mock data validated with schemas (credential metadata schema carried over with password naming).
+- Testing policy `shared`, `reviewer.unitTests=disabled`, task `Unit tests: not required`: no new unit tests; one pre-existing spec file received only literal compile-safe renames (see Notes, F1 flag) required by the renamed page method/i18n key; verification via typecheck/lint/build/existing specs.
 
 ### Changes
 
-- Added `.github/workflows/console-ci.yml` ("Console CI"): triggers on push/PR targeting `dev/v2` (PROJECT.md main branch), `permissions: contents: read`, concurrency cancel-in-progress per ref, 30-min timeout, single `console` job on `ubuntu-latest`. Steps: checkout@v4 → pnpm/action-setup@v4 (version from `packageManager`) → setup-node@v4 (Node 22, pnpm cache) → `pnpm install --frozen-lockfile` → console lint → console tests → `pnpm nx sync` (ephemeral build workaround, see Verification) → production build. No deployment/release steps.
+- Domain (`libs/console/domain/src/lib/schemas/auth-credential.ts`): removed `PIN_LENGTH`/`PIN_PATTERN`/`PinInputSchema`; added `PASSWORD_MIN_LENGTH=8`, `PASSWORD_MAX_LENGTH=128`, `PasswordInputSchema` (trimmed string, min 8 / max 128, with messages), `PasswordCredentialMetadata(Schema)`, `PasswordSignInInputSchema {identifier, password}`, `ActivateAccountInput.password`, `UnlockSessionInput.password`; renamed cooldown constants to `PASSWORD_MAX_FAILED_ATTEMPTS`/`PASSWORD_COOLDOWN_MINUTES`. Audit actions `PIN_RESET_INITIATED`→`PASSWORD_RESET_INITIATED`, `PIN_ENROLLED`→`PASSWORD_ENROLLED` (`access-audit.ts`); comment in `user.ts`.
+- Contracts: `AuthRepo` — `signInWithPassword`, `activateWithPassword`, `reauthenticateWithPassword`, `enrollPassword(password)`, `getPasswordCooldownState`/`PasswordCooldownState`, invalidation reason `'PASSWORD_RESET'`; `UserManagementRepo` — `initiatePasswordReset(userId)` (clears password enrollment → `PENDING_ACTIVATION` + fresh 24h code). QA config field `pin`→`password` (`qa-accounts-config.ts`, `build-specifics/index.ts` dev accounts now `<old-pin>-password`, ≥8 chars).
+- Mock (`data-access-mock`): `pinCredentials`→`passwordCredentials` throughout `mock-database.ts` (incl. `Seed`/`PersistedSnapshot`, `resetUserPassword`, `upsertPasswordCredentialRecord`, `recordFailedPasswordAttempt`, `resetPasswordAttempts`, messages), `mock-auth.repo.ts` (password sign-in/activate/unlock/enroll/cooldown, `PASSWORD_ENROLLED` audit, password wording), `mock-user-management.repo.ts` (`initiatePasswordReset`, `PASSWORD_RESET_INITIATED` audit, reactivate via `hasPassword`); seeds `access.ts`/`index.ts`/`users.ts` renamed with recomputed PBKDF2 hashes for the new dev passwords (`<old-pin>-password`; method validated by reproducing the prior `u-admin` hash before re-hashing).
+- Consumers (compile-safe/minimal; UX polish remains P1T2): lockscreen signin/activate/lockscreen pages — `password` signal, password-length checks via `PASSWORD_MIN/MAX_LENGTH` constants, new repo methods, templates use `shell.auth.password`/`createPassword`/`passwordFormatError`, `account.password`, removed numeric `inputmode`; users page — `initiatePasswordReset(...)` with `users.confirmations.passwordReset*` keys, telemetry `AUTH.PASSWORD_RESET`, `users.reasons.passwordReset`.
+- i18n (`apps/console/public/i18n/shell/{en,id}.json`, `users/{en,id}.json`): PIN keys/values replaced with password wording (en "password", id "kata sandi"; min-8-char messages); JSON re-validated after edits.
 
 ### Verification
 
-- YAML validity: parsed with Python `yaml.safe_load` → name/triggers/8 steps as intended; `oxfmt --check` passes.
-- Lint (exact CI command): `pnpm nx run-many -t lint --projects=@app/console,tag:scope:console` → exit 0, **37 tasks succeeded** (console-tagged + app; verified project selection includes `@app/console` and excludes `@shared/ui-popover`/`@app/landing`).
-- Test (exact CI command): `pnpm exec vitest run libs/console/feature/users/src/lib/users.page.spec.ts libs/console/feature/orders/src/lib/order-payment-dialog/order-payment-dialog.spec.ts` → `Test Files 2 passed (2), Tests 4 passed (4)`. Explicit console spec files only — bare `vitest run` would also pick up the excluded popover spec.
-- Build (exact CI sequence): `pnpm nx sync` then `pnpm nx run @app/console:build:production` → exit 0, initial total **807.53 kB** (main 167.69 kB), no initial-budget warnings. Sync is required on fresh checkouts because the pre-existing workspace-sync block (committed root `tsconfig.json` `"references": []`, documented since P0T5) otherwise prevents the Nx app build from starting; in CI it only mutates the ephemeral checkout. Locally the sync-generated `apps/console/tsconfig.app.json` change was reverted after verification (not committed).
-- Install step (`pnpm install --frozen-lockfile`) not re-run locally (would prune the existing `node_modules` due to the known local lockfile mismatch noted in P0T1; correct on a fresh CI checkout).
-- No excluded-area files changed; no existing workflows existed to modify (`.github/` had no `workflows/` directory).
+- Inventory: repo-wide `git grep` for PIN identifiers/keys in `libs/console`, `apps/console`, `test` → **no matches remain** (remaining "pin" substrings are unrelated words, e.g. spinner/Pindahkan); no stale references to old symbols anywhere in the repo.
+- Lint: `pnpm nx run-many -t lint --projects=@console/domain,@console/data-access,@console/data-access-mock,@console/feature-lockscreen,@console/feature-users,@app/console` → exit 0, **6/6 tasks succeeded** (re-run for 3 projects after oxfmt formatting also passed).
+- Tests (existing specs only): `pnpm exec vitest run libs/console/feature/users/src/lib/users.page.spec.ts libs/console/feature/orders/src/lib/order-payment-dialog/order-payment-dialog.spec.ts` → `Test Files 2 passed (2), Tests 4 passed (4)`.
+- Build: ephemeral `pnpm nx sync` (pre-existing workspace-sync workaround, change reverted after) + `pnpm nx run @app/console:build:production` → exit 0, initial total **807.53 kB**, no budget warnings. AOT template type-checking covers renamed template bindings/keys used in templates.
+- Format: `oxfmt` applied to the 4 hand-edited TS files flagged by `--check`; lint/tests re-run after.
+- Excluded areas untouched: `git diff --name-only` contains no `apps/landing/`, `libs/landing/`, `libs/shared/ui/popover/`, `apps/image-cropper-demo/` files.
+
+### Round 2 fix (review F2)
+
+- Removed PIN-era HTML constraints from the password inputs in `libs/console/feature/lockscreen/src/lib/signin/signin.page.html`, `activate/activate.page.html`, and `lockscreen.page.html`: `maxlength="6"` → `maxlength="128"` (aligned with `PASSWORD_MAX_LENGTH`) and deleted `pattern="[0-9]{6}"`. `type="password"` and autocomplete (`current-password`/`new-password`) unchanged; other fields' maxlengths untouched. No other files changed this round; the existing spec file was not touched further (no new spec files introduced).
+- Verification (Round 2): `@console/feature-lockscreen:lint` passed; production build (ephemeral `pnpm nx sync`, reverted after) exit 0, initial total **807.53 kB**. `git diff` for the three templates shows only the maxlength/pattern lines above.
 
 ### Notes for the Reviewer
 
-- Lint scope is tag-based (`tag:scope:console` + `@app/console`), so future console libs are covered automatically while landing/popover/image-cropper-demo projects stay excluded. Shared libs used by console are covered transitively via the production build.
-- The `pnpm nx sync` step should be removed once the committed tsconfig project references are fixed (pre-existing issue, out of P0T7 scope; flagged in workflow comment).
+- **F1 (resolved by developer decision, recorded on task board):** `libs/console/feature/users/src/lib/users.page.spec.ts` received exactly 3 literal renames — test title wording, `page.initiatePinReset`→`page.initiatePasswordReset`, expectation `'users.reasons.pinReset'`→`'users.reasons.passwordReset'` — required for compile/runtime correctness after the mandated contract/i18n renames (task-board scope explicitly lists "users page/spec references"). No assertion logic changed. Developer decision (task board): existing spec already has this minimal rename; do not touch that spec further; standing rule allows minimal adjustments to existing specs but never new spec files.
+- Seed/QA passwords changed from 6-digit PINs to `<pin>-password` (e.g. admin QA login `archivistprime` / `000000-password`) because the new schema requires ≥8 chars; hashes recomputed with the existing PBKDF2-SHA256/100k scheme (validated against the old seed hash first). Suspended fixture `333333-password` likewise.
+- Persisted mock DB snapshots (`console.mockDb.v1`) still use the old `pinCredentials` key in already-saved local snapshots; fresh seeds use `passwordCredentials` (snapshot fallback handles missing key). No migration added (mock-only, dev data).
+- P1T2 may refine the actual password-field UX (e.g. visibility toggles); P1T1 kept templates otherwise unchanged.

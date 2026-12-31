@@ -2,7 +2,7 @@ import { InjectionToken } from '@angular/core';
 
 export interface QAAccount {
   readonly identifier: string;
-  readonly pin: string;
+  readonly password: string;
 }
 
 export interface QAAccountsConfig {

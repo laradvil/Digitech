@@ -14,7 +14,7 @@ import type {
   ImageTag,
   Order,
   Payment,
-  PinCredentialMetadata,
+  PasswordCredentialMetadata,
   Product,
   ProductCategory,
   Receipt,
@@ -36,7 +36,7 @@ import {
   ImagePresetSchema,
   ImageTagSchema,
   OrderSchema,
-  PinCredentialMetadataSchema,
+  PasswordCredentialMetadataSchema,
   PaymentSchema,
   POS_ICON_PRESETS,
   WorkspacePosIconSchema,
@@ -52,7 +52,7 @@ import {
 } from '@console/domain';
 import { TimeUtil } from '@shared/utils';
 
-import { activationProofs, pinCredentials } from './access';
+import { activationProofs, passwordCredentials } from './access';
 import { imagePresets } from './image-presets';
 import { orders } from './orders';
 import { payments } from './payments';
@@ -252,7 +252,7 @@ export interface Seed {
   accessRoles: AccessRole[];
   accessGrants: AccessGrant[];
   userRoleAssignments: UserRoleAssignment[];
-  pinCredentials: PinCredentialMetadata[];
+  passwordCredentials: PasswordCredentialMetadata[];
   activationProofs: ActivationProofMetadata[];
   accessAuditEvents: AccessAuditEvent[];
   products: Product[];
@@ -324,14 +324,14 @@ export function loadSeed(): Seed {
     accessRoles: [...roles, ...secondaryRoles, customRole],
     accessGrants: [...grants, ...secondaryGrants, ...customGrants],
     userRoleAssignments,
-    pinCredentials: PinCredentialMetadataSchema.array().parse([
-      ...pinCredentials.map((entry) => ({ ...entry })),
+    passwordCredentials: PasswordCredentialMetadataSchema.array().parse([
+      ...passwordCredentials.map((entry) => ({ ...entry })),
       {
         userId: 'u-owner-harbor',
         algorithm: 'PBKDF2-SHA256',
         iterations: 100_000,
         salt: 'salt-u-owner-harbor',
-        hash: '3bdbaeceb2dc8d50b60c535f14a8c4ed215e56e2ca0d98ec023f6d5fc9c4dfa1',
+        hash: '567668129be1ce89da6e7613afd5e459c846ea81bd2159b219c80140ea7606d7',
         failedAttempts: 0,
         cooldownUntil: null,
         enrolledAt: SEED_TIMESTAMP,
@@ -342,7 +342,7 @@ export function loadSeed(): Seed {
         algorithm: 'PBKDF2-SHA256',
         iterations: 100_000,
         salt: 'salt-u-cashier-harbor',
-        hash: 'd10da99ca9eea66bf0491e526e4841d75d9b73e83a5e1780b609309a8b0e46a4',
+        hash: '8f0486795ad2ed25493232debfbeeb2c6338037a4b57a130595dc647d',
         failedAttempts: 0,
         cooldownUntil: null,
         enrolledAt: SEED_TIMESTAMP,
@@ -353,7 +353,7 @@ export function loadSeed(): Seed {
         algorithm: 'PBKDF2-SHA256',
         iterations: 100_000,
         salt: 'salt-u-manager-harbor',
-        hash: 'b6041a62a5d3a6c2a8e4cd1253dff08c7dedabbf23f694ca89526e50880aae50',
+        hash: 'f19ee5db51c638eb22c31f442afdb4edd539936480e0cc6395031f7f72b83756',
         failedAttempts: 0,
         cooldownUntil: null,
         enrolledAt: SEED_TIMESTAMP,

@@ -19,6 +19,7 @@ import {
   QA_ACCOUNTS_CONFIG,
   RoleAccessService,
 } from '@console/data-access';
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@console/domain';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 
 import { applyCachedAppearance } from '../cached-appearance';
@@ -50,7 +51,7 @@ export class ConsoleLockscreenSigninPage {
   private readonly workspaceCatalogs = inject(ConsoleTranslationCatalog);
 
   protected readonly identifier = signal('');
-  protected readonly pin = signal('');
+  protected readonly password = signal('');
   protected readonly submitting = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly cooldownMessage = signal<string | null>(null);
@@ -74,9 +75,9 @@ export class ConsoleLockscreenSigninPage {
     this.clearError();
     this.submitting.set(true);
     try {
-      await this.auth.signInWithPin({
+      await this.auth.signInWithPassword({
         identifier: this.identifier(),
-        pin: this.pin(),
+        password: this.password(),
       });
       if (!this.auth.currentUser()) {
         throw new Error('Authentication did not provide an active user.');
@@ -87,7 +88,7 @@ export class ConsoleLockscreenSigninPage {
         this.error.set(this.i18n.t('shell.lockscreen.unlockFailed'));
       } else {
         const cooldown = await this.auth
-          .getPinCooldownState(this.identifier())
+          .getPasswordCooldownState(this.identifier())
           .catch(() => null);
         if (cooldown?.isLockedOut) {
           this.cooldownMessage.set(this.i18n.t('shell.auth.cooldown'));
@@ -101,7 +102,12 @@ export class ConsoleLockscreenSigninPage {
   }
 
   protected canSignIn(): boolean {
-    return this.identifier().trim().length >= 2 && /^\d{6}$/.test(this.pin());
+    const passwordLength = this.password().trim().length;
+    return (
+      this.identifier().trim().length >= 2 &&
+      passwordLength >= PASSWORD_MIN_LENGTH &&
+      passwordLength <= PASSWORD_MAX_LENGTH
+    );
   }
 
   protected hasIdentifierError(): boolean {
@@ -109,14 +115,17 @@ export class ConsoleLockscreenSigninPage {
     return value.length > 0 && value.length < 2;
   }
 
-  protected hasPinError(): boolean {
-    const value = this.pin();
-    return value.length > 0 && !/^\d{6}$/.test(value);
+  protected hasPasswordError(): boolean {
+    const value = this.password().trim();
+    return (
+      value.length > 0 &&
+      (value.length < PASSWORD_MIN_LENGTH || value.length > PASSWORD_MAX_LENGTH)
+    );
   }
 
-  protected useDevQaAccount(identifier: string, pin: string): void {
+  protected useDevQaAccount(identifier: string, password: string): void {
     this.identifier.set(identifier);
-    this.pin.set(pin);
+    this.password.set(password);
     this.clearError();
   }
 

@@ -24,6 +24,7 @@ import {
   SessionReturnRouteService,
 } from '@console/data-access';
 import type { LockScreenWidgetData } from '@console/data-access';
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@console/domain';
 import { Lockscreen, LockscreenConfig } from '@console/ui-lockscreen';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { CyberGlobe, CyberGlobeConfig } from '@shared/ui-cyber-globe';
@@ -85,7 +86,7 @@ export class ConsoleLockscreenPage {
   private readonly returnRoute = inject(SessionReturnRouteService);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly pin = signal('');
+  protected readonly password = signal('');
   protected readonly unlocking = signal(false);
   protected readonly unlockFading = signal(false);
   protected readonly unlockWidgetsFading = signal(false);
@@ -235,11 +236,21 @@ export class ConsoleLockscreenPage {
   }
 
   protected canUnlock(): boolean {
-    return !this.unlocking() && /^\d{6}$/.test(this.pin());
+    const passwordLength = this.password().trim().length;
+    return (
+      !this.unlocking() &&
+      passwordLength >= PASSWORD_MIN_LENGTH &&
+      passwordLength <= PASSWORD_MAX_LENGTH
+    );
   }
 
-  protected hasPinError(): boolean {
-    return this.pin().length > 0 && !/^\d{6}$/.test(this.pin());
+  protected hasPasswordError(): boolean {
+    const passwordLength = this.password().trim().length;
+    return (
+      passwordLength > 0 &&
+      (passwordLength < PASSWORD_MIN_LENGTH ||
+        passwordLength > PASSWORD_MAX_LENGTH)
+    );
   }
 
   protected clearError(): void {
@@ -254,10 +265,10 @@ export class ConsoleLockscreenPage {
     this.clearError();
     this.unlocking.set(true);
     try {
-      await this.auth.reauthenticateWithPin({ pin: this.pin() });
+      await this.auth.reauthenticateWithPassword({ password: this.password() });
     } catch {
       const cooldown = await this.auth
-        .getPinCooldownState(this.auth.currentUser()?.handle ?? '')
+        .getPasswordCooldownState(this.auth.currentUser()?.handle ?? '')
         .catch(() => null);
       if (cooldown?.isLockedOut) {
         this.cooldownMessage.set(this.i18n.t('shell.auth.cooldown'));

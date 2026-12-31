@@ -10,6 +10,7 @@ import {
   ConsoleTranslationCatalog,
   RoleAccessService,
 } from '@console/data-access';
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@console/domain';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 
 import { applyCachedAppearance } from '../cached-appearance';
@@ -38,7 +39,7 @@ export class ConsoleLockscreenActivatePage {
 
   protected readonly identifier = signal('');
   protected readonly activationCode = signal('');
-  protected readonly pin = signal('');
+  protected readonly password = signal('');
   protected readonly submitting = signal(false);
   protected readonly error = signal<string | null>(null);
 
@@ -58,10 +59,10 @@ export class ConsoleLockscreenActivatePage {
     this.error.set(null);
     this.submitting.set(true);
     try {
-      await this.auth.activateWithPin({
+      await this.auth.activateWithPassword({
         identifier: this.identifier(),
         activationCode: this.activationCode(),
-        pin: this.pin(),
+        password: this.password(),
       });
       if (!this.auth.currentUser()) {
         throw new Error('Activation did not provide an active user.');
@@ -79,7 +80,8 @@ export class ConsoleLockscreenActivatePage {
     return (
       this.identifier().trim().length >= 2 &&
       this.activationCode().trim().length >= 6 &&
-      /^\d{6}$/.test(this.pin())
+      this.password().trim().length >= PASSWORD_MIN_LENGTH &&
+      this.password().trim().length <= PASSWORD_MAX_LENGTH
     );
   }
 
@@ -93,9 +95,12 @@ export class ConsoleLockscreenActivatePage {
     return value.length > 0 && value.length < 6;
   }
 
-  protected hasPinError(): boolean {
-    const value = this.pin();
-    return value.length > 0 && !/^\d{6}$/.test(value);
+  protected hasPasswordError(): boolean {
+    const value = this.password().trim();
+    return (
+      value.length > 0 &&
+      (value.length < PASSWORD_MIN_LENGTH || value.length > PASSWORD_MAX_LENGTH)
+    );
   }
 
   protected clearError(): void {
