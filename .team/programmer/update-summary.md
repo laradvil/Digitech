@@ -7,33 +7,34 @@
 - Record your work under **Recent Changes Summary**.
 - The summary covers the whole current task. Add review fixes without discarding earlier work.
 - Replace it only when you start a new task.
-- Keep it short: the commit description.
+- Keep it short: the summary becomes the commit description.
 
 ## Recent Changes Summary
 
-**Branch:** `p1t4-order-stock-receipt-fixes`
+**Branch:** `p1t5-live-orders-pagination`
 **Round:** 1
 
 ### Contract Compliance
 
-- Follows Project Contract (`docs/contract.md` current version): console-only (`libs/console/**`); no touch/consume of excluded libs; reuse existing mock payment completion, workspace records, Product/Receipt schemas (Zod `parse` on writes), and `LocalizationService.formatDate`; no new dependencies or specs.
-- Testing policy `shared`, `reviewer.unitTests=disabled`, task `Unit tests: not required`, standing rule (never new spec files): existing specs only touched if strictly required by a behavior change (flag if so); verification via lint/build/existing specs.
+- Follows Project Contract (`docs/contract.md` current version): console-only (`libs/console/**` + orders i18n catalogs); no touch/consume of excluded libs; reuse existing OrderStore/ItemsStore resource, mock repo latency/abort pattern, Material buttons, Transloco i18n; provider-neutral live signal on `OrderRepo` contract, existing `list/stats` unchanged.
+- Testing policy `shared`, `reviewer.unitTests=disabled`, task `Unit tests: not required`, standing rule (never new spec files): no spec files created/edited; verification via lint/build/existing specs.
 
 ### Changes
 
-- Stock reduction on payment (`libs/console/data-access-mock/src/lib/mock-database.ts`): in `completePaymentsAtomically`, after completions are applied, product stock is reduced once per completed order by aggregating `order.items` quantities per `productId` (duplicate lines summed), clamped at zero (`Math.max(stock - reduction, 0)`), written via `ProductSchema.parse` with `updatedAt = now`; unknown product ids are ignored defensively. Dedupe-safe by existing design: `completePayment` returns the stored completion for a repeated `requestId` before reaching the atomic path, batch duplicate orders are rejected, and a second payment attempt on a paid order conflicts — so retries cannot double-reduce.
-- Store name from workspace: generated receipts now use `storeName: this.ctx.must(this.workspaces, order.workspaceId, 'Workspace').name` instead of hardcoded `'Warung Kendari'`; seed receipts (`seeds/receipts.ts`, both entries) aligned to the default workspace name `'Default Workspace'`. No `'Warung Kendari'` remains anywhere in `libs/console`/`apps/console` (grep clean). Receipt schema/provider-neutral shapes unchanged.
-- Local-time receipt display: stored `issuedAt` stays ISO; the on-screen receipt panel in `order-payment-dialog.html` now shows an "Issued" row (`console.payment.issued`, existing i18n key) formatted with `i18n.formatDate(result.receipt.issuedAt, 'medium')` (Angular medium = date+time in the runtime local timezone, no UTC override), matching the existing printed-receipt formatting in `order-payment-dialog.ts`.
+- Live orders contract: added provider-neutral `OrderRepo.ordersRevision: Signal<number>` (monotonic, bumped on order mutations; existing `list`/`stats` unchanged). `MockOrderRepo` implements it with a signal bumped after successful `create`, `completePayment`, `completeCashPayments`, and `updateOrdersStatus` (inside the existing latency/abort `respondInPromise` work).
+- `OrderStore`: effect watches `ordersRevision` and calls `reloadAll()` (list + stats) when it changes and the user is authenticated — new/paid/canceled orders refresh the open list without manual reload. Load-more window owned by the store: `loadMore()` grows the loaded window by a 10-order chunk and re-queries page 0 with the larger `pageSize` (single sorted result, so no duplicate/ordering regressions and live head inserts appear correctly), `resetPaging()` restores the first-chunk window, and `hasMore` compares loaded items against `total`.
+- Orders page (`libs/console/feature/orders`): removed `MatPaginatorModule`/`PageEvent`, `pageIndex`/`pageSize`/`pageCount` state, and `onPageChange`; filter/status/date/sort/role changes now call `store.resetPaging()` (preserving the existing clear-selection behavior on those changes) and `syncStoreQuery` no longer sends pageIndex/pageSize. Selection is preserved across Load More (no clear on append). Template paginator replaced with a centered outlined "Load more" button (visible only while `store.hasMore()`, disabled while loading, `expand_more` icon, aria-label from i18n).
+- i18n: added `console.orders.loadMore` ("Load more" / "Muat lebih banyak") to orders en/id catalogs; JSON re-validated.
 
 ### Verification
 
-- Lint: `pnpm nx run-many -t lint --projects=@console/data-access-mock,@console/feature-orders` → passed (re-run after oxfmt formatting of `mock-database.ts`).
+- Lint: `pnpm nx run-many -t lint --projects=@console/data-access,@console/data-access-mock,@console/feature-orders` → passed.
 - Build: ephemeral `pnpm nx sync` (pre-existing workaround, reverted after) + `pnpm nx run @app/console:build:production` → exit 0, initial total **807.53 kB**, no budget warnings.
-- Existing targeted tests: `pnpm exec vitest run libs/console/feature/users/src/lib/users.page.spec.ts libs/console/feature/orders/src/lib/order-payment-dialog/order-payment-dialog.spec.ts` → `Test Files 2 passed (2), Tests 4 passed (4)` (payment-dialog spec unchanged and still passing with the new Issued row).
-- Grep: no `'Warung Kendari'` in console scope; excluded-area check on `git diff --name-only` → no landing/popover/image-cropper-demo files.
+- Existing targeted tests: `pnpm exec vitest run libs/console/feature/users/src/lib/users.page.spec.ts libs/console/feature/orders/src/lib/order-payment-dialog/order-payment-dialog.spec.ts` → `Test Files 2 passed (2), Tests 4 passed (4)`. No spec files created or edited.
+- Format: `oxfmt --check` clean on all touched files. Excluded-area check on `git diff --name-only` → no landing/popover/image-cropper-demo files.
 
 ### Notes for the Reviewer
 
-- Stock clamp at zero is deliberate per scope ("no negative stock"): if stock was consumed by an earlier payment between order creation and this payment, this completion floors at 0 rather than failing the payment.
-- Workspace lookup uses `ctx.must(...)`, consistent with other mock-database lookups; order workspaces are validated at DB hydrate, so a missing workspace would already be inconsistent state.
-- No spec files created or edited; no seed stock quantities changed (reduction happens at payment time on live mock data).
+- Load-more uses a growing-window re-query (page 0 with larger pageSize) rather than offset page appends: mock-grade and duplicate-free by construction, and live inserts at the head stay correct after a revision reload. A real backend can later switch the store internals to cursor appends behind the same `loadMore()`/`hasMore` surface.
+- The revision effect skips the initial value and only reloads while authenticated; store-initiated mutations already call `reloadAll()`, so a revision-triggered reload may occasionally duplicate that refresh (idempotent).
+- Page-size selector from the paginator is gone; chunk size is the store constant (10, matching the previous default).

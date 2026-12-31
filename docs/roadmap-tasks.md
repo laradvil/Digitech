@@ -28,8 +28,8 @@
 ## Progress snapshot
 
 - Current phase: **P1 - A full day on mock data**
-- Active task: **P1T4** (`p1t4-order-stock-receipt-fixes`)
-- Next planned task: **P1T5**
+- Active task: **P1T5** (`p1t5-live-orders-pagination`)
+- Next planned task: **P1T6**
 
 ---
 
@@ -232,21 +232,21 @@
   - [x] No customer details exposed on lock screen.
 
 ### P1T4 - Stock reduction, local-time receipts, store-name setting
-- Status: [ ] Not started
+- Status: [x] Done (merged to dev/v2 as `132a919`; merge performed by Orchestrator per developer instruction)
 - Suggested branch: `p1t4-order-stock-receipt-fixes`
 - Roadmap item: `P1T4 Reduce stock on payment, use local time on receipts, take the store name from settings`
 - Goal: Fix day-flow business behavior in mock mode.
 - Depends on: P0T4 recommended.
 - Subtasks:
-  - [ ] Reduce product stock when payment completes (mock repo), with safe validation.
-  - [ ] Use local time on receipts (while preserving stored timestamps as needed).
-  - [ ] Source store name from settings (not hardcoded value).
-  - [ ] Update UI/receipt rendering to reflect settings/local time.
-  - [ ] Verify no double-reduction on obvious retry path in mock flow (best-effort within mock constraints).
+  - [x] Reduce product stock when payment completes (mock repo), with safe validation.
+  - [x] Use local time on receipts (while preserving stored timestamps as needed).
+  - [x] Source store name from settings (not hardcoded value).
+  - [x] Update UI/receipt rendering to reflect settings/local time.
+  - [x] Verify no double-reduction on obvious retry path in mock flow (best-effort within mock constraints).
 - Acceptance:
-  - [ ] Stock decreases on completed payment.
-  - [ ] Receipt shows local time.
-  - [ ] Receipt/store display uses configured store name.
+  - [x] Stock decreases on completed payment.
+  - [x] Receipt shows local time.
+  - [x] Receipt/store display uses configured store name.
 
 ### P1T5 - Make orders live and page them with "Load more"
 - Status: [ ] Not started

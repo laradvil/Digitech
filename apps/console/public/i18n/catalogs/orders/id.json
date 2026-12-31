@@ -38,6 +38,7 @@
       "details": "Detail",
       "cashier": "Kasir: {{name}}",
       "pagination": "Paginasi pesanan",
+      "loadMore": "Muat lebih banyak",
       "previousDay": "Hari sebelumnya",
       "nextDay": "Hari berikutnya",
       "statusTabs": "Tab status pesanan",

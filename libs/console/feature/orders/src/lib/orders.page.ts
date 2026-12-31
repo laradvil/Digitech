@@ -11,7 +11,6 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { Router } from '@angular/router';
 import {
   BreakpointService,
@@ -78,7 +77,6 @@ import type {
     LoadingState,
     MatButtonModule,
     MatIcon,
-    MatPaginatorModule,
     OrdersGrid,
     OrdersTable,
     OrdersToolbar,
@@ -131,9 +129,6 @@ export class OrdersPage {
   readonly dateFilterMode = signal<OrderToolbarTabDateFilter>('today');
   readonly selectedDate = signal<string>(getTodayString());
   readonly activeOrderSort = signal<OrdersToolbarTabActiveSort>('time-desc');
-  readonly pageSizeOptions = [10, 25, 50, 100];
-  readonly pageSize = signal(10);
-  readonly pageIndex = signal(0);
   readonly tabAnimationIndex = signal(0);
   readonly manualRefresh = signal(false);
 
@@ -171,14 +166,6 @@ export class OrdersPage {
     () =>
       this.manualRefresh() ||
       (this.store.resource.isLoading() && !this.store.resource.hasValue()),
-  );
-
-  readonly pageCount = computed(() =>
-    Math.max(1, Math.ceil(this.store.total() / this.pageSize())),
-  );
-
-  readonly currentPageIndex = computed(() =>
-    Math.min(this.pageIndex(), this.pageCount() - 1),
   );
 
   readonly selectedCurrentOrders = computed(() => {
@@ -228,7 +215,7 @@ export class OrdersPage {
       previousRole = currentRole;
 
       this.clearSelection();
-      this.pageIndex.set(0);
+      this.store.resetPaging();
       if (this.todayOnly()) {
         this.dateFilterMode.set('today');
         this.selectedDate.set(getTodayString());
@@ -287,7 +274,7 @@ export class OrdersPage {
     // this.transitions.run(() => {
     this.clearSelection();
     this.selectedStatus.set(tab);
-    this.pageIndex.set(0);
+    this.store.resetPaging();
     this.syncStoreQuery();
     // });
   }
@@ -295,7 +282,7 @@ export class OrdersPage {
   onSpecificDatePicked(date: Date): void {
     if (this.todayOnly()) return;
     this.clearSelection();
-    this.pageIndex.set(0);
+    this.store.resetPaging();
     const newDateStr = localDateKey(date);
     this.selectedDate.set(newDateStr);
     this.dateFilterMode.set('custom');
@@ -314,7 +301,7 @@ export class OrdersPage {
   setDateRangeMode(mode: OrderToolbarTabDateFilter): void {
     if (this.todayOnly() && mode !== 'today') return;
     this.clearSelection();
-    this.pageIndex.set(0);
+    this.store.resetPaging();
     this.dateFilterMode.set(mode);
     if (mode === 'today') {
       this.selectedDate.set(getTodayString());
@@ -327,15 +314,12 @@ export class OrdersPage {
 
   setActiveOrderSort(sort: OrdersToolbarTabActiveSort): void {
     this.activeOrderSort.set(sort);
-    this.pageIndex.set(0);
+    this.store.resetPaging();
     this.syncStoreQuery();
   }
 
-  onPageChange(event: PageEvent): void {
-    this.pageIndex.set(event.pageIndex);
-    this.pageSize.set(event.pageSize);
-    this.clearSelection();
-    this.syncStoreQuery();
+  loadMoreOrders(): void {
+    this.store.loadMore();
   }
 
   async openOrderDetailDialog(order: Order) {
@@ -544,8 +528,6 @@ export class OrdersPage {
       dateFrom,
       dateTo,
       sort: this.activeOrderSort(),
-      pageIndex: this.pageIndex(),
-      pageSize: this.pageSize(),
       ...overrides,
     });
   }
@@ -553,7 +535,7 @@ export class OrdersPage {
   private shiftDay(delta: number): void {
     if (this.todayOnly()) return;
     this.clearSelection();
-    this.pageIndex.set(0);
+    this.store.resetPaging();
     let baseDate = this.selectedDate();
     if (this.dateFilterMode() === 'today') {
       baseDate = getTodayString();

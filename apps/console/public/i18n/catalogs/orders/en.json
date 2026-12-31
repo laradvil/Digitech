@@ -38,6 +38,7 @@
       "details": "Details",
       "cashier": "Cashier: {{name}}",
       "pagination": "Orders pagination",
+      "loadMore": "Load more",
       "previousDay": "Previous day",
       "nextDay": "Next day",
       "statusTabs": "Order status tabs",

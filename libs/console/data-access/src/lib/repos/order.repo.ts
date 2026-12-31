@@ -1,3 +1,4 @@
+import { Signal } from '@angular/core';
 import type {
   CreateOrder,
   Id,
@@ -13,6 +14,14 @@ import type {
 import type { RepoRequestOptions } from '../models/repo-options';
 
 export abstract class OrderRepo {
+  /**
+   * Monotonic revision bumped whenever orders change (created, paid,
+   * canceled, status-updated) so consumers can refresh live-updating
+   * lists/stats without manual reloads. Initial value is arbitrary;
+   * only changes matter.
+   */
+  abstract readonly ordersRevision: Signal<number>;
+
   abstract list(
     query: OrderQuery,
     opts?: RepoRequestOptions,
