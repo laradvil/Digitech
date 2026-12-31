@@ -73,6 +73,8 @@
     "backToSignIn": "Kembali ke halaman masuk",
     "signOut": "Keluar",
     "unlockAs": "Membuka kunci sebagai {{name}}",
+    "switchUser": "Ganti pengguna",
+    "switchUserTo": "Masuk sebagai {{name}}",
     "signOutAs": "Keluar dari {{name}}",
     "invalidCredentials": "Tidak dapat masuk. Periksa data Anda lalu coba lagi.",
     "activationFailed": "Tidak dapat mengaktifkan akun ini. Periksa data Anda lalu coba lagi.",

@@ -4,35 +4,40 @@
 
 ## Active Task
 
-- **Branch:** `p1t2-password-auth-ui`
-- **Goal:** Finalize password UX for sign-in, activation, and lock screens (console scope) so P1T2 acceptance is met.
+- **Branch:** `p1t3-lock-screen-switch-user`
+- **Goal:** Add lock-screen switch-user flow and session/cart rules for shared-tablet mock mode (console scope).
 - **Scope:**
-  - Console scope only (`apps/console/`, `libs/console/feature/lockscreen/**`, console i18n/assets as needed). Do not touch/consume `apps/landing/`, `libs/landing/`, `libs/shared/ui/popover/`, `apps/image-cropper-demo/`.
-  - Verify P1T1 left no PIN UI/contract remnants in the three flows (sign-in, activation, lock screen) and that templates/bindings match password model.
-  - Add password visibility toggle (show/hide) to password fields on sign-in, activation, and lock screens using Material icon button (`matIconButton` + icon), with accessible `aria-label`/`aria-pressed` (or equivalent) and i18n labels; keep existing `type="password"` default and autocomplete attributes.
-  - Confirm activation remains "activation code + set password" and lock screen unlock uses password for current user.
-  - Keep Material semantics, mobile-first layout, keyboard/focus behavior, and existing notification/error patterns.
-  - Run affected typecheck/lint/build (and existing targeted tests if impacted) and record commands/results.
+  - Console scope only (`apps/console/`, `libs/console/**` as needed). Do not touch/consume `apps/landing/`, `libs/landing/`, `libs/shared/ui/popover/`, `apps/image-cropper-demo/`.
+  - Track staff who have signed in on this tablet (mock/local source, no secrets; e.g. localStorage list of id/handle/displayName/avatarUrl). Expose via console data-access/mock auth (or small focused service) so lock screen can render them.
+  - Update lock screen UI (`libs/console/feature/lockscreen`) to show known tablet users and support:
+    - same person unlocks with password (existing path kept),
+    - selecting a different person goes to sign-in flow for that person (prefill identifier) and signing in replaces the session.
+  - Enforce session/cart rules: unfinished cart survives lock; cart is cleared when a different user signs in (including activation path). Persist new-order cart in local storage keyed by user/workspace (minimal, safe JSON/Zod-validated parse) and clear on user change / successful submit as appropriate.
+  - Lock screen must reveal no customer details in widgets/visible content (verify active-orders widget shows no customer name/details; adjust only if needed).
+  - Apply "turn off password saving in tablet browser" for lock-screen password entry (e.g. `autocomplete="off"` / appropriate attributes) without breaking current password-manager-unfriendly mock QA where unnecessary.
+  - Keep Material/a11y/mobile-first/cyberpunk styling rules and existing notification patterns.
+  - Run affected typecheck/lint/build (and existing targeted tests if impacted); record commands/results.
 - **Acceptance criteria:**
-  - Sign-in/activation/lock screens work with password model in mock mode (no PIN UI remains).
-  - Password fields have accessible show/hide toggle; a11y/focus/keyboard behavior preserved.
+  - Lock screen lists staff who signed in on this tablet and supports switch-user flow in mock mode.
+  - Same user unlocks with password; different user sign-in replaces session.
+  - Unfinished cart survives lock and is cleared when a different user signs in.
+  - Lock screen reveals no customer details.
   - Affected console checks pass with commands recorded.
-  - No files under `apps/landing/`, `libs/landing/`, `libs/shared/ui/popover/`, `apps/image-cropper-demo/` changed.
+  - No files under excluded libs changed.
 - **Unit tests:** not required
 - **Out of scope:**
-  - P1T3 switch-user flow / session replacement rules.
-  - Firebase/real auth (P2+).
+  - Real Firebase auth/device management (P2+).
+  - Full offline/multi-device sync.
   - New spec files.
   - Editing excluded landing/popover/image-cropper-demo areas.
 
 ## Backlog
 
-1. `P1T3` Add switch user to the lock screen.
-2. `P1T4` Reduce stock on payment, use local time on receipts, take store name from settings.
-3. `P1T5` Make orders live and page them with "Load more".
-4. `P1T6` Keep mock data after a reload (`persistDb`).
-5. `P1T7` Walk through the day with an owner and update roadmap.
-6. `P2+` Firebase/real sale/ready/pilot per `docs/roadmap.md`.
+1. `P1T4` Reduce stock on payment, use local time on receipts, take store name from settings.
+2. `P1T5` Make orders live and page them with "Load more".
+3. `P1T6` Keep mock data after a reload (`persistDb`).
+4. `P1T7` Walk through the day with an owner and update roadmap.
+5. `P2+` Firebase/real sale/ready/pilot per `docs/roadmap.md`.
 
 ## Known Flakes
 

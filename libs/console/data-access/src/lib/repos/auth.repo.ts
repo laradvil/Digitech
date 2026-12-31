@@ -16,6 +16,14 @@ export interface AuthSessionResult {
   readonly workspaceId: WorkspaceId;
 }
 
+/** Public (non-secret) profile of a staff member known on this tablet. */
+export interface TabletUser {
+  readonly id: Id;
+  readonly handle: string;
+  readonly displayName: string;
+  readonly avatarUrl: string | null;
+}
+
 export interface PasswordCooldownState {
   readonly failedAttempts: number;
   readonly cooldownUntil: ISODate | null;
@@ -32,6 +40,8 @@ export type SessionInvalidationReason =
 export abstract class AuthRepo {
   /** Null = signed out (guest). */
   abstract readonly currentUser: Signal<User | null>;
+  /** Staff who previously signed in on this tablet (public profile only, no secrets). */
+  abstract readonly tabletUsers: Signal<readonly TabletUser[]>;
   /** True when the active session is locked and needs password reauthentication. */
   abstract readonly requiresReauthentication: Signal<boolean>;
   /** Resolved active workspace ID (`ws-default` for global ADMIN, owning workspace otherwise, null when signed out). */
@@ -44,7 +54,9 @@ export abstract class AuthRepo {
    * ID-only sign-in.
    */
   abstract signIn(userId: Id): Promise<void>;
-  abstract signInWithPassword(input: PasswordSignInInput): Promise<AuthSessionResult>;
+  abstract signInWithPassword(
+    input: PasswordSignInInput,
+  ): Promise<AuthSessionResult>;
   abstract activateWithPassword(
     input: ActivateAccountInput,
   ): Promise<AuthSessionResult>;

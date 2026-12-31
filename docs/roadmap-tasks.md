@@ -28,8 +28,8 @@
 ## Progress snapshot
 
 - Current phase: **P1 - A full day on mock data**
-- Active task: **P1T2** (`p1t2-password-auth-ui`)
-- Next planned task: **P1T3**
+- Active task: **P1T3** (`p1t3-lock-screen-switch-user`)
+- Next planned task: **P1T4**
 
 ---
 
@@ -197,22 +197,22 @@
   - Cross-cutting; keep task focused on contract + mock + compile-safe consumers.
 
 ### P1T2 - Update sign-in, activation and lock screens
-- Status: [~] In progress
+- Status: [x] Done (merged to dev/v2 as `212da85`; merge performed by Orchestrator per developer instruction)
 - Suggested branch: `p1t2-password-auth-ui`
 - Roadmap item: `P1T2 Update the sign-in, activation and lock screens`
 - Goal: UI supports password flow (no PIN UX) using existing console patterns.
 - Depends on: P1T1.
 - Subtasks:
-  - [ ] Update sign-in screen to email + password.
-  - [ ] Update activation flow to activation code + set password (per roadmap).
-  - [ ] Update lock screen unlock to password for same user.
-  - [ ] Keep Material components/semantics, accessibility, and mobile-first layout.
-  - [ ] Ensure error/notification handling uses existing notification patterns.
-  - [ ] Run affected typecheck/lint/build checks.
+  - [x] Update sign-in screen to email + password.
+  - [x] Update activation flow to activation code + set password (per roadmap).
+  - [x] Update lock screen unlock to password for same user.
+  - [x] Keep Material components/semantics, accessibility, and mobile-first layout.
+  - [x] Ensure error/notification handling uses existing notification patterns.
+  - [x] Run affected typecheck/lint/build checks.
 - Acceptance:
-  - [ ] Sign-in/activation/lock screens work with password model in mock mode.
-  - [ ] No PIN UI remains in these screens.
-  - [ ] A11y/focus/keyboard behavior preserved.
+  - [x] Sign-in/activation/lock screens work with password model in mock mode.
+  - [x] No PIN UI remains in these screens.
+  - [x] A11y/focus/keyboard behavior preserved.
 
 ### P1T3 - Add switch user to the lock screen
 - Status: [ ] Not started

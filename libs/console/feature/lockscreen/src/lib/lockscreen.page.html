@@ -19,7 +19,7 @@
       <input
         matInput
         [type]="passwordVisible() ? 'text' : 'password'"
-        autocomplete="current-password"
+        autocomplete="off"
         maxlength="128"
         [value]="password()"
         [disabled]="unlocking()"
@@ -46,6 +46,29 @@
         <mat-error>{{ t('shell.auth.passwordFormatError') }}</mat-error>
       }
     </mat-form-field>
+    @if (otherTabletUsers().length > 0) {
+      <div class="flex flex-col gap-2">
+        <p class="text-on-surface-variant m-0 text-xs tracking-wide">
+          {{ t('shell.auth.switchUser') }}
+        </p>
+        @for (known of otherTabletUsers(); track known.id) {
+          <button
+            type="button"
+            matButton="outlined"
+            class="min-h-11 justify-start"
+            [disabled]="unlocking()"
+            [attr.aria-label]="
+              t('shell.auth.switchUserTo', { name: known.displayName })
+            "
+            (click)="switchToUser(known.handle)"
+          >
+            <span class="truncate">
+              {{ known.displayName }} · @{{ known.handle }}
+            </span>
+          </button>
+        }
+      </div>
+    }
     @if (unlockError(); as error) {
       <p class="text-error m-0 text-sm" role="alert">{{ error }}</p>
     }

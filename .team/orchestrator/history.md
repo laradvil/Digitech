@@ -4,6 +4,7 @@
 
 | Date | Branch | Summary | Commit |
 | --- | --- | --- | --- |
+| 2026-12-31 | `p1t2-password-auth-ui` | P1T2 finalized password UX for sign-in/activation/lock screens with accessible show/hide password toggles; merged to dev/v2 by Orchestrator. | `212da85` |
 | 2026-12-31 | `p1t1-password-auth-contract` | P1T1 replaced PIN auth with password-based contract (domain/repos/mock/seeds/QA + compile-safe console consumers/i18n); dev-approved existing-spec rename (standing rule recorded); merged to dev/v2 by Orchestrator. | `a8067d9` |
 | 2026-12-31 | `p0t7-console-ci-baseline` | P0T7 added console-scoped GitHub Actions CI (lint/typecheck/test/build) for console + dependencies; merged to dev/v2 by Orchestrator per developer instruction. | `51c4df3` |
 | 2026-12-31 | `p0t6-clean-functions-lib` | P0T6 removed stale tracked `functions/lib` generated output and added `functions/.gitignore` (main has canonical functions/src); merged to dev/v2 by Orchestrator per developer instruction. | `addb919` |
