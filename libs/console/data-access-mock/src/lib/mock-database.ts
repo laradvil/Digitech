@@ -210,10 +210,23 @@ export class MockDatabase {
     this.storageKey = options.storageKey ?? DEFAULT_STORAGE_KEY;
 
     const restored = this.readSnapshot();
-    this.hydrate(
-      restored ? restored.data : ObjectUtil.copy(this.initialSeed),
-      restored?.seq ?? 1000,
-    );
+    try {
+      this.hydrate(
+        restored ? restored.data : ObjectUtil.copy(this.initialSeed),
+        restored?.seq ?? 1000,
+      );
+    } catch {
+      // Corrupt or old-shape snapshot: drop it and start from the seed
+      // instead of failing mock startup.
+      if (restored && this.persistDb) {
+        try {
+          localStorage.removeItem(this.storageKey);
+        } catch {
+          // Ignore storage errors; seed fallback below still applies.
+        }
+      }
+      this.hydrate(ObjectUtil.copy(this.initialSeed), 1000);
+    }
   }
 
   get users(): User[] {

@@ -4,33 +4,30 @@
 
 ## Active Task
 
-- **Branch:** `p1t5-live-orders-pagination`
-- **Goal:** Make console orders list live-updating in mock mode and switch from paginator to "Load more" pagination.
+- **Branch:** `p1t6-persist-mock-db`
+- **Goal:** Persist mock console data across reloads (`persistDb`) with safe fallback/reset behavior.
 - **Scope:**
   - Console scope only (`apps/console/`, `libs/console/**` as needed). Do not touch/consume `apps/landing/`, `libs/landing/`, `libs/shared/ui/popover/`, `apps/image-cropper-demo/`.
-  - Extend console order data-access contract minimally/provider-neutrally to support live updates + incremental loading (e.g. watch/changes stream or equivalent) while keeping existing `list/stats` usable.
-  - Implement mock live updates for orders (new/updated/canceled/paid orders appear without manual page reload) using a simple mock change signal/observable in mock DB/repo.
-  - Update orders store/page to use "Load more" accumulation (append next page) instead of page-index paginator UX; preserve filters/status/date/sort/search behavior and selected-order handling.
-  - Keep loading/empty/error states coherent; avoid duplicate items and obvious ordering regressions.
+  - Enable mock DB persistence for console mock mode (`persistDb: true` in console mock provider/config) while keeping behavior safe.
+  - Verify persisted snapshot covers orders/auth-relevant mock DB state needed for walkthrough continuity; keep/adjust snapshot validation so corrupt/missing/old-shape data falls back to seed cleanly.
+  - Add a minimal safe dev reset path if needed (e.g. existing reset hook/console command documented in summary) without adding new UX surface area unless necessary.
   - Run affected typecheck/lint/build and existing targeted tests; record commands/results.
 - **Acceptance criteria:**
-  - New/updated orders appear live in mock mode.
-  - "Load more" loads older pages correctly.
-  - Existing orders screen behavior remains intact (filters/status/date/sort/selection/actions).
+  - Mock data persists across reload in mock mode.
+  - Corrupt/missing persisted state falls back safely to seed.
+  - No blocking regression in mock startup.
   - Affected console checks pass with commands recorded.
   - No files under excluded libs changed.
 - **Unit tests:** not required
 - **Out of scope:**
-  - Real Firestore live streams (P3).
+  - Firebase persistence/offline (P2+).
   - New spec files.
-  - Redesigning orders UX beyond load-more/live requirements.
   - Editing excluded landing/popover/image-cropper-demo areas.
 
 ## Backlog
 
-1. `P1T6` Keep mock data after a reload (`persistDb`).
-2. `P1T7` Walk through the day with an owner and update roadmap.
-3. `P2+` Firebase/real sale/ready/pilot per `docs/roadmap.md`.
+1. `P1T7` Walk through the day with an owner and update roadmap (requires developer/owner availability).
+2. `P2+` Firebase/real sale/ready/pilot per `docs/roadmap.md`.
 
 ## Known Flakes
 

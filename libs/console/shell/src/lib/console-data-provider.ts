@@ -5,6 +5,10 @@ export function provideConsoleData(
   devMode: boolean,
 ): EnvironmentProviders | Provider[] {
   return devMode
-    ? provideConsoleDataAccessMock({ latencyMs: 250, initialUserId: null })
+    ? provideConsoleDataAccessMock({
+        latencyMs: 250,
+        initialUserId: null,
+        persistDb: true,
+      })
     : [];
 }

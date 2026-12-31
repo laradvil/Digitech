@@ -28,8 +28,8 @@
 ## Progress snapshot
 
 - Current phase: **P1 - A full day on mock data**
-- Active task: **P1T5** (`p1t5-live-orders-pagination`)
-- Next planned task: **P1T6**
+- Active task: **P1T6** (`p1t6-persist-mock-db`)
+- Next planned task: **P1T7**
 
 ---
 
@@ -249,21 +249,21 @@
   - [x] Receipt/store display uses configured store name.
 
 ### P1T5 - Make orders live and page them with "Load more"
-- Status: [ ] Not started
+- Status: [x] Done (merged to dev/v2 as `6df63ac`; merge performed by Orchestrator per developer instruction)
 - Suggested branch: `p1t5-live-orders-pagination`
 - Roadmap item: `P1T5 Make orders live and page them with "Load more"`
 - Goal: Orders list updates live and supports incremental loading.
 - Depends on: P1T4 recommended.
 - Subtasks:
-  - [ ] Add/extend repository interface for live orders stream + paged loading contract (provider-neutral).
-  - [ ] Implement mock live updates and "Load more" pagination.
-  - [ ] Update orders UI to consume live stream and append/load-next-page behavior.
-  - [ ] Preserve existing filters/status UX and loading/empty states.
-  - [ ] Verify no duplicate items / ordering regressions.
+  - [x] Add/extend repository interface for live orders stream + paged loading contract (provider-neutral).
+  - [x] Implement mock live updates and "Load more" pagination.
+  - [x] Update orders UI to consume live stream and append/load-next-page behavior.
+  - [x] Preserve existing filters/status UX and loading/empty states.
+  - [x] Verify no duplicate items / ordering regressions.
 - Acceptance:
-  - [ ] New/updated orders appear live in mock mode.
-  - [ ] "Load more" loads older pages correctly.
-  - [ ] Existing orders screen behavior remains intact.
+  - [x] New/updated orders appear live in mock mode.
+  - [x] "Load more" loads older pages correctly.
+  - [x] Existing orders screen behavior remains intact.
 
 ### P1T6 - Keep mock data after reload (`persistDb`)
 - Status: [ ] Not started
