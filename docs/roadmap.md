@@ -52,13 +52,13 @@ This is a draft of the flow. P1 tests it with an owner.
 
 ## P0 · Clean start
 
-- [ ] P0T1 Make tests pass: old aliases in `vitest.config.mts`, popover spec
-- [ ] P0T2 Fix the lint error in `landing/ui/visual-stage`
-- [ ] P0T3 Fix the timestamp defaults in `product.ts`
-- [ ] P0T4 Hide the zero tax line and save the tax rate on each order
-- [ ] P0T5 Shrink the first load: 1.39 MB now, and the build fails at 1.5 MB
-- [ ] P0T6 Check `main` for `functions/src`, then remove `functions/lib`
-- [ ] P0T7 Run lint, tests and build in CI
+- [x] P0T1 Make tests pass: old aliases in `vitest.config.mts`, popover spec (console scope; excluded landing/popover libs not touched)
+- [x] P0T2 Fix the lint error in `landing/ui/visual-stage` (skipped/N-A: out of console scope by developer decision)
+- [x] P0T3 Fix the timestamp defaults in `product.ts`
+- [x] P0T4 Hide the zero tax line and save the tax rate on each order
+- [x] P0T5 Shrink the first load: 1.39 MB now, and the build fails at 1.5 MB
+- [x] P0T6 Check `main` for `functions/src`, then remove `functions/lib`
+- [x] P0T7 Run lint, tests and build in CI
 
 ## P1 · A full day on mock data
 

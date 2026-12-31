@@ -266,21 +266,21 @@
   - [x] Existing orders screen behavior remains intact.
 
 ### P1T6 - Keep mock data after reload (`persistDb`)
-- Status: [ ] Not started
+- Status: [x] Done (merged to dev/v2 as `6fbee84`; merge performed by Orchestrator per developer instruction)
 - Suggested branch: `p1t6-persist-mock-db`
 - Roadmap item: `P1T6 Keep mock data after a reload (\`persistDb\`)`
 - Goal: Mock-mode data survives browser reload for realistic walkthroughs.
 - Depends on: P1T5 recommended.
 - Subtasks:
-  - [ ] Identify mock DB/state bootstrap and persistence points.
-  - [ ] Implement/enable `persistDb` (or equivalent) with safe versioning/reset behavior.
-  - [ ] Ensure persisted state includes orders/auth-relevant mock session data needed for walkthrough continuity.
-  - [ ] Add a safe dev reset path if needed (documented, minimal).
-  - [ ] Verify reload preserves data and app still starts cleanly when storage is empty/corrupt.
+  - [x] Identify mock DB/state bootstrap and persistence points.
+  - [x] Implement/enable `persistDb` (or equivalent) with safe versioning/reset behavior.
+  - [x] Ensure persisted state includes orders/auth-relevant mock session data needed for walkthrough continuity.
+  - [x] Add a safe dev reset path if needed (documented, minimal).
+  - [x] Verify reload preserves data and app still starts cleanly when storage is empty/corrupt.
 - Acceptance:
-  - [ ] Mock data persists across reload.
-  - [ ] Corrupt/missing persisted state falls back safely.
-  - [ ] No blocking regressions in mock startup.
+  - [x] Mock data persists across reload.
+  - [x] Corrupt/missing persisted state falls back safely.
+  - [x] No blocking regressions in mock startup.
 
 ### P1T7 - Owner walkthrough and roadmap update
 - Status: [x] Done (developer-confirmed walkthrough pass on mock; docs updated on branch `p1t7-owner-walkthrough-update`)
