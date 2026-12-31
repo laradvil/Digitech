@@ -39,6 +39,14 @@
         </div>
         <div class="flex justify-between gap-3">
           <span class="text-on-surface-variant">{{
+            i18n.t('console.payment.issued')
+          }}</span>
+          <span class="text-on-surface text-right">{{
+            i18n.formatDate(result.receipt.issuedAt, 'medium')
+          }}</span>
+        </div>
+        <div class="flex justify-between gap-3">
+          <span class="text-on-surface-variant">{{
             i18n.t('console.payment.method')
           }}</span>
           <span class="text-on-surface">{{

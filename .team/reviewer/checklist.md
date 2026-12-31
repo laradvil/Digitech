@@ -2,7 +2,7 @@
 
 > Written by the Reviewer.
 
-**Branch:** `p1t3-lock-screen-switch-user`
+**Branch:** `p1t4-order-stock-receipt-fixes`
 **Base:** `dev/v2`
 **Reviewed round:** 1
 **Status:** `APPROVED`
@@ -11,12 +11,12 @@ Status values: `PENDING`, `CHANGES_REQUESTED`, `APPROVED`.
 
 ## Checks
 
-- [x] Non-unit-test verification: STATIC ONLY (`PROJECT.md` Verify command is `none`; contract requires static review when `none` — no project verification commands run). Static inspection of diff (auth contract + mock tablet-user storage, lockscreen page/template + signin prefill, new-order draft persistence/helpers, shell i18n en/id). No excluded-area files changed.
-- [x] Unit tests: `DISABLED` (`.team/config.json` `reviewer.unitTests=disabled`, task board `Unit tests: not required`) — no unit tests created/changed/run by Reviewer; no spec files created/edited. Programmer-reported (not rerun): lint 4/4 affected projects passed; prod build exit 0 (807.53 kB, no budget warnings); existing vitest baseline 4/4 passed.
+- [x] Non-unit-test verification: STATIC ONLY (`PROJECT.md` Verify command is `none`; contract requires static review when `none` — no project verification commands run). Static inspection of diff (`mock-database.ts` payment completion + receipt generation, `seeds/receipts.ts`, `order-payment-dialog.html`). No excluded-area files changed.
+- [x] Unit tests: `DISABLED` (`.team/config.json` `reviewer.unitTests=disabled`, task board `Unit tests: not required`) — no unit tests created/changed/run by Reviewer; no spec files created/edited. Programmer-reported (not rerun): lint `@console/data-access-mock` + `@console/feature-orders` passed; prod build exit 0 (807.53 kB, no budget warnings); existing vitest baseline 2 files/4 tests passed (payment-dialog spec unchanged).
 - [x] Contract Compliance note present and matches the changes.
-- [x] Acceptance criteria met (static evidence): `AuthRepo.tabletUsers` (public profile only, no secrets) exposed; mock records/validates/dedupes/caps tablet users in localStorage on restore/sign-in/activation. Lock screen lists other tablet users and switch action signs out + routes to `/signin?identifier=` (prefilled); current-user unlock path unchanged. Cart draft persisted (Zod-validated, keyed by userId+workspaceId), restored for same owner (stock-clamped), cleared on different-owner load/mid-page owner change/successful save; `canDeactivate` allows navigation while locked so draft survives lock. Lock screen widget shows order id/item count/status + aggregates only (no customer details). Lock password input uses `autocomplete="off"`.
-- [x] Project Contract and project rules followed (console-only scope, provider-neutral contract, Zod validation, reuse existing patterns, no new deps/spec files).
-- [x] No secrets in the diff (static inspection; tablet-user record stores id/handle/displayName/avatarUrl only).
+- [x] Acceptance criteria met (static evidence): stock reduced once per completed payment in `completePaymentsAtomically` (aggregated by productId, clamped `Math.max(stock-reduction,0)`, `ProductSchema.parse` write, unknown ids ignored); dedupe-safe because existing requestId retry returns stored completion before atomic path and paid-order re-payment conflicts. Receipt `storeName` sourced from workspace name (`ctx.must(workspaces, order.workspaceId).name`), seed receipts aligned to `Default Workspace`, no hardcoded store name remains in console scope. On-screen receipt shows local-time Issued row via `i18n.formatDate(result.receipt.issuedAt, 'medium')`; stored ISO unchanged.
+- [x] Project Contract and project rules followed (console-only scope, Zod-validated writes, reuse existing patterns/services, no new deps/spec files).
+- [x] No secrets in the diff (static inspection).
 
 ## Findings
 
@@ -24,5 +24,4 @@ None.
 
 ## Suggestions
 
-- Non-blocking: if products load as empty/unavailable during restore, pending draft lines are dropped and the save effect may overwrite the stored draft with header-only content. Low-risk in mock mode; consider keeping pending lines until a non-empty catalog restore succeeds if this becomes an issue.
-- Non-blocking: different-user draft is cleared on next new-order page load (safe, user never sees it) rather than at sign-in time; this meets the stated rule but leaves stale storage briefly until new-order is opened.
+- Non-blocking: stock is floored at 0 (intentional/defensive) so an over-sold pre-existing state would silently clamp rather than surface an inventory inconsistency; acceptable for mock mode, but real backend should enforce/record the invariant explicitly.

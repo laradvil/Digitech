@@ -7,7 +7,7 @@ export const receipts: SchemaInput<typeof ReceiptSchema>[] = [
     receiptNumber: 'INV-20261015-0001',
     transactionId: 'trx-001',
     orderId: 'ord-001',
-    storeName: 'Warung Kendari',
+    storeName: 'Default Workspace',
     cashierName: 'Dewi',
     customerName: 'Budi',
     lines: [
@@ -39,7 +39,7 @@ export const receipts: SchemaInput<typeof ReceiptSchema>[] = [
     receiptNumber: 'INV-20261015-0002',
     transactionId: 'trx-002',
     orderId: 'ord-002',
-    storeName: 'Warung Kendari',
+    storeName: 'Default Workspace',
     cashierName: 'Dewi',
     customerName: 'Siti',
     lines: [
