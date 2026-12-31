@@ -12,7 +12,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LocalizationService, ThemeService } from '@console/core';
 import {
   AuthRepo,
@@ -46,6 +46,7 @@ export class ConsoleLockscreenSigninPage {
   protected readonly i18n = inject(LocalizationService);
   private readonly auth = inject(AuthRepo);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private readonly access = inject(RoleAccessService);
   private readonly theme = inject(ThemeService);
@@ -63,6 +64,11 @@ export class ConsoleLockscreenSigninPage {
   );
 
   constructor() {
+    const prefilledIdentifier =
+      this.route.snapshot.queryParamMap.get('identifier');
+    if (prefilledIdentifier) {
+      this.identifier.set(prefilledIdentifier);
+    }
     applyCachedAppearance(this.auth, this.theme);
     effect(() => {
       const language = this.i18n.language();

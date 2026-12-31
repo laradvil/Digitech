@@ -6,6 +6,7 @@ import {
   SessionInvalidationReason,
   parseOrThrowRepoError,
   RepoError,
+  TabletUser,
 } from '@console/data-access';
 import { evaluateUserPermissions } from '@console/domain';
 import {
@@ -39,6 +40,15 @@ import {
 const PBKDF2_ITERATIONS = 100_000;
 const STORAGE_KEY = 'console.mockUser';
 const LOCK_STATE_STORAGE_KEY = 'console.mockUser.lockState.v1';
+const TABLET_USERS_STORAGE_KEY = 'console.tabletUsers.v1';
+const TABLET_USERS_MAX = 10;
+const StoredTabletUserSchema = z.object({
+  id: z.string().min(1),
+  handle: z.string().trim().lowercase().min(2).max(32),
+  displayName: z.string().trim().min(1).max(64),
+  avatarUrl: z.url().nullable(),
+});
+const StoredTabletUsersSchema = z.array(StoredTabletUserSchema);
 const StoredLockStateSchema = z.enum(['locked', 'unlocked']);
 const GENERIC_AUTH_FAILURE = 'Invalid credentials or inactive account.';
 const GENERIC_ACTIVATION_FAILURE =
@@ -49,11 +59,16 @@ export class MockAuthRepo extends AuthRepo {
   private readonly db = inject(MOCK_DATABASE);
   private readonly options = inject(MOCK_DATA_OPTIONS);
   private readonly user = signal<User | null>(null);
+  private readonly tablet = signal<readonly TabletUser[]>(
+    this.readTabletUsers(),
+  );
   private readonly reauthenticationRequired = signal(false);
   private readonly revision = signal(0);
   private readonly selectedWorkspace = signal<WorkspaceId | null>(null);
 
   readonly currentUser: Signal<User | null> = this.user.asReadonly();
+  readonly tabletUsers: Signal<readonly TabletUser[]> =
+    this.tablet.asReadonly();
   readonly requiresReauthentication: Signal<boolean> =
     this.reauthenticationRequired.asReadonly();
   readonly activeWorkspaceId: Signal<WorkspaceId | null> = computed(() => {
@@ -86,6 +101,7 @@ export class MockAuthRepo extends AuthRepo {
           ).size > 0;
         if (candidate.status === 'ACTIVE' && hasPermissions) {
           this.user.set(candidate);
+          this.rememberTabletUser(candidate);
           this.reauthenticationRequired.set(
             storedId !== null && this.readStoredLockState() === 'locked',
           );
@@ -128,7 +144,9 @@ export class MockAuthRepo extends AuthRepo {
     );
   }
 
-  async signInWithPassword(input: PasswordSignInInput): Promise<AuthSessionResult> {
+  async signInWithPassword(
+    input: PasswordSignInInput,
+  ): Promise<AuthSessionResult> {
     const validated = parseOrThrowRepoError(PasswordSignInInputSchema, input);
     const user = this.findByIdentifier(validated.identifier);
     if (!user || user.status !== 'ACTIVE') {
@@ -214,12 +232,21 @@ export class MockAuthRepo extends AuthRepo {
     }
 
     const salt = generateSaltHex();
-    const hash = await hashSecretPbkdf2(validated.password, salt, PBKDF2_ITERATIONS);
+    const hash = await hashSecretPbkdf2(
+      validated.password,
+      salt,
+      PBKDF2_ITERATIONS,
+    );
 
     this.db.completeAccountActivation({
       userId: user.id,
       proofId: matchedProofId,
-      passwordCredential: this.createPasswordCredential(user.id, salt, hash, nowIso),
+      passwordCredential: this.createPasswordCredential(
+        user.id,
+        salt,
+        hash,
+        nowIso,
+      ),
       activatedAt: nowIso,
     });
 
@@ -259,7 +286,9 @@ export class MockAuthRepo extends AuthRepo {
       );
     }
 
-    const cred = this.db.passwordCredentials.find((c) => c.userId === active.id);
+    const cred = this.db.passwordCredentials.find(
+      (c) => c.userId === active.id,
+    );
     if (!cred) {
       await this.invalidateSession('PASSWORD_RESET');
       throw new RepoError(
@@ -302,7 +331,10 @@ export class MockAuthRepo extends AuthRepo {
   }
 
   async enrollPassword(password: PasswordInput): Promise<void> {
-    const validatedPassword = parseOrThrowRepoError(PasswordInputSchema, password);
+    const validatedPassword = parseOrThrowRepoError(
+      PasswordInputSchema,
+      password,
+    );
     const active = await this.revalidateSession();
     if (!active) {
       throw new RepoError(
@@ -313,7 +345,11 @@ export class MockAuthRepo extends AuthRepo {
 
     const nowIso = this.db.storeContext.now();
     const salt = generateSaltHex();
-    const hash = await hashSecretPbkdf2(validatedPassword, salt, PBKDF2_ITERATIONS);
+    const hash = await hashSecretPbkdf2(
+      validatedPassword,
+      salt,
+      PBKDF2_ITERATIONS,
+    );
     this.upsertPasswordCredential(active.id, salt, hash, nowIso);
     this.db.recordAuditEvent({
       workspaceId:
@@ -344,7 +380,9 @@ export class MockAuthRepo extends AuthRepo {
         isLockedOut: false,
       };
     }
-    const cred = this.db.passwordCredentials.find((c) => c.userId === target.id);
+    const cred = this.db.passwordCredentials.find(
+      (c) => c.userId === target.id,
+    );
     if (!cred) {
       return {
         failedAttempts: 0,
@@ -414,6 +452,7 @@ export class MockAuthRepo extends AuthRepo {
   private setActiveUser(userId: Id): void {
     const user = this.db.getUser(userId);
     this.user.set(user);
+    this.rememberTabletUser(user);
     if (user.role === 'ADMIN' && !this.selectedWorkspace()) {
       this.selectedWorkspace.set(DEFAULT_WORKSPACE_ID);
       this.db.storeContext.setActiveWorkspace(DEFAULT_WORKSPACE_ID);
@@ -421,6 +460,41 @@ export class MockAuthRepo extends AuthRepo {
     this.reauthenticationRequired.set(false);
     this.revision.update((value) => value + 1);
     this.persist(userId, false);
+  }
+
+  private readTabletUsers(): TabletUser[] {
+    if (!this.options.persistUser) return [];
+    try {
+      const raw = globalThis.localStorage?.getItem(TABLET_USERS_STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = StoredTabletUsersSchema.safeParse(JSON.parse(raw));
+      return parsed.success ? parsed.data : [];
+    } catch {
+      return [];
+    }
+  }
+
+  private rememberTabletUser(user: User): void {
+    const entry: TabletUser = {
+      id: user.id,
+      handle: user.handle,
+      displayName: user.displayName,
+      avatarUrl: user.avatarUrl ?? null,
+    };
+    const next = [
+      entry,
+      ...this.tablet().filter((known) => known.id !== entry.id),
+    ].slice(0, TABLET_USERS_MAX);
+    this.tablet.set(next);
+    if (!this.options.persistUser) return;
+    try {
+      globalThis.localStorage?.setItem(
+        TABLET_USERS_STORAGE_KEY,
+        JSON.stringify(next),
+      );
+    } catch {
+      // Keep the in-memory tablet list usable without browser storage.
+    }
   }
 
   private readStored(): string | null {
@@ -489,7 +563,11 @@ export class MockAuthRepo extends AuthRepo {
   }
 
   private recordFailedPasswordAttempt(userId: Id, now: Date): void {
-    this.db.recordFailedPasswordAttempt(userId, now, this.db.storeContext.now());
+    this.db.recordFailedPasswordAttempt(
+      userId,
+      now,
+      this.db.storeContext.now(),
+    );
   }
 
   private resetPasswordAttempts(userId: Id): void {
@@ -513,7 +591,9 @@ export class MockAuthRepo extends AuthRepo {
     hash: string,
     nowIso: string,
   ) {
-    const existing = this.db.passwordCredentials.find((c) => c.userId === userId);
+    const existing = this.db.passwordCredentials.find(
+      (c) => c.userId === userId,
+    );
     return PasswordCredentialMetadataSchema.parse({
       userId,
       algorithm: 'PBKDF2-SHA256',

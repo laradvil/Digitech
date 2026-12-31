@@ -35,6 +35,7 @@ import {
   PosCurrencyPipe,
 } from '@console/core';
 import {
+  AuthRepo,
   OrderStore,
   ProductCategoryRepo,
   ProductRepo,
@@ -64,7 +65,11 @@ import { firstValueFrom } from 'rxjs';
 import {
   buildCreateOrderInput,
   calculateNewOrderTotals,
+  clearNewOrderDraft,
+  readNewOrderDraft,
+  writeNewOrderDraft,
   type NewOrderCartLine,
+  type NewOrderDraftLine,
 } from '../new-order.helpers';
 
 interface NewOrderFormModel {
@@ -100,6 +105,7 @@ export class NewOrderPage {
   private readonly dialog = inject(MatDialog);
   private readonly viewContainerRef = inject(ViewContainerRef);
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthRepo);
   private readonly orderStore = inject(OrderStore);
   private readonly productRepo = inject(ProductRepo);
   private readonly productCategoryRepo = inject(ProductCategoryRepo);
@@ -131,6 +137,11 @@ export class NewOrderPage {
   protected readonly submitError = signal('');
   protected readonly submitting = signal(false);
   protected readonly confirmationPending = signal(false);
+  private readonly draftRestored = signal(false);
+  private readonly pendingDraftLines = signal<
+    readonly NewOrderDraftLine[] | null
+  >(null);
+  private readonly draftOwnerId = signal<string | null>(null);
 
   protected readonly products = resource<Product[], string>({
     params: () => this.productSearch().trim(),
@@ -205,6 +216,28 @@ export class NewOrderPage {
   );
 
   constructor() {
+    this.restorePersistedDraft();
+    effect(() => {
+      const pending = this.pendingDraftLines();
+      if (!pending || this.products.isLoading()) return;
+      const productById = new Map(
+        this.products.value().map((product) => [product.id, product]),
+      );
+      this.cart.set(
+        pending.flatMap((line) => {
+          const product = productById.get(line.productId);
+          const quantity = product ? Math.min(line.quantity, product.stock) : 0;
+          return product && quantity >= 1
+            ? [{ product, quantity, note: line.note }]
+            : [];
+        }),
+      );
+      this.pendingDraftLines.set(null);
+      this.draftRestored.set(true);
+    });
+    effect(() => {
+      this.persistDraftOnChange();
+    });
     effect(() => {
       if (this.orderStore.isLoading()) {
         this.shellLoader.openTopLine(
@@ -391,6 +424,7 @@ export class NewOrderPage {
     }
 
     this.savedOrder.set(order);
+    clearNewOrderDraft();
     this.submitting.set(false);
     this.notify.success(this.i18n.t('console.orders.pendingSaved'));
     await this.returnToPendingOrders();
@@ -410,7 +444,80 @@ export class NewOrderPage {
     }
   }
 
+  private restorePersistedDraft(): void {
+    const draft = readNewOrderDraft();
+    const ownerId = this.auth.currentUser()?.id ?? null;
+    const workspaceId = this.auth.activeWorkspaceId() ?? null;
+    const owned =
+      draft !== null &&
+      ownerId !== null &&
+      draft.userId === ownerId &&
+      draft.workspaceId === workspaceId;
+    if (!owned) {
+      if (draft !== null) clearNewOrderDraft();
+      this.draftOwnerId.set(ownerId);
+      this.draftRestored.set(true);
+      return;
+    }
+    this.draftOwnerId.set(ownerId);
+    this.formModel.set({
+      customerName: draft.customerName,
+      discountAmount: draft.discountAmount,
+    });
+    this.pendingDraftLines.set(draft.lines);
+    this.draftRestored.set(draft.lines.length === 0);
+  }
+
+  private persistDraftOnChange(): void {
+    const cart = this.cart();
+    const formModel = this.formModel();
+    if (!this.draftRestored() || this.pendingDraftLines() !== null) return;
+
+    if (this.savedOrder()) {
+      clearNewOrderDraft();
+      return;
+    }
+
+    const ownerId = this.auth.currentUser()?.id ?? null;
+    if (!ownerId) return;
+    const previousOwnerId = this.draftOwnerId();
+    if (previousOwnerId !== null && previousOwnerId !== ownerId) {
+      // A different user now owns this page session: drop the old draft.
+      this.cart.set([]);
+      this.formModel.set({ customerName: '', discountAmount: 0 });
+      this.draftOwnerId.set(ownerId);
+      clearNewOrderDraft();
+      return;
+    }
+    if (previousOwnerId !== ownerId) this.draftOwnerId.set(ownerId);
+
+    const hasContent =
+      cart.length > 0 ||
+      formModel.customerName.trim().length > 0 ||
+      formModel.discountAmount !== 0;
+    if (!hasContent) {
+      clearNewOrderDraft();
+      return;
+    }
+
+    writeNewOrderDraft({
+      userId: ownerId,
+      workspaceId: this.auth.activeWorkspaceId() ?? null,
+      customerName: formModel.customerName,
+      discountAmount: formModel.discountAmount,
+      lines: cart.map((line) => ({
+        productId: line.product.id,
+        quantity: line.quantity,
+        note: line.note,
+      })),
+      updatedAt: new Date().toISOString(),
+    });
+  }
+
   async canDeactivate(): Promise<boolean> {
+    // Locking the screen is not discarding: the persisted draft is
+    // restored for the same user after unlock.
+    if (this.auth.requiresReauthentication()) return true;
     if (this.savedOrder()) return true;
     if (this.submitting() || this.confirmationPending()) return false;
     if (!this.hasDraftContent()) return true;

@@ -110,6 +110,12 @@ export class ConsoleLockscreenPage {
       : [],
   );
 
+  protected readonly otherTabletUsers = computed(() =>
+    this.auth
+      .tabletUsers()
+      .filter((known) => known.id !== this.auth.currentUser()?.id),
+  );
+
   protected readonly todayShiftSummary = computed(() => {
     const summary = this.widgetData().todayShiftSummary;
     if (
@@ -316,6 +322,14 @@ export class ConsoleLockscreenPage {
 
   protected beginUnlockWidgetsFade(): void {
     this.unlockWidgetsFading.set(true);
+  }
+
+  protected async switchToUser(handle: string): Promise<void> {
+    if (this.unlocking()) return;
+    await this.auth.signOut();
+    await this.router.navigate(['/signin'], {
+      queryParams: { identifier: handle },
+    });
   }
 
   protected async signOut(): Promise<void> {

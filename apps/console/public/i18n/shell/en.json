@@ -73,6 +73,8 @@
     "backToSignIn": "Back to sign in",
     "signOut": "Sign out",
     "unlockAs": "Unlocking as {{name}}",
+    "switchUser": "Switch user",
+    "switchUserTo": "Sign in as {{name}}",
     "signOutAs": "Sign out {{name}}",
     "invalidCredentials": "Unable to sign in. Check your details and try again.",
     "activationFailed": "Unable to activate this account. Check your details and try again.",
