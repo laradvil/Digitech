@@ -4,34 +4,33 @@
 
 ## Active Task
 
-- **Branch:** `p1t4-order-stock-receipt-fixes`
-- **Goal:** Fix mock day-flow order/payment behavior: reduce stock on payment, show local-time receipts, and use workspace/store settings name on receipts.
+- **Branch:** `p1t5-live-orders-pagination`
+- **Goal:** Make console orders list live-updating in mock mode and switch from paginator to "Load more" pagination.
 - **Scope:**
   - Console scope only (`apps/console/`, `libs/console/**` as needed). Do not touch/consume `apps/landing/`, `libs/landing/`, `libs/shared/ui/popover/`, `apps/image-cropper-demo/`.
-  - In mock payment completion (`libs/console/data-access-mock/src/lib/mock-database.ts` / related), reduce product stock when payment completes (once per successful completion), using safe validation (no negative stock; handle missing product defensively). Ensure existing requestId dedupe prevents double-reduction on retry path.
-  - Use store name from workspace/settings (workspace name) for generated receipts instead of hardcoded `"Warung Kendari"`; keep schema/provider-neutral behavior.
-  - Ensure receipt display uses local time formatting for `issuedAt` in console receipt UI (verify/fix as needed; stored timestamp may remain ISO).
-  - Update any affected mock seeds/fixtures only as needed for consistency (console scope).
+  - Extend console order data-access contract minimally/provider-neutrally to support live updates + incremental loading (e.g. watch/changes stream or equivalent) while keeping existing `list/stats` usable.
+  - Implement mock live updates for orders (new/updated/canceled/paid orders appear without manual page reload) using a simple mock change signal/observable in mock DB/repo.
+  - Update orders store/page to use "Load more" accumulation (append next page) instead of page-index paginator UX; preserve filters/status/date/sort/search behavior and selected-order handling.
+  - Keep loading/empty/error states coherent; avoid duplicate items and obvious ordering regressions.
   - Run affected typecheck/lint/build and existing targeted tests; record commands/results.
 - **Acceptance criteria:**
-  - Stock decreases on completed payment (mock mode) with no obvious double-reduction on retry.
-  - Receipt shows local time.
-  - Receipt/store display uses configured workspace/store name (not hardcoded).
+  - New/updated orders appear live in mock mode.
+  - "Load more" loads older pages correctly.
+  - Existing orders screen behavior remains intact (filters/status/date/sort/selection/actions).
   - Affected console checks pass with commands recorded.
   - No files under excluded libs changed.
 - **Unit tests:** not required
 - **Out of scope:**
-  - Real Firebase/payment functions (P2/P3).
+  - Real Firestore live streams (P3).
   - New spec files.
-  - Inventory management UI beyond stock value correctness.
+  - Redesigning orders UX beyond load-more/live requirements.
   - Editing excluded landing/popover/image-cropper-demo areas.
 
 ## Backlog
 
-1. `P1T5` Make orders live and page them with "Load more".
-2. `P1T6` Keep mock data after a reload (`persistDb`).
-3. `P1T7` Walk through the day with an owner and update roadmap.
-4. `P2+` Firebase/real sale/ready/pilot per `docs/roadmap.md`.
+1. `P1T6` Keep mock data after a reload (`persistDb`).
+2. `P1T7` Walk through the day with an owner and update roadmap.
+3. `P2+` Firebase/real sale/ready/pilot per `docs/roadmap.md`.
 
 ## Known Flakes
 

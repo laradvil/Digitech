@@ -180,16 +180,20 @@
       />
     }
 
-    <div posCyberSurface="panel" class="p-2!">
-      <mat-paginator
-        [attr.aria-label]="i18n.t('console.orders.pagination')"
-        class="bg-transparent!"
-        [length]="store.total()"
-        [pageIndex]="currentPageIndex()"
-        [pageSize]="pageSize()"
-        [pageSizeOptions]="pageSizeOptions"
-        (page)="onPageChange($event)"
-      />
-    </div>
+    @if (store.hasMore()) {
+      <div class="flex justify-center">
+        <button
+          type="button"
+          matButton="outlined"
+          class="min-h-11"
+          [attr.aria-label]="i18n.t('console.orders.loadMore')"
+          [disabled]="queueLoading()"
+          (click)="loadMoreOrders()"
+        >
+          <mat-icon>expand_more</mat-icon>
+          {{ i18n.t('console.orders.loadMore') }}
+        </button>
+      </div>
+    }
   </section>
 </div>

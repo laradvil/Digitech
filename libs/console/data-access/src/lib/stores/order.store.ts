@@ -1,5 +1,6 @@
 import {
   computed,
+  effect,
   inject,
   ResourceRef,
   resource,
@@ -22,6 +23,8 @@ import { AuthRepo } from '../repos/auth.repo';
 import { OrderRepo } from '../repos/order.repo';
 import { ItemsStore } from './items.store';
 
+const ORDERS_LOAD_MORE_CHUNK = 10;
+
 const EMPTY_ORDER_STATS: OrderStats = {
   active: 0,
   completed: 0,
@@ -34,6 +37,10 @@ export class OrderStore extends ItemsStore<Order, OrderQuery> {
   readonly #repo = inject(OrderRepo);
   readonly statsResource: ResourceRef<OrderStats>;
   readonly stats: Signal<OrderStats>;
+  readonly #loadedCount = signal(ORDERS_LOAD_MORE_CHUNK);
+
+  /** True while more orders exist beyond the currently loaded window. */
+  readonly hasMore = computed(() => this.items().length < this.total());
 
   constructor() {
     const auth = inject(AuthRepo);
@@ -64,6 +71,27 @@ export class OrderStore extends ItemsStore<Order, OrderQuery> {
         ? this.statsResource.value()
         : EMPTY_ORDER_STATS,
     );
+    let previousOrdersRevision = this.#repo.ordersRevision();
+    effect(() => {
+      const revision = this.#repo.ordersRevision();
+      if (revision === previousOrdersRevision) return;
+      previousOrdersRevision = revision;
+      if (!isAuthenticated()) return;
+      this.reloadAll();
+    });
+  }
+
+  /** Appends the next chunk by growing the loaded window (pageIndex stays 0). */
+  loadMore(): void {
+    if (this.isLoading() || !this.hasMore()) return;
+    this.#loadedCount.update((count) => count + ORDERS_LOAD_MORE_CHUNK);
+    this.patchQuery({ pageIndex: 0, pageSize: this.#loadedCount() });
+  }
+
+  /** Resets the loaded window to the first chunk (filter/sort/date changes). */
+  resetPaging(): void {
+    this.#loadedCount.set(ORDERS_LOAD_MORE_CHUNK);
+    this.patchQuery({ pageIndex: 0, pageSize: ORDERS_LOAD_MORE_CHUNK });
   }
 
   readonly query = this._query.asReadonly();
