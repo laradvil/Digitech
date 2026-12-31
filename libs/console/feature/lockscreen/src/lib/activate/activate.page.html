@@ -95,20 +95,18 @@
           subscriptSizing="dynamic"
           class="w-full"
         >
-          <mat-label>{{ t('shell.auth.createPin') }}</mat-label>
+          <mat-label>{{ t('shell.auth.createPassword') }}</mat-label>
           <input
             matInput
             type="password"
-            inputmode="numeric"
             autocomplete="new-password"
-            maxlength="6"
-            pattern="[0-9]{6}"
-            [value]="pin()"
+            maxlength="128"
+            [value]="password()"
             [disabled]="submitting()"
-            (input)="pin.set($any($event.target).value); clearError()"
+            (input)="password.set($any($event.target).value); clearError()"
           />
-          @if (hasPinError()) {
-            <mat-error>{{ t('shell.auth.pinFormatError') }}</mat-error>
+          @if (hasPasswordError()) {
+            <mat-error>{{ t('shell.auth.passwordFormatError') }}</mat-error>
           }
         </mat-form-field>
 

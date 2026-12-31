@@ -4,8 +4,8 @@ import type {
   ActivateAccountInput,
   ISODate,
   Id,
-  PinInput,
-  PinSignInInput,
+  PasswordInput,
+  PasswordSignInInput,
   UnlockSessionInput,
   User,
   WorkspaceId,
@@ -16,7 +16,7 @@ export interface AuthSessionResult {
   readonly workspaceId: WorkspaceId;
 }
 
-export interface PinCooldownState {
+export interface PasswordCooldownState {
   readonly failedAttempts: number;
   readonly cooldownUntil: ISODate | null;
   readonly isLockedOut: boolean;
@@ -24,7 +24,7 @@ export interface PinCooldownState {
 
 export type SessionInvalidationReason =
   | 'USER_SUSPENDED'
-  | 'PIN_RESET'
+  | 'PASSWORD_RESET'
   | 'MEMBERSHIP_REVOKED'
   | 'GRANTS_CHANGED'
   | 'MANUAL';
@@ -32,7 +32,7 @@ export type SessionInvalidationReason =
 export abstract class AuthRepo {
   /** Null = signed out (guest). */
   abstract readonly currentUser: Signal<User | null>;
-  /** True when the active session is locked and needs PIN reauthentication. */
+  /** True when the active session is locked and needs password reauthentication. */
   abstract readonly requiresReauthentication: Signal<boolean>;
   /** Resolved active workspace ID (`ws-default` for global ADMIN, owning workspace otherwise, null when signed out). */
   abstract readonly activeWorkspaceId: Signal<WorkspaceId | null>;
@@ -44,16 +44,16 @@ export abstract class AuthRepo {
    * ID-only sign-in.
    */
   abstract signIn(userId: Id): Promise<void>;
-  abstract signInWithPin(input: PinSignInInput): Promise<AuthSessionResult>;
-  abstract activateWithPin(
+  abstract signInWithPassword(input: PasswordSignInInput): Promise<AuthSessionResult>;
+  abstract activateWithPassword(
     input: ActivateAccountInput,
   ): Promise<AuthSessionResult>;
-  abstract reauthenticateWithPin(input: UnlockSessionInput): Promise<void>;
+  abstract reauthenticateWithPassword(input: UnlockSessionInput): Promise<void>;
   abstract requireReauthentication(): void;
-  abstract enrollPin(pin: PinInput): Promise<void>;
-  abstract getPinCooldownState(
+  abstract enrollPassword(password: PasswordInput): Promise<void>;
+  abstract getPasswordCooldownState(
     identifier?: AccountIdentifier,
-  ): Promise<PinCooldownState>;
+  ): Promise<PasswordCooldownState>;
   abstract invalidateSession(reason?: SessionInvalidationReason): Promise<void>;
   abstract revalidateSession(): Promise<User | null>;
   abstract selectWorkspace(workspaceId: WorkspaceId): Promise<void>;

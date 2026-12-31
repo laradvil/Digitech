@@ -1,6 +1,6 @@
 {
   "title": "Users",
-  "subtitle": "Provision pending accounts, assign workspace roles, and manage PIN activation.",
+  "subtitle": "Provision pending accounts, assign workspace roles, and manage password activation.",
   "tag": "ACCESS",
   "refresh": "Refresh",
   "createUser": "Create User",
@@ -29,11 +29,11 @@
   "moreActions": "More actions for {{name}}",
   "assignRole": "Assign role",
   "revokeActivationCode": "Revoke activation code",
-  "initiatePinReset": "Initiate PIN reset",
+  "initiatePasswordReset": "Initiate password reset",
   "reactivateAccount": "Reactivate account",
   "suspendAccount": "Suspend account",
   "auditTitle": "Access & User Audit History",
-  "auditDescription": "Recent workspace provisioning, activation, PIN reset, and role changes.",
+  "auditDescription": "Recent workspace provisioning, activation, password reset, and role changes.",
   "events": "{{count}} events",
   "noAuditEvents": "No audit events recorded in this workspace yet.",
   "actorTarget": "Actor: {{actor}} · Target: {{target}}",
@@ -53,26 +53,26 @@
   "reasons": {
     "created": "Account created — Activation code",
     "reissued": "Reissued activation code",
-    "pinReset": "PIN reset — New activation code"
+    "passwordReset": "Password reset — New activation code"
   },
   "errors": {
     "reissueCode": "Unable to reissue activation code.",
     "revokeCode": "Unable to revoke activation code.",
-    "pinReset": "Unable to initiate PIN reset.",
+    "passwordReset": "Unable to initiate password reset.",
     "statusUpdate": "Unable to update account status."
   },
   "confirmations": {
     "revokeTitle": "Revoke activation code?",
     "revokeMessage": "All unused activation codes for this pending user will immediately become invalid until reissued.",
     "revokeConfirm": "Revoke Code",
-    "pinResetTitle": "Initiate PIN reset?",
-    "pinResetMessage": "This clears the user’s existing PIN, moves the account to PENDING_ACTIVATION, invalidates active sessions, and generates a new single-use 24-hour activation code.",
-    "pinResetConfirm": "Reset PIN & Issue Code",
+    "passwordResetTitle": "Initiate password reset?",
+    "passwordResetMessage": "This clears the user’s existing password, moves the account to PENDING_ACTIVATION, invalidates active sessions, and generates a new single-use 24-hour activation code.",
+    "passwordResetConfirm": "Reset password & Issue Code",
     "suspendTitle": "Suspend user account?",
-    "suspendMessage": "Suspending blocks sign-in and invalidates active sessions while preserving existing PIN metadata.",
+    "suspendMessage": "Suspending blocks sign-in and invalidates active sessions while preserving existing password metadata.",
     "suspendConfirm": "Suspend",
     "reactivateTitle": "Reactivate user account?",
-    "reactivateMessage": "Reactivating restores the account to ACTIVE (if a PIN is enrolled) or PENDING_ACTIVATION.",
+    "reactivateMessage": "Reactivating restores the account to ACTIVE (if a password is enrolled) or PENDING_ACTIVATION.",
     "reactivateConfirm": "Reactivate"
   },
   "dialogs": {

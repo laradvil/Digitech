@@ -2,7 +2,7 @@ import { computed, inject, Injectable, Signal, signal } from '@angular/core';
 import {
   AuthRepo,
   AuthSessionResult,
-  PinCooldownState,
+  PasswordCooldownState,
   SessionInvalidationReason,
   parseOrThrowRepoError,
   RepoError,
@@ -14,12 +14,12 @@ import {
   ActivateAccountInputSchema,
   DEFAULT_WORKSPACE_ID,
   Id,
-  PIN_COOLDOWN_MINUTES,
-  PinCredentialMetadataSchema,
-  PinInput,
-  PinInputSchema,
-  PinSignInInput,
-  PinSignInInputSchema,
+  PASSWORD_COOLDOWN_MINUTES,
+  PasswordCredentialMetadataSchema,
+  PasswordInput,
+  PasswordInputSchema,
+  PasswordSignInInput,
+  PasswordSignInInputSchema,
   UnlockSessionInput,
   UnlockSessionInputSchema,
   User,
@@ -124,18 +124,18 @@ export class MockAuthRepo extends AuthRepo {
   async signIn(_userId: Id): Promise<void> {
     throw new RepoError(
       'FORBIDDEN',
-      'PIN verification is required for authentication.',
+      'Password verification is required for authentication.',
     );
   }
 
-  async signInWithPin(input: PinSignInInput): Promise<AuthSessionResult> {
-    const validated = parseOrThrowRepoError(PinSignInInputSchema, input);
+  async signInWithPassword(input: PasswordSignInInput): Promise<AuthSessionResult> {
+    const validated = parseOrThrowRepoError(PasswordSignInInputSchema, input);
     const user = this.findByIdentifier(validated.identifier);
     if (!user || user.status !== 'ACTIVE') {
       throw new RepoError('UNAUTHENTICATED', GENERIC_AUTH_FAILURE);
     }
 
-    const cred = this.db.pinCredentials.find((c) => c.userId === user.id);
+    const cred = this.db.passwordCredentials.find((c) => c.userId === user.id);
     if (!cred) {
       throw new RepoError('UNAUTHENTICATED', GENERIC_AUTH_FAILURE);
     }
@@ -144,18 +144,18 @@ export class MockAuthRepo extends AuthRepo {
     if (this.isCooldownActive(cred.cooldownUntil, nowDate)) {
       throw new RepoError(
         'FORBIDDEN',
-        `Too many failed PIN attempts. Try again after ${PIN_COOLDOWN_MINUTES} minutes.`,
+        `Too many failed password attempts. Try again after ${PASSWORD_COOLDOWN_MINUTES} minutes.`,
       );
     }
 
     const valid = await verifySecretPbkdf2(
-      validated.pin,
+      validated.password,
       cred.salt,
       cred.hash,
       cred.iterations,
     );
     if (!valid) {
-      this.recordFailedPinAttempt(cred.userId, nowDate);
+      this.recordFailedPasswordAttempt(cred.userId, nowDate);
       throw new RepoError('UNAUTHENTICATED', GENERIC_AUTH_FAILURE);
     }
 
@@ -168,7 +168,7 @@ export class MockAuthRepo extends AuthRepo {
       throw new RepoError('UNAUTHENTICATED', GENERIC_AUTH_FAILURE);
     }
 
-    this.resetPinAttempts(cred.userId);
+    this.resetPasswordAttempts(cred.userId);
     this.setActiveUser(user.id);
     return {
       user: ObjectUtil.copy(user),
@@ -176,7 +176,7 @@ export class MockAuthRepo extends AuthRepo {
     };
   }
 
-  async activateWithPin(
+  async activateWithPassword(
     input: ActivateAccountInput,
   ): Promise<AuthSessionResult> {
     const validated = parseOrThrowRepoError(ActivateAccountInputSchema, input);
@@ -214,12 +214,12 @@ export class MockAuthRepo extends AuthRepo {
     }
 
     const salt = generateSaltHex();
-    const hash = await hashSecretPbkdf2(validated.pin, salt, PBKDF2_ITERATIONS);
+    const hash = await hashSecretPbkdf2(validated.password, salt, PBKDF2_ITERATIONS);
 
     this.db.completeAccountActivation({
       userId: user.id,
       proofId: matchedProofId,
-      pinCredential: this.createPinCredential(user.id, salt, hash, nowIso),
+      passwordCredential: this.createPasswordCredential(user.id, salt, hash, nowIso),
       activatedAt: nowIso,
     });
 
@@ -235,10 +235,10 @@ export class MockAuthRepo extends AuthRepo {
     this.db.recordAuditEvent({
       workspaceId: user.role === 'ADMIN' ? null : workspaceId,
       actorId: user.id,
-      action: 'PIN_ENROLLED',
+      action: 'PASSWORD_ENROLLED',
       targetType: 'USER',
       targetId: user.id,
-      summary: `Enrolled 6-digit PIN for ${user.handle}.`,
+      summary: `Enrolled password for ${user.handle}.`,
     });
 
     const activatedUser = this.db.getUser(user.id);
@@ -249,7 +249,7 @@ export class MockAuthRepo extends AuthRepo {
     };
   }
 
-  async reauthenticateWithPin(input: UnlockSessionInput): Promise<void> {
+  async reauthenticateWithPassword(input: UnlockSessionInput): Promise<void> {
     const validated = parseOrThrowRepoError(UnlockSessionInputSchema, input);
     const active = await this.revalidateSession();
     if (!active) {
@@ -259,12 +259,12 @@ export class MockAuthRepo extends AuthRepo {
       );
     }
 
-    const cred = this.db.pinCredentials.find((c) => c.userId === active.id);
+    const cred = this.db.passwordCredentials.find((c) => c.userId === active.id);
     if (!cred) {
-      await this.invalidateSession('PIN_RESET');
+      await this.invalidateSession('PASSWORD_RESET');
       throw new RepoError(
         'UNAUTHENTICATED',
-        'PIN enrollment is required. Sign in again.',
+        'Password enrollment is required. Sign in again.',
       );
     }
 
@@ -272,22 +272,22 @@ export class MockAuthRepo extends AuthRepo {
     if (this.isCooldownActive(cred.cooldownUntil, nowDate)) {
       throw new RepoError(
         'FORBIDDEN',
-        `Too many failed PIN attempts. Try again after ${PIN_COOLDOWN_MINUTES} minutes.`,
+        `Too many failed password attempts. Try again after ${PASSWORD_COOLDOWN_MINUTES} minutes.`,
       );
     }
 
     const valid = await verifySecretPbkdf2(
-      validated.pin,
+      validated.password,
       cred.salt,
       cred.hash,
       cred.iterations,
     );
     if (!valid) {
-      this.recordFailedPinAttempt(active.id, nowDate);
-      throw new RepoError('UNAUTHENTICATED', 'Incorrect PIN.');
+      this.recordFailedPasswordAttempt(active.id, nowDate);
+      throw new RepoError('UNAUTHENTICATED', 'Incorrect password.');
     }
 
-    this.resetPinAttempts(active.id);
+    this.resetPasswordAttempts(active.id);
     this.reauthenticationRequired.set(false);
     this.persist(active.id, false);
     this.refresh();
@@ -301,36 +301,36 @@ export class MockAuthRepo extends AuthRepo {
     this.persist(active.id, true);
   }
 
-  async enrollPin(pin: PinInput): Promise<void> {
-    const validatedPin = parseOrThrowRepoError(PinInputSchema, pin);
+  async enrollPassword(password: PasswordInput): Promise<void> {
+    const validatedPassword = parseOrThrowRepoError(PasswordInputSchema, password);
     const active = await this.revalidateSession();
     if (!active) {
       throw new RepoError(
         'UNAUTHENTICATED',
-        'Sign in with an active account to update your PIN.',
+        'Sign in with an active account to update your password.',
       );
     }
 
     const nowIso = this.db.storeContext.now();
     const salt = generateSaltHex();
-    const hash = await hashSecretPbkdf2(validatedPin, salt, PBKDF2_ITERATIONS);
-    this.upsertPinCredential(active.id, salt, hash, nowIso);
+    const hash = await hashSecretPbkdf2(validatedPassword, salt, PBKDF2_ITERATIONS);
+    this.upsertPasswordCredential(active.id, salt, hash, nowIso);
     this.db.recordAuditEvent({
       workspaceId:
         active.role === 'ADMIN'
           ? null
           : this.db.storeContext.resolveActorWorkspaceId(active),
       actorId: active.id,
-      action: 'PIN_ENROLLED',
+      action: 'PASSWORD_ENROLLED',
       targetType: 'USER',
       targetId: active.id,
-      summary: `Updated 6-digit PIN for ${active.handle}.`,
+      summary: `Updated password for ${active.handle}.`,
     });
   }
 
-  async getPinCooldownState(
+  async getPasswordCooldownState(
     identifier?: AccountIdentifier,
-  ): Promise<PinCooldownState> {
+  ): Promise<PasswordCooldownState> {
     const active = this.user();
     const target = active
       ? active
@@ -344,7 +344,7 @@ export class MockAuthRepo extends AuthRepo {
         isLockedOut: false,
       };
     }
-    const cred = this.db.pinCredentials.find((c) => c.userId === target.id);
+    const cred = this.db.passwordCredentials.find((c) => c.userId === target.id);
     if (!cred) {
       return {
         failedAttempts: 0,
@@ -379,7 +379,7 @@ export class MockAuthRepo extends AuthRepo {
       const fresh = this.db.getUser(current.id);
       if (fresh.status !== 'ACTIVE') {
         await this.invalidateSession(
-          fresh.status === 'SUSPENDED' ? 'USER_SUSPENDED' : 'PIN_RESET',
+          fresh.status === 'SUSPENDED' ? 'USER_SUSPENDED' : 'PASSWORD_RESET',
         );
         return null;
       }
@@ -488,33 +488,33 @@ export class MockAuthRepo extends AuthRepo {
     return cooldownUntil !== null && Date.parse(cooldownUntil) > now.getTime();
   }
 
-  private recordFailedPinAttempt(userId: Id, now: Date): void {
-    this.db.recordFailedPinAttempt(userId, now, this.db.storeContext.now());
+  private recordFailedPasswordAttempt(userId: Id, now: Date): void {
+    this.db.recordFailedPasswordAttempt(userId, now, this.db.storeContext.now());
   }
 
-  private resetPinAttempts(userId: Id): void {
-    this.db.resetPinAttempts(userId, this.db.storeContext.now());
+  private resetPasswordAttempts(userId: Id): void {
+    this.db.resetPasswordAttempts(userId, this.db.storeContext.now());
   }
 
-  private upsertPinCredential(
+  private upsertPasswordCredential(
     userId: Id,
     salt: string,
     hash: string,
     nowIso: string,
   ): void {
-    this.db.upsertPinCredentialRecord(
-      this.createPinCredential(userId, salt, hash, nowIso),
+    this.db.upsertPasswordCredentialRecord(
+      this.createPasswordCredential(userId, salt, hash, nowIso),
     );
   }
 
-  private createPinCredential(
+  private createPasswordCredential(
     userId: Id,
     salt: string,
     hash: string,
     nowIso: string,
   ) {
-    const existing = this.db.pinCredentials.find((c) => c.userId === userId);
-    return PinCredentialMetadataSchema.parse({
+    const existing = this.db.passwordCredentials.find((c) => c.userId === userId);
+    return PasswordCredentialMetadataSchema.parse({
       userId,
       algorithm: 'PBKDF2-SHA256',
       iterations: PBKDF2_ITERATIONS,

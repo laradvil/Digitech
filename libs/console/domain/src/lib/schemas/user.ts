@@ -45,7 +45,7 @@ export const UserSchema = z
 
 export type User = z.infer<typeof UserSchema>;
 
-/** Admin/Owner input to provision a user as PENDING_ACTIVATION (never includes a PIN). */
+/** Admin/Owner input to provision a user as PENDING_ACTIVATION (never includes a password). */
 export const CreateUserInputSchema = z.object({
   handle: z.string().trim().lowercase().min(2).max(32),
   displayName: z.string().trim().min(2).max(32),

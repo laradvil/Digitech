@@ -468,30 +468,30 @@ export class UsersPage implements OnInit {
     }
   }
 
-  async initiatePinReset(user: User): Promise<void> {
+  async initiatePasswordReset(user: User): Promise<void> {
     if (!this.canManageTarget(user)) return;
     const confirmed = await this.confirm({
-      title: this.i18n.t('users.confirmations.pinResetTitle'),
+      title: this.i18n.t('users.confirmations.passwordResetTitle'),
       subtitle: `@${user.handle}`,
-      message: this.i18n.t('users.confirmations.pinResetMessage'),
-      confirmText: this.i18n.t('users.confirmations.pinResetConfirm'),
+      message: this.i18n.t('users.confirmations.passwordResetMessage'),
+      confirmText: this.i18n.t('users.confirmations.passwordResetConfirm'),
       tone: 'warning',
-      telemetryCode: 'AUTH.PIN_RESET',
+      telemetryCode: 'AUTH.PASSWORD_RESET',
     });
     if (!confirmed) return;
 
     this.busyUserId.set(user.id);
     try {
-      const issued = await this.usersRepo.initiatePinReset(user.id);
+      const issued = await this.usersRepo.initiatePasswordReset(user.id);
       await this.loadDirectory();
       this.openActivationCodeModal({
         user: { ...user, status: 'PENDING_ACTIVATION' },
         activationCode: issued.activationCode,
         expiresAt: issued.activationProof.expiresAt,
-        reasonLabel: this.i18n.t('users.reasons.pinReset'),
+        reasonLabel: this.i18n.t('users.reasons.passwordReset'),
       });
     } catch (error) {
-      this.notify.error(this.i18n.t('users.errors.pinReset'));
+      this.notify.error(this.i18n.t('users.errors.passwordReset'));
     } finally {
       this.busyUserId.set(null);
     }

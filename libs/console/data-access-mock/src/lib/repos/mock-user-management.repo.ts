@@ -298,8 +298,8 @@ export class MockUserManagementRepo
     return this.respondInPromise(() => {
       const actor = this.requireManager();
       const target = this.requireManagedTarget(actor, id);
-      const hasPin = this.db.pinCredentials.some((c) => c.userId === id);
-      const nextStatus = hasPin ? 'ACTIVE' : 'PENDING_ACTIVATION';
+      const hasPassword = this.db.passwordCredentials.some((c) => c.userId === id);
+      const nextStatus = hasPassword ? 'ACTIVE' : 'PENDING_ACTIVATION';
 
       const updated = UserSchema.parse({
         ...target,
@@ -430,7 +430,7 @@ export class MockUserManagementRepo
     });
   }
 
-  async initiatePinReset(userId: Id): Promise<IssuedActivationResult> {
+  async initiatePasswordReset(userId: Id): Promise<IssuedActivationResult> {
     const actor = this.requireManager();
     const target = this.requireManagedTarget(actor, userId);
 
@@ -443,7 +443,7 @@ export class MockUserManagementRepo
       target.workspaceId,
       actor.id,
     );
-    this.db.resetUserPin({
+    this.db.resetUserPassword({
       user: updated,
       activationProof: issued.activationProof,
       resetAt: this.db.storeContext.now(),
@@ -452,10 +452,10 @@ export class MockUserManagementRepo
     this.db.recordAuditEvent({
       workspaceId: target.workspaceId,
       actorId: actor.id,
-      action: 'PIN_RESET_INITIATED',
+      action: 'PASSWORD_RESET_INITIATED',
       targetType: 'USER',
       targetId: target.id,
-      summary: `Initiated PIN reset for ${target.handle}.`,
+      summary: `Initiated password reset for ${target.handle}.`,
     });
     this.db.recordAuditEvent({
       workspaceId: target.workspaceId,
@@ -463,7 +463,7 @@ export class MockUserManagementRepo
       action: 'ACTIVATION_CODE_ISSUED',
       targetType: 'USER',
       targetId: target.id,
-      summary: `Issued PIN reset activation code for ${target.handle}.`,
+      summary: `Issued password reset activation code for ${target.handle}.`,
     });
 
     await this.auth.revalidateSession();

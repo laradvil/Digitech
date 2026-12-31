@@ -92,7 +92,7 @@ describe('UsersPage', () => {
     expect(loaded.filteredUsers().map((u) => u.id)).toEqual(['u-cashier-2']);
   });
 
-  it('opens one-time activation code modal after creating a pending user and after PIN reset', async () => {
+  it('opens one-time activation code modal after creating a pending user and after password reset', async () => {
     const { page, usersRepo, dialogOpen } = setup('u-owner-1');
     await page.loadDirectory();
 
@@ -132,14 +132,14 @@ describe('UsersPage', () => {
     dialogOpen.mockReturnValueOnce({ afterClosed: () => of(true) });
     dialogOpen.mockReturnValueOnce({ afterClosed: () => of(undefined) });
 
-    await page.initiatePinReset(provisioned.user);
+    await page.initiatePasswordReset(provisioned.user);
     expect(dialogOpen).toHaveBeenNthCalledWith(
       2,
       ActivationCodeDialog,
       expect.objectContaining({
         disableClose: true,
         data: expect.objectContaining({
-          reasonLabel: 'users.reasons.pinReset',
+          reasonLabel: 'users.reasons.passwordReset',
         }),
       }),
     );

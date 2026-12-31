@@ -4,18 +4,20 @@ import { ISODateSchema } from './date';
 import { IdSchema } from './id';
 import { WorkspaceIdSchema } from './workspace';
 
-export const PIN_LENGTH = 6;
-export const PIN_PATTERN = /^\d{6}$/;
+export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MAX_LENGTH = 128;
 export const ACTIVATION_CODE_TTL_HOURS = 24;
-export const PIN_MAX_FAILED_ATTEMPTS = 5;
-export const PIN_COOLDOWN_MINUTES = 5;
+export const PASSWORD_MAX_FAILED_ATTEMPTS = 5;
+export const PASSWORD_COOLDOWN_MINUTES = 5;
 
-/** Input-only exact 6-digit numeric PIN; never persist raw PIN values. */
-export const PinInputSchema = z
+/** Input-only password (trimmed, 8-128 chars); never persist raw password values. */
+export const PasswordInputSchema = z
   .string()
-  .regex(PIN_PATTERN, 'PIN must be exactly 6 numeric digits.');
+  .trim()
+  .min(PASSWORD_MIN_LENGTH, 'Password must be at least 8 characters.')
+  .max(PASSWORD_MAX_LENGTH, 'Password must be at most 128 characters.');
 
-export type PinInput = z.infer<typeof PinInputSchema>;
+export type PasswordInput = z.infer<typeof PasswordInputSchema>;
 
 /** Input-only single-use activation code; never persist raw activation codes. */
 export const ActivationCodeInputSchema = z
@@ -35,8 +37,8 @@ export const AccountIdentifierSchema = z
   .max(128);
 export type AccountIdentifier = z.infer<typeof AccountIdentifierSchema>;
 
-/** Persisted PIN credential metadata (salted hash only, never raw PIN). */
-export const PinCredentialMetadataSchema = z
+/** Persisted password credential metadata (salted hash only, never raw password). */
+export const PasswordCredentialMetadataSchema = z
   .object({
     userId: IdSchema,
     algorithm: z.literal('PBKDF2-SHA256'),
@@ -50,7 +52,9 @@ export const PinCredentialMetadataSchema = z
   })
   .strict();
 
-export type PinCredentialMetadata = z.infer<typeof PinCredentialMetadataSchema>;
+export type PasswordCredentialMetadata = z.infer<
+  typeof PasswordCredentialMetadataSchema
+>;
 
 /** Persisted 24h single-use activation proof metadata (salted hash only). */
 export const ActivationProofMetadataSchema = z
@@ -72,23 +76,23 @@ export type ActivationProofMetadata = z.infer<
   typeof ActivationProofMetadataSchema
 >;
 
-export const PinSignInInputSchema = z.object({
+export const PasswordSignInInputSchema = z.object({
   identifier: AccountIdentifierSchema,
-  pin: PinInputSchema,
+  password: PasswordInputSchema,
 });
 
-export type PinSignInInput = z.infer<typeof PinSignInInputSchema>;
+export type PasswordSignInInput = z.infer<typeof PasswordSignInInputSchema>;
 
 export const ActivateAccountInputSchema = z.object({
   identifier: AccountIdentifierSchema,
   activationCode: ActivationCodeInputSchema,
-  pin: PinInputSchema,
+  password: PasswordInputSchema,
 });
 
 export type ActivateAccountInput = z.infer<typeof ActivateAccountInputSchema>;
 
 export const UnlockSessionInputSchema = z.object({
-  pin: PinInputSchema,
+  password: PasswordInputSchema,
 });
 
 export type UnlockSessionInput = z.infer<typeof UnlockSessionInputSchema>;
